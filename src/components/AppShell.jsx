@@ -208,6 +208,7 @@ export function AppShell({ children }) {
       '/',
       '/privacy-security',
       '/terms-conditions',
+      '/supplier-terms-conditions',
       '/disclaimer',
       '/shipping-delivery',
       '/returns-cancellation',

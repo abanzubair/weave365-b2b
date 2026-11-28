@@ -52,12 +52,16 @@ function toTitleCaseName(value) {
     .join(' ');
 }
 
-function LegalDisclaimer() {
+function LegalDisclaimer({ isSupplier = false }) {
   return (
     <p className="signup-legal-disclaimer">
       By continuing, you agree to our{' '}
-      <a href="/terms-conditions" target="_blank" rel="noopener noreferrer">
-        Terms & Conditions
+      <a
+        href={isSupplier ? '/supplier-terms-conditions' : '/terms-conditions'}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {isSupplier ? 'Supplier Terms & Conditions' : 'Terms & Conditions'}
       </a>
       .
     </p>
@@ -1543,7 +1547,7 @@ export function SignupPage({
                   </div>
 
                   <div className="signup-form-bottom-footer">
-                    <LegalDisclaimer />
+                    <LegalDisclaimer isSupplier={isVendorProfile(buyerProfile)} />
                   </div>
                 </div>
               ) : (
@@ -1590,7 +1594,7 @@ export function SignupPage({
                   </div>
 
                   <div className="signup-form-bottom-footer">
-                    <LegalDisclaimer />
+                    <LegalDisclaimer isSupplier={isVendorProfile(buyerProfile)} />
                   </div>
                 </div>
               )
@@ -2245,7 +2249,7 @@ export function SignupPage({
                 </div>
 
                 <div className="signup-form-bottom-footer">
-                  <LegalDisclaimer />
+                  <LegalDisclaimer isSupplier={selectedUserType === 'supplier'} />
 
                   {(isOnboarding || mode === 'complete-profile') && user?.email ? (
                     <div className="signup-switch-link">

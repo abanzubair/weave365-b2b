@@ -42,6 +42,7 @@ import {
   LogOut, 
   Copy,
   ExternalLink,
+  FileText,
   Phone,
   Check,
   Share2,
@@ -1033,6 +1034,19 @@ export function Account({
             {accountLocked ? <Lock size={15} /> : <Code2 size={16} />}
             <span>Developer API</span>
           </button>
+        )}
+        {isVendor && (
+          <a
+            href="/supplier-terms-conditions"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="account-nav-item"
+            style={{ marginLeft: 'auto', textDecoration: 'none' }}
+          >
+            <FileText size={16} />
+            <span>Terms &amp; Conditions</span>
+            <ExternalLink size={13} />
+          </a>
         )}
       </nav>
 
