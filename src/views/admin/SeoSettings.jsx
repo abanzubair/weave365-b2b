@@ -151,8 +151,8 @@ const staticSeoDefaults = [
   {
     path: '/affiliate-program',
     label: 'Affiliate Program',
-    metaTitle: 'Saree Affiliate Program | Earn Commissions | Weave 365',
-    metaDescription: 'Join the Weave 365 Affiliate Program. Refer boutique owners and retail store owners to our Banarasi saree platform and earn attractive commissions.',
+    metaTitle: 'B2B Banarasi Saree Wholesale Affiliate Program | Weave 365',
+    metaDescription: 'Join the Weave 365 B2B Affiliate Programme. Refer boutiques, retailers, resellers & export buyers for Varanasi Banarasi sarees & suits and earn tiered payouts.',
   },
   {
     path: '/dropshipping',

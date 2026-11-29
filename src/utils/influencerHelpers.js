@@ -85,7 +85,7 @@ export async function applyAsInfluencer(userId, referralCode, paymentDetails) {
         referral_code: codeClean,
         payment_details: paymentDetails,
         is_approved: false, // requires admin moderation
-        commission_percentage: 10.0, // default rate
+        commission_percentage: 5.0, // default Tier 1 starter rate
       })
       .select()
       .single();
@@ -261,13 +261,15 @@ export async function recordReferral({ orderId, inquiryId, buyerId, buyerName, i
 
     // 3. Calculate commission amount
     const parsedSaleAmount = Math.max(0, Number(saleAmount) || 0);
-    const commissionPercent = Math.max(0, Math.min(100, Number(influencer.commission_percentage) || 10.0));
+    const rawRate = Number(influencer.commission_percentage);
+    const commissionPercent = Math.max(0, Math.min(100, Number.isFinite(rawRate) ? rawRate : 5.0));
     const commissionAmount = Math.round(((parsedSaleAmount * commissionPercent) / 100) * 100) / 100;
 
     // 4. Sanitize UUID fields to prevent Postgres syntax errors
     const safeOrderId = isValidUuid(orderId) ? orderId : null;
     const safeInquiryId = isValidUuid(inquiryId) ? inquiryId : null;
     const safeBuyerId = isValidUuid(buyerId) ? buyerId : null;
+    const safeBuyerName = String(buyerName || 'Guest Buyer').trim().slice(0, 200) || 'Guest Buyer';
 
     // 5. Insert referral record
     const { error } = await supabase
@@ -277,7 +279,7 @@ export async function recordReferral({ orderId, inquiryId, buyerId, buyerName, i
         order_id: safeOrderId,
         inquiry_id: safeInquiryId,
         buyer_id: safeBuyerId,
-        buyer_name: buyerName || 'Guest Buyer',
+        buyer_name: safeBuyerName,
         items: Array.isArray(items) ? items : [],
         sale_amount: parsedSaleAmount,
         commission_amount: commissionAmount,

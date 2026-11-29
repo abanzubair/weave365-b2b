@@ -2068,7 +2068,7 @@ CREATE POLICY "landing pages admin all" ON public.landing_pages
 create table if not exists public.influencer_profiles (
   id uuid primary key references public.profiles(id) on delete cascade,
   referral_code text unique not null,
-  commission_percentage numeric not null default 10.0 check (commission_percentage >= 0 and commission_percentage <= 100),
+  commission_percentage numeric not null default 5.0 check (commission_percentage >= 0 and commission_percentage <= 100),
   payment_details jsonb default '{}'::jsonb,
   is_approved boolean default false,
   created_at timestamptz default now(),

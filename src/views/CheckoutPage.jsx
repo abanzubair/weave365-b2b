@@ -1064,7 +1064,10 @@ export function CheckoutPage({
           couponDiscount: couponDiscount,
         });
 
-        const saleAmount = items.reduce((sum, it) => sum + (Number(customerPrice(it.variant?.prices, priceAccess)) || 0) * (Number(it.quantity) || 1), 0);
+        const rawSaleAmount = items.reduce((sum, it) => sum + (Number(customerPrice(it.variant?.prices, priceAccess)) || 0) * (Number(it.quantity) || 1), 0);
+        const netSaleAmount = rawSaleAmount > 0
+          ? Math.max(0, rawSaleAmount - (Number(couponDiscount) || 0))
+          : Math.max(0, (Number(total) || 0) - (Number(shippingFee) || 0));
         void recordReferral({
           orderId: data.db_order_id,
           buyerId: priceAccess?.userId || user?.id || null,
@@ -1092,7 +1095,7 @@ export function CheckoutPage({
               price: baseSingle,
             };
           }),
-          saleAmount: saleAmount > 0 ? saleAmount : (total || 0),
+          saleAmount: netSaleAmount,
         });
 
         if (clearCart) clearCart();

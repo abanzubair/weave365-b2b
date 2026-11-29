@@ -26,6 +26,7 @@ export const ROUTE_FIRST_IMAGES = {
   '/bulk-inquiry': '/deskH.webp',
   '/reseller-faqs': '/reseller_premium_catalog_display.webp',
   '/about': '/artisan_at_loom_premium.webp',
+  '/affiliate-program': 'https://assets.weave365.com/assets/banner/affiliate-hero.jpg',
 };
 
 export function normalizeSeoPath(path) {
