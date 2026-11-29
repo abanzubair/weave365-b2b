@@ -22,6 +22,7 @@ import { formatCurrency, roundCurrency } from '../src/services/pricingService.js
 import * as paypalHandler from '../app/api/[[...route]]/paypalHandler.js';
 import * as cashfreeHandler from '../app/api/[[...route]]/cashfreeHandler.js';
 import * as phonepeHandler from '../app/api/[[...route]]/phonepeHandler.js';
+import * as bankTransferHandler from '../app/api/[[...route]]/bankTransferHandler.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -1291,4 +1292,111 @@ describe('PayPal PG & Storefront Checkout Verification Suite', () => {
     assert.equal(ppData.order_currency, 'INR');
     assert.equal(ppSentBody.amount, Math.round(ppData.order_amount * 100));
   });
+
+  describe('Bank Transfer / Wire (SBI Current Account)', () => {
+  let mockDb;
+  let originalEnv;
+
+  beforeEach(() => {
+    originalEnv = {
+      SBI_BANK_NAME: process.env.SBI_BANK_NAME,
+      SBI_BRANCH_NAME: process.env.SBI_BRANCH_NAME,
+      SBI_BENEFICIARY_NAME: process.env.SBI_BENEFICIARY_NAME,
+      SBI_ACCOUNT_TYPE: process.env.SBI_ACCOUNT_TYPE,
+      SBI_ACCOUNT_NUMBER: process.env.SBI_ACCOUNT_NUMBER,
+      SBI_IFSC_CODE: process.env.SBI_IFSC_CODE,
+      SBI_SWIFT_CODE: process.env.SBI_SWIFT_CODE,
+    };
+    process.env.SBI_BANK_NAME = 'State Bank of India';
+    process.env.SBI_BRANCH_NAME = 'Kashi Vishwanath Temple';
+    process.env.SBI_BENEFICIARY_NAME = 'Nexrize Ventures';
+    process.env.SBI_ACCOUNT_TYPE = 'Current Account';
+    process.env.SBI_ACCOUNT_NUMBER = '42867841208';
+    process.env.SBI_IFSC_CODE = 'SBIN0009017';
+    process.env.SBI_SWIFT_CODE = '';
+
+    mockDb = createMockSupabase();
+    bankTransferHandler._setSupabaseAdminForTesting(mockDb);
+    bankTransferHandler._setCatalogForTesting(SAMPLE_CATALOG);
+    bankTransferHandler._setExchangeRatesForTesting(SAMPLE_RATES);
+  });
+
+  afterEach(() => {
+    bankTransferHandler._setSupabaseAdminForTesting(null);
+    bankTransferHandler._setCatalogForTesting(null);
+    bankTransferHandler._setExchangeRatesForTesting(null);
+    for (const [k, v] of Object.entries(originalEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  });
+
+  it('creates international bank wire order with SBI Current Account & server-authoritative pricing, rejects IN/INR, and accepts wire proof', async () => {
+    // Reject Indian / INR order on bank wire
+    const inRes = await bankTransferHandler.handleCreateOrder(makeJsonReq(
+      'https://www.weave365.com/api/bank-transfer/create-order',
+      'POST',
+      buildValidInternationalPayload({
+        delivery_details: { country_code: 'IN', country: 'India' },
+        currency: 'INR',
+      })
+    ));
+    assert.equal(inRes.status, 400);
+
+    // Reject Indian dropshipper shipping to US
+    const inDropshipRes = await bankTransferHandler.handleCreateOrder(makeJsonReq(
+      'https://www.weave365.com/api/bank-transfer/create-order',
+      'POST',
+      buildValidInternationalPayload({
+        delivery_details: { country_code: 'US', country: 'United States' },
+        currency: 'USD',
+        shipping_mode: 'dropship',
+        dropship_details: { sender_country: 'India', sender_name: 'Jaipur Reseller', sender_phone: '9876543210' },
+      })
+    ));
+    assert.equal(inDropshipRes.status, 400);
+
+    // Create valid international bank wire order (even with tampered client totals)
+    const createRes = await bankTransferHandler.handleCreateOrder(makeJsonReq(
+      'https://www.weave365.com/api/bank-transfer/create-order',
+      'POST',
+      buildValidInternationalPayload({
+        total_amount: 1,
+        display_amount: 1,
+        shipping_amount: 0,
+      })
+    ));
+    assert.equal(createRes.status, 200);
+    const created = await createRes.json();
+    assert.equal(created.success, true);
+    assert.equal(created.bank_details.bankName, 'State Bank of India');
+    assert.equal(created.bank_details.branchName, 'Kashi Vishwanath Temple');
+    assert.equal(created.bank_details.beneficiaryName, 'Nexrize Ventures');
+    assert.equal(created.bank_details.accountType, 'Current Account');
+    assert.equal(created.bank_details.accountNumber, '42867841208');
+    assert.equal(created.bank_details.ifscCode, 'SBIN0009017');
+    assert.ok(created.order_amount > 10, 'Server pricing must override tampered client total');
+
+    const storedOrder = mockDb._db.orders.find((o) => o.id === created.db_order_id);
+    assert.ok(storedOrder);
+    assert.equal(storedOrder.payment_gateway, 'bank_transfer');
+    assert.equal(storedOrder.status, 'awaiting_bank_transfer');
+
+    // Submit wire proof
+    const proofRes = await bankTransferHandler.handleSubmitProof(makeJsonReq(
+      'https://www.weave365.com/api/bank-transfer/submit-proof',
+      'POST',
+      {
+        db_order_id: created.db_order_id,
+        order_number: created.order_number,
+        wire_reference: 'UTR1234567890',
+        sender_bank: 'Chase Bank US',
+      }
+    ));
+    assert.equal(proofRes.status, 200);
+    const proofData = await proofRes.json();
+    assert.equal(proofData.success, true);
+    assert.equal(storedOrder.status, 'payment_proof_submitted');
+  });
+});
 });

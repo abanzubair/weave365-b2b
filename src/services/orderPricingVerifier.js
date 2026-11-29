@@ -439,13 +439,14 @@ export async function verifyOrderPricing({
     };
   }
 
+  const isInternationalGateway = gateway === 'paypal' || gateway === 'bank_transfer';
   const requestedCurrency = String(body?.currency || '').trim().toUpperCase();
-  if (gateway === 'paypal' && (countryCode === 'IN' || requestedCurrency === 'INR' || (isDropship && senderCountryIsIndia))) {
+  if (isInternationalGateway && (countryCode === 'IN' || requestedCurrency === 'INR' || (isDropship && senderCountryIsIndia))) {
     return {
       ok: false,
       status: 400,
-      code: 'PAYPAL_DOMESTIC_NOT_SUPPORTED',
-      error: 'PayPal is only available for international non-Indian orders. Please use PhonePe or Cashfree for Indian (INR) payments.',
+      code: gateway === 'paypal' ? 'PAYPAL_DOMESTIC_NOT_SUPPORTED' : 'BANK_TRANSFER_DOMESTIC_NOT_SUPPORTED',
+      error: `${gateway === 'paypal' ? 'PayPal' : 'International bank transfer'} is only available for international non-Indian orders. Please use PhonePe or Cashfree for Indian (INR) payments.`,
     };
   }
 
@@ -470,16 +471,16 @@ export async function verifyOrderPricing({
 
   const rawPref = String(body?.preferred_settlement_currency || '').trim().toUpperCase();
 
-  if (gateway === 'paypal') {
+  if (isInternationalGateway) {
     if (countryRow.currency === 'INR') {
       return {
         ok: false,
         status: 400,
-        code: 'PAYPAL_DOMESTIC_NOT_SUPPORTED',
-        error: 'PayPal is not available for INR countries. Please use PhonePe or Cashfree.',
+        code: gateway === 'paypal' ? 'PAYPAL_DOMESTIC_NOT_SUPPORTED' : 'BANK_TRANSFER_DOMESTIC_NOT_SUPPORTED',
+        error: `${gateway === 'paypal' ? 'PayPal' : 'International bank transfer'} is not available for INR countries. Please use PhonePe or Cashfree.`,
       };
     }
-    const isAllowedUsdRequest = requestedCurrency === 'USD' && (!rawPref || rawPref === 'USD');
+    const isAllowedUsdRequest = gateway === 'paypal' && requestedCurrency === 'USD' && (!rawPref || rawPref === 'USD');
     if (requestedCurrency && requestedCurrency !== countryRow.currency && !isAllowedUsdRequest) {
       return {
         ok: false,

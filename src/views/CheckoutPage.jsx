@@ -2195,15 +2195,15 @@ export function CheckoutPage({
               width: '52px',
               height: '52px',
               borderRadius: '50%',
-              background: (isBankTransferOrder || isPendingClearance) ? '#fffbeb' : '#f0fdf4',
-              border: `1px solid ${(isBankTransferOrder || isPendingClearance) ? '#fde68a' : '#bbf7d0'}`,
+              background: isBankTransferOrder ? '#f8fafc' : isPendingClearance ? '#fffbeb' : '#f0fdf4',
+              border: `1px solid ${isBankTransferOrder ? '#e2e8f0' : isPendingClearance ? '#fde68a' : '#bbf7d0'}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 14px',
             }}
           >
-            <CheckCircle size={26} style={{ color: (isBankTransferOrder || isPendingClearance) ? '#d97706' : '#16a34a' }} />
+            <CheckCircle size={26} style={{ color: isBankTransferOrder ? '#0f172a' : isPendingClearance ? '#d97706' : '#16a34a' }} />
           </div>
 
           <h1 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#0f172a', margin: '0 0 6px 0', letterSpacing: '-0.025em' }}>
@@ -2235,18 +2235,18 @@ export function CheckoutPage({
             }}
           >
             {(recipient.full_name || formName) && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
                 <span style={{ color: '#64748b' }}>Deliver To</span>
-                <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'right' }}>
+                <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'left' }}>
                   {recipient.full_name || formName} {(recipient.phone_number || formPhone) ? `(${recipient.phone_number || formPhone})` : ''}
                 </span>
               </div>
             )}
 
             {(recipient.address_line1 || formAddr1) && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
                 <span style={{ color: '#64748b' }}>Destination</span>
-                <span style={{ color: '#0f172a', textAlign: 'right', maxWidth: '280px' }}>
+                <span style={{ color: '#0f172a', textAlign: 'left' }}>
                   {[recipient.address_line1 || formAddr1, recipient.city || formCity, recipient.state || formState].filter(Boolean).join(', ')}
                   {(recipient.pincode || formPincode) ? ` - ${recipient.pincode || formPincode}` : ''}
                   {recipient.country || currentCountry?.name ? `, ${recipient.country || currentCountry?.name}` : ''}
@@ -2254,127 +2254,133 @@ export function CheckoutPage({
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
               <span style={{ color: '#64748b' }}>
                 {isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
               </span>
-              <span style={{ fontWeight: '700', color: (isBankTransferOrder || isPendingClearance) ? '#b45309' : '#166534', fontSize: '0.96rem' }}>
+              <span style={{ fontWeight: '700', color: isBankTransferOrder ? '#0f172a' : isPendingClearance ? '#b45309' : '#166534', fontSize: '0.96rem', textAlign: 'left' }}>
                 {formatMoney(orderTotal, { currency: orderCurr, fractionDigits: orderCurrFrac })}
               </span>
             </div>
 
             {hasSeparateSettlement && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
                 <span style={{ color: '#64748b' }}>Settled in {settlementCurr} (PayPal)</span>
-                <span style={{ fontWeight: '600', color: '#0f172a' }}>
+                <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'left' }}>
                   {formatMoney(settlementAmt, { currency: settlementCurr, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementCurr) ? 0 : 2 })}
                 </span>
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
               <span style={{ color: '#64748b' }}>Estimated Delivery</span>
-              <span style={{ color: '#0f172a', fontWeight: '500' }}>
-                {shippingSpeed === 'expedited' ? '2–3 Business Days' : '4–5 Business Days'}
+              <span style={{ color: '#0f172a', fontWeight: '500', textAlign: 'left' }}>
+                {shippingSpeed === 'expedited' ? '2–3 Business Days' : '10–14 Days'}
               </span>
             </div>
 
             {createdOrder?.cfOrderId && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px', paddingTop: '2px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px', paddingTop: '2px' }}>
                 <span style={{ color: '#64748b' }}>{isPayPalOrder ? 'PayPal Order ID' : 'PG Order ID'}</span>
-                <span style={{ fontFamily: 'monospace', fontWeight: '600', color: '#166534', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', border: '1px solid #bbf7d0', fontSize: '0.78rem' }}>
+                <span style={{ justifySelf: 'start', fontFamily: 'monospace', fontWeight: '600', color: '#166534', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', border: '1px solid #bbf7d0', fontSize: '0.78rem' }}>
                   {createdOrder.cfOrderId}
                 </span>
               </div>
             )}
 
             {createdOrder?.couponCode && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px', paddingTop: '2px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px', paddingTop: '2px' }}>
                 <span style={{ color: '#16a34a', fontWeight: '600' }}>Coupon Applied</span>
-                <span style={{ fontWeight: '600', color: '#16a34a', textAlign: 'right' }}>
+                <span style={{ fontWeight: '600', color: '#16a34a', textAlign: 'left' }}>
                   {createdOrder.couponCode} (-{formatMoney(createdOrder.couponDiscount, { currency: orderCurr, fractionDigits: orderCurrFrac })})
                 </span>
               </div>
             )}
           </div>
 
-          {/* SBI International Wire / Proforma Invoice Box */}
+          {/* Minimal Flat Bank Wire Details (no nested cards) */}
           {isBankTransferOrder && createdOrder?.bankDetails && (
-            <div style={{ textAlign: 'left', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '14px', marginBottom: '16px', fontSize: '0.82rem' }}>
-              <div style={{ fontWeight: '700', color: '#0f172a', marginBottom: '8px', fontSize: '0.88rem' }}>
-                SBI International Wire Details (SWIFT)
+            <div style={{ textAlign: 'left', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #f1f5f9', fontSize: '0.84rem' }}>
+              <div style={{ fontWeight: '600', color: '#0f172a', marginBottom: '10px', fontSize: '0.86rem' }}>
+                {createdOrder.bankDetails.swiftCode ? 'Bank Transfer Details (IMPS / SWIFT)' : 'Bank Transfer Details (IMPS / NEFT)'}
               </div>
-              {[
-                ['Bank', createdOrder.bankDetails.bankName],
-                ['Beneficiary', createdOrder.bankDetails.beneficiaryName],
-                ['Account No.', createdOrder.bankDetails.accountNumber],
-                ['SWIFT / BIC', createdOrder.bankDetails.swiftCode],
-                ['IFSC Code', createdOrder.bankDetails.ifscCode],
-                ['Branch', createdOrder.bankDetails.branchName],
-                ['Bank Address', createdOrder.bankDetails.bankAddress],
-                ['Exporter IEC', createdOrder.bankDetails.iecCode],
-              ].filter(([, val]) => Boolean(val)).map(([label, val]) => (
-                <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '4px 0', borderBottom: '1px dashed #e2e8f0' }}>
-                  <span style={{ color: '#64748b' }}>{label}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <strong style={{ color: '#0f172a', fontFamily: label === 'Account No.' || label === 'SWIFT / BIC' || label === 'IFSC Code' ? 'monospace' : 'inherit' }}>{val}</strong>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {[
+                  ['Bank', createdOrder.bankDetails.bankName],
+                  ['Branch', createdOrder.bankDetails.branchName],
+                  ['Account Name', createdOrder.bankDetails.beneficiaryName],
+                  ['Account Type', createdOrder.bankDetails.accountType],
+                  ['Account No.', createdOrder.bankDetails.accountNumber],
+                  ['IFSC', createdOrder.bankDetails.ifscCode],
+                  ['SWIFT', createdOrder.bankDetails.swiftCode],
+                  ['Address', createdOrder.bankDetails.bankAddress],
+                  ['IEC', createdOrder.bankDetails.iecCode],
+                  ['Reference Note', createdOrder.purposeNote],
+                ].filter(([, val]) => Boolean(val)).map(([label, val]) => (
+                  <div key={label} style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr) auto', alignItems: 'baseline', gap: '12px' }}>
+                    <span style={{ color: '#64748b' }}>{label}</span>
+                    <span
+                      style={{
+                        color: '#0f172a',
+                        fontWeight: '500',
+                        textAlign: 'left',
+                        wordBreak: 'break-word',
+                        whiteSpace: label === 'Reference Note' ? 'pre-line' : 'normal',
+                        fontFamily: ['Account No.', 'SWIFT', 'IFSC'].includes(label) ? 'monospace' : 'inherit',
+                      }}
+                    >
+                      {label === 'Reference Note' ? String(val).replace(' - Order #', '\nOrder #') : val}
+                    </span>
                     <button
                       type="button"
                       onClick={() => copyBankField(label, val)}
-                      style={{ fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#ffffff', cursor: 'pointer', color: '#334155' }}
+                      style={{ fontSize: '0.72rem', padding: '2px 6px', borderRadius: '4px', border: '1px solid #e2e8f0', background: 'transparent', cursor: 'pointer', color: '#475569' }}
                     >
                       {copiedBankField === label ? 'Copied' : 'Copy'}
                     </button>
                   </div>
-                </div>
-              ))}
-
-              {createdOrder.purposeNote && (
-                <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '10px', marginTop: '10px' }}>
-                  <div style={{ fontWeight: '700', color: '#92400e', fontSize: '0.76rem', marginBottom: '4px' }}>
-                    Mandatory Purpose / Reference Note (paste in your bank wire):
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontFamily: 'monospace', fontSize: '0.76rem', color: '#78350f', wordBreak: 'break-word' }}>{createdOrder.purposeNote}</span>
-                    <button
-                      type="button"
-                      onClick={() => copyBankField('Purpose', createdOrder.purposeNote)}
-                      style={{ fontSize: '0.7rem', padding: '2px 7px', borderRadius: '4px', border: '1px solid #f59e0b', background: '#ffffff', cursor: 'pointer', color: '#92400e', flexShrink: 0 }}
-                    >
-                      {copiedBankField === 'Purpose' ? 'Copied' : 'Copy'}
-                    </button>
-                  </div>
-                </div>
-              )}
+                ))}
+              </div>
 
               {/* Submit Wire / SWIFT Reference Proof */}
-              <form onSubmit={handleSubmitWireProof} style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ fontWeight: '600', color: '#0f172a', fontSize: '0.8rem' }}>Already sent the wire? Submit your transfer reference:</div>
+              <form onSubmit={handleSubmitWireProof} style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <label htmlFor="wire-reference-input" style={{ fontWeight: '500', color: '#0f172a', fontSize: '0.82rem' }}>
+                  Submit transfer reference
+                </label>
                 <input
+                  id="wire-reference-input"
+                  name="wire_reference"
                   type="text"
-                  placeholder="SWIFT / Wire Reference Number (e.g. UTR / MT103 Ref)"
+                  required
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="IMPS / UTR / Transfer reference"
                   value={wireReferenceInput}
                   onChange={(e) => setWireReferenceInput(e.target.value)}
                   disabled={wireProofStatus.state === 'submitted'}
-                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.82rem', color: '#0f172a' }}
                 />
                 <input
+                  id="wire-sender-bank-input"
+                  name="sender_bank"
                   type="text"
-                  placeholder="Sender Bank Name (optional)"
+                  aria-label="Sender bank name (optional)"
+                  placeholder="Sender bank (optional)"
                   value={wireSenderBankInput}
                   onChange={(e) => setWireSenderBankInput(e.target.value)}
                   disabled={wireProofStatus.state === 'submitted'}
-                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.82rem', color: '#0f172a' }}
                 />
                 <button
                   type="submit"
                   disabled={wireProofStatus.state === 'submitting' || wireProofStatus.state === 'submitted'}
-                  style={{ padding: '8px 12px', borderRadius: '6px', border: 'none', background: wireProofStatus.state === 'submitted' ? '#16a34a' : '#0f172a', color: '#ffffff', fontWeight: '600', fontSize: '0.8rem', cursor: 'pointer' }}
+                  style={{ padding: '9px 12px', borderRadius: '6px', border: 'none', background: '#0f172a', color: '#ffffff', fontWeight: '600', fontSize: '0.82rem', cursor: 'pointer' }}
                 >
-                  {wireProofStatus.state === 'submitting' ? 'Submitting...' : wireProofStatus.state === 'submitted' ? 'Reference Submitted' : 'Submit Transfer Reference'}
+                  {wireProofStatus.state === 'submitting' ? 'Submitting...' : wireProofStatus.state === 'submitted' ? 'Reference Submitted' : 'Submit Reference'}
                 </button>
                 {wireProofStatus.message && (
-                  <div style={{ fontSize: '0.76rem', color: wireProofStatus.state === 'error' ? '#b91c1c' : '#166534' }}>
+                  <div role="status" aria-live="polite" style={{ fontSize: '0.78rem', color: wireProofStatus.state === 'error' ? '#b91c1c' : '#334155' }}>
                     {wireProofStatus.message}
                   </div>
                 )}
@@ -2382,33 +2388,29 @@ export function CheckoutPage({
             </div>
           )}
 
-          {/* Contextual Notice */}
-          <div
-            style={{
-              background: statusBoxBg,
-              border: `1px solid ${statusBoxBorder}`,
-              borderRadius: '8px',
-              padding: '10px 14px',
-              marginBottom: '18px',
-              textAlign: 'left',
-              fontSize: '0.8rem',
-              color: statusBoxText,
-              lineHeight: '1.45',
-            }}
-          >
-            <div style={{ fontWeight: '600', color: statusBoxHeading, marginBottom: '2px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {isBankTransferOrder
-                ? 'Awaiting Wire Clearance'
-                : isPendingClearance
-                  ? 'Pending PayPal Clearance'
-                  : 'Order Confirmed'}
-            </div>
-            {isBankTransferOrder
-              ? 'Your order has been reserved. Please complete the international SWIFT wire using the purpose note above so our Varanasi export desk can confirm and dispatch your parcel.'
-              : isPendingClearance
+          {/* Contextual Notice (omitted for Bank Transfer to keep confirmation minimal) */}
+          {!isBankTransferOrder && (
+            <div
+              style={{
+                background: statusBoxBg,
+                border: `1px solid ${statusBoxBorder}`,
+                borderRadius: '8px',
+                padding: '10px 14px',
+                marginBottom: '18px',
+                textAlign: 'left',
+                fontSize: '0.8rem',
+                color: statusBoxText,
+                lineHeight: '1.45',
+              }}
+            >
+              <div style={{ fontWeight: '600', color: statusBoxHeading, marginBottom: '2px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {isPendingClearance ? 'Pending PayPal Clearance' : 'Order Confirmed'}
+              </div>
+              {isPendingClearance
                 ? `Your PayPal payment is pending clearance (${createdOrder?.paymentStatusReason || 'eCheck / bank review'}). Check Live Order Tracking for real-time confirmation once PayPal clears the funds.`
                 : `Your payment was successfully received and verified via ${gatewayLabel}. Your order is registered and being prepared for packaging and dispatch from our Varanasi hub.`}
-          </div>
+            </div>
+          )}
 
           {/* Primary & Secondary Actions */}
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
@@ -3371,7 +3373,7 @@ export function CheckoutPage({
                           </span>
                         </div>
                         <div className="shipping-delivery-days">
-                          Estimated Delivery: <strong>{hasSets ? '6–8 Business Days' : '4–5 Business Days'}</strong>
+                          Estimated Delivery: <strong>10–14 Days</strong>
                         </div>
                       </div>
                     </div>
@@ -3443,7 +3445,7 @@ export function CheckoutPage({
                         },
                         {
                           id: 'bank_transfer',
-                          title: 'Bank Wire (SBI SWIFT)',
+                          title: 'Bank Transfer (IMPS / NEFT)',
                           badge: (
                             <img
                               src="/assets/payment-methods/bank-transfer.svg"
@@ -3626,7 +3628,7 @@ export function CheckoutPage({
 
                       {!isIndiaPayer && paymentGateway === 'bank_transfer' && (
                         <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '8px', lineHeight: '1.45' }}>
-                          * Place your order to receive our State Bank of India (SBI) SWIFT details and Proforma Invoice. Orders dispatch once the wire clears (1–3 business days).
+                          * Place your order to receive our State Bank of India (SBI) IMPS / NEFT bank details. Orders dispatch once payment is verified.
                         </div>
                       )}
 
@@ -3688,7 +3690,7 @@ export function CheckoutPage({
                                   setPaymentGateway('bank_transfer');
                                 }}
                               >
-                                Switch to Bank Wire (SBI SWIFT)
+                                Switch to Bank Transfer (IMPS / NEFT)
                               </button>
                             )}
                           </div>
