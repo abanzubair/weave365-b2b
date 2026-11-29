@@ -50,6 +50,121 @@ const truncateClientName = (name, maxLength = 24) => {
   return `${trimmed.slice(0, maxLength).trim().replace(/[\s(,.-]+$/, '')}...`;
 };
 
+const EXPIRY_DATE_FORMATTER = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+const formatDaysDuration = (days) => {
+  const absDays = Math.max(0, Math.round(days));
+  if (typeof Intl !== 'undefined' && typeof Intl.DurationFormat === 'function') {
+    return new Intl.DurationFormat('en-IN', { style: 'long' }).format({ days: absDays });
+  }
+  return `${absDays} ${absDays === 1 ? 'day' : 'days'}`;
+};
+
+const formatHoursDuration = (hours) => {
+  const absHours = Math.max(1, Math.round(hours));
+  if (typeof Intl !== 'undefined' && typeof Intl.DurationFormat === 'function') {
+    return new Intl.DurationFormat('en-IN', { style: 'short' }).format({ hours: absHours });
+  }
+  return `${absHours} hr`;
+};
+
+const getPlanExpiryDisplay = (item) => {
+  const rawIso = item?.subscription_expires_at;
+  const isAwaitingPayment = !item?.is_active && (
+    item?.subscription_status === 'pending_payment' ||
+    item?.subscription_status === 'inactive' ||
+    item?.approval_status === 'pending'
+  );
+
+  if (!rawIso) {
+    if (item?.subscription_status === 'expired') {
+      return { dateLabel: 'Expired', subLabel: 'Renewal required', tone: 'expired', dateTime: null };
+    }
+    if (isAwaitingPayment) {
+      return { dateLabel: 'Not active', subLabel: 'Awaiting payment', tone: 'muted', dateTime: null };
+    }
+    return { dateLabel: '—', subLabel: 'No expiry set', tone: 'muted', dateTime: null };
+  }
+
+  const parsedDate = new Date(rawIso);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return { dateLabel: '—', subLabel: 'Invalid date', tone: 'muted', dateTime: null };
+  }
+
+  const dateLabel = EXPIRY_DATE_FORMATTER.format(parsedDate);
+  const dateTime = parsedDate.toISOString();
+
+  const TemporalApi = typeof globalThis !== 'undefined' ? globalThis.Temporal : undefined;
+  if (TemporalApi?.Now && TemporalApi?.Instant) {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+      const nowZdt = TemporalApi.Now.zonedDateTimeISO(tz);
+      const expiresZdt = TemporalApi.Instant.from(dateTime).toZonedDateTimeISO(tz);
+      const rawDiff = nowZdt.until(expiresZdt, { largestUnit: 'day', smallestUnit: 'minute' });
+
+      if (rawDiff.sign < 0 || item?.subscription_status === 'expired') {
+        const elapsed = expiresZdt.until(nowZdt, { largestUnit: 'day', smallestUnit: 'hour' });
+        const subLabel = elapsed.sign > 0 && elapsed.days >= 1
+          ? `Expired ${formatDaysDuration(elapsed.days)} ago`
+          : elapsed.sign > 0 && elapsed.hours >= 1
+            ? `Expired ${formatHoursDuration(elapsed.hours)} ago`
+            : 'Expired';
+        return { dateLabel, subLabel, tone: 'expired', dateTime };
+      }
+
+      if (rawDiff.days === 0) {
+        const subLabel = rawDiff.hours >= 1 ? `${formatHoursDuration(rawDiff.hours)} left` : 'Expires today';
+        return { dateLabel, subLabel, tone: 'urgent', dateTime };
+      }
+
+      const ceilDays = nowZdt.until(expiresZdt, {
+        largestUnit: 'day',
+        smallestUnit: 'day',
+        roundingMode: 'ceil',
+      }).days;
+      const tone = ceilDays <= 3 ? 'urgent' : ceilDays <= 10 ? 'soon' : 'normal';
+      return {
+        dateLabel,
+        subLabel: `${formatDaysDuration(ceilDays)} left`,
+        tone,
+        dateTime,
+      };
+    } catch {
+      // Fall through to millisecond fallback when Temporal fails or is unavailable
+    }
+  }
+
+  const diffMs = parsedDate.getTime() - Date.now();
+  if (diffMs < 0 || item?.subscription_status === 'expired') {
+    const daysAgo = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+    const subLabel = diffMs < 0 && daysAgo >= 1 ? `Expired ${formatDaysDuration(daysAgo)} ago` : 'Expired';
+    return { dateLabel, subLabel, tone: 'expired', dateTime };
+  }
+
+  const totalHours = Math.ceil(diffMs / (1000 * 60 * 60));
+  if (totalHours < 24) {
+    return {
+      dateLabel,
+      subLabel: totalHours >= 1 ? `${formatHoursDuration(totalHours)} left` : 'Expires today',
+      tone: 'urgent',
+      dateTime,
+    };
+  }
+
+  const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  const tone = daysLeft <= 3 ? 'urgent' : daysLeft <= 10 ? 'soon' : 'normal';
+  return {
+    dateLabel,
+    subLabel: `${formatDaysDuration(daysLeft)} left`,
+    tone,
+    dateTime,
+  };
+};
+
 export default function ApiManager({ adminData, loadAdminData, user, loading: propsLoading = false }) {
   const [loading, setLoading] = useState(true);
   const isOverallLoading = loading || propsLoading;
@@ -532,23 +647,34 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
       </div>
 
       {/* 5. Clients Table */}
-      <div className="api-table-wrapper" style={{ maxWidth: '1600px', width: '100%' }}>
+      <div
+        className="api-table-wrapper"
+        tabIndex={0}
+        role="region"
+        aria-labelledby="api-clients-table-caption"
+        style={{ maxWidth: '1600px', width: '100%' }}
+      >
         <table className="api-table">
+          <caption id="api-clients-table-caption" className="api-sr-only">
+            API clients, plan tiers, expiration dates, usage, and status
+          </caption>
           <thead>
             <tr>
-              <th className="api-col-sno">#</th>
-              <th className="api-col-client">Storefront / Client</th>
-              <th className="api-col-user">User Account</th>
-              <th className="api-col-tier">Tier</th>
-              <th className="api-col-usage">Monthly Usage</th>
-              <th className="api-col-rps">Rate Limit</th>
-              <th className="api-col-status">Status</th>
-              <th className="api-col-actions" style={{ textAlign: 'right' }}>Actions</th>
+              <th scope="col" className="api-col-sno">#</th>
+              <th scope="col" className="api-col-client">Storefront / Client</th>
+              <th scope="col" className="api-col-user">User Account</th>
+              <th scope="col" className="api-col-tier">Tier</th>
+              <th scope="col" className="api-col-expiry">Plan Expiry</th>
+              <th scope="col" className="api-col-usage">Monthly Usage</th>
+              <th scope="col" className="api-col-rps">Rate Limit</th>
+              <th scope="col" className="api-col-status">Status</th>
+              <th scope="col" className="api-col-actions" style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredKeys.map((item, index) => {
               const tierInfo = TIER_CONFIGS[item.tier] || TIER_CONFIGS.free;
+              const expiryDisplay = getPlanExpiryDisplay(item);
               const phone = item.profiles?.whatsapp || '';
               const whatsappUrl = phone ? `https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(item.client_name)},%20regarding%20your%20Weave365%20API%20integration...` : null;
               const hasAccessRequest = Boolean(
@@ -623,6 +749,27 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                       {tierInfo.name}
                     </span>
                     <div className="api-tier-price">{tierInfo.priceLabel}</div>
+                  </td>
+
+                  <td className="api-col-expiry">
+                    <div className="api-expiry-cell">
+                      {expiryDisplay.dateTime ? (
+                        <time
+                          dateTime={expiryDisplay.dateTime}
+                          className={`api-expiry-date ${expiryDisplay.tone}`}
+                          title={new Date(expiryDisplay.dateTime).toLocaleString('en-IN')}
+                        >
+                          {expiryDisplay.dateLabel}
+                        </time>
+                      ) : (
+                        <span className={`api-expiry-date ${expiryDisplay.tone}`}>
+                          {expiryDisplay.dateLabel}
+                        </span>
+                      )}
+                      <span className={`api-expiry-sub ${expiryDisplay.tone}`}>
+                        {expiryDisplay.subLabel}
+                      </span>
+                    </div>
                   </td>
 
                   <td className="api-col-usage">
@@ -790,7 +937,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
 
             {filteredKeys.length === 0 && (
               <tr>
-                <td colSpan="8" style={{ padding: '3.5rem var(--admin-space-4, 1rem)', textAlign: 'center', color: 'var(--admin-text-muted, #64748b)' }}>
+                <td colSpan="9" style={{ padding: '3.5rem var(--admin-space-4, 1rem)', textAlign: 'center', color: 'var(--admin-text-muted, #64748b)' }}>
                   <KeyRound size={28} style={{ color: 'var(--admin-border-strong, #cbd5e1)', margin: '0 auto var(--admin-space-2, 8px) auto', display: 'block' }} />
                   <strong style={{ display: 'block', color: 'var(--admin-text-secondary, #334155)', marginBottom: 'var(--admin-space-1, 4px)' }}>No API Clients Found</strong>
                   <span style={{ fontSize: 'var(--admin-font-size-12, 0.8125rem)' }}>No client matches your current filter criteria or no API keys have been generated yet.</span>

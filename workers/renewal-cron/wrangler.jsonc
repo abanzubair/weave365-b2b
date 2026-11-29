@@ -1,0 +1,28 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "weave365-renewal-cron",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "triggers": {
+    "crons": [
+      "0 4 * * *"
+    ]
+  },
+  "vars": {
+    "TARGET_URL": "https://www.weave365.com/api/developer/cron-renewal-reminders"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  }
+}

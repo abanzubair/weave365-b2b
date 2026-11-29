@@ -1659,6 +1659,7 @@ alter table public.api_keys add column if not exists subscription_started_at tim
 alter table public.api_keys add column if not exists subscription_expires_at timestamptz;
 alter table public.api_keys add column if not exists payment_gateway text;
 alter table public.api_keys add column if not exists last_payment_id text;
+alter table public.api_keys add column if not exists request_details jsonb default '{}'::jsonb;
 
 -- Constraints for strict data integrity
 alter table public.api_keys drop constraint if exists api_keys_approval_status_check;

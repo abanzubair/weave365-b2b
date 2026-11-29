@@ -2327,6 +2327,18 @@
 
 /* Modern Clients Table */
 /* Modern Minimal Clients Table */
+.api-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .api-table-wrapper {
   background: var(--admin-surface);
   border-radius: var(--admin-radius-lg);
@@ -2335,6 +2347,11 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   width: 100%;
   max-width: 1600px;
+}
+
+.api-table-wrapper:focus-visible {
+  outline: 2px solid var(--admin-primary, #0f172a);
+  outline-offset: 2px;
 }
 
 .api-table {
@@ -2548,6 +2565,57 @@
   font-size: var(--admin-font-size-12);
   color: var(--admin-text-muted);
   margin-top: 2px;
+}
+
+/* Plan Expiry Column */
+.api-col-expiry {
+  min-width: 124px;
+  white-space: nowrap;
+}
+
+.api-expiry-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+.api-expiry-date {
+  font-size: var(--admin-font-size-13, 0.8125rem);
+  font-weight: 600;
+  color: var(--admin-text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.api-expiry-date.muted {
+  font-weight: 500;
+  color: var(--admin-text-muted);
+}
+
+.api-expiry-date.expired {
+  color: var(--admin-danger-hover);
+}
+
+.api-expiry-sub {
+  font-size: var(--admin-font-size-12);
+  font-weight: 500;
+  color: var(--admin-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.api-expiry-sub.normal {
+  color: var(--admin-success-text);
+}
+
+.api-expiry-sub.soon {
+  color: var(--admin-warning-text);
+  font-weight: 600;
+}
+
+.api-expiry-sub.urgent,
+.api-expiry-sub.expired {
+  color: var(--admin-danger-hover);
+  font-weight: 600;
 }
 
 /* Monthly Usage Column */
