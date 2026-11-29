@@ -1950,6 +1950,40 @@ export function CheckoutPage({
           couponDiscount: couponDiscountInr,
         });
 
+        const rawSaleAmount = items.reduce((sum, it) => sum + (Number(customerPrice(it.variant?.prices, priceAccess)) || 0) * (Number(it.quantity) || 1), 0);
+        const netSaleAmount = rawSaleAmount > 0
+          ? Math.max(0, rawSaleAmount - (Number(couponDiscountInr) || 0))
+          : Math.max(0, (Number(total) || 0) - (Number(shippingFee) || 0));
+        void recordReferral({
+          orderId: data.db_order_id,
+          buyerId: priceAccess?.userId || user?.id || null,
+          buyerName: priceAccess?.buyerName || deliveryDetails.full_name || 'Guest Buyer',
+          items: items.map((item) => {
+            const pricing = productPricing[item.productGroupKey] || productPricing[item.product?.id];
+            const isCompleteSet = pricing && pricing.completeSets > 0 && pricing.extraPieces === 0;
+            const baseSingle = Number(
+              (isCompleteSet ? (item.variant?.prices?.mrp || item.variant?.prices?.offer) : null) ||
+              item.variant?.prices?.b2r ||
+              item.variant?.prices?.single ||
+              item.variant?.prices?.reseller ||
+              item.variant?.prices?.mrp ||
+              item.variant?.prices?.offer ||
+              item.product?.resellerPrice ||
+              item.product?.price ||
+              0
+            );
+            return {
+              product_id: item.productGroupKey,
+              product_title: item.product?.title || '',
+              variant_code: item.variant?.code || '',
+              color: item.selectedColorName || '',
+              quantity: item.quantity,
+              price: baseSingle,
+            };
+          }),
+          saleAmount: netSaleAmount,
+        });
+
         triggerReferralRecording(data.db_order_id, itemsSnapshot, deliveryDetails, orderAmt);
         if (clearCart) clearCart();
         setOrderSuccess(true);

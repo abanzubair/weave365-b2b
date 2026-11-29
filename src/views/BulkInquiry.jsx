@@ -4,7 +4,7 @@
  * Gathers order specifications (category, quantity, target budget, fabric preferences, timelines)
  * and formats the request into a WhatsApp dispatch link for immediate weaver concierge assistance.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
@@ -19,6 +19,8 @@ import { storeConfig } from '../config.js';
 import { normalizePincodeInput } from '../storefrontShared.jsx';
 import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
+import { useStorefront } from '../store/useStorefront.js';
+import { getStoredReferralCode, recordReferral } from '../utils/influencerHelpers.js';
 import '../styles/bulkInquiry.css';
 
 const initialInquiry = {
@@ -44,12 +46,18 @@ const categories = ['Sarees', 'Suits', 'Dupattas', 'Lehengas', 'Mixed order'];
 const timelines = ['Urgent', 'Within 7 days', 'Within 15 days', 'Flexible'];
 
 export function BulkInquiry({ navigate }) {
+  const { user } = useStorefront();
   const [inquiry, setInquiry] = useState(initialInquiry);
   const [submitted, setSubmitted] = useState(false);
+  const [storedRefCode, setStoredRefCode] = useState('');
+
+  useEffect(() => {
+    setStoredRefCode(getStoredReferralCode() || '');
+  }, []);
 
   const whatsappUrl = useMemo(
-    () => buildBulkInquiryWhatsappUrl(inquiry),
-    [inquiry],
+    () => buildBulkInquiryWhatsappUrl(inquiry, storedRefCode),
+    [inquiry, storedRefCode],
   );
 
   function updateField(field, value) {
@@ -59,10 +67,37 @@ export function BulkInquiry({ navigate }) {
     }));
   }
 
-  function submitInquiry(event) {
+  async function submitInquiry(event) {
     event.preventDefault();
+    const activeRefCode = getStoredReferralCode() || storedRefCode;
+    const targetUrl = buildBulkInquiryWhatsappUrl(inquiry, activeRefCode);
     setSubmitted(true);
-    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+    // Open WhatsApp synchronously within the user gesture so async referral logging never triggers popup blockers.
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+
+    if (activeRefCode) {
+      try {
+        await recordReferral({
+          buyerId: user?.id || null,
+          buyerName: inquiry.name,
+          items: [
+            {
+              type: 'bulk_inquiry',
+              category: inquiry.category,
+              quantity: inquiry.quantity,
+              budget: inquiry.budget,
+              fabric: inquiry.fabric,
+              work: inquiry.work,
+              timeline: inquiry.timeline,
+            },
+          ],
+          saleAmount: 0,
+        });
+      } catch (err) {
+        console.warn('[BulkInquiry] Referral logging failed (non-blocking):', err);
+      }
+    }
   }
 
   return (
@@ -276,7 +311,7 @@ function SummaryRow({ label, value }) {
   );
 }
 
-function buildBulkInquiryWhatsappUrl(inquiry) {
+function buildBulkInquiryWhatsappUrl(inquiry, refCode = '') {
   const lines = [
     `Hello ${storeConfig.name}, I want to place a bulk inquiry.`,
     '',
@@ -299,6 +334,7 @@ function buildBulkInquiryWhatsappUrl(inquiry) {
     `Timeline: ${inquiry.timeline}`,
     inquiry.reference ? `Reference: ${inquiry.reference}` : '',
     inquiry.message ? `Requirement Details: ${inquiry.message}` : '',
+    refCode ? `Partner Ref: ${refCode}` : '',
   ].filter(Boolean);
 
   return `https://wa.me/${storeConfig.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;

@@ -376,6 +376,64 @@ export function Account({
   const [influencerProfile, setInfluencerProfile] = useState(null);
   const [influencerLoading, setInfluencerLoading] = useState(false);
   const [influencerStats, setInfluencerStats] = useState({ clicks: 0, referrals: [] });
+  const [copiedAffKey, setCopiedAffKey] = useState(null);
+  const [copyAffStatus, setCopyAffStatus] = useState({ key: null, ok: true, text: '' });
+  const affCopyTimerRef = useRef(null);
+  const lastAffCopyMsgRef = useRef('');
+
+  useEffect(() => {
+    return () => {
+      if (affCopyTimerRef.current) {
+        clearTimeout(affCopyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const copyAffiliateLink = async (key, url) => {
+    if (!url || typeof window === 'undefined') return;
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+
+    if (!ok && typeof document !== 'undefined') {
+      const previousFocus = document.activeElement;
+      const field = Object.assign(document.createElement('textarea'), { value: url });
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      } finally {
+        field.remove();
+        previousFocus?.focus?.({ preventScroll: true });
+      }
+    }
+
+    if (affCopyTimerRef.current) {
+      clearTimeout(affCopyTimerRef.current);
+    }
+    let msg = ok ? 'Copied' : 'Copy failed';
+    if (msg === lastAffCopyMsgRef.current) {
+      msg += '\u00A0';
+    }
+    lastAffCopyMsgRef.current = msg;
+
+    setCopiedAffKey(ok ? key : null);
+    setCopyAffStatus({ key, ok, text: msg });
+    affCopyTimerRef.current = setTimeout(() => {
+      setCopiedAffKey(null);
+      setCopyAffStatus({ key: null, ok: true, text: '' });
+    }, 2000);
+  };
 
   // Application Form State
   const [infFormCode, setInfFormCode] = useState('');
@@ -2190,43 +2248,83 @@ export function Account({
               </div>
             ) : !influencerProfile ? (
               /* Application Form */
-              <div style={{ maxWidth: '480px', margin: '1rem auto' }}>
+              <div style={{ maxWidth: '580px', margin: '1rem auto' }}>
                 <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px', textAlign: 'center' }}>
-                  Join the Affiliate Partner Program
+                  Join the B2B Affiliate Partner Program
                 </h2>
-                <p style={{ fontSize: '13.5px', color: '#6b7280', marginBottom: '20px', lineHeight: '1.5', textAlign: 'center' }}>
-                  Share curated Banarasi collections with boutique buyers and earn a 10% commission on completed orders.
+                <p style={{ fontSize: '13.5px', color: '#4b5563', marginBottom: '16px', lineHeight: '1.55', textAlign: 'center' }}>
+                  Refer boutiques, retail stores, wholesalers &amp; export buyers directly to Varanasi looms and earn <strong>2%–10% tiered commissions</strong> (starting at <strong>5.0%</strong> for online catalog referrals).
                 </p>
 
-                <form onSubmit={handleApplyInfluencer} style={{ display: 'grid', gap: '16px' }}>
-                  <div style={{ background: '#fdfaf5', border: '1px solid #fef3c7', borderRadius: '8px', padding: '12px 14px', fontSize: '12px', color: '#92400e', display: 'flex', gap: '8px', alignItems: 'flex-start', lineHeight: '1.4' }}>
-                    <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
-                    <div>
-                      <strong>Payout terms:</strong> Commissions are tracked at checkout and credited to your balance after the buyer return/exchange window concludes.
+                <div style={{ background: '#ffffff', border: '1px solid var(--line)', borderRadius: '8px', padding: '14px 16px', marginBottom: '16px', display: 'grid', gap: '8px' }}>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--ink)' }}>
+                    B2B Tiered Commission Structure
+                  </div>
+                  <div style={{ display: 'grid', gap: '6px', fontSize: '12.5px', color: '#374151', lineHeight: '1.45' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px dashed var(--line)', paddingBottom: '5px' }}>
+                      <span><strong>Tier 1</strong> · Reseller &amp; Small Boutique Starter (Catalog checkouts)</span>
+                      <strong style={{ color: 'var(--gold-dark)', whiteSpace: 'nowrap' }}>5% – 7% (5% start)</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px dashed var(--line)', paddingBottom: '5px' }}>
+                      <span><strong>Tier 2</strong> · Wholesale &amp; Retail Store Bulk (₹50k – ₹3L)</span>
+                      <strong style={{ color: 'var(--gold-dark)', whiteSpace: 'nowrap' }}>3% – 5%</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px dashed var(--line)', paddingBottom: '5px' }}>
+                      <span><strong>Tier 3</strong> · Export, Private Label &amp; Custom Weaving POs (₹3L+)</span>
+                      <strong style={{ color: 'var(--gold-dark)', whiteSpace: 'nowrap' }}>2% – 3%</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+                      <span><strong>High-Volume Bonus</strong> · Verified monthly GMV &gt; ₹5,00,000</span>
+                      <strong style={{ color: '#2e7d32', whiteSpace: 'nowrap' }}>+1% – 2% (10% cap)</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <form onSubmit={handleApplyInfluencer} aria-label="Affiliate partner application" style={{ display: 'grid', gap: '16px' }}>
+                  <div style={{ background: '#fdfaf5', border: '1px solid #fef3c7', borderRadius: '8px', padding: '12px 14px', fontSize: '12px', color: '#78350f', display: 'flex', gap: '8px', alignItems: 'flex-start', lineHeight: '1.5' }}>
+                    <AlertTriangle size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
+                    <div style={{ display: 'grid', gap: '4px' }}>
+                      <div>
+                        <strong>Commission &amp; Tracking Terms:</strong> Calculated on net product value after discounts/coupons, excluding GST, shipping, insurance, and customs. 30-day referral attribution; applications reviewed in 24–48 business hours.
+                      </div>
+                      <div>
+                        <strong>Approval &amp; Monthly Settlement:</strong> Referrals move from Pending to Approved after buyer payment verification, delivery, and the 7-day post-delivery inspection &amp; defect-claim window. Manual monthly payouts run between the 1st–7th of the following month (₹2,000 minimum threshold) via UPI/NEFT/IMPS/RTGS (India) or SWIFT/Wise (export) with PAN/bank &amp; TDS 194H / GST compliance.
+                      </div>
                     </div>
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
+                    <label htmlFor="aff-referral-code" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
                       Desired Referral Code *
                     </label>
                     <input
+                      id="aff-referral-code"
+                      name="referral_code"
                       type="text"
-                      placeholder="e.g. BOUTIQUE10"
+                      placeholder="e.g. VARANASI5"
                       value={infFormCode}
                       onChange={e => setInfFormCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      minLength={3}
                       required
+                      aria-describedby="aff-code-help"
                       style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13.5px', outline: 'none' }}
                     />
+                    <span id="aff-code-help" style={{ display: 'block', fontSize: '11.5px', color: '#6b7280', marginTop: '4px' }}>
+                      Minimum 3 alphanumeric characters (uppercase letters &amp; numbers).
+                    </span>
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+                    <span id="aff-payout-method-label" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
                       Payout Method *
-                    </label>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    </span>
+                    <div role="group" aria-labelledby="aff-payout-method-label" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                       <button
                         type="button"
+                        aria-pressed={infFormPayoutMethod === 'upi'}
                         onClick={() => setInfFormPayoutMethod('upi')}
                         style={{
                           padding: '10px',
@@ -2239,11 +2337,12 @@ export function Account({
                           color: infFormPayoutMethod === 'upi' ? 'var(--gold-dark)' : 'var(--ink)'
                         }}
                       >
-                        UPI ID
+                        UPI ID (India)
                       </button>
 
                       <button
                         type="button"
+                        aria-pressed={infFormPayoutMethod === 'bank'}
                         onClick={() => setInfFormPayoutMethod('bank')}
                         style={{
                           padding: '10px',
@@ -2256,56 +2355,88 @@ export function Account({
                           color: infFormPayoutMethod === 'bank' ? 'var(--gold-dark)' : 'var(--ink)'
                         }}
                       >
-                        Bank Transfer
+                        Bank / SWIFT / Wise
                       </button>
                     </div>
                   </div>
 
                   {infFormPayoutMethod === 'upi' ? (
                     <div>
-                      <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
+                      <label htmlFor="aff-upi-id" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
                         UPI ID *
                       </label>
                       <input
+                        id="aff-upi-id"
+                        name="upi_id"
                         type="text"
                         placeholder="yourname@bank"
                         value={infFormUpiId}
                         onChange={e => setInfFormUpiId(e.target.value)}
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         required
                         style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
                       />
                     </div>
                   ) : (
                     <div style={{ display: 'grid', gap: '10px' }}>
-                      <input
-                        type="text"
-                        placeholder="Bank Name (e.g. HDFC Bank)"
-                        value={infFormBankName}
-                        onChange={e => setInfFormBankName(e.target.value)}
-                        required
-                        style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="Bank Account Number"
-                        value={infFormAccountNo}
-                        onChange={e => setInfFormAccountNo(e.target.value)}
-                        required
-                        style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="11-digit IFSC Code"
-                        value={infFormIfsc}
-                        onChange={e => setInfFormIfsc(e.target.value.toUpperCase())}
-                        required
-                        style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
-                      />
+                      <div>
+                        <label htmlFor="aff-bank-name" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
+                          Bank / Wise Institution Name *
+                        </label>
+                        <input
+                          id="aff-bank-name"
+                          name="bank_name"
+                          type="text"
+                          placeholder="Bank Name (e.g. HDFC Bank or Wise)"
+                          value={infFormBankName}
+                          onChange={e => setInfFormBankName(e.target.value)}
+                          required
+                          style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="aff-account-no" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
+                          Account Number / IBAN *
+                        </label>
+                        <input
+                          id="aff-account-no"
+                          name="account_number"
+                          type="text"
+                          placeholder="Bank Account Number / IBAN"
+                          value={infFormAccountNo}
+                          onChange={e => setInfFormAccountNo(e.target.value)}
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          required
+                          style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="aff-ifsc-swift" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
+                          IFSC / SWIFT Code *
+                        </label>
+                        <input
+                          id="aff-ifsc-swift"
+                          name="ifsc_or_swift"
+                          type="text"
+                          placeholder="11-digit IFSC (India) or SWIFT/BIC (Export)"
+                          value={infFormIfsc}
+                          onChange={e => setInfFormIfsc(e.target.value.toUpperCase())}
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          required
+                          style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                        />
+                      </div>
                     </div>
                   )}
 
                   {infFormError && (
-                    <p style={{ color: '#dc2626', fontSize: '12px', fontWeight: 600, textAlign: 'center' }}>{infFormError}</p>
+                    <p role="alert" style={{ color: '#dc2626', fontSize: '12px', fontWeight: 600, textAlign: 'center' }}>{infFormError}</p>
                   )}
 
                   <button
@@ -2314,15 +2445,15 @@ export function Account({
                     disabled={infFormSubmitting}
                     style={{ width: '100%', padding: '10px', marginTop: '4px' }}
                   >
-                    {infFormSubmitting ? 'Submitting…' : 'Submit Application'}
+                    {infFormSubmitting ? 'Submitting…' : 'Submit Affiliate Application'}
                   </button>
                 </form>
               </div>
             ) : !influencerProfile.is_approved ? (
               <div style={{ maxWidth: '500px', margin: '1rem auto', padding: '24px', border: '1px solid #fed7aa', borderRadius: '10px', background: '#fffdf7', textAlign: 'center' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#9a3412', marginBottom: '6px' }}>Application Under Review</h3>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#9a3412', marginBottom: '6px' }}>Application Under Review (24–48 Business Hours)</h3>
                 <p style={{ fontSize: '13px', color: '#6b7280', lineHeight: '1.5' }}>
-                  Your referral code <strong>{influencerProfile.referral_code}</strong> is being validated by our partner team. You will be notified once activated.
+                  Your referral code <strong>{influencerProfile.referral_code}</strong> is being validated by our partner team. Once approved, your dashboard and deep-link tracking URLs will activate automatically.
                 </p>
               </div>
             ) : (
@@ -2336,7 +2467,7 @@ export function Account({
                   <div className="affiliate-stat-box">
                     <span className="affiliate-stat-label">Conversions</span>
                     <div className="affiliate-stat-value">{influencerStats.referrals.filter(r => r.status !== 'cancelled').length}</div>
-                    <span className="affiliate-stat-hint">Completed Orders</span>
+                    <span className="affiliate-stat-hint">Orders &amp; Leads</span>
                   </div>
                   <div className="affiliate-stat-box">
                     <span className="affiliate-stat-label">Commission</span>
@@ -2347,7 +2478,7 @@ export function Account({
                           .reduce((sum, r) => sum + (Number(r.commission_amount) || 0), 0)
                       )}
                     </div>
-                    <span className="affiliate-stat-hint">Rate: {influencerProfile.commission_percentage}%</span>
+                    <span className="affiliate-stat-hint">Base Rate: {influencerProfile.commission_percentage}% (2%–10% tiered)</span>
                   </div>
                   <div className="affiliate-stat-box">
                     <span className="affiliate-stat-label">Settled Payouts</span>
@@ -2369,28 +2500,123 @@ export function Account({
                 </div>
 
                 <div className="affiliate-share-box-minimal">
-                  <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--ink)' }}>Your Unique Partner Link</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <label htmlFor="aff-primary-share-link" style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--ink)' }}>
+                      Your Unique Partner Link &amp; Quick-Copy Deep Links
+                    </label>
+                    <span style={{ fontSize: '12px', color: '#6b7280' }}>
+                      30-day attribution · Monthly payout 1st–7th (₹2,000 min)
+                    </span>
+                  </div>
                   <div className="affiliate-share-input-row">
                     <input
+                      id="aff-primary-share-link"
                       type="text"
                       readOnly
-                      value={typeof window !== 'undefined' ? `${window.location.origin}/?ref=${influencerProfile.referral_code}` : ''}
+                      value={typeof window !== 'undefined' ? `${window.location.origin}/?ref=${influencerProfile.referral_code}` : `/?ref=${influencerProfile.referral_code}`}
                       className="affiliate-share-input"
                       onClick={e => e.target.select()}
                     />
                     <button
                       type="button"
                       className="primary-button"
-                      style={{ padding: '0 16px', whiteSpace: 'nowrap', fontSize: '12.5px' }}
+                      aria-label="Copy primary partner referral link"
+                      style={{ padding: '0 16px', whiteSpace: 'nowrap', fontSize: '12.5px', minHeight: '36px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                       onClick={() => {
-                        if (typeof window !== 'undefined') {
-                          navigator.clipboard.writeText(`${window.location.origin}/?ref=${influencerProfile.referral_code}`);
-                          alert('Partner link copied to clipboard!');
-                        }
+                        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.weave365.com';
+                        void copyAffiliateLink('primary', `${origin}/?ref=${influencerProfile.referral_code}`);
                       }}
                     >
-                      Copy Link
+                      {copiedAffKey === 'primary' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      <span>{copiedAffKey === 'primary' ? 'Copied' : 'Copy Link'}</span>
                     </button>
+                    <span role="status" style={{ fontSize: '12px', fontWeight: 600, color: copyAffStatus.ok ? '#2e7d32' : '#dc2626', alignSelf: 'center', minWidth: copyAffStatus.key === 'primary' ? '52px' : '0' }}>
+                      {copyAffStatus.key === 'primary' ? copyAffStatus.text : ''}
+                    </span>
+                  </div>
+
+                  <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--line)', display: 'grid', gap: '8px' }}>
+                    <span style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#4b5563' }}>
+                      Deep-Link Quick Copy
+                    </span>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
+                      {[
+                        { key: 'home', label: 'Storefront Home', path: `/?ref=${influencerProfile.referral_code}` },
+                        { key: 'sarees', label: 'Banarasi Sarees', path: `/sarees?ref=${influencerProfile.referral_code}` },
+                        { key: 'bulk', label: 'Bulk Inquiry Desk', path: `/bulk-inquiry?ref=${influencerProfile.referral_code}` },
+                        { key: 'whitelabel', label: 'White-Label Partner', path: `/white-label?ref=${influencerProfile.referral_code}` },
+                      ].map((item) => {
+                        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.weave365.com';
+                        const fullUrl = `${origin}${item.path}`;
+                        const isCopied = copiedAffKey === item.key;
+                        return (
+                          <div
+                            key={item.key}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '8px',
+                              padding: '8px 10px',
+                              background: '#ffffff',
+                              border: '1px solid var(--line)',
+                              borderRadius: '6px',
+                            }}
+                          >
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--ink)' }}>{item.label}</div>
+                              <div style={{ fontSize: '11px', color: '#6b7280', fontFamily: 'ui-monospace, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {item.path}
+                              </div>
+                            </div>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                              <button
+                                type="button"
+                                aria-label={`Copy ${item.label} referral link`}
+                                onClick={() => void copyAffiliateLink(item.key, fullUrl)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '5px 10px',
+                                  minHeight: '30px',
+                                  borderRadius: '5px',
+                                  border: '1px solid var(--line)',
+                                  background: isCopied ? '#eafaf1' : '#f9fafb',
+                                  color: isCopied ? '#2e7d32' : 'var(--ink)',
+                                  fontSize: '11.5px',
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {isCopied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                                <span>{isCopied ? 'Copied' : 'Copy'}</span>
+                              </button>
+                              <span
+                                role="status"
+                                style={
+                                  copyAffStatus.key === item.key && !copyAffStatus.ok
+                                    ? { fontSize: '11.5px', fontWeight: 600, color: '#dc2626' }
+                                    : {
+                                        position: 'absolute',
+                                        clipPath: 'inset(50%)',
+                                        overflow: 'hidden',
+                                        width: '1px',
+                                        height: '1px',
+                                        margin: '-1px',
+                                        padding: 0,
+                                        border: 0,
+                                        whiteSpace: 'nowrap',
+                                      }
+                                }
+                              >
+                                {copyAffStatus.key === item.key ? copyAffStatus.text : ''}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
