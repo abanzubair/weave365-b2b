@@ -27,6 +27,7 @@ import {
   roundCurrency,
   fallbackProductImage,
 } from '../storefrontShared.jsx';
+import { PAYPAL_SUPPORTED_CURRENCIES, PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
@@ -45,18 +46,97 @@ function getCashfreeSdk() {
   return cashfreeSdkPromise;
 }
 
+const PAYPAL_SDK_LOAD_TIMEOUT_MS = 6000;
+const PAYPAL_RETURN_CTX_STORAGE_KEY = 'w365_paypal_return_ctx';
+const paypalSdkScriptPromises = {};
+
+function getPayPalSdkCoreUrl(environment = 'SANDBOX') {
+  const isProd = String(environment || process.env.NEXT_PUBLIC_PAYPAL_ENVIRONMENT || 'SANDBOX').trim().toUpperCase() === 'PRODUCTION';
+  return isProd
+    ? 'https://www.paypal.com/web-sdk/v6/core'
+    : 'https://www.sandbox.paypal.com/web-sdk/v6/core';
+}
+
+function isInAppWebView() {
+  if (typeof navigator === 'undefined') return false;
+  return /FBAN|FBAV|Instagram|WhatsApp|Line|MicroMessenger/i.test(navigator.userAgent || '');
+}
+
+function loadPayPalSdkV6Script(environment = 'SANDBOX') {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.reject(new Error('PayPal SDK requires a browser environment.'));
+  }
+  if (window.paypal && typeof window.paypal.createInstance === 'function') {
+    return Promise.resolve(window.paypal);
+  }
+
+  const envKey = String(environment || process.env.NEXT_PUBLIC_PAYPAL_ENVIRONMENT || 'SANDBOX').trim().toUpperCase() === 'PRODUCTION'
+    ? 'PRODUCTION'
+    : 'SANDBOX';
+  if (paypalSdkScriptPromises[envKey]) {
+    return paypalSdkScriptPromises[envKey];
+  }
+
+  const scriptSrc = getPayPalSdkCoreUrl(envKey);
+  paypalSdkScriptPromises[envKey] = new Promise((resolve, reject) => {
+    let settled = false;
+    const timeoutId = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      delete paypalSdkScriptPromises[envKey];
+      reject(new Error('PayPal SDK load timed out.'));
+    }, PAYPAL_SDK_LOAD_TIMEOUT_MS);
+
+    const handleReady = () => {
+      if (settled) return;
+      clearTimeout(timeoutId);
+      if (window.paypal && typeof window.paypal.createInstance === 'function') {
+        settled = true;
+        resolve(window.paypal);
+      } else {
+        settled = true;
+        delete paypalSdkScriptPromises[envKey];
+        reject(new Error('PayPal SDK loaded without createInstance API.'));
+      }
+    };
+
+    const handleFail = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      delete paypalSdkScriptPromises[envKey];
+      reject(new Error('Failed to load PayPal JS SDK v6 script.'));
+    };
+
+    const existing = Array.from(document.getElementsByTagName('script')).find(
+      (el) => el.src === scriptSrc
+    );
+    if (existing) {
+      if (window.paypal && typeof window.paypal.createInstance === 'function') {
+        handleReady();
+        return;
+      }
+      existing.addEventListener('load', handleReady, { once: true });
+      existing.addEventListener('error', handleFail, { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = scriptSrc;
+    script.async = true;
+    script.setAttribute('fetchpriority', 'high');
+    script.onload = handleReady;
+    script.onerror = handleFail;
+    document.head.appendChild(script);
+  });
+
+  return paypalSdkScriptPromises[envKey];
+}
+
 // Gateway feature flags (set at build time once accounts/details are active)
 const PHONEPE_ENABLED = process.env.NEXT_PUBLIC_PHONEPE_ENABLED === 'true';
 const PAYPAL_ENABLED = process.env.NEXT_PUBLIC_PAYPAL_ENABLED === 'true';
 const BANK_TRANSFER_ENABLED = process.env.NEXT_PUBLIC_BANK_TRANSFER_ENABLED === 'true';
-
-// PayPal Orders v2 cross-border supported currencies for Indian merchants;
-// unsupported currencies (e.g. AED, QAR, SAR, KWD, BRL, MYR) automatically settle in USD.
-const PAYPAL_SUPPORTED_CURRENCIES = new Set([
-  'USD', 'AUD', 'CAD', 'CZK', 'DKK', 'EUR', 'HKD', 'HUF',
-  'ILS', 'JPY', 'MXN', 'TWD', 'NZD', 'NOK', 'PHP', 'PLN',
-  'GBP', 'SGD', 'SEK', 'CHF', 'THB',
-]);
 
 export function CheckoutPage({
   items = [],
@@ -82,7 +162,7 @@ export function CheckoutPage({
   const [useCustomAddress, setUseCustomAddress] = useState(false);
 
   // Country and currency state
-  const { currentCountry, countries, setCountry, exchangeRates } = useCountryCurrency();
+  const { currentCountry, countries, setCountry, exchangeRates, isInitialized: isCountryInitialized } = useCountryCurrency();
 
   const availableCountries = useMemo(() => {
     const list = Array.isArray(countries) && countries.length > 0 ? countries : ALL_EXISTING_COUNTRIES;
@@ -131,9 +211,34 @@ export function CheckoutPage({
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [createdOrder, setCreatedOrder] = useState(null);
   const [orderError, setOrderError] = useState('');
-  const isIndiaOrder =
-    (currentCountry?.code || 'IN').toUpperCase() === 'IN' &&
-    (currentCountry?.currency || 'INR').toUpperCase() === 'INR';
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [preferredSettlementCurrency, setPreferredSettlementCurrency] = useState('LOCAL');
+  const [paypalSdkReady, setPaypalSdkReady] = useState(false);
+  const [paypalRecoveryState, setPayPalRecoveryState] = useState(null);
+
+  const inFlightRef = useRef(false);
+  const accessTokenRef = useRef('');
+  const errorSummaryRef = useRef(null);
+  const paypalSdkRef = useRef({
+    status: 'idle',
+    sdkInstance: null,
+    eligible: true,
+    environment: 'SANDBOX',
+    settlementCurrency: '',
+  });
+  const pendingPayPalOrderRef = useRef(null);
+  const paypalRetryCountRef = useRef(0);
+  const prevPayPalDepsKeyRef = useRef(null);
+  const prevItemsCountRef = useRef((items || []).length);
+  const prevCountryInitializedRef = useRef(isCountryInitialized);
+
+  const activeCountryCode = (currentCountry?.code || 'IN').toUpperCase();
+  const activeCurrency = (currentCountry?.currency || 'INR').toUpperCase();
+  const activeFractionDigits = PAYPAL_ZERO_DECIMAL_CURRENCIES.has(activeCurrency) ? 0 : 2;
+  const isIndiaPayer =
+    activeCountryCode === 'IN' ||
+    activeCurrency === 'INR' ||
+    (shippingMode === 'dropship' && String(senderCountry || '').trim().toLowerCase() === 'india');
 
   const hasInternationalGateway = PAYPAL_ENABLED || BANK_TRANSFER_ENABLED;
   const defaultIntlGateway = PAYPAL_ENABLED
@@ -143,10 +248,10 @@ export function CheckoutPage({
       : '';
 
   // Payment gateway chosen by the customer:
-  // - India (INR): 'phonepe' | 'cashfree'
+  // - India / Indian dropshipper (INR): 'phonepe' | 'cashfree'
   // - International: 'paypal' | 'bank_transfer' (or '' while coming soon)
   const [paymentGateway, setPaymentGateway] = useState(
-    isIndiaOrder ? (PHONEPE_ENABLED ? 'phonepe' : 'cashfree') : defaultIntlGateway
+    isIndiaPayer ? (PHONEPE_ENABLED ? 'phonepe' : 'cashfree') : defaultIntlGateway
   );
 
   // Bank transfer wire proof state on confirmation screen
@@ -155,9 +260,63 @@ export function CheckoutPage({
   const [wireProofStatus, setWireProofStatus] = useState({ state: 'idle', message: '' });
   const [copiedBankField, setCopiedBankField] = useState('');
 
-  // Automatically keep payment gateway aligned when country switches between India and International
+  // Keep Supabase access token cached synchronously for user-gesture-sensitive SDK flows
   useEffect(() => {
-    if (isIndiaOrder) {
+    if (!isSupabaseConfigured || !supabase) return undefined;
+    let active = true;
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        if (active) accessTokenRef.current = data?.session?.access_token || '';
+      })
+      .catch(() => {});
+    const { data: subscriptionWrap } = supabase.auth.onAuthStateChange((_event, session) => {
+      accessTokenRef.current = session?.access_token || '';
+    });
+    return () => {
+      active = false;
+      subscriptionWrap?.subscription?.unsubscribe?.();
+    };
+  }, [user?.id]);
+
+  // Sync late user / buyer profile hydration into checkout inputs without overwriting manual edits
+  useEffect(() => {
+    if (user?.email) {
+      setEmail((prev) => prev || user.email);
+    }
+    const hydratedName = priceAccess?.fullName || user?.user_metadata?.full_name || '';
+    const hydratedPhone = priceAccess?.buyerPhone || user?.user_metadata?.phone || '';
+    const hydratedBiz = priceAccess?.businessName || buyerProfile?.business_name || user?.user_metadata?.business_name || '';
+    if (hydratedName) setFormName((prev) => prev || hydratedName);
+    if (hydratedPhone) setFormPhone((prev) => prev || hydratedPhone);
+    if (hydratedBiz) setSenderName((prev) => prev || hydratedBiz);
+    if (hydratedPhone) setSenderPhone((prev) => prev || hydratedPhone);
+  }, [
+    user?.email,
+    user?.user_metadata?.full_name,
+    user?.user_metadata?.phone,
+    user?.user_metadata?.business_name,
+    priceAccess?.fullName,
+    priceAccess?.buyerPhone,
+    priceAccess?.businessName,
+    buyerProfile?.business_name,
+  ]);
+
+  // Reset BFCache stale locks if user navigates back with browser Back button
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        inFlightRef.current = false;
+        setIsSubmitting(false);
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
+
+  // Automatically keep payment gateway aligned when payer switches between India/Indian Dropshipper and International
+  useEffect(() => {
+    if (isIndiaPayer) {
       if (paymentGateway !== 'phonepe' && paymentGateway !== 'cashfree') {
         setPaymentGateway(PHONEPE_ENABLED ? 'phonepe' : 'cashfree');
       }
@@ -170,14 +329,110 @@ export function CheckoutPage({
         setPaymentGateway(defaultIntlGateway);
       }
     }
-  }, [isIndiaOrder, paymentGateway, defaultIntlGateway]);
+  }, [isIndiaPayer, paymentGateway, defaultIntlGateway]);
 
-  // Warm up payment gateway SDK in background while user fills out delivery info
+  // Reset settlement preference to local when currency changes
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    setPreferredSettlementCurrency(activeCurrency === 'USD' ? 'USD' : 'LOCAL');
+  }, [activeCurrency]);
+
+  // Preload & initialize PayPal JS SDK v6 on international checkout when PayPal is selected
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (!PAYPAL_ENABLED || isIndiaPayer || paymentGateway !== 'paypal' || orderSuccess) {
+      return undefined;
+    }
+
+    const effectiveSettlement = PAYPAL_SUPPORTED_CURRENCIES.has(activeCurrency)
+      ? (activeCurrency === 'USD' ? 'USD' : (preferredSettlementCurrency === 'USD' ? 'USD' : activeCurrency))
+      : 'USD';
+
+    if (
+      paypalSdkRef.current.status === 'ready' &&
+      paypalSdkRef.current.sdkInstance &&
+      paypalSdkRef.current.settlementCurrency === effectiveSettlement
+    ) {
+      setPaypalSdkReady(true);
+      return undefined;
+    }
+
+    let cancelled = false;
+    const initPayPalSdk = async () => {
+      try {
+        const tokenRes = await fetch('/api/paypal/client-token');
+        const tokenData = await tokenRes.json().catch(() => ({}));
+        if (!tokenRes.ok || !tokenData?.client_token) {
+          throw new Error(tokenData?.error || 'Unable to fetch PayPal client token.');
+        }
+
+        await loadPayPalSdkV6Script(tokenData.environment || 'SANDBOX');
+        if (cancelled) return;
+
+        const sdkInstance = await window.paypal.createInstance({
+          clientToken: tokenData.client_token,
+          components: ['paypal-payments'],
+          pageType: 'checkout',
+        });
+        if (cancelled) return;
+
+        let isEligible = true;
+        if (typeof sdkInstance?.findEligibleMethods === 'function') {
+          const eligibility = await sdkInstance.findEligibleMethods({
+            currencyCode: effectiveSettlement,
+          });
+          if (typeof eligibility?.isEligible === 'function') {
+            isEligible = Boolean(eligibility.isEligible('paypal'));
+          } else if (Array.isArray(eligibility)) {
+            isEligible = eligibility.includes('paypal');
+          }
+        }
+        if (cancelled) return;
+
+        if (isEligible) {
+          paypalSdkRef.current = {
+            status: 'ready',
+            sdkInstance,
+            eligible: true,
+            environment: tokenData.environment || 'SANDBOX',
+            settlementCurrency: effectiveSettlement,
+          };
+          setPaypalSdkReady(true);
+        } else {
+          paypalSdkRef.current = {
+            status: 'fallback',
+            sdkInstance: null,
+            eligible: false,
+            environment: tokenData.environment || 'SANDBOX',
+            settlementCurrency: effectiveSettlement,
+          };
+          setPaypalSdkReady(false);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        console.warn('[PayPal SDK v6] Falling back to hosted redirect:', err?.message || err);
+        paypalSdkRef.current = {
+          status: 'fallback',
+          sdkInstance: null,
+          eligible: true,
+          environment: 'SANDBOX',
+          settlementCurrency: effectiveSettlement,
+        };
+        setPaypalSdkReady(false);
+      }
+    };
+
+    initPayPalSdk();
+    return () => {
+      cancelled = true;
+    };
+  }, [isIndiaPayer, paymentGateway, activeCurrency, preferredSettlementCurrency, orderSuccess]);
+
+  // Warm up Cashfree payment gateway SDK in background for India checkouts
+  useEffect(() => {
+    if (typeof window !== 'undefined' && isIndiaPayer) {
       getCashfreeSdk().catch(() => {});
     }
-  }, []);
+  }, [isIndiaPayer]);
 
   // Private Coupon / Promo Code State
   const [couponCodeInput, setCouponCodeInput] = useState('');
@@ -186,6 +441,37 @@ export function CheckoutPage({
   const [isCouponValidating, setIsCouponValidating] = useState(false);
   const [couponError, setCouponError] = useState('');
   const [couponSuccessMessage, setCouponSuccessMessage] = useState('');
+
+  const getAuthHeadersSync = () => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (accessTokenRef.current) {
+      headers.Authorization = `Bearer ${accessTokenRef.current}`;
+    }
+    return headers;
+  };
+
+  const getAuthHeadersAsync = async () => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (accessTokenRef.current) {
+      headers.Authorization = `Bearer ${accessTokenRef.current}`;
+      return headers;
+    }
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session?.access_token) {
+          accessTokenRef.current = data.session.access_token;
+          headers.Authorization = `Bearer ${data.session.access_token}`;
+        }
+      } catch {
+        // Guest fallback
+      }
+    }
+    return headers;
+  };
+
+  const capturePayPalOrderRef = useRef(null);
+  const triggerReferralRef = useRef(null);
 
   // Auto-verify if customer returned from a gateway redirect
   // (?token=&paypal_order= for PayPal, ?order_id= for Cashfree, ?pp_order_id= for PhonePe)
@@ -198,76 +484,127 @@ export function CheckoutPage({
     const phonePeReturnId = urlParams.get('pp_order_id');
     const returnOrderId = urlParams.get('order_id');
 
-    if (paypalCancelled && !orderSuccess) {
-      setOrderError('PayPal payment was cancelled. You can retry whenever you are ready.');
-      if (paypalDbOrderId) {
-        fetch('/api/paypal/cancel-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ db_order_id: paypalDbOrderId }),
-          keepalive: true,
-        }).catch(() => {});
-      }
+    if (!paypalCancelled && !paypalDbOrderId && !phonePeReturnId && !returnOrderId) {
       return;
     }
 
-    if (paypalToken && paypalDbOrderId && !orderSuccess) {
+    const cleanReturnQueryUrl = () => {
+      try {
+        window.history.replaceState({}, '', window.location.pathname);
+      } catch {
+        // Ignore history restriction
+      }
+    };
+
+    let storedCtx = null;
+    try {
+      const rawCtx = window.sessionStorage.getItem(PAYPAL_RETURN_CTX_STORAGE_KEY);
+      if (rawCtx) storedCtx = JSON.parse(rawCtx);
+    } catch {
+      storedCtx = null;
+    }
+
+    if (paypalCancelled && !orderSuccess) {
+      setOrderError('PayPal payment was cancelled. You can retry whenever you are ready.');
+      cleanReturnQueryUrl();
+      if (paypalDbOrderId || paypalToken) {
+        getAuthHeadersAsync().then((headers) =>
+          fetch('/api/paypal/cancel-order', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              db_order_id: paypalDbOrderId || storedCtx?.db_order_id || undefined,
+              paypal_order_id: paypalToken || storedCtx?.paypal_order_id || undefined,
+            }),
+            keepalive: true,
+          })
+        ).catch(() => {});
+      }
+      try {
+        window.sessionStorage.removeItem(PAYPAL_RETURN_CTX_STORAGE_KEY);
+      } catch {}
+      return;
+    }
+
+    if ((paypalToken || paypalDbOrderId) && !orderSuccess) {
       setIsSubmitting(true);
-      fetch('/api/paypal/capture-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          paypal_order_id: paypalToken,
-          db_order_id: paypalDbOrderId,
-        }),
-      })
-        .then((r) => r.json())
-        .then((data) => {
-          if (data.success && data.is_paid) {
-            setCreatedOrder({
-              id: data.db_order_id || paypalDbOrderId,
-              orderNumber: data.order_number || (data.db_order_id || paypalDbOrderId).slice(0, 8).toUpperCase(),
-              total: data.order_amount || total,
-              currency: data.order_currency || currentCountry?.currency || 'USD',
-              currencySymbol: data.order_currency === 'USD' ? '$' : (currentCountry?.currencySymbol || '$'),
-              paymentMethod: 'paypal',
-              deliveryDetails: {},
-              cfOrderId: `PAYPAL_${paypalToken}`,
-            });
-            if (clearCart) clearCart();
-            setOrderSuccess(true);
-          } else {
-            setOrderError(data.error || 'PayPal payment was not completed. You can retry whenever you are ready.');
-          }
+      inFlightRef.current = true;
+      const resolvedPayPalOrderId = paypalToken || storedCtx?.paypal_order_id;
+      const resolvedDbOrderId = paypalDbOrderId || storedCtx?.db_order_id;
+
+      if (resolvedPayPalOrderId) {
+        pendingPayPalOrderRef.current = {
+          db_order_id: resolvedDbOrderId || null,
+          paypal_order_id: resolvedPayPalOrderId,
+          approve_url: storedCtx?.approve_url || null,
+          total: storedCtx?.fallbackSummary?.total,
+          currency: storedCtx?.fallbackSummary?.currency,
+          couponCode: storedCtx?.fallbackSummary?.couponCode,
+          couponDiscount: storedCtx?.fallbackSummary?.couponDiscount,
+          deliveryDetails: storedCtx?.deliveryDetails || {},
+          itemsSnapshot: storedCtx?.itemsSnapshot || [],
+        };
+      }
+
+      Promise.resolve(
+        capturePayPalOrderRef.current?.({
+          paypalOrderId: resolvedPayPalOrderId,
+          dbOrderId: resolvedDbOrderId,
+          deliveryDetails: storedCtx?.deliveryDetails || {},
+          itemsSnapshot: storedCtx?.itemsSnapshot || [],
+          fallbackSummary: storedCtx?.fallbackSummary || {},
         })
+      )
         .catch((err) => {
           console.error('[PayPal] Return capture error:', err);
           setOrderError('We could not confirm your PayPal payment yet. Please check your order status or retry.');
         })
-        .finally(() => setIsSubmitting(false));
+        .finally(() => {
+          cleanReturnQueryUrl();
+          inFlightRef.current = false;
+          setIsSubmitting(false);
+        });
       return;
     }
 
     if (phonePeReturnId && !orderSuccess) {
       setIsSubmitting(true);
-      fetch('/api/phonepe/verify-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ order_id: phonePeReturnId }),
-      })
+      inFlightRef.current = true;
+      getAuthHeadersAsync()
+        .then((headers) =>
+          fetch('/api/phonepe/verify-order', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ order_id: phonePeReturnId }),
+          })
+        )
         .then((r) => r.json())
         .then((data) => {
+          cleanReturnQueryUrl();
           if (data.success && data.is_paid) {
+            const resolvedId = data.db_order_id || phonePeReturnId;
             setCreatedOrder({
-              id: data.db_order_id || phonePeReturnId,
-              orderNumber: data.order_number || (data.db_order_id || phonePeReturnId).slice(0, 8).toUpperCase(),
-              total: data.order_amount || total,
+              id: resolvedId,
+              orderNumber: data.order_number || resolvedId.slice(0, 8).toUpperCase(),
+              total: data.order_amount || storedCtx?.fallbackSummary?.total || total,
               currency: 'INR',
               currencySymbol: '₹',
               paymentMethod: 'phonepe',
-              deliveryDetails: {},
+              paymentStatus: 'COMPLETED',
+              deliveryDetails: storedCtx?.deliveryDetails || {},
               cfOrderId: phonePeReturnId,
+              couponCode: storedCtx?.fallbackSummary?.couponCode,
+              couponDiscount: storedCtx?.fallbackSummary?.couponDiscount,
             });
+            triggerReferralRef.current?.(
+              resolvedId,
+              storedCtx?.itemsSnapshot || [],
+              storedCtx?.deliveryDetails || {},
+              data.order_amount || storedCtx?.fallbackSummary?.total || total
+            );
+            try {
+              window.sessionStorage.removeItem(PAYPAL_RETURN_CTX_STORAGE_KEY);
+            } catch {}
             if (clearCart) clearCart();
             setOrderSuccess(true);
           } else if (data.success && data.order_status === 'PENDING') {
@@ -280,36 +617,62 @@ export function CheckoutPage({
           console.error('[PhonePe] Return verify error:', err);
           setOrderError('We could not confirm your PhonePe payment yet. If money was debited, your order will be confirmed automatically.');
         })
-        .finally(() => setIsSubmitting(false));
+        .finally(() => {
+          inFlightRef.current = false;
+          setIsSubmitting(false);
+        });
       return;
     }
 
     if (returnOrderId && !orderSuccess) {
       setIsSubmitting(true);
-      fetch('/api/cashfree/verify-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ order_id: returnOrderId }),
-      })
+      inFlightRef.current = true;
+      getAuthHeadersAsync()
+        .then((headers) =>
+          fetch('/api/cashfree/verify-order', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ order_id: returnOrderId }),
+          })
+        )
         .then((r) => r.json())
         .then((data) => {
+          cleanReturnQueryUrl();
           if (data.success && (data.is_paid || data.order_status === 'PAID')) {
+            const resolvedId = data.db_order_id || returnOrderId;
             setCreatedOrder({
-              id: data.db_order_id || returnOrderId,
-              orderNumber: data.order_number || (data.db_order_id || returnOrderId).slice(0, 8).toUpperCase(),
-              total: data.order_amount || total,
+              id: resolvedId,
+              orderNumber: data.order_number || resolvedId.slice(0, 8).toUpperCase(),
+              total: data.order_amount || storedCtx?.fallbackSummary?.total || total,
               currency: data.order_currency || currentCountry?.currency || 'INR',
               currencySymbol: currentCountry?.currencySymbol || '₹',
               paymentMethod: 'cashfree',
-              deliveryDetails: {},
+              paymentStatus: 'COMPLETED',
+              deliveryDetails: storedCtx?.deliveryDetails || {},
               cfOrderId: returnOrderId,
+              couponCode: storedCtx?.fallbackSummary?.couponCode,
+              couponDiscount: storedCtx?.fallbackSummary?.couponDiscount,
             });
+            triggerReferralRef.current?.(
+              resolvedId,
+              storedCtx?.itemsSnapshot || [],
+              storedCtx?.deliveryDetails || {},
+              data.order_amount || storedCtx?.fallbackSummary?.total || total
+            );
+            try {
+              window.sessionStorage.removeItem(PAYPAL_RETURN_CTX_STORAGE_KEY);
+            } catch {}
             if (clearCart) clearCart();
             setOrderSuccess(true);
+          } else if (data?.error) {
+            setOrderError(data.error);
           }
         })
         .catch((err) => console.error('[Cashfree] Return verify error:', err))
-        .finally(() => setIsSubmitting(false));
+        .finally(() => {
+          inFlightRef.current = false;
+          setIsSubmitting(false);
+        });
     }
   }, []);
 
@@ -704,22 +1067,131 @@ export function CheckoutPage({
     }
   };
 
+  const paypalDepsKey = useMemo(() => {
+    const itemsSignature = (items || [])
+      .map((item) => `${item.productGroupKey || item.product?.id || ''}:${item.variantCode || item.variant?.code || ''}:${item.quantity || 1}`)
+      .join('|');
+    return JSON.stringify([
+      itemsSignature,
+      activeCountryCode,
+      activeCurrency,
+      shippingMode,
+      senderCountry,
+      shippingSpeed,
+      appliedCoupon?.code || '',
+      couponDiscount,
+      preferredSettlementCurrency,
+    ]);
+  }, [
+    items,
+    activeCountryCode,
+    activeCurrency,
+    shippingMode,
+    senderCountry,
+    shippingSpeed,
+    appliedCoupon?.code,
+    couponDiscount,
+    preferredSettlementCurrency,
+  ]);
+
+  // Invalidate any pending PayPal order or recovery state when cart, destination, shipping, coupon, or settlement currency changes.
+  // Skip initial mount, in-flight capture hydration, and initial async cart/country hydration so URL return recovery state is preserved.
+  useEffect(() => {
+    const currentItemsCount = (items || []).length;
+    if (isLoading) {
+      return;
+    }
+
+    if (prevPayPalDepsKeyRef.current === null) {
+      prevPayPalDepsKeyRef.current = paypalDepsKey;
+      prevItemsCountRef.current = currentItemsCount;
+      prevCountryInitializedRef.current = isCountryInitialized;
+      return;
+    }
+
+    const didHydrateItems = prevItemsCountRef.current === 0 && currentItemsCount > 0;
+    const didHydrateCountry = !prevCountryInitializedRef.current && isCountryInitialized;
+    prevItemsCountRef.current = currentItemsCount;
+    prevCountryInitializedRef.current = isCountryInitialized;
+
+    if (didHydrateItems || didHydrateCountry || inFlightRef.current) {
+      prevPayPalDepsKeyRef.current = paypalDepsKey;
+      return;
+    }
+
+    if (prevPayPalDepsKeyRef.current !== paypalDepsKey) {
+      prevPayPalDepsKeyRef.current = paypalDepsKey;
+      pendingPayPalOrderRef.current = null;
+      paypalRetryCountRef.current = 0;
+      setPayPalRecoveryState(null);
+    }
+  }, [paypalDepsKey, isLoading, items, isCountryInitialized]);
+
+  const clearFieldError = (fieldKey) => {
+    setFieldErrors((prev) => {
+      if (!prev[fieldKey]) return prev;
+      const next = { ...prev };
+      delete next[fieldKey];
+      return next;
+    });
+  };
+
   const getValidatedDeliveryDetails = () => {
-    if (!formName.trim() || !formPhone.trim() || !formAddr1.trim() || !formCity.trim() || !formState.trim() || !formPincode.trim()) {
-      alert('Please fill in all required delivery address fields.');
+    const errors = {};
+    const effectiveEmail = (email || user?.email || '').trim();
+    if (!effectiveEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)) {
+      errors.email = 'Enter a valid email address for order confirmation.';
+    }
+
+    if (!formName.trim()) errors.formName = 'Enter the recipient full name.';
+    if (!formPhone.trim()) errors.formPhone = 'Enter a valid contact phone number.';
+    if (!formAddr1.trim()) errors.formAddr1 = 'Enter the delivery street address.';
+    if (!formCity.trim()) errors.formCity = 'Enter the delivery city.';
+    if (!formState.trim()) errors.formState = 'Enter the delivery state or province.';
+    if (!formPincode.trim()) {
+      errors.formPincode = activeCountryCode === 'IN' ? 'Enter the postal / pincode.' : 'Enter the ZIP / postal code.';
+    }
+    if (!/^[A-Z]{2}$/.test(activeCountryCode)) {
+      errors.country = 'Select a valid destination country.';
+    }
+
+    if (shippingMode === 'dropship') {
+      if (!senderName.trim()) errors.senderName = 'Enter your boutique or business name.';
+      if (!senderPhone.trim()) errors.senderPhone = 'Enter your reseller contact phone.';
+      if (!senderAddress.trim()) errors.senderAddress = 'Enter your reseller return address.';
+      if (!senderCity.trim()) errors.senderCity = 'Enter your reseller city.';
+      if (!senderState.trim()) errors.senderState = 'Enter your reseller state.';
+      if (!senderPincode.trim()) errors.senderPincode = 'Enter your reseller postal code.';
+      if (!dropshipBilledPrice || Number(dropshipBilledPrice) <= 0) {
+        errors.dropshipBilledPrice = 'Enter a retail price greater than 0 for the parcel slip.';
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setOrderError('Please review the highlighted checkout fields below.');
+
+      // Ensure custom address inputs are visible when a saved address lacked fields
+      if (
+        shippingMode === 'standard' &&
+        !useCustomAddress &&
+        (errors.formName || errors.formPhone || errors.formAddr1 || errors.formCity || errors.formState || errors.formPincode)
+      ) {
+        setUseCustomAddress(true);
+      }
+
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(() => {
+          if (errorSummaryRef.current) {
+            errorSummaryRef.current.focus();
+            errorSummaryRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
       return null;
     }
 
-    if (shippingMode === 'dropship' && (!senderName.trim() || !senderPhone.trim() || !senderAddress.trim() || !senderCity.trim() || !senderState.trim() || !senderPincode.trim())) {
-      alert('Please complete all required Reseller (Sender) Details for white-label dropshipping.');
-      return null;
-    }
-
-    if (shippingMode === 'dropship' && (!dropshipBilledPrice || Number(dropshipBilledPrice) <= 0)) {
-      alert('Please enter the retail price to show on the customer parcel slip.');
-      return null;
-    }
-
+    setFieldErrors({});
     return {
       full_name: formName.trim(),
       phone_number: formPhone.trim(),
@@ -729,7 +1201,7 @@ export function CheckoutPage({
       state: formState.trim(),
       pincode: formPincode.trim(),
       country: currentCountry?.name || 'India',
-      country_code: currentCountry?.code || 'IN',
+      country_code: activeCountryCode,
       is_dropship: shippingMode === 'dropship',
       dropship_sender_name: shippingMode === 'dropship' ? senderName.trim() : null,
       dropship_sender_phone: shippingMode === 'dropship' ? senderPhone.trim() : null,
@@ -744,25 +1216,109 @@ export function CheckoutPage({
     };
   };
 
+  const getItemsSnapshot = (sourceItems = items) =>
+    (sourceItems || []).map((item) => {
+      const pricing = productPricing[item.productGroupKey] || productPricing[item.product?.id];
+      const isCompleteSet = pricing && pricing.completeSets > 0 && pricing.extraPieces === 0;
+      const baseSingle = Number(
+        (isCompleteSet
+          ? (item.variant?.prices?.wholesale || item.variant?.prices?.b2b || item.variant?.prices?.mrp || item.variant?.prices?.offer)
+          : null) ||
+        item.variant?.prices?.b2r ||
+        item.variant?.prices?.single ||
+        item.variant?.prices?.reseller ||
+        item.variant?.prices?.mrp ||
+        item.variant?.prices?.offer ||
+        item.product?.resellerPrice ||
+        item.product?.price ||
+        0
+      );
+      return {
+        product_id: item.productGroupKey || item.product_id,
+        product_title: item.product?.title || item.product_title || '',
+        variant_code: item.variant?.code || item.variant_code || '',
+        color: item.selectedColorName || item.color || '',
+        quantity: item.quantity,
+        price: baseSingle,
+      };
+    });
+
+  const triggerReferralRecording = (orderId, itemsSnapshot, deliveryDetails, saleAmountFallback = 0) => {
+    if (!orderId) return;
+    const computedSale = (items || []).reduce(
+      (sum, it) => sum + (Number(customerPrice(it.variant?.prices, priceAccess)) || 0) * (Number(it.quantity) || 1),
+      0
+    );
+    const snapshot = (itemsSnapshot && itemsSnapshot.length > 0) ? itemsSnapshot : getItemsSnapshot(items);
+    if (!snapshot.length) return;
+    void recordReferral({
+      orderId,
+      buyerId: priceAccess?.userId || user?.id || null,
+      buyerName: priceAccess?.buyerName || deliveryDetails?.full_name || formName || 'Guest Buyer',
+      items: snapshot,
+      saleAmount: computedSale > 0 ? computedSale : (Number(saleAmountFallback) || total || 0),
+    });
+  };
+  triggerReferralRef.current = triggerReferralRecording;
+
+  const resolveEffectivePayPalSettlement = () => {
+    if (!PAYPAL_SUPPORTED_CURRENCIES.has(activeCurrency)) return 'USD';
+    if (activeCurrency === 'USD') return 'USD';
+    return preferredSettlementCurrency === 'USD' ? 'USD' : 'LOCAL';
+  };
 
   // Shared create-order request body used by every gateway
   const buildCreateOrderBody = (deliveryDetails) => {
     const customBilledPriceNum = shippingMode === 'dropship' && dropshipBilledPrice ? Number(dropshipBilledPrice) : null;
     const customDiscountNum = shippingMode === 'dropship' && dropshipDiscount ? Number(dropshipDiscount) : null;
-    
+    const billingCurrency = isIndiaPayer ? 'INR' : activeCurrency;
+
     let resolvedNotes = dropshipNotes || '';
     if (customBilledPriceNum) {
-      const priceTag = `Billed Price on Parcel Slip: ₹${customBilledPriceNum.toLocaleString('en-IN')}`;
-      const discTag = customDiscountNum ? ` | Discount on Slip: ₹${customDiscountNum.toLocaleString('en-IN')}` : '';
+      const slipPrefix = billingCurrency === 'INR' ? '₹' : `${activeCurrency} `;
+      const priceTag = `Billed Price on Parcel Slip: ${slipPrefix}${customBilledPriceNum.toLocaleString(billingCurrency === 'INR' ? 'en-IN' : 'en-US')}`;
+      const discTag = customDiscountNum ? ` | Discount on Slip: ${slipPrefix}${customDiscountNum.toLocaleString(billingCurrency === 'INR' ? 'en-IN' : 'en-US')}` : '';
       resolvedNotes = resolvedNotes ? `${resolvedNotes} | ${priceTag}${discTag}` : `${priceTag}${discTag}`;
     }
 
-    return {
+    const mappedItems = (items || []).map((item) => {
+      const pricing = productPricing[item.productGroupKey] || productPricing[item.product?.id];
+      const isCompleteSet = pricing && pricing.completeSets > 0 && pricing.extraPieces === 0;
+      const baseSingle = Number(
+        (isCompleteSet
+          ? (item.variant?.prices?.wholesale || item.variant?.prices?.b2b || item.variant?.prices?.mrp || item.variant?.prices?.offer)
+          : null) ||
+        item.variant?.prices?.b2r ||
+        item.variant?.prices?.single ||
+        item.variant?.prices?.reseller ||
+        item.variant?.prices?.mrp ||
+        item.variant?.prices?.offer ||
+        item.product?.resellerPrice ||
+        item.product?.price ||
+        0
+      );
+      const locPrice = getLocalizedPrice(baseSingle, currentCountry, exchangeRates);
+      return {
+        product_id: item.productGroupKey,
+        product_title: item.product?.title || '',
+        variant_code: item.variant?.code || '',
+        color: item.selectedColorName || 'Standard',
+        quantity: item.quantity,
+        price: isIndiaPayer ? (locPrice.markedUpBasePrice || baseSingle) : locPrice.finalPrice,
+        base_inr_price: locPrice.markedUpBasePrice || baseSingle,
+        original_inr_price: baseSingle,
+        weight: Number(item.product?.weight ?? item.weight ?? 1.2),
+        custom_billed_price: customBilledPriceNum,
+        custom_discount: customDiscountNum,
+      };
+    });
+
+    const body = {
       user_id: user?.id || null,
-      email: email || user?.email || '',
+      email: (email || user?.email || '').trim(),
       shipping_mode: shippingMode,
       shipping_speed: shippingSpeed,
-      shipping_amount: shippingFee,
+      shipping_amount: isIndiaPayer ? shippingAmountInr : shippingFee,
       shipping_amount_inr: shippingAmountInr,
       delivery_details: deliveryDetails,
       dropship_details: {
@@ -777,48 +1333,158 @@ export function CheckoutPage({
         custom_billed_price: customBilledPriceNum,
         custom_discount: customDiscountNum,
       },
-      items: items.map((item) => {
-        const pricing = productPricing[item.productGroupKey] || productPricing[item.product?.id];
-        const isCompleteSet = pricing && pricing.completeSets > 0 && pricing.extraPieces === 0;
-        const baseSingle = Number(
-          (isCompleteSet ? (item.variant?.prices?.mrp || item.variant?.prices?.offer) : null) ||
-          item.variant?.prices?.b2r ||
-          item.variant?.prices?.single ||
-          item.variant?.prices?.reseller ||
-          item.variant?.prices?.mrp ||
-          item.variant?.prices?.offer ||
-          item.product?.resellerPrice ||
-          item.product?.price ||
-          0
-        );
-        const locPrice = getLocalizedPrice(baseSingle, currentCountry, exchangeRates);
-        return {
-          product_id: item.productGroupKey,
-          product_title: item.product?.title || '',
-          variant_code: item.variant?.code || '',
-          color: item.selectedColorName || 'Standard',
-          quantity: item.quantity,
-          price: locPrice.finalPrice,
-          base_inr_price: locPrice.markedUpBasePrice || baseSingle,
-          original_inr_price: baseSingle,
-          weight: Number(item.product?.weight ?? item.weight ?? 1.2),
-          custom_billed_price: customBilledPriceNum,
-          custom_discount: customDiscountNum,
-        };
-      }),
-      total_amount: total,
-      currency: (currentCountry?.currency || 'INR').toUpperCase(),
-      currency_symbol: currentCountry?.currencySymbol || '₹',
+      items: mappedItems,
+      total_amount: isIndiaPayer ? markedUpInrTotal : total,
+      currency: billingCurrency,
+      currency_symbol: isIndiaPayer ? '₹' : (currentCountry?.currencySymbol || '$'),
       base_inr_total: markedUpInrTotal,
-      country_code: currentCountry?.code || 'IN',
+      country_code: activeCountryCode,
       country_name: currentCountry?.name || 'India',
       markup_percent: Number(currentCountry?.markupPercent || 0),
       coupon_code: appliedCoupon ? appliedCoupon.code : null,
-      coupon_discount: couponDiscount || 0,
+      coupon_discount: isIndiaPayer ? (couponDiscountInr || 0) : (couponDiscount || 0),
       coupon_discount_inr: couponDiscountInr || 0,
       notes: resolvedNotes,
     };
+
+    if (!isIndiaPayer && paymentGateway === 'paypal') {
+      body.preferred_settlement_currency = resolveEffectivePayPalSettlement();
+    }
+
+    return body;
   };
+
+  // Shared capture & structured error recovery used by JS SDK v6 onApprove, return URL, and verification retry
+  const capturePayPalOrder = async ({
+    paypalOrderId,
+    dbOrderId,
+    deliveryDetails = {},
+    itemsSnapshot = [],
+    fallbackSummary = {},
+  }) => {
+    const headers = await getAuthHeadersAsync();
+    const res = await fetch('/api/paypal/capture-order', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        paypal_order_id: paypalOrderId,
+        token: paypalOrderId,
+        db_order_id: dbOrderId || undefined,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (res.ok && data.success && (data.is_paid || data.already_paid || data.is_pending)) {
+      const resolvedId = data.db_order_id || data.order_id || dbOrderId;
+      const resolvedCurrency = data.display_currency || fallbackSummary.currency || activeCurrency;
+      const resolvedTotal = data.display_amount ?? fallbackSummary.total ?? total;
+      const isPendingClearance = Boolean(data.is_pending && !data.is_paid && !data.already_paid);
+
+      try {
+        window.history.replaceState({}, '', window.location.pathname);
+      } catch {}
+      try {
+        window.sessionStorage.removeItem(PAYPAL_RETURN_CTX_STORAGE_KEY);
+      } catch {}
+
+      pendingPayPalOrderRef.current = null;
+      paypalRetryCountRef.current = 0;
+      setPayPalRecoveryState(null);
+      setOrderError('');
+
+      setCreatedOrder({
+        id: resolvedId,
+        orderNumber: data.order_number || (resolvedId ? String(resolvedId).slice(0, 8).toUpperCase() : 'ORD-PP'),
+        total: resolvedTotal,
+        currency: resolvedCurrency,
+        currencySymbol: resolvedCurrency === 'USD' ? '$' : (currentCountry?.currencySymbol || ''),
+        settlementCurrency: data.settlement_currency || null,
+        settlementAmount: data.settlement_amount ?? null,
+        paymentMethod: 'paypal',
+        paymentStatus: isPendingClearance ? 'PENDING' : 'COMPLETED',
+        paymentStatusReason: data.reason || data.capture_status || null,
+        paypalOrderId: data.paypal_order_id || paypalOrderId,
+        paypalCaptureId: data.paypal_capture_id || null,
+        deliveryDetails,
+        cfOrderId: data.paypal_order_id || paypalOrderId,
+        couponCode: fallbackSummary.couponCode ?? appliedCoupon?.code,
+        couponDiscount: fallbackSummary.couponDiscount ?? couponDiscount,
+      });
+
+      triggerReferralRecording(resolvedId, itemsSnapshot, deliveryDetails, resolvedTotal);
+      if (clearCart) clearCart();
+      setOrderSuccess(true);
+      return { ok: true };
+    }
+
+    const code = String(data.code || data.issue || '').toUpperCase();
+    const actionUrl =
+      data.payer_action_url ||
+      data.approve_url ||
+      pendingPayPalOrderRef.current?.approve_url ||
+      null;
+
+    if (code === 'INSTRUMENT_DECLINED') {
+      if (paypalRetryCountRef.current < 3 && pendingPayPalOrderRef.current?.paypal_order_id) {
+        setPayPalRecoveryState({
+          type: 'INSTRUMENT_DECLINED',
+          message: data.error || 'Your card or payment method was declined by PayPal. Please retry with another funding source.',
+          actionUrl,
+          retryCount: paypalRetryCountRef.current,
+          canRetry: true,
+        });
+      } else {
+        pendingPayPalOrderRef.current = null;
+        setPayPalRecoveryState({
+          type: 'MAX_NUMBER_OF_PAYMENT_ATTEMPTS_EXCEEDED',
+          message: 'Maximum retry attempts reached on this payment session. Start a fresh PayPal checkout or pay via Bank Wire.',
+          actionUrl: null,
+          retryCount: paypalRetryCountRef.current,
+          canRetry: false,
+        });
+      }
+    } else if (code === 'PAYER_ACTION_REQUIRED') {
+      setPayPalRecoveryState({
+        type: 'PAYER_ACTION_REQUIRED',
+        message: data.error || 'PayPal requires additional verification (e.g. 3D Secure) before completing payment.',
+        actionUrl,
+        retryCount: paypalRetryCountRef.current,
+        canRetry: Boolean(pendingPayPalOrderRef.current?.paypal_order_id),
+      });
+    } else if (code === 'MAX_NUMBER_OF_PAYMENT_ATTEMPTS_EXCEEDED') {
+      pendingPayPalOrderRef.current = null;
+      setPayPalRecoveryState({
+        type: 'MAX_NUMBER_OF_PAYMENT_ATTEMPTS_EXCEEDED',
+        message: data.error || 'Maximum payment attempts exceeded for this PayPal order. Start a new PayPal checkout.',
+        actionUrl: null,
+        retryCount: paypalRetryCountRef.current,
+        canRetry: false,
+      });
+    } else if (code === 'PAYER_CANNOT_PAY') {
+      pendingPayPalOrderRef.current = null;
+      setPayPalRecoveryState({
+        type: 'PAYER_CANNOT_PAY',
+        message: data.error || 'This PayPal funding source cannot complete this transaction. Try a different card/PayPal account or SBI Bank Wire.',
+        actionUrl: null,
+        retryCount: paypalRetryCountRef.current,
+        canRetry: false,
+      });
+    } else if (code === 'ORDER_NOT_APPROVED' && actionUrl) {
+      setPayPalRecoveryState({
+        type: 'ORDER_NOT_APPROVED',
+        message: data.error || 'PayPal approval was not completed yet. Continue approval or retry.',
+        actionUrl,
+        retryCount: paypalRetryCountRef.current,
+        canRetry: Boolean(pendingPayPalOrderRef.current?.paypal_order_id),
+      });
+    } else {
+      setOrderError(data.error || 'PayPal payment could not be captured. You can retry whenever you are ready.');
+    }
+
+    return { ok: false, code };
+  };
+  capturePayPalOrderRef.current = capturePayPalOrder;
 
   // Persist the delivery address if the customer asked us to (shared by every gateway)
   const saveAddressIfRequested = async (deliveryDetails) => {
@@ -841,44 +1507,252 @@ export function CheckoutPage({
     }
   };
 
-  // PayPal: create international order on server, then redirect buyer to PayPal checkout
-  const handlePayPalCheckout = async (deliveryDetails) => {
-    setIsSubmitting(true);
+  // PayPal JS SDK v6 primary flow with automatic hosted redirect fallback
+  const handlePayPalCheckout = async (deliveryDetails, existingPendingOrder = null) => {
     setOrderError('');
+    setPayPalRecoveryState(null);
 
-    await saveAddressIfRequested(deliveryDetails);
+    const requestBody = buildCreateOrderBody(deliveryDetails);
+    const itemsSnapshot = existingPendingOrder?.itemsSnapshot?.length
+      ? existingPendingOrder.itemsSnapshot
+      : getItemsSnapshot(items);
+    const fallbackSummary = {
+      total: existingPendingOrder?.total ?? total,
+      currency: existingPendingOrder?.currency || activeCurrency,
+      couponCode: existingPendingOrder?.couponCode ?? appliedCoupon?.code,
+      couponDiscount: existingPendingOrder?.couponDiscount ?? couponDiscount,
+    };
 
+    // Save non-sensitive return context in case browser executes a full-page redirect
     try {
+      window.sessionStorage.setItem(
+        PAYPAL_RETURN_CTX_STORAGE_KEY,
+        JSON.stringify({
+          db_order_id: existingPendingOrder?.db_order_id || null,
+          paypal_order_id: existingPendingOrder?.paypal_order_id || null,
+          approve_url: existingPendingOrder?.approve_url || null,
+          deliveryDetails,
+          itemsSnapshot,
+          fallbackSummary,
+        })
+      );
+    } catch {
+      // Ignore private-browsing storage failure
+    }
+
+    const createOrderPromiseFn = async () => {
+      if (existingPendingOrder?.paypal_order_id) {
+        pendingPayPalOrderRef.current = existingPendingOrder;
+        return { orderId: existingPendingOrder.paypal_order_id };
+      }
+
       const res = await fetch('/api/paypal/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildCreateOrderBody(deliveryDetails)),
+        headers: getAuthHeadersSync(),
+        body: JSON.stringify(requestBody),
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.success || !data.approve_url) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.paypal_order_id) {
         throw new Error(data.error || 'Failed to initialize PayPal checkout.');
       }
 
-      window.location.assign(data.approve_url);
+      const pendingObj = {
+        paypal_order_id: data.paypal_order_id,
+        db_order_id: data.db_order_id,
+        order_number: data.order_number,
+        approve_url: data.approve_url || null,
+        total: data.display_amount ?? total,
+        currency: data.display_currency || activeCurrency,
+        settlement_currency: data.settlement_currency,
+        settlement_amount: data.settlement_amount,
+        deliveryDetails,
+        itemsSnapshot,
+      };
+      pendingPayPalOrderRef.current = pendingObj;
+
+      try {
+        window.sessionStorage.setItem(
+          PAYPAL_RETURN_CTX_STORAGE_KEY,
+          JSON.stringify({
+            db_order_id: data.db_order_id,
+            paypal_order_id: data.paypal_order_id,
+            approve_url: data.approve_url || null,
+            deliveryDetails,
+            itemsSnapshot,
+            fallbackSummary,
+          })
+        );
+      } catch {}
+
+      return { orderId: data.paypal_order_id };
+    };
+
+    const shouldUseRedirectFallback =
+      isInAppWebView() ||
+      paypalSdkRef.current.status !== 'ready' ||
+      !paypalSdkRef.current.sdkInstance ||
+      typeof paypalSdkRef.current.sdkInstance.createPayPalOneTimePaymentSession !== 'function';
+
+    try {
+      if (shouldUseRedirectFallback) {
+        await createOrderPromiseFn();
+        const approveUrl = pendingPayPalOrderRef.current?.approve_url;
+        if (!approveUrl) {
+          throw new Error('PayPal checkout redirect URL was unavailable. Please refresh and try again.');
+        }
+        window.location.assign(approveUrl);
+        return;
+      }
+
+      const sdkInstance = paypalSdkRef.current.sdkInstance;
+      const paymentSession = sdkInstance.createPayPalOneTimePaymentSession({
+        async onApprove(approveData) {
+          const pending = pendingPayPalOrderRef.current || existingPendingOrder;
+          const approvedOrderId = approveData?.orderId || pending?.paypal_order_id;
+          try {
+            await capturePayPalOrder({
+              paypalOrderId: approvedOrderId,
+              dbOrderId: pending?.db_order_id || null,
+              deliveryDetails: pending?.deliveryDetails || deliveryDetails,
+              itemsSnapshot: pending?.itemsSnapshot || itemsSnapshot,
+              fallbackSummary,
+            });
+          } finally {
+            inFlightRef.current = false;
+            setIsSubmitting(false);
+          }
+        },
+        onCancel() {
+          const pending = pendingPayPalOrderRef.current;
+          pendingPayPalOrderRef.current = null;
+          setPayPalRecoveryState(null);
+          setOrderError('PayPal payment was cancelled. You can retry whenever you are ready.');
+          inFlightRef.current = false;
+          setIsSubmitting(false);
+          if (pending?.db_order_id || pending?.paypal_order_id) {
+            fetch('/api/paypal/cancel-order', {
+              method: 'POST',
+              headers: getAuthHeadersSync(),
+              body: JSON.stringify({
+                db_order_id: pending.db_order_id,
+                paypal_order_id: pending.paypal_order_id,
+              }),
+              keepalive: true,
+            }).catch(() => {});
+          }
+        },
+        onError(err) {
+          console.error('[PayPal SDK v6] Session error:', err);
+          const pending = pendingPayPalOrderRef.current;
+          inFlightRef.current = false;
+          setIsSubmitting(false);
+          if (pending?.approve_url && err?.isRecoverable) {
+            window.location.assign(pending.approve_url);
+            return;
+          }
+          setOrderError(err?.message || 'PayPal checkout encountered an error. You can retry whenever you are ready.');
+          if (pending?.approve_url) {
+            setPayPalRecoveryState({
+              type: 'SDK_FALLBACK',
+              message: 'The PayPal popup could not complete here. Continue securely using PayPal hosted checkout.',
+              actionUrl: pending.approve_url,
+              retryCount: paypalRetryCountRef.current,
+              canRetry: false,
+            });
+          }
+        },
+      });
+
+      const createOrderPromise = createOrderPromiseFn();
+      const modesToTry = ['auto', 'modal', 'popup'];
+      let started = false;
+      let lastStartError = null;
+
+      for (const presentationMode of modesToTry) {
+        try {
+          await paymentSession.start({ presentationMode }, createOrderPromise);
+          started = true;
+          break;
+        } catch (startErr) {
+          lastStartError = startErr;
+          if (startErr?.isRecoverable) continue;
+          break;
+        }
+      }
+
+      if (!started) {
+        // Ensure any order creation rejection surfaces directly rather than redirecting
+        await createOrderPromise;
+        const approveUrl = pendingPayPalOrderRef.current?.approve_url;
+        if (approveUrl) {
+          window.location.assign(approveUrl);
+          return;
+        }
+        throw lastStartError || new Error('Unable to launch PayPal checkout window.');
+      }
     } catch (err) {
       console.error('[handlePayPalCheckout] Error:', err);
       setOrderError(err.message || 'PayPal payment initiation failed. Please try again.');
+      inFlightRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRetryPayPalSession = () => {
+    const pending = pendingPayPalOrderRef.current;
+    if (!pending?.paypal_order_id || inFlightRef.current || isSubmitting) return;
+    if (paypalRetryCountRef.current >= 3) {
+      pendingPayPalOrderRef.current = null;
+      setPayPalRecoveryState({
+        type: 'MAX_NUMBER_OF_PAYMENT_ATTEMPTS_EXCEEDED',
+        message: 'Maximum retry attempts reached. Please start a fresh PayPal checkout or switch payment method.',
+        actionUrl: null,
+        retryCount: paypalRetryCountRef.current,
+        canRetry: false,
+      });
+      return;
+    }
+
+    paypalRetryCountRef.current += 1;
+    inFlightRef.current = true;
+    setIsSubmitting(true);
+    handlePayPalCheckout(pending.deliveryDetails, pending);
+  };
+
+  const handleVerifyPendingPayPalCapture = async () => {
+    const pending = pendingPayPalOrderRef.current;
+    if (!pending?.paypal_order_id || inFlightRef.current || isSubmitting) return;
+    inFlightRef.current = true;
+    setIsSubmitting(true);
+    try {
+      await capturePayPalOrder({
+        paypalOrderId: pending.paypal_order_id,
+        dbOrderId: pending.db_order_id,
+        deliveryDetails: pending.deliveryDetails || {},
+        itemsSnapshot: pending.itemsSnapshot || [],
+        fallbackSummary: {
+          total: pending.total ?? total,
+          currency: pending.currency || activeCurrency,
+          couponCode: appliedCoupon?.code,
+          couponDiscount,
+        },
+      });
+    } finally {
+      inFlightRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   // SBI Direct Bank Transfer (International SWIFT / Wire)
   const handleBankTransferCheckout = async (deliveryDetails) => {
-    setIsSubmitting(true);
     setOrderError('');
 
-    await saveAddressIfRequested(deliveryDetails);
-
     try {
+      const headers = await getAuthHeadersAsync();
       const res = await fetch('/api/bank-transfer/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(buildCreateOrderBody(deliveryDetails)),
       });
 
@@ -891,9 +1765,10 @@ export function CheckoutPage({
         id: data.db_order_id,
         orderNumber: data.order_number,
         total: data.order_amount || total,
-        currency: data.order_currency || currentCountry?.currency || 'USD',
+        currency: data.order_currency || activeCurrency || 'USD',
         currencySymbol: currentCountry?.currencySymbol || '$',
         paymentMethod: 'bank_transfer',
+        paymentStatus: 'PENDING',
         deliveryDetails,
         bankDetails: data.bank_details,
         purposeNote: data.purpose_note,
@@ -901,12 +1776,14 @@ export function CheckoutPage({
         couponDiscount: couponDiscount,
       });
 
+      triggerReferralRecording(data.db_order_id, getItemsSnapshot(items), deliveryDetails, data.order_amount || total);
       if (clearCart) clearCart();
       setOrderSuccess(true);
     } catch (err) {
       console.error('[handleBankTransferCheckout] Error:', err);
       setOrderError(err.message || 'Failed to place bank transfer order. Please try again.');
     } finally {
+      inFlightRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -948,17 +1825,31 @@ export function CheckoutPage({
   };
 
   // PhonePe: create order on the server, then redirect the customer to PhonePe's hosted checkout.
-  // Verification happens when they return to /checkout?pp_order_id=... (see the effect above).
   const handlePhonePeCheckout = async (deliveryDetails) => {
-    setIsSubmitting(true);
     setOrderError('');
 
-    await saveAddressIfRequested(deliveryDetails);
+    const itemsSnapshot = getItemsSnapshot(items);
+    try {
+      window.sessionStorage.setItem(
+        PAYPAL_RETURN_CTX_STORAGE_KEY,
+        JSON.stringify({
+          deliveryDetails,
+          itemsSnapshot,
+          fallbackSummary: {
+            total: markedUpInrTotal,
+            currency: 'INR',
+            couponCode: appliedCoupon?.code,
+            couponDiscount: couponDiscountInr,
+          },
+        })
+      );
+    } catch {}
 
     try {
+      const headers = await getAuthHeadersAsync();
       const res = await fetch('/api/phonepe/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(buildCreateOrderBody(deliveryDetails)),
       });
 
@@ -967,26 +1858,24 @@ export function CheckoutPage({
         throw new Error(data.error || 'Failed to initialize PhonePe payment.');
       }
 
-      // Keep the button in its "Processing..." state while the browser navigates away
       window.location.assign(data.redirect_url);
     } catch (err) {
       console.error('[handlePhonePeCheckout] Error:', err);
       setOrderError(err.message || 'Payment initiation failed. Please try again.');
+      inFlightRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   const handleCashfreeCheckout = async (deliveryDetails) => {
-    setIsSubmitting(true);
     setOrderError('');
 
-    // Save address if user checked save box and not dropshipping
-    await saveAddressIfRequested(deliveryDetails);
-
+    const itemsSnapshot = getItemsSnapshot(items);
     try {
+      const headers = await getAuthHeadersAsync();
       const res = await fetch('/api/cashfree/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(buildCreateOrderBody(deliveryDetails)),
       });
 
@@ -1014,17 +1903,13 @@ export function CheckoutPage({
         },
       });
 
-      // ⚠️ Result handling (Cashfree Web SDK v3):
       if (checkoutResult?.error) {
-        // Modal dismissed or network interruption - don't show fatal error
         setOrderError('Payment was cancelled. You can retry whenever you are ready.');
-        setIsSubmitting(false);
 
-        // Clean up / delete the temporary pending draft so it is never recorded in orders
         if (data.db_order_id || data.order_id) {
           fetch('/api/cashfree/cancel-order', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeadersSync(),
             body: JSON.stringify({
               db_order_id: data.db_order_id,
               order_id: data.order_id,
@@ -1039,10 +1924,9 @@ export function CheckoutPage({
         return;
       }
 
-      // Customer submitted payment attempt -> verify on backend
       const verifyRes = await fetch('/api/cashfree/verify-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           order_id: data.order_id,
           db_order_id: data.db_order_id,
@@ -1051,50 +1935,22 @@ export function CheckoutPage({
 
       const verifyData = await verifyRes.json();
       if (verifyData.success && (verifyData.is_paid || verifyData.order_status === 'PAID')) {
+        const orderAmt = verifyData.order_amount || data.order_amount || markedUpInrTotal;
         setCreatedOrder({
           id: data.db_order_id,
           orderNumber: verifyData.order_number || data.order_number || (data.db_order_id || '').slice(0, 8).toUpperCase(),
-          total: verifyData.order_amount || data.order_amount || total,
-          currency: verifyData.order_currency || data.order_currency || currentCountry?.currency || 'INR',
-          currencySymbol: (verifyData.order_currency || data.order_currency) === 'INR' ? '₹' : (currentCountry?.currencySymbol || '₹'),
+          total: orderAmt,
+          currency: verifyData.order_currency || data.order_currency || 'INR',
+          currencySymbol: '₹',
           paymentMethod: 'cashfree',
+          paymentStatus: 'COMPLETED',
           deliveryDetails,
           cfOrderId: data.order_id,
           couponCode: appliedCoupon?.code,
-          couponDiscount: couponDiscount,
+          couponDiscount: couponDiscountInr,
         });
 
-        const saleAmount = items.reduce((sum, it) => sum + (Number(customerPrice(it.variant?.prices, priceAccess)) || 0) * (Number(it.quantity) || 1), 0);
-        void recordReferral({
-          orderId: data.db_order_id,
-          buyerId: priceAccess?.userId || user?.id || null,
-          buyerName: priceAccess?.buyerName || deliveryDetails.full_name || 'Guest Buyer',
-          items: items.map((item) => {
-            const pricing = productPricing[item.productGroupKey] || productPricing[item.product?.id];
-            const isCompleteSet = pricing && pricing.completeSets > 0 && pricing.extraPieces === 0;
-            const baseSingle = Number(
-              (isCompleteSet ? (item.variant?.prices?.mrp || item.variant?.prices?.offer) : null) ||
-              item.variant?.prices?.b2r ||
-              item.variant?.prices?.single ||
-              item.variant?.prices?.reseller ||
-              item.variant?.prices?.mrp ||
-              item.variant?.prices?.offer ||
-              item.product?.resellerPrice ||
-              item.product?.price ||
-              0
-            );
-            return {
-              product_id: item.productGroupKey,
-              product_title: item.product?.title || '',
-              variant_code: item.variant?.code || '',
-              color: item.selectedColorName || '',
-              quantity: item.quantity,
-              price: baseSingle,
-            };
-          }),
-          saleAmount: saleAmount > 0 ? saleAmount : (total || 0),
-        });
-
+        triggerReferralRecording(data.db_order_id, itemsSnapshot, deliveryDetails, orderAmt);
         if (clearCart) clearCart();
         setOrderSuccess(true);
       } else {
@@ -1104,24 +1960,34 @@ export function CheckoutPage({
       console.error('[handleCashfreeCheckout] Error:', err);
       setOrderError(err.message || 'Payment initiation failed. Please try again.');
     } finally {
+      inFlightRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   const handleProceedToPayment = (e) => {
     e?.preventDefault();
-    if (!items.length) return;
+    if (!items.length || inFlightRef.current || isSubmitting) return;
     setOrderError('');
 
+    // Validate form synchronously BEFORE acquiring mutex so validation never leaves lock held
     const deliveryDetails = getValidatedDeliveryDetails();
     if (!deliveryDetails) return;
 
-    if (!isIndiaOrder) {
+    inFlightRef.current = true;
+    setIsSubmitting(true);
+
+    // Fire saved-address persistence non-blocking so popup user gestures stay intact
+    void saveAddressIfRequested(deliveryDetails);
+
+    if (!isIndiaPayer) {
       if (paymentGateway === 'paypal' && PAYPAL_ENABLED) {
         handlePayPalCheckout(deliveryDetails);
       } else if (paymentGateway === 'bank_transfer' && BANK_TRANSFER_ENABLED) {
         handleBankTransferCheckout(deliveryDetails);
       } else {
+        inFlightRef.current = false;
+        setIsSubmitting(false);
         setOrderError('International online payments (PayPal & Bank Wire) are coming soon. Please contact our export desk on WhatsApp to complete this order.');
       }
       return;
@@ -1134,13 +2000,25 @@ export function CheckoutPage({
     }
   };
 
-  if (isLoading && !orderSuccess) {
+  const fieldInputAria = (fieldKey) => ({
+    'aria-invalid': fieldErrors[fieldKey] ? 'true' : 'false',
+    'aria-describedby': fieldErrors[fieldKey] ? `error-${fieldKey}` : undefined,
+  });
+
+  const renderFieldError = (fieldKey) =>
+    fieldErrors[fieldKey] ? (
+      <span id={`error-${fieldKey}`} className="checkout-field-error">
+        {fieldErrors[fieldKey]}
+      </span>
+    ) : null;
+
+  if ((isLoading || (isSubmitting && !items.length)) && !orderSuccess) {
     return (
       <div className="checkout-page-container" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '60vh', padding: '60px 20px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', maxWidth: '440px', margin: '0 auto' }}>
           <div className="checkout-loading-spinner" />
           <p style={{ color: 'var(--muted)', fontSize: '0.95rem', marginTop: '16px', fontWeight: '500' }}>
-            Loading your order items...
+            {isSubmitting ? 'Confirming your payment with the gateway...' : 'Loading your order items...'}
           </p>
         </div>
       </div>
@@ -1150,12 +2028,58 @@ export function CheckoutPage({
   if (!items.length && !orderSuccess) {
     return (
       <div className="checkout-page-container" style={{ justifyContent: 'center', alignItems: 'center', padding: '60px 20px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', maxWidth: '440px', margin: '0 auto' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', maxWidth: '480px', margin: '0 auto' }}>
           <ShoppingBag size={56} style={{ color: 'var(--muted)', marginBottom: '16px' }} />
-          <h2 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '10px' }}>Your checkout cart is empty</h2>
-          <p style={{ color: 'var(--muted)', fontSize: '0.95rem', marginBottom: '24px' }}>
-            Explore our curated luxury textile catalogue to add items to your cart.
-          </p>
+          {orderError || paypalRecoveryState ? (
+            <>
+              <h2 style={{ fontSize: '1.35rem', fontWeight: '700', marginBottom: '10px', color: '#991b1b' }}>
+                Payment Was Not Completed
+              </h2>
+              <div className="paypal-retry-banner is-error" role="alert" style={{ textAlign: 'left', marginBottom: '20px', width: '100%' }}>
+                <div>{paypalRecoveryState?.message || orderError}</div>
+                {(paypalRecoveryState?.actionUrl || paypalRecoveryState?.canRetry) && (
+                  <div className="paypal-retry-actions">
+                    {paypalRecoveryState?.canRetry && paypalRecoveryState?.type === 'INSTRUMENT_DECLINED' && (
+                      <button
+                        type="button"
+                        className="paypal-retry-btn"
+                        disabled={isSubmitting}
+                        onClick={handleRetryPayPalSession}
+                      >
+                        Retry Payment with Another Method
+                      </button>
+                    )}
+                    {paypalRecoveryState?.actionUrl && (
+                      <a
+                        href={paypalRecoveryState.actionUrl}
+                        className={paypalRecoveryState?.type === 'INSTRUMENT_DECLINED' && paypalRecoveryState?.canRetry ? 'paypal-secondary-btn' : 'paypal-retry-btn'}
+                        rel="noopener noreferrer"
+                      >
+                        Complete Payment on PayPal
+                      </a>
+                    )}
+                    {paypalRecoveryState?.canRetry && paypalRecoveryState?.type !== 'INSTRUMENT_DECLINED' && (
+                      <button
+                        type="button"
+                        className={paypalRecoveryState?.actionUrl ? 'paypal-secondary-btn' : 'paypal-retry-btn'}
+                        disabled={isSubmitting}
+                        onClick={handleVerifyPendingPayPalCapture}
+                      >
+                        Check Payment Status
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '10px' }}>Your checkout cart is empty</h2>
+              <p style={{ color: 'var(--muted)', fontSize: '0.95rem', marginBottom: '24px' }}>
+                Explore our curated luxury textile catalogue to add items to your cart.
+              </p>
+            </>
+          )}
           <button
             type="button"
             className="checkout-submit-btn"
@@ -1171,8 +2095,37 @@ export function CheckoutPage({
 
   if (orderSuccess) {
     const recipient = createdOrder?.deliveryDetails || {};
-    const orderRef = createdOrder?.orderNumber || (createdOrder?.id ? createdOrder.id.slice(0, 8).toUpperCase() : 'ORD-NEW');
-    const orderTotal = createdOrder?.total || total;
+    const orderRef = createdOrder?.orderNumber || (createdOrder?.id ? String(createdOrder.id).slice(0, 8).toUpperCase() : 'ORD-NEW');
+    const orderTotal = createdOrder?.total ?? total;
+    const orderCurr = String(createdOrder?.currency || currentCountry?.currency || 'INR').toUpperCase();
+    const orderCurrFrac = PAYPAL_ZERO_DECIMAL_CURRENCIES.has(orderCurr) ? 0 : 2;
+    const isBankTransferOrder = createdOrder?.paymentMethod === 'bank_transfer';
+    const isPayPalOrder = createdOrder?.paymentMethod === 'paypal';
+    const isPendingClearance = createdOrder?.paymentStatus === 'PENDING' && !isBankTransferOrder;
+    const settlementCurr = String(createdOrder?.settlementCurrency || '').toUpperCase();
+    const settlementAmt = Number(createdOrder?.settlementAmount || 0);
+    const hasSeparateSettlement = isPayPalOrder && settlementCurr && settlementAmt > 0 && settlementCurr !== orderCurr;
+
+    const gatewayLabel = isPayPalOrder
+      ? 'PayPal'
+      : createdOrder?.paymentMethod === 'phonepe'
+        ? 'PhonePe'
+        : isBankTransferOrder
+          ? 'SBI International Bank Wire'
+          : 'Cashfree Payment Gateway';
+
+    const statusBoxBg = (isBankTransferOrder || isPendingClearance) ? '#fffbeb' : '#f0fdf4';
+    const statusBoxBorder = (isBankTransferOrder || isPendingClearance) ? '#fde68a' : '#dcfce7';
+    const statusBoxText = (isBankTransferOrder || isPendingClearance) ? '#92400e' : '#166534';
+    const statusBoxHeading = (isBankTransferOrder || isPendingClearance) ? '#78350f' : '#14532d';
+
+    const handleViewOrderAction = () => {
+      if (user?.id) {
+        navigate('account');
+      } else if (typeof window !== 'undefined') {
+        window.location.assign(`/order-tracking/${encodeURIComponent(createdOrder?.id || orderRef)}`);
+      }
+    };
 
     return (
       <div
@@ -1208,21 +2161,23 @@ export function CheckoutPage({
               width: '52px',
               height: '52px',
               borderRadius: '50%',
-              background: '#f0fdf4',
-              border: '1px solid #bbf7d0',
+              background: (isBankTransferOrder || isPendingClearance) ? '#fffbeb' : '#f0fdf4',
+              border: `1px solid ${(isBankTransferOrder || isPendingClearance) ? '#fde68a' : '#bbf7d0'}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 14px',
             }}
           >
-            <CheckCircle size={26} style={{ color: '#16a34a' }} />
+            <CheckCircle size={26} style={{ color: (isBankTransferOrder || isPendingClearance) ? '#d97706' : '#16a34a' }} />
           </div>
 
           <h1 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#0f172a', margin: '0 0 6px 0', letterSpacing: '-0.025em' }}>
-            {createdOrder?.paymentMethod === 'bank_transfer'
+            {isBankTransferOrder
               ? 'Order Placed — Awaiting Bank Transfer'
-              : 'Payment Confirmed & Order Placed!'}
+              : isPendingClearance
+                ? 'Order Received — Payment Pending Clearance'
+                : 'Payment Confirmed & Order Placed!'}
           </h1>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '18px' }}>
@@ -1245,26 +2200,43 @@ export function CheckoutPage({
               fontSize: '0.86rem',
             }}
           >
+            {(recipient.full_name || formName) && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+                <span style={{ color: '#64748b' }}>Deliver To</span>
+                <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'right' }}>
+                  {recipient.full_name || formName} {(recipient.phone_number || formPhone) ? `(${recipient.phone_number || formPhone})` : ''}
+                </span>
+              </div>
+            )}
+
+            {(recipient.address_line1 || formAddr1) && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+                <span style={{ color: '#64748b' }}>Destination</span>
+                <span style={{ color: '#0f172a', textAlign: 'right', maxWidth: '280px' }}>
+                  {[recipient.address_line1 || formAddr1, recipient.city || formCity, recipient.state || formState].filter(Boolean).join(', ')}
+                  {(recipient.pincode || formPincode) ? ` - ${recipient.pincode || formPincode}` : ''}
+                  {recipient.country || currentCountry?.name ? `, ${recipient.country || currentCountry?.name}` : ''}
+                </span>
+              </div>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
-              <span style={{ color: '#64748b' }}>Deliver To</span>
-              <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'right' }}>
-                {recipient.full_name || formName} ({recipient.phone_number || formPhone})
+              <span style={{ color: '#64748b' }}>
+                {isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
+              </span>
+              <span style={{ fontWeight: '700', color: (isBankTransferOrder || isPendingClearance) ? '#b45309' : '#166534', fontSize: '0.96rem' }}>
+                {formatMoney(orderTotal, { currency: orderCurr, fractionDigits: orderCurrFrac })}
               </span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
-              <span style={{ color: '#64748b' }}>Destination</span>
-              <span style={{ color: '#0f172a', textAlign: 'right', maxWidth: '280px' }}>
-                {recipient.address_line1 || formAddr1}, {recipient.city || formCity}, {recipient.state || formState} - {recipient.pincode || formPincode}{recipient.country || currentCountry?.name ? `, ${recipient.country || currentCountry?.name}` : ''}
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
-              <span style={{ color: '#64748b' }}>{createdOrder?.paymentMethod === 'bank_transfer' ? 'Amount Due' : 'Amount Paid'}</span>
-              <span style={{ fontWeight: '700', color: '#166534', fontSize: '0.96rem' }}>
-                {formatMoney(orderTotal, { currency: createdOrder?.currency || currentCountry?.currency, fractionDigits: 2 })}
-              </span>
-            </div>
+            {hasSeparateSettlement && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
+                <span style={{ color: '#64748b' }}>Settled in {settlementCurr} (PayPal)</span>
+                <span style={{ fontWeight: '600', color: '#0f172a' }}>
+                  {formatMoney(settlementAmt, { currency: settlementCurr, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementCurr) ? 0 : 2 })}
+                </span>
+              </div>
+            )}
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
               <span style={{ color: '#64748b' }}>Estimated Delivery</span>
@@ -1275,7 +2247,7 @@ export function CheckoutPage({
 
             {createdOrder?.cfOrderId && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px', paddingTop: '2px' }}>
-                <span style={{ color: '#64748b' }}>PG Order ID</span>
+                <span style={{ color: '#64748b' }}>{isPayPalOrder ? 'PayPal Order ID' : 'PG Order ID'}</span>
                 <span style={{ fontFamily: 'monospace', fontWeight: '600', color: '#166534', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', border: '1px solid #bbf7d0', fontSize: '0.78rem' }}>
                   {createdOrder.cfOrderId}
                 </span>
@@ -1286,14 +2258,14 @@ export function CheckoutPage({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px', paddingTop: '2px' }}>
                 <span style={{ color: '#16a34a', fontWeight: '600' }}>Coupon Applied</span>
                 <span style={{ fontWeight: '600', color: '#16a34a', textAlign: 'right' }}>
-                  {createdOrder.couponCode} (-{formatMoney(createdOrder.couponDiscount, { currency: createdOrder?.currency || currentCountry?.currency })})
+                  {createdOrder.couponCode} (-{formatMoney(createdOrder.couponDiscount, { currency: orderCurr, fractionDigits: orderCurrFrac })})
                 </span>
               </div>
             )}
           </div>
 
           {/* SBI International Wire / Proforma Invoice Box */}
-          {createdOrder?.paymentMethod === 'bank_transfer' && createdOrder?.bankDetails && (
+          {isBankTransferOrder && createdOrder?.bankDetails && (
             <div style={{ textAlign: 'left', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '14px', marginBottom: '16px', fontSize: '0.82rem' }}>
               <div style={{ fontWeight: '700', color: '#0f172a', marginBottom: '8px', fontSize: '0.88rem' }}>
                 SBI International Wire Details (SWIFT)
@@ -1379,21 +2351,29 @@ export function CheckoutPage({
           {/* Contextual Notice */}
           <div
             style={{
-              background: '#f0fdf4',
-              border: '1px solid #dcfce7',
+              background: statusBoxBg,
+              border: `1px solid ${statusBoxBorder}`,
               borderRadius: '8px',
               padding: '10px 14px',
               marginBottom: '18px',
               textAlign: 'left',
               fontSize: '0.8rem',
-              color: '#166534',
+              color: statusBoxText,
               lineHeight: '1.45',
             }}
           >
-            <div style={{ fontWeight: '600', color: '#14532d', marginBottom: '2px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Order Confirmed
+            <div style={{ fontWeight: '600', color: statusBoxHeading, marginBottom: '2px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {isBankTransferOrder
+                ? 'Awaiting Wire Clearance'
+                : isPendingClearance
+                  ? 'Pending PayPal Clearance'
+                  : 'Order Confirmed'}
             </div>
-            Your payment was successfully received and verified via {createdOrder?.paymentMethod === 'phonepe' ? 'PhonePe' : 'Cashfree Payment Gateway'}. Your order is registered and being prepared for packaging and dispatch from our Varanasi hub.
+            {isBankTransferOrder
+              ? 'Your order has been reserved. Please complete the international SWIFT wire using the purpose note above so our Varanasi export desk can confirm and dispatch your parcel.'
+              : isPendingClearance
+                ? `Your PayPal payment is pending clearance (${createdOrder?.paymentStatusReason || 'eCheck / bank review'}). Check Live Order Tracking for real-time confirmation once PayPal clears the funds.`
+                : `Your payment was successfully received and verified via ${gatewayLabel}. Your order is registered and being prepared for packaging and dispatch from our Varanasi hub.`}
           </div>
 
           {/* Primary & Secondary Actions */}
@@ -1401,10 +2381,10 @@ export function CheckoutPage({
             <button
               type="button"
               className="checkout-submit-btn"
-              onClick={() => navigate('account')}
+              onClick={handleViewOrderAction}
               style={{ flex: 1, height: '42px', fontSize: '0.85rem' }}
             >
-              View My Orders
+              {user?.id ? 'View My Orders' : 'Track Order'}
             </button>
             <button
               type="button"
@@ -1443,7 +2423,7 @@ export function CheckoutPage({
             </div>
 
             <div className="checkout-pay-title">Pay Weave365</div>
-            <div className="checkout-total-amount">{formatMoney(total, { currency: currentCountry?.currency, fractionDigits: 2 })}</div>
+            <div className="checkout-total-amount">{formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</div>
 
             {/* Cart Items List */}
             <div className="checkout-items-wrapper">
@@ -1621,27 +2601,27 @@ export function CheckoutPage({
 
               <div className="checkout-summary-row">
                 <span>Taxable Amount</span>
-                <span style={{ color: '#0f172a', fontWeight: '500' }}>{formatMoney(baseAmount, { currency: currentCountry?.currency, fractionDigits: 2 })}</span>
+                <span style={{ color: '#0f172a', fontWeight: '500' }}>{formatMoney(baseAmount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
               </div>
 
               {(currentCountry?.code || 'IN').toUpperCase() === 'IN' && (
                 <div className="checkout-summary-row">
                   <span>GST 5%</span>
-                  <span style={{ color: '#0f172a', fontWeight: '500' }}>{formatMoney(gstAmount, { currency: currentCountry?.currency, fractionDigits: 2 })}</span>
+                  <span style={{ color: '#0f172a', fontWeight: '500' }}>{formatMoney(gstAmount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
                 </div>
               )}
 
               {discount > 0 && (
                 <div className="checkout-summary-row" style={{ color: '#16a34a', fontWeight: '600' }}>
                   <span>Combo Discount</span>
-                  <span>-{formatMoney(discount, { currency: currentCountry?.currency })}</span>
+                  <span>-{formatMoney(discount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
                 </div>
               )}
 
               {couponDiscount > 0 && (
                 <div className="checkout-summary-row" style={{ color: '#16a34a', fontWeight: '600' }}>
                   <span>Coupon Discount ({appliedCoupon?.code})</span>
-                  <span>-{formatMoney(couponDiscount, { currency: currentCountry?.currency, fractionDigits: 2 })}</span>
+                  <span>-{formatMoney(couponDiscount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
                 </div>
               )}
 
@@ -1649,15 +2629,37 @@ export function CheckoutPage({
                 <span>Shipping ({shippingSpeed === 'expedited' ? 'Express' : 'Standard'})</span>
                 <span style={{ color: '#0f172a', fontWeight: '500' }}>
                   {shippingFee > 0
-                    ? formatMoney(shippingFee, { currency: currentCountry?.currency, fractionDigits: 2 })
-                    : (currentCountry?.code === 'IN' ? 'FREE' : formatMoney(0, { currency: currentCountry?.currency, fractionDigits: 2 }))}
+                    ? formatMoney(shippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
+                    : (activeCountryCode === 'IN' ? 'FREE' : formatMoney(0, { currency: activeCurrency, fractionDigits: activeFractionDigits }))}
                 </span>
               </div>
 
               <div className="checkout-summary-row total-row">
-                <span>Total ({currentCountry?.currency})</span>
-                <span>{formatMoney(total, { currency: currentCountry?.currency, fractionDigits: 2 })}</span>
+                <span>Total ({activeCurrency})</span>
+                <span>{formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
               </div>
+
+              {isIndiaPayer && activeCurrency !== 'INR' && (
+                <div className="checkout-summary-row" style={{ color: '#1e3a8a', fontWeight: '600', fontSize: '0.84rem' }}>
+                  <span>Payable Today (INR Billing)</span>
+                  <span>{formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })}</span>
+                </div>
+              )}
+
+              {!isIndiaPayer && paymentGateway === 'paypal' && (
+                !PAYPAL_SUPPORTED_CURRENCIES.has(activeCurrency) ||
+                (activeCurrency !== 'USD' && preferredSettlementCurrency === 'USD')
+              ) && (
+                <div className="checkout-summary-row" style={{ color: '#334155', fontWeight: '600', fontSize: '0.84rem' }}>
+                  <span>PayPal Settlement (USD)</span>
+                  <span>
+                    {formatMoney(
+                      roundCurrency(markedUpInrTotal * Number(exchangeRates?.USD || DEFAULT_BASELINE_RATES.USD || 0.0118), 'USD'),
+                      { currency: 'USD', fractionDigits: 2 }
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1707,7 +2709,26 @@ export function CheckoutPage({
                 </div>
               </div>
 
-              <form onSubmit={handleProceedToPayment} className="checkout-form-group">
+              <form onSubmit={handleProceedToPayment} className="checkout-form-group" noValidate>
+                {Object.keys(fieldErrors).length > 0 && (
+                  <div
+                    ref={errorSummaryRef}
+                    tabIndex={-1}
+                    role="alert"
+                    className="checkout-error-summary"
+                  >
+                    <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+                    <div>
+                      <strong>Please complete the required fields:</strong>
+                      <ul>
+                        {Object.entries(fieldErrors).map(([k, msg]) => (
+                          <li key={k}>{msg}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
                 {/* Standard Shipping Form */}
                 {shippingMode === 'standard' ? (
                   <>
@@ -1716,16 +2737,21 @@ export function CheckoutPage({
                     </div>
 
                     <div className="checkout-field">
-                      <label htmlFor="checkout-email">Email Address</label>
+                      <label htmlFor="checkout-email">Email Address *</label>
                       <input
                         id="checkout-email"
                         type="email"
                         className="checkout-input"
                         placeholder="name@business.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          clearFieldError('email');
+                        }}
                         required
+                        {...fieldInputAria('email')}
                       />
+                      {renderFieldError('email')}
                     </div>
 
                     {/* Saved Address Picker if available */}
@@ -1781,9 +2807,14 @@ export function CheckoutPage({
                               className="checkout-input"
                               placeholder="Full Name"
                               value={formName}
-                              onChange={(e) => setFormName(e.target.value)}
+                              onChange={(e) => {
+                                setFormName(e.target.value);
+                                clearFieldError('formName');
+                              }}
                               required
+                              {...fieldInputAria('formName')}
                             />
+                            {renderFieldError('formName')}
                           </div>
                           <div className="checkout-field">
                             <label htmlFor="checkout-phone">Phone Number *</label>
@@ -1794,9 +2825,14 @@ export function CheckoutPage({
                               placeholder="Mobile / phone number"
                               maxLength={15}
                               value={formPhone}
-                              onChange={(e) => setFormPhone(e.target.value)}
+                              onChange={(e) => {
+                                setFormPhone(e.target.value);
+                                clearFieldError('formPhone');
+                              }}
                               required
+                              {...fieldInputAria('formPhone')}
                             />
+                            {renderFieldError('formPhone')}
                           </div>
                         </div>
 
@@ -1808,9 +2844,14 @@ export function CheckoutPage({
                             className="checkout-input"
                             placeholder="House / Shop No., Building, Street Name"
                             value={formAddr1}
-                            onChange={(e) => setFormAddr1(e.target.value)}
+                            onChange={(e) => {
+                              setFormAddr1(e.target.value);
+                              clearFieldError('formAddr1');
+                            }}
                             required
+                            {...fieldInputAria('formAddr1')}
                           />
+                          {renderFieldError('formAddr1')}
                         </div>
 
                         <div className="checkout-field">
@@ -1834,9 +2875,14 @@ export function CheckoutPage({
                               className="checkout-input"
                               placeholder="City"
                               value={formCity}
-                              onChange={(e) => setFormCity(e.target.value)}
+                              onChange={(e) => {
+                                setFormCity(e.target.value);
+                                clearFieldError('formCity');
+                              }}
                               required
+                              {...fieldInputAria('formCity')}
                             />
+                            {renderFieldError('formCity')}
                           </div>
                           <div className="checkout-field">
                             <label htmlFor="checkout-state">State *</label>
@@ -1846,28 +2892,38 @@ export function CheckoutPage({
                               className="checkout-input"
                               placeholder="State"
                               value={formState}
-                              onChange={(e) => setFormState(e.target.value)}
+                              onChange={(e) => {
+                                setFormState(e.target.value);
+                                clearFieldError('formState');
+                              }}
                               required
+                              {...fieldInputAria('formState')}
                             />
+                            {renderFieldError('formState')}
                           </div>
                         </div>
 
                         <div className="checkout-input-row">
                           <div className="checkout-field">
                             <label htmlFor="checkout-pincode">
-                              {currentCountry?.code === 'IN' ? 'Postal / Pincode *' : 'ZIP / Postal Code *'}
+                              {activeCountryCode === 'IN' ? 'Postal / Pincode *' : 'ZIP / Postal Code *'}
                             </label>
                             <input
                               id="checkout-pincode"
                               type="text"
                               className="checkout-input"
-                              placeholder={currentCountry?.code === 'IN' ? 'Postal / Pincode' : 'ZIP / Postal Code'}
+                              placeholder={activeCountryCode === 'IN' ? 'Postal / Pincode' : 'ZIP / Postal Code'}
                               maxLength={12}
                               value={formPincode}
-                              onChange={(e) => handlePincodeChange(e.target.value)}
+                              onChange={(e) => {
+                                handlePincodeChange(e.target.value);
+                                clearFieldError('formPincode');
+                              }}
                               autoComplete="postal-code"
                               required
+                              {...fieldInputAria('formPincode')}
                             />
+                            {renderFieldError('formPincode')}
                           </div>
                           <div className="checkout-field">
                             <label htmlFor="checkout-country">Country *</label>
@@ -1875,10 +2931,14 @@ export function CheckoutPage({
                               id="checkout-country"
                               name="country"
                               className="checkout-select"
-                              value={currentCountry?.code || 'IN'}
-                              onChange={(e) => handleCountryChange(e.target.value)}
+                              value={activeCountryCode}
+                              onChange={(e) => {
+                                handleCountryChange(e.target.value);
+                                clearFieldError('country');
+                              }}
                               autoComplete="country"
                               required
+                              {...fieldInputAria('country')}
                             >
                               {availableCountries.map((c) => (
                                 <option key={c.code} value={c.code}>
@@ -1886,6 +2946,7 @@ export function CheckoutPage({
                                 </option>
                               ))}
                             </select>
+                            {renderFieldError('country')}
                           </div>
                         </div>
 
@@ -1910,6 +2971,24 @@ export function CheckoutPage({
                       <Package size={18} /> Reseller Sender Information (Printed on Courier Label)
                     </div>
 
+                    <div className="checkout-field">
+                      <label htmlFor="checkout-email">Reseller Contact Email *</label>
+                      <input
+                        id="checkout-email"
+                        type="email"
+                        className="checkout-input"
+                        placeholder="reseller@business.com"
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          clearFieldError('email');
+                        }}
+                        required
+                        {...fieldInputAria('email')}
+                      />
+                      {renderFieldError('email')}
+                    </div>
+
                     <div className="checkout-input-row">
                       <div className="checkout-field">
                         <label htmlFor="sender-name">Your Boutique / Business Name *</label>
@@ -1919,9 +2998,14 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="Your brand / store name"
                           value={senderName}
-                          onChange={(e) => setSenderName(e.target.value)}
+                          onChange={(e) => {
+                            setSenderName(e.target.value);
+                            clearFieldError('senderName');
+                          }}
                           required
+                          {...fieldInputAria('senderName')}
                         />
+                        {renderFieldError('senderName')}
                       </div>
                       <div className="checkout-field">
                         <label htmlFor="sender-phone">Your Contact Phone *</label>
@@ -1931,9 +3015,14 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="Reseller contact phone"
                           value={senderPhone}
-                          onChange={(e) => setSenderPhone(e.target.value)}
+                          onChange={(e) => {
+                            setSenderPhone(e.target.value);
+                            clearFieldError('senderPhone');
+                          }}
                           required
+                          {...fieldInputAria('senderPhone')}
                         />
+                        {renderFieldError('senderPhone')}
                       </div>
                     </div>
 
@@ -1945,9 +3034,14 @@ export function CheckoutPage({
                         className="checkout-input"
                         placeholder="Street / Area for shipping label"
                         value={senderAddress}
-                        onChange={(e) => setSenderAddress(e.target.value)}
+                        onChange={(e) => {
+                          setSenderAddress(e.target.value);
+                          clearFieldError('senderAddress');
+                        }}
                         required
+                        {...fieldInputAria('senderAddress')}
                       />
+                      {renderFieldError('senderAddress')}
                     </div>
 
                     <div className="checkout-input-row">
@@ -1959,9 +3053,14 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="City"
                           value={senderCity}
-                          onChange={(e) => setSenderCity(e.target.value)}
+                          onChange={(e) => {
+                            setSenderCity(e.target.value);
+                            clearFieldError('senderCity');
+                          }}
                           required
+                          {...fieldInputAria('senderCity')}
                         />
+                        {renderFieldError('senderCity')}
                       </div>
                       <div className="checkout-field">
                         <label htmlFor="sender-state">State *</label>
@@ -1971,9 +3070,14 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="State"
                           value={senderState}
-                          onChange={(e) => setSenderState(e.target.value)}
+                          onChange={(e) => {
+                            setSenderState(e.target.value);
+                            clearFieldError('senderState');
+                          }}
                           required
+                          {...fieldInputAria('senderState')}
                         />
+                        {renderFieldError('senderState')}
                       </div>
                     </div>
 
@@ -1987,10 +3091,15 @@ export function CheckoutPage({
                           placeholder="Postal / Pincode"
                           maxLength={12}
                           value={senderPincode}
-                          onChange={(e) => setSenderPincode(e.target.value)}
+                          onChange={(e) => {
+                            setSenderPincode(e.target.value);
+                            clearFieldError('senderPincode');
+                          }}
                           autoComplete="postal-code"
                           required
+                          {...fieldInputAria('senderPincode')}
                         />
+                        {renderFieldError('senderPincode')}
                       </div>
                       <div className="checkout-field">
                         <label htmlFor="sender-country">Country *</label>
@@ -2025,9 +3134,14 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="End customer name"
                           value={formName}
-                          onChange={(e) => setFormName(e.target.value)}
+                          onChange={(e) => {
+                            setFormName(e.target.value);
+                            clearFieldError('formName');
+                          }}
                           required
+                          {...fieldInputAria('formName')}
                         />
+                        {renderFieldError('formName')}
                       </div>
                       <div className="checkout-field">
                         <label htmlFor="recipient-phone">Mobile Number *</label>
@@ -2037,9 +3151,14 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="Customer phone"
                           value={formPhone}
-                          onChange={(e) => setFormPhone(e.target.value)}
+                          onChange={(e) => {
+                            setFormPhone(e.target.value);
+                            clearFieldError('formPhone');
+                          }}
                           required
+                          {...fieldInputAria('formPhone')}
                         />
+                        {renderFieldError('formPhone')}
                       </div>
                     </div>
 
@@ -2051,9 +3170,14 @@ export function CheckoutPage({
                         className="checkout-input"
                         placeholder="Full street address"
                         value={formAddr1}
-                        onChange={(e) => setFormAddr1(e.target.value)}
+                        onChange={(e) => {
+                          setFormAddr1(e.target.value);
+                          clearFieldError('formAddr1');
+                        }}
                         required
+                        {...fieldInputAria('formAddr1')}
                       />
+                      {renderFieldError('formAddr1')}
                     </div>
 
                     <div className="checkout-input-row">
@@ -2065,9 +3189,14 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="City"
                           value={formCity}
-                          onChange={(e) => setFormCity(e.target.value)}
+                          onChange={(e) => {
+                            setFormCity(e.target.value);
+                            clearFieldError('formCity');
+                          }}
                           required
+                          {...fieldInputAria('formCity')}
                         />
+                        {renderFieldError('formCity')}
                       </div>
                       <div className="checkout-field">
                         <label htmlFor="recipient-state">State *</label>
@@ -2077,28 +3206,38 @@ export function CheckoutPage({
                           className="checkout-input"
                           placeholder="State"
                           value={formState}
-                          onChange={(e) => setFormState(e.target.value)}
+                          onChange={(e) => {
+                            setFormState(e.target.value);
+                            clearFieldError('formState');
+                          }}
                           required
+                          {...fieldInputAria('formState')}
                         />
+                        {renderFieldError('formState')}
                       </div>
                     </div>
 
                     <div className="checkout-input-row">
                       <div className="checkout-field">
                         <label htmlFor="recipient-pincode">
-                          {currentCountry?.code === 'IN' ? 'Postal / Pincode *' : 'ZIP / Postal Code *'}
+                          {activeCountryCode === 'IN' ? 'Postal / Pincode *' : 'ZIP / Postal Code *'}
                         </label>
                         <input
                           id="recipient-pincode"
                           type="text"
                           className="checkout-input"
-                          placeholder={currentCountry?.code === 'IN' ? 'Postal / Pincode' : 'ZIP / Postal Code'}
+                          placeholder={activeCountryCode === 'IN' ? 'Postal / Pincode' : 'ZIP / Postal Code'}
                           maxLength={12}
                           value={formPincode}
-                          onChange={(e) => handlePincodeChange(e.target.value)}
+                          onChange={(e) => {
+                            handlePincodeChange(e.target.value);
+                            clearFieldError('formPincode');
+                          }}
                           autoComplete="postal-code"
                           required
+                          {...fieldInputAria('formPincode')}
                         />
+                        {renderFieldError('formPincode')}
                       </div>
                       <div className="checkout-field">
                         <label htmlFor="recipient-country">Country *</label>
@@ -2106,10 +3245,14 @@ export function CheckoutPage({
                           id="recipient-country"
                           name="country"
                           className="checkout-select"
-                          value={currentCountry?.code || 'IN'}
-                          onChange={(e) => handleCountryChange(e.target.value)}
+                          value={activeCountryCode}
+                          onChange={(e) => {
+                            handleCountryChange(e.target.value);
+                            clearFieldError('country');
+                          }}
                           autoComplete="country"
                           required
+                          {...fieldInputAria('country')}
                         >
                           {availableCountries.map((c) => (
                             <option key={c.code} value={c.code}>
@@ -2117,6 +3260,7 @@ export function CheckoutPage({
                             </option>
                           ))}
                         </select>
+                        {renderFieldError('country')}
                       </div>
                     </div>
 
@@ -2127,28 +3271,37 @@ export function CheckoutPage({
 
                     <div className="checkout-input-row">
                       <div className="checkout-field">
-                        <label htmlFor="dropship-billed-price">Price on Slip (₹) *</label>
+                        <label htmlFor="dropship-billed-price">
+                          Price on Slip ({activeCurrency === 'INR' ? '₹' : activeCurrency}) *
+                        </label>
                         <input
                           id="dropship-billed-price"
                           type="number"
                           min="1"
                           step="1"
                           className="checkout-input"
-                          placeholder="e.g. 4000"
+                          placeholder={activeCurrency === 'INR' ? 'e.g. 4000' : 'e.g. 85'}
                           value={dropshipBilledPrice}
-                          onChange={(e) => setDropshipBilledPrice(e.target.value)}
+                          onChange={(e) => {
+                            setDropshipBilledPrice(e.target.value);
+                            clearFieldError('dropshipBilledPrice');
+                          }}
                           required
+                          {...fieldInputAria('dropshipBilledPrice')}
                         />
+                        {renderFieldError('dropshipBilledPrice')}
                       </div>
                       <div className="checkout-field">
-                        <label htmlFor="dropship-discount">Discount on Slip (₹)</label>
+                        <label htmlFor="dropship-discount">
+                          Discount on Slip ({activeCurrency === 'INR' ? '₹' : activeCurrency})
+                        </label>
                         <input
                           id="dropship-discount"
                           type="number"
                           min="0"
                           step="1"
                           className="checkout-input"
-                          placeholder="e.g. 200"
+                          placeholder={activeCurrency === 'INR' ? 'e.g. 200' : 'e.g. 10'}
                           value={dropshipDiscount}
                           onChange={(e) => setDropshipDiscount(e.target.value)}
                         />
@@ -2179,7 +3332,7 @@ export function CheckoutPage({
                           <strong>Standard Shipping:</strong>{' '}
                           <span style={{ color: standardShippingFee > 0 ? '#0f172a' : '#16a34a', fontWeight: '600' }}>
                             {standardShippingFee > 0
-                              ? formatMoney(standardShippingFee, { currency: currentCountry?.currency, fractionDigits: 2 })
+                              ? formatMoney(standardShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
                               : 'FREE'}
                           </span>
                         </div>
@@ -2207,7 +3360,7 @@ export function CheckoutPage({
                           <strong>Expedited Shipping:</strong>{' '}
                           <span style={{ color: '#64748b', fontWeight: '500' }}>
                             {expeditedShippingFee > 0
-                              ? `+${formatMoney(expeditedShippingFee, { currency: currentCountry?.currency, fractionDigits: 2 })}`
+                              ? `+${formatMoney(expeditedShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })}`
                               : 'Charges Apply'}
                           </span>
                         </div>
@@ -2220,24 +3373,27 @@ export function CheckoutPage({
                 </div>
 
                 {/* Payment Method */}
-                <div className="checkout-section-title" style={{ marginTop: '20px' }}>
-                  <CreditCard size={17} /> Payment Method
-                </div>
-
                 {(() => {
-                  const activeCurrency = (currentCountry?.currency || 'INR').toUpperCase();
-                  const isPayPalUsdFallback = !isIndiaOrder && !PAYPAL_SUPPORTED_CURRENCIES.has(activeCurrency);
+                  const isUsdPrimary = activeCurrency === 'USD';
+                  const isSupportedLocal = PAYPAL_SUPPORTED_CURRENCIES.has(activeCurrency);
+                  const isPayPalUsdFallback = !isIndiaPayer && !isSupportedLocal;
                   const usdRate = Number(exchangeRates?.USD || DEFAULT_BASELINE_RATES.USD || 0.0118);
-                  const paypalUsdAmount = isPayPalUsdFallback
-                    ? roundCurrency(markedUpInrTotal * usdRate, 'USD')
-                    : total;
+                  const estimatedUsdTotal = isUsdPrimary
+                    ? total
+                    : roundCurrency(markedUpInrTotal * usdRate, 'USD');
 
-                  const paymentOptions = !isIndiaOrder
+                  const paypalChargeCurrency = isSupportedLocal && !isUsdPrimary && preferredSettlementCurrency !== 'USD'
+                    ? activeCurrency
+                    : 'USD';
+                  const paypalChargeAmount = paypalChargeCurrency === activeCurrency ? total : estimatedUsdTotal;
+                  const paypalChargeDigits = PAYPAL_ZERO_DECIMAL_CURRENCIES.has(paypalChargeCurrency) ? 0 : 2;
+
+                  const paymentOptions = !isIndiaPayer
                     ? [
                         {
                           id: 'paypal',
                           title: isPayPalUsdFallback
-                            ? `PayPal (Settled in USD · ${formatMoney(paypalUsdAmount, { currency: 'USD', fractionDigits: 2 })})`
+                            ? `PayPal (Settled in USD · ${formatMoney(estimatedUsdTotal, { currency: 'USD', fractionDigits: 2 })})`
                             : 'PayPal (Cards & International)',
                           badge: (
                             <img
@@ -2303,58 +3459,127 @@ export function CheckoutPage({
 
                   return (
                     <>
-                      <div
-                        role="radiogroup"
-                        aria-label="Payment method"
-                        className={`payment-method-group ${!selectable ? 'single' : ''}`}
-                      >
-                        {paymentOptions.map((opt) => {
-                          const selected = !opt.disabled && paymentGateway === opt.id;
-                          return (
-                            <label
-                              key={opt.id}
-                              id={`payment-option-${opt.id}`}
-                              className={`payment-method-card ${selectable && selected ? 'selected' : ''} ${opt.disabled ? 'disabled' : ''}`}
-                            >
-                              <div className="payment-method-left">
-                                {selectable && (
-                                  <input
-                                    type="radio"
-                                    name="payment_gateway"
-                                    value={opt.id}
-                                    checked={selected}
-                                    disabled={opt.disabled}
-                                    onChange={() => !opt.disabled && setPaymentGateway(opt.id)}
-                                  />
-                                )}
-                                <div
-                                  className="payment-method-badge"
-                                  style={{ background: opt.badgeBg }}
-                                >
-                                  {opt.badge}
-                                </div>
-                                <div className="payment-method-info">
-                                  <div className="payment-method-title-row">
-                                    <span className="payment-method-title">{opt.title}</span>
-                                    {opt.disabled && (
-                                      <span className="payment-method-coming-soon">
-                                        Coming Soon
-                                      </span>
-                                    )}
+                      <fieldset className="checkout-payment-fieldset" style={{ marginTop: '20px' }}>
+                        <legend className="checkout-section-title checkout-fieldset-legend">
+                          <CreditCard size={17} /> Payment Method
+                        </legend>
+
+                        {isIndiaPayer && activeCurrency !== 'INR' && (
+                          <div className="checkout-billing-callout" style={{ marginBottom: '10px' }}>
+                            <span>
+                              Indian reseller dropship orders settle in <strong>INR ({formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })})</strong> via PhonePe or Cashfree.
+                            </span>
+                          </div>
+                        )}
+
+                        <div className={`payment-method-group ${!selectable ? 'single' : ''}`}>
+                          {paymentOptions.map((opt) => {
+                            const selected = !opt.disabled && paymentGateway === opt.id;
+                            return (
+                              <label
+                                key={opt.id}
+                                id={`payment-option-${opt.id}`}
+                                className={`payment-method-card ${selectable && selected ? 'selected' : ''} ${opt.disabled ? 'disabled' : ''}`}
+                              >
+                                <div className="payment-method-left">
+                                  {selectable && (
+                                    <input
+                                      type="radio"
+                                      name="payment_gateway"
+                                      value={opt.id}
+                                      checked={selected}
+                                      disabled={opt.disabled}
+                                      onChange={() => !opt.disabled && setPaymentGateway(opt.id)}
+                                    />
+                                  )}
+                                  <div
+                                    className="payment-method-badge"
+                                    style={{ background: opt.badgeBg }}
+                                  >
+                                    {opt.badge}
+                                  </div>
+                                  <div className="payment-method-info">
+                                    <div className="payment-method-title-row">
+                                      <span className="payment-method-title">{opt.title}</span>
+                                      {opt.disabled && (
+                                        <span className="payment-method-coming-soon">
+                                          Coming Soon
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            </label>
-                          );
-                        })}
-                      </div>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
 
-                      {!isIndiaOrder && !hasInternationalGateway && (
+                      {/* PayPal Settlement Currency Picker / Notice */}
+                      {!isIndiaPayer && PAYPAL_ENABLED && paymentGateway === 'paypal' && (
+                        <>
+                          {isSupportedLocal && !isUsdPrimary ? (
+                            <fieldset className="paypal-currency-fieldset">
+                              <legend className="paypal-currency-legend">PayPal Settlement Currency</legend>
+                              <div className="paypal-currency-options">
+                                <label className={`paypal-currency-option ${preferredSettlementCurrency !== 'USD' ? 'selected' : ''}`}>
+                                  <input
+                                    type="radio"
+                                    name="paypal_settlement_currency"
+                                    value="LOCAL"
+                                    checked={preferredSettlementCurrency !== 'USD'}
+                                    onChange={() => setPreferredSettlementCurrency('LOCAL')}
+                                  />
+                                  <div className="paypal-currency-option-text">
+                                    <span className="paypal-currency-option-title">
+                                      Pay in {activeCurrency} ({formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })})
+                                    </span>
+                                    <span className="paypal-currency-option-sub">
+                                      Charge directly in your selected local currency
+                                    </span>
+                                  </div>
+                                </label>
+
+                                <label className={`paypal-currency-option ${preferredSettlementCurrency === 'USD' ? 'selected' : ''}`}>
+                                  <input
+                                    type="radio"
+                                    name="paypal_settlement_currency"
+                                    value="USD"
+                                    checked={preferredSettlementCurrency === 'USD'}
+                                    onChange={() => setPreferredSettlementCurrency('USD')}
+                                  />
+                                  <div className="paypal-currency-option-text">
+                                    <span className="paypal-currency-option-title">
+                                      Pay in USD ({formatMoney(estimatedUsdTotal, { currency: 'USD', fractionDigits: 2 })})
+                                    </span>
+                                    <span className="paypal-currency-option-sub">
+                                      Settle in US Dollars via PayPal
+                                    </span>
+                                  </div>
+                                </label>
+                              </div>
+                            </fieldset>
+                          ) : isPayPalUsdFallback ? (
+                            <div className="paypal-currency-note">
+                              PayPal does not settle directly in <strong>{activeCurrency}</strong>; this order will settle in{' '}
+                              <strong>USD ({formatMoney(estimatedUsdTotal, { currency: 'USD', fractionDigits: 2 })})</strong>.
+                            </div>
+                          ) : (
+                            <div className="paypal-currency-note">
+                              {paypalSdkReady
+                                ? 'Express PayPal checkout window ready (PayPal wallet & international cards accepted).'
+                                : 'PayPal wallet and international debit/credit cards accepted.'}
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {!isIndiaPayer && !hasInternationalGateway && (
                         <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '10px', lineHeight: '1.45', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                           <span>* International online checkout is launching shortly.</span>
                           <a
                             href={`https://wa.me/${(String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '').length === 10 ? '91' : '') + String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '')}?text=${encodeURIComponent(
-                              `Hello ${storeConfig.name}, I would like to place an international order from ${currentCountry?.name || 'Overseas'} (${formatMoney(total, { currency: activeCurrency, fractionDigits: 2 })}). Please share payment details.`
+                              `Hello ${storeConfig.name}, I would like to place an international order from ${currentCountry?.name || 'Overseas'} (${formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}). Please share payment details.`
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -2365,59 +3590,123 @@ export function CheckoutPage({
                         </div>
                       )}
 
-                      {!isIndiaOrder && paymentGateway === 'bank_transfer' && (
+                      {!isIndiaPayer && paymentGateway === 'bank_transfer' && (
                         <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '8px', lineHeight: '1.45' }}>
                           * Place your order to receive our State Bank of India (SBI) SWIFT details and Proforma Invoice. Orders dispatch once the wire clears (1–3 business days).
                         </div>
                       )}
+
+                      {paypalRecoveryState && (
+                        <div
+                          className={`paypal-retry-banner ${
+                            paypalRecoveryState.type === 'PAYER_CANNOT_PAY' ||
+                            paypalRecoveryState.type === 'MAX_NUMBER_OF_PAYMENT_ATTEMPTS_EXCEEDED'
+                              ? 'is-error'
+                              : ''
+                          }`}
+                          role="alert"
+                        >
+                          <div>{paypalRecoveryState.message}</div>
+                          <div className="paypal-retry-actions">
+                            {paypalRecoveryState.canRetry && paypalRecoveryState.type === 'INSTRUMENT_DECLINED' && (
+                              <button
+                                type="button"
+                                className="paypal-retry-btn"
+                                disabled={isSubmitting}
+                                onClick={handleRetryPayPalSession}
+                              >
+                                Retry Payment with Another Method
+                              </button>
+                            )}
+                            {paypalRecoveryState.actionUrl && (
+                              <a
+                                href={paypalRecoveryState.actionUrl}
+                                className={
+                                  paypalRecoveryState.type === 'PAYER_ACTION_REQUIRED' || paypalRecoveryState.type === 'SDK_FALLBACK'
+                                    ? 'paypal-retry-btn'
+                                    : 'paypal-secondary-btn'
+                                }
+                                rel="noopener noreferrer"
+                              >
+                                {paypalRecoveryState.type === 'PAYER_ACTION_REQUIRED'
+                                  ? 'Complete Verification in PayPal'
+                                  : 'Continue on PayPal Hosted Page'}
+                              </a>
+                            )}
+                            {paypalRecoveryState.canRetry && (paypalRecoveryState.type === 'PAYER_ACTION_REQUIRED' || paypalRecoveryState.type === 'ORDER_NOT_APPROVED') && (
+                              <button
+                                type="button"
+                                className="paypal-secondary-btn"
+                                disabled={isSubmitting}
+                                onClick={handleVerifyPendingPayPalCapture}
+                              >
+                                Check Payment Status
+                              </button>
+                            )}
+                            {BANK_TRANSFER_ENABLED && !isIndiaPayer && (
+                              <button
+                                type="button"
+                                className="paypal-secondary-btn"
+                                disabled={isSubmitting}
+                                onClick={() => {
+                                  setPayPalRecoveryState(null);
+                                  setOrderError('');
+                                  setPaymentGateway('bank_transfer');
+                                }}
+                              >
+                                Switch to Bank Wire (SBI SWIFT)
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {orderError && (
+                        <div
+                          role="alert"
+                          style={{
+                            background: '#fff7ed',
+                            border: '1px solid #ffedd5',
+                            borderRadius: '8px',
+                            padding: '11px 14px',
+                            marginTop: '14px',
+                            color: '#9a3412',
+                            fontSize: '0.82rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                          }}
+                        >
+                          <AlertCircle size={15} style={{ color: '#ea580c', flexShrink: 0 }} aria-hidden="true" />
+                          <span>{orderError}</span>
+                        </div>
+                      )}
+
+                      {/* Main Submit Action Button */}
+                      <button
+                        type="submit"
+                        className="checkout-submit-btn"
+                        disabled={isSubmitting || (!isIndiaPayer && !hasInternationalGateway)}
+                        style={{
+                          marginTop: '18px',
+                          ...(!isIndiaPayer && !hasInternationalGateway ? { opacity: 0.65, cursor: 'not-allowed' } : {}),
+                        }}
+                      >
+                        {isSubmitting ? (
+                          'Processing...'
+                        ) : !isIndiaPayer && !hasInternationalGateway ? (
+                          'International Payments Coming Soon'
+                        ) : !isIndiaPayer && paymentGateway === 'bank_transfer' ? (
+                          <>Place Order (Bank Transfer · {formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}) <ArrowRight size={17} /></>
+                        ) : !isIndiaPayer ? (
+                          <>Pay {formatMoney(paypalChargeAmount, { currency: paypalChargeCurrency, fractionDigits: paypalChargeDigits })} via PayPal <ArrowRight size={17} /></>
+                        ) : (
+                          <>Pay {formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })} <ArrowRight size={17} /></>
+                        )}
+                      </button>
                     </>
                   );
                 })()}
-
-                {orderError && (
-                  <div
-                    style={{
-                      background: '#fff7ed',
-                      border: '1px solid #ffedd5',
-                      borderRadius: '8px',
-                      padding: '11px 14px',
-                      marginTop: '14px',
-                      color: '#9a3412',
-                      fontSize: '0.82rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                    }}
-                  >
-                    <AlertCircle size={15} style={{ color: '#ea580c', flexShrink: 0 }} />
-                    <span>{orderError}</span>
-                  </div>
-                )}
-
-                {/* Main Submit Action Button */}
-                <button
-                  type="submit"
-                  className="checkout-submit-btn"
-                  disabled={isSubmitting || (!isIndiaOrder && !hasInternationalGateway)}
-                  style={{
-                    marginTop: '18px',
-                    ...(!isIndiaOrder && !hasInternationalGateway ? { opacity: 0.65, cursor: 'not-allowed' } : {}),
-                  }}
-                >
-                  {isSubmitting ? (
-                    'Processing...'
-                  ) : !isIndiaOrder && !hasInternationalGateway ? (
-                    'International Payments Coming Soon'
-                  ) : !isIndiaOrder && paymentGateway === 'bank_transfer' ? (
-                    <>Place Order (Bank Transfer · {formatMoney(total, { currency: currentCountry?.currency, fractionDigits: 2 })}) <ArrowRight size={17} /></>
-                  ) : !isIndiaOrder ? (
-                    <>Pay {!PAYPAL_SUPPORTED_CURRENCIES.has((currentCountry?.currency || 'USD').toUpperCase())
-                      ? `${formatMoney(roundCurrency(markedUpInrTotal * Number(exchangeRates?.USD || DEFAULT_BASELINE_RATES.USD || 0.0118), 'USD'), { currency: 'USD', fractionDigits: 2 })} via PayPal`
-                      : `${formatMoney(total, { currency: currentCountry?.currency, fractionDigits: 2 })} via PayPal`} <ArrowRight size={17} /></>
-                  ) : (
-                    <>Pay {formatMoney(total, { currency: 'INR', fractionDigits: 2 })} <ArrowRight size={17} /></>
-                  )}
-                </button>
               </form>
         </div>
       </div>

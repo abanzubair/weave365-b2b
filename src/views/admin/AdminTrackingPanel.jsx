@@ -41,6 +41,7 @@ import {
 } from '../../components/icons.jsx';
 import { supabase } from '../../supabaseClient.js';
 import { fallbackProductImage, formatMoney } from '../../storefrontShared.jsx';
+import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../../constants/paypal.js';
 import { getProductCategorySlug } from '../../config.js';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 import { printCourierSlip, getDropshipCustomPricing } from '../../utils/courierSlipGenerator.js';
@@ -188,7 +189,20 @@ export function isAwaitingShippingQuoteStatus(status) {
 
 export function isNeedsAttentionStatus(status) {
   const s = String(status || '').toLowerCase().trim();
-  return s === 'new' || s === 'paid' || s === 'unfulfilled' || s === 'payment_received' || s === 'payment received' || s === 'payment_pending' || s === 'pending_payment' || s === 'awaiting_shipping_quote';
+  return (
+    s === 'new' ||
+    s === 'paid' ||
+    s === 'unfulfilled' ||
+    s === 'payment_received' ||
+    s === 'payment received' ||
+    s === 'payment_pending' ||
+    s === 'pending_payment' ||
+    s === 'awaiting_shipping_quote' ||
+    s === 'awaiting_bank_transfer' ||
+    s === 'partially_refunded' ||
+    s === 'disputed' ||
+    s === 'reversed'
+  );
 }
 
 export function isOrderConfirmedStatus(status) {
@@ -213,7 +227,7 @@ export function isDeliveredStatus(status) {
 
 export function isCancelledStatus(status) {
   const s = String(status || '').toLowerCase().trim();
-  return s === 'cancelled' || s === 'rejected';
+  return s === 'cancelled' || s === 'rejected' || s === 'expired';
 }
 
 // Backwards-compatible aliases
@@ -230,12 +244,52 @@ export function getOrderStatusDisplay(status) {
       category: 'needs_attention'
     };
   }
+  if (s === 'awaiting_bank_transfer') {
+    return {
+      label: 'Awaiting Bank Wire',
+      pillClass: 'pill-needs_attention',
+      dotColor: '#ea580c',
+      category: 'needs_attention'
+    };
+  }
   if (s === 'pending_payment' || s === 'payment_pending') {
     return {
       label: 'Payment Pending',
       pillClass: 'pill-needs_attention',
       dotColor: '#d97706',
       category: 'needs_attention'
+    };
+  }
+  if (s === 'partially_refunded') {
+    return {
+      label: 'Partially Refunded',
+      pillClass: 'pill-needs_attention',
+      dotColor: '#d97706',
+      category: 'refunded'
+    };
+  }
+  if (s === 'refunded') {
+    return {
+      label: 'Refunded',
+      pillClass: 'pill-cancelled',
+      dotColor: '#dc2626',
+      category: 'refunded'
+    };
+  }
+  if (s === 'reversed') {
+    return {
+      label: 'Payment Reversed',
+      pillClass: 'pill-cancelled',
+      dotColor: '#dc2626',
+      category: 'reversed'
+    };
+  }
+  if (s === 'disputed') {
+    return {
+      label: 'PayPal Dispute',
+      pillClass: 'pill-cancelled',
+      dotColor: '#dc2626',
+      category: 'disputed'
     };
   }
   if (s === 'paid' || s === 'payment_received' || s === 'payment received' || s === 'new' || s === 'unfulfilled') {
@@ -280,7 +334,7 @@ export function getOrderStatusDisplay(status) {
   }
   if (isCancelledStatus(s)) {
     return {
-      label: 'Cancelled',
+      label: s === 'expired' ? 'Expired' : 'Cancelled',
       pillClass: 'pill-cancelled',
       dotColor: '#dc2626',
       category: 'cancelled'
@@ -627,8 +681,8 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
           i.payment_method === 'api_invoice_payment' ||
           (typeof i.message === 'string' && /\[(?:Wholesale API Order|API Dropship Order|API Order)/i.test(i.message))
         );
-        const rawCountryCode = String(i.recipient_country_code || i.dropship_recipient_country_code || '').trim().toUpperCase();
-        const rawCountryName = String(i.recipient_country || i.dropship_recipient_country || '').trim();
+        const rawCountryCode = String(i.recipient_country_code || i.dropship_recipient_country_code || i.country_code || '').trim().toUpperCase();
+        const rawCountryName = String(i.recipient_country || i.dropship_recipient_country || i.country_name || '').trim();
         const isInternational = Boolean(
           i.is_international ||
           (rawCountryCode && rawCountryCode !== 'IN') ||
@@ -649,7 +703,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
           wholesale_subtotal_inr: Number(i.wholesale_subtotal_inr || 0),
           total_wholesale_inr: Number(i.total_wholesale_inr || 0),
           billed_weight_kg: Number(i.billed_weight_kg || 0),
-          order_currency: String(i.order_currency || i.currency || 'INR').trim().toUpperCase() || 'INR',
+          order_currency: String(i.order_currency || i.display_currency || i.currency || 'INR').trim().toUpperCase() || 'INR',
           customer_shipping_amount: Number(i.customer_shipping_amount || 0),
           customer_shipping_method: i.customer_shipping_method || null,
         };
@@ -899,11 +953,17 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
               >
                 <option value="new">Status: Needs Attention ({orderStats.newCount})</option>
                 <option value="awaiting_shipping_quote">Status: Awaiting Shipping Quote ({orderStats.awaitingQuoteCount})</option>
+                <option value="awaiting_bank_transfer">Status: Awaiting Bank Transfer</option>
                 <option value="all">Status: Total Orders ({orderStats.total})</option>
                 <option value="order_confirmed">Status: Order Confirmed ({orderStats.confirmedCount})</option>
                 <option value="in_progress">Status: In Process ({orderStats.inProgressCount})</option>
                 <option value="dispatched">Status: Shipped ({orderStats.dispatchedCount})</option>
                 <option value="delivered">Status: Delivered ({orderStats.deliveredCount})</option>
+                <option value="partially_refunded">Status: Partially Refunded</option>
+                <option value="refunded">Status: Refunded</option>
+                <option value="reversed">Status: Reversed / Chargeback</option>
+                <option value="disputed">Status: Disputed</option>
+                <option value="expired">Status: Expired</option>
                 <option value="cancelled">Status: Cancelled</option>
               </select>
             </div>
@@ -1001,15 +1061,23 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                 const carrierTrackingUrl = getCarrierTrackingUrl(inquiry.tracking_carrier, inquiry.tracking_number);
                 const whatsAppUrl = getBuyerWhatsAppUrl(inquiry);
                 const customPricing = getDropshipCustomPricing(inquiry);
-                const customerOrderCurr = inquiry.order_currency || 'INR';
+                const customerOrderCurr = String(inquiry.order_currency || inquiry.currency || 'INR').trim().toUpperCase() || 'INR';
+                const isApiWholesaleRow = Boolean(
+                  inquiry.isApi ||
+                  inquiry.reseller_order_id ||
+                  Number(inquiry.wholesale_subtotal_inr || 0) > 0 ||
+                  Number(inquiry.total_wholesale_inr || 0) > 0
+                );
                 const isAwaitingQuote = isAwaitingShippingQuoteStatus(inquiry.status);
                 const rowWholesaleInr = Number(inquiry.wholesale_subtotal_inr || 0) > 0
                   ? Number(inquiry.wholesale_subtotal_inr)
-                  : itemsList.reduce((sum, it) => sum + ((Number(it.wholesale_price ?? it.price ?? it.unit_price ?? 0) || 0) * Math.max(1, parseInt(it.quantity || 1, 10))), 0) || Number(inquiry.total_amount || 0);
+                  : (isApiWholesaleRow || customerOrderCurr === 'INR'
+                      ? (itemsList.reduce((sum, it) => sum + ((Number(it.wholesale_price ?? it.price ?? it.unit_price ?? 0) || 0) * Math.max(1, parseInt(it.quantity || 1, 10))), 0) || Number(inquiry.total_amount || 0))
+                      : 0);
                 const rowCustomerItemsBasis = customPricing.itemsRetailTotal > 0
                   ? customPricing.itemsRetailTotal
                   : Math.max(0, customPricing.netPrice - customPricing.customerShipping);
-                const rowMarkup = isDropship
+                const rowMarkup = (isDropship && rowWholesaleInr > 0)
                   ? computeDropshipMarkupSummary({
                       itemsRetailInCurrency: rowCustomerItemsBasis,
                       wholesaleInr: rowWholesaleInr,
@@ -1136,7 +1204,9 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                             {' · '}
                             {isAwaitingQuote
                               ? 'Quote Pending'
-                              : `Ship: ${formatMoney(inquiry.shipping_fee_inr || 0, { currency: 'INR' })}`}
+                              : (!isApiWholesaleRow && Number(inquiry.shipping_amount || 0) > 0
+                                  ? `Ship: ${formatMoney(inquiry.shipping_amount, { currency: customerOrderCurr, fractionDigits: customerOrderCurr === 'INR' ? undefined : (PAYPAL_ZERO_DECIMAL_CURRENCIES.has(customerOrderCurr) ? 0 : 2) })}`
+                                  : `Ship: ${formatMoney(inquiry.shipping_fee_inr || 0, { currency: 'INR' })}`)}
                           </div>
                         )}
                         {(() => {
@@ -1685,7 +1755,17 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
               {activeModalTab === 'details' && (() => {
                 const modalCustomPricing = getDropshipCustomPricing(selectedInquiry);
                 const modalAccountEmail = resolveAccountEmail(selectedInquiry);
-                const modalCustomerCurrency = selectedInquiry.order_currency || 'INR';
+                const modalCustomerCurrency = String(selectedInquiry.order_currency || selectedInquiry.display_currency || selectedInquiry.currency || 'INR').trim().toUpperCase() || 'INR';
+                const modalIsApiWholesale = Boolean(
+                  selectedInquiry.isApi ||
+                  selectedInquiry.reseller_order_id ||
+                  Number(selectedInquiry.total_wholesale_inr || 0) > 0 ||
+                  Number(selectedInquiry.wholesale_subtotal_inr || 0) > 0
+                );
+                const modalBillingCurrency = modalIsApiWholesale ? 'INR' : modalCustomerCurrency;
+                const modalBillingFractionDigits = modalBillingCurrency === 'INR'
+                  ? undefined
+                  : (PAYPAL_ZERO_DECIMAL_CURRENCIES.has(modalBillingCurrency) ? 0 : 2);
                 const modalIsIntl = Boolean(selectedInquiry.is_international);
                 const modalIsAwaitingQuote = isAwaitingShippingQuoteStatus(selectedInquiry.status);
                 const modalCountryDisplay = selectedInquiry.recipient_country
@@ -1705,7 +1785,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                 let couponDiscount = Number(selectedInquiry.coupon_discount || 0);
                 let couponCode = selectedInquiry.coupon_code || '';
                 if (!couponDiscount && selectedInquiry.message) {
-                  const match = selectedInquiry.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(-?₹?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
+                  const match = selectedInquiry.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(-?(?:₹|[$€£¥]|Rs\.?\s*|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
                   if (match) {
                     couponCode = couponCode || match[1];
                     couponDiscount = Number(match[2].replace(/,/g, '')) || 0;
@@ -1715,9 +1795,9 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                 const explicitWholesaleSubtotal = Number(selectedInquiry.wholesale_subtotal_inr || 0);
                 const explicitIntlShipping = Number(selectedInquiry.shipping_fee_inr || 0);
                 const explicitTotalWholesale = Number(selectedInquiry.total_wholesale_inr || 0);
-                const effectiveItemsSubtotal = explicitWholesaleSubtotal > 0 ? explicitWholesaleSubtotal : itemsSubtotal;
+                const effectiveItemsSubtotal = (modalIsApiWholesale && explicitWholesaleSubtotal > 0) ? explicitWholesaleSubtotal : itemsSubtotal;
 
-                const finalTotal = explicitTotalWholesale > 0
+                const finalTotal = (modalIsApiWholesale && explicitTotalWholesale > 0)
                   ? explicitTotalWholesale
                   : ((selectedInquiry.total_amount !== undefined && selectedInquiry.total_amount !== null && Number(selectedInquiry.total_amount) > 0)
                       ? Number(selectedInquiry.total_amount)
@@ -1730,11 +1810,13 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                 let isExpedited = String(selectedInquiry.shipping_speed || '').toLowerCase() === 'expedited' ||
                   /Shipping:\s*Expedited/i.test(selectedInquiry.message || '');
 
-                let explicitShippingFee = explicitIntlShipping > 0 ? explicitIntlShipping : null;
+                let explicitShippingFee = !modalIsApiWholesale && Number(selectedInquiry.shipping_amount || 0) > 0
+                  ? Number(selectedInquiry.shipping_amount)
+                  : (explicitIntlShipping > 0 ? explicitIntlShipping : null);
                 if (explicitShippingFee === null) {
-                  const feeMatch = (selectedInquiry.message || '').match(/International Shipping[^:]*:\s*₹?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i) ||
-                                   (selectedInquiry.message || '').match(/Shipping Fee:\s*₹?([0-9][0-9,]*(?:\.[0-9]+)?)/i) ||
-                                   (selectedInquiry.message || '').match(/Expedited\s*\([^)]*\)\s*\(\+?₹?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
+                  const feeMatch = (selectedInquiry.message || '').match(/International Shipping[^:]*:\s*(?:₹|[$€£¥]|Rs\.?\s*|[A-Z]{3}\s*)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i) ||
+                                   (selectedInquiry.message || '').match(/Shipping Fee:\s*(?:₹|[$€£¥]|Rs\.?\s*|[A-Z]{3}\s*)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i) ||
+                                   (selectedInquiry.message || '').match(/Expedited\s*\([^)]*\)\s*\(\+?(?:₹|[$€£¥]|Rs\.?\s*|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
                   if (feeMatch) {
                     explicitShippingFee = Number(feeMatch[1].replace(/,/g, '')) || 0;
                   }
@@ -1743,7 +1825,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                 const netItems = Math.max(0, effectiveItemsSubtotal - couponDiscount);
                 const diff = finalTotal - netItems;
 
-                if (!modalIsIntl && !isExpedited && diff > 0 && Math.round(diff) % 150 === 0) {
+                if (modalBillingCurrency === 'INR' && !modalIsIntl && !isExpedited && diff > 0 && Math.round(diff) % 150 === 0) {
                   isExpedited = true;
                   explicitShippingFee = Math.round(diff);
                 }
@@ -1761,23 +1843,44 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                     displayItemsSubtotal = Math.max(0, finalTotal - shippingFee + couponDiscount);
                   }
                 } else {
-                  shippingFee = 0;
-                  if (finalTotal > 0 && Math.abs((displayItemsSubtotal - couponDiscount) - finalTotal) > 0.01) {
-                    displayItemsSubtotal = Math.max(0, finalTotal + couponDiscount);
+                  shippingFee = (explicitShippingFee !== null && !isNaN(explicitShippingFee)) ? explicitShippingFee : 0;
+                  if (finalTotal > 0 && Math.abs((displayItemsSubtotal - couponDiscount + shippingFee) - finalTotal) > 0.01) {
+                    displayItemsSubtotal = Math.max(0, finalTotal - shippingFee + couponDiscount);
                   }
                 }
 
                 const statusLower = String(selectedInquiry.status || '').toLowerCase().trim();
-                const isPendingPayment = statusLower === 'pending_payment' || statusLower === 'payment_pending';
-                const isCancelledOrder = statusLower === 'cancelled';
+                const isPendingPayment =
+                  statusLower === 'pending_payment' ||
+                  statusLower === 'payment_pending' ||
+                  statusLower === 'awaiting_bank_transfer' ||
+                  statusLower === 'pending';
+                const isCancelledOrder = statusLower === 'cancelled' || statusLower === 'expired';
+                const isRefundedOrDisputed =
+                  statusLower === 'refunded' ||
+                  statusLower === 'partially_refunded' ||
+                  statusLower === 'reversed' ||
+                  statusLower === 'disputed';
                 const totalStatusLabel = modalIsAwaitingQuote
                   ? 'Total Payable'
-                  : (isPendingPayment ? 'Amount Due' : (isCancelledOrder ? 'Order Total' : 'Total Paid'));
+                  : (isPendingPayment
+                      ? 'Amount Due'
+                      : (isCancelledOrder
+                          ? 'Order Total'
+                          : (isRefundedOrDisputed ? 'Order Total' : 'Total Paid')));
+                const modalSettlementCurrency = String(selectedInquiry.settlement_currency || '').trim().toUpperCase();
+                const modalSettlementAmount = Number(selectedInquiry.settlement_amount || 0);
+                const modalRefundedAmount = Number(selectedInquiry.refunded_amount || 0);
+                const modalRefundCurrency = modalSettlementCurrency || modalBillingCurrency;
+                const isModalPayPal =
+                  String(selectedInquiry.payment_method || '').toLowerCase() === 'paypal' ||
+                  String(selectedInquiry.payment_gateway || '').toLowerCase() === 'paypal' ||
+                  Boolean(selectedInquiry.paypal_order_id);
 
                 const customerItemsBasis = modalCustomPricing.itemsRetailTotal > 0
                   ? modalCustomPricing.itemsRetailTotal
                   : Math.max(0, modalCustomPricing.netPrice - modalCustomPricing.customerShipping);
-                const modalMarkup = showCustomerMarkupCol
+                const modalMarkup = (showCustomerMarkupCol && (modalIsApiWholesale || modalBillingCurrency === 'INR'))
                   ? computeDropshipMarkupSummary({
                       itemsRetailInCurrency: customerItemsBasis,
                       wholesaleInr: displayItemsSubtotal,
@@ -1871,7 +1974,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         <tr>
                           <th scope="col">Product</th>
                           <th scope="col" style={{ textAlign: 'center', width: '56px' }}>Qty</th>
-                          <th scope="col" style={{ textAlign: 'right', width: '105px' }}>Wholesale</th>
+                          <th scope="col" style={{ textAlign: 'right', width: '105px' }}>{modalIsApiWholesale ? 'Wholesale' : 'Amount'}</th>
                           {showCustomerMarkupCol && (
                             <th scope="col" style={{ textAlign: 'right', width: '145px' }}>Customer / Markup</th>
                           )}
@@ -1882,7 +1985,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           const resolved = resolveItemDetails(it);
                           const lineWholesale = resolved.price * resolved.quantity;
                           const lineCustomer = resolved.customerUnitPrice > 0 ? resolved.customerUnitPrice * resolved.quantity : 0;
-                          const itemMarkup = lineCustomer > 0 && lineWholesale > 0
+                          const itemMarkup = (lineCustomer > 0 && lineWholesale > 0 && (modalIsApiWholesale || modalBillingCurrency === 'INR'))
                             ? computeDropshipMarkupSummary({
                                 itemsRetailInCurrency: lineCustomer,
                                 wholesaleInr: lineWholesale,
@@ -1919,7 +2022,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                               </td>
                               <td className="admin-inspect-td-qty" data-label="Qty" style={{ textAlign: 'center', color: '#475569' }}>×{resolved.quantity}</td>
                               <td className="admin-inspect-td-wholesale" data-label="Wholesale" style={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-                                {resolved.price > 0 ? formatMoney(lineWholesale, { currency: 'INR' }) : '—'}
+                                {resolved.price > 0 ? formatMoney(lineWholesale, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits }) : '—'}
                               </td>
                               {showCustomerMarkupCol && (
                                 <td className="admin-inspect-td-customer" data-label="Customer" style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
@@ -1959,13 +2062,13 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                   <div className="admin-inspect-summary-panel">
                     <div className="admin-inspect-totals-card">
                       <div className="admin-inspect-total-row">
-                        <span>Items Wholesale ({totalQuantity} unit{totalQuantity > 1 ? 's' : ''})</span>
-                        <span>{formatMoney(displayItemsSubtotal, { currency: 'INR' })}</span>
+                        <span>{modalIsApiWholesale ? 'Items Wholesale' : 'Items Subtotal'} ({totalQuantity} unit{totalQuantity > 1 ? 's' : ''})</span>
+                        <span>{formatMoney(displayItemsSubtotal, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}</span>
                       </div>
                       {couponDiscount > 0 && (
                         <div className="admin-inspect-total-row" style={{ color: '#276749' }}>
                           <span>Coupon {couponCode ? `(${couponCode})` : ''}</span>
-                          <span>-{formatMoney(couponDiscount, { currency: 'INR' })}</span>
+                          <span>-{formatMoney(couponDiscount, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}</span>
                         </div>
                       )}
                       {(modalIsIntl || modalIsAwaitingQuote || shippingFee > 0) && (
@@ -1978,13 +2081,13 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           <span style={modalIsAwaitingQuote ? { color: '#b45309', fontWeight: 600 } : undefined}>
                             {modalIsAwaitingQuote
                               ? 'Pending Quote'
-                              : (shippingFee > 0 ? `+${formatMoney(shippingFee, { currency: 'INR' })}` : 'FREE')}
+                              : (shippingFee > 0 ? `+${formatMoney(shippingFee, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}` : 'FREE')}
                           </span>
                         </div>
                       )}
                       <div className="admin-inspect-total-row grand">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <span style={{ fontWeight: 700 }}>{totalStatusLabel} (INR)</span>
+                          <span style={{ fontWeight: 700 }}>{totalStatusLabel} ({modalBillingCurrency})</span>
                           {modalIsAwaitingQuote ? (
                             <span className="admin-inspect-payment-pill pending">Quote Pending</span>
                           ) : selectedInquiry.payment_method && (
@@ -1993,8 +2096,39 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                             </span>
                           )}
                         </div>
-                        <strong>{modalIsAwaitingQuote ? 'Pending Quote' : formatMoney(finalTotal, { currency: 'INR' })}</strong>
+                        <strong>{modalIsAwaitingQuote ? 'Pending Quote' : formatMoney(finalTotal, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}</strong>
                       </div>
+                      {isModalPayPal && (
+                        <>
+                          {modalSettlementCurrency && modalSettlementAmount > 0 && (
+                            <div className="admin-inspect-total-row" style={{ fontSize: '0.8rem', color: '#334155', marginTop: '6px' }}>
+                              <span>PayPal Settlement ({modalSettlementCurrency})</span>
+                              <strong>{formatMoney(modalSettlementAmount, { currency: modalSettlementCurrency, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(modalSettlementCurrency) ? 0 : 2 })}</strong>
+                            </div>
+                          )}
+                          {selectedInquiry.paypal_order_id && (
+                            <div className="admin-inspect-total-row" style={{ fontSize: '0.78rem', color: '#475569' }}>
+                              <span>PayPal Order ID</span>
+                              <code>{selectedInquiry.paypal_order_id}</code>
+                            </div>
+                          )}
+                          {selectedInquiry.paypal_capture_id && (
+                            <div className="admin-inspect-total-row" style={{ fontSize: '0.78rem', color: '#475569' }}>
+                              <span>PayPal Capture ID</span>
+                              <code>{selectedInquiry.paypal_capture_id}</code>
+                            </div>
+                          )}
+                          {modalRefundedAmount > 0 && (
+                            <div className="admin-inspect-total-row" style={{ fontSize: '0.8rem', color: '#991b1b', fontWeight: 600 }}>
+                              <span>Refunded via PayPal</span>
+                              <span>{formatMoney(modalRefundedAmount, { currency: modalRefundCurrency, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(modalRefundCurrency) ? 0 : 2 })}</span>
+                            </div>
+                          )}
+                          <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '6px', textAlign: 'right' }}>
+                            PayPal refunds are issued manually in the PayPal Dashboard.
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     {showCustomerMarkupCol && modalCustomPricing.hasCustom && (

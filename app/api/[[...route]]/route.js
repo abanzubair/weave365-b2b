@@ -39,8 +39,10 @@ import {
   handleWebhook as phonepeWebhook,
 } from './phonepeHandler.js';
 import {
+  handleClientToken as paypalClientToken,
   handleCreateOrder as paypalCreateOrder,
   handleCaptureOrder as paypalCaptureOrder,
+  handleOrderStatus as paypalOrderStatus,
   handleCancelOrder as paypalCancelOrder,
   handleWebhook as paypalWebhook,
 } from './paypalHandler.js';
@@ -79,6 +81,8 @@ export async function GET(request, { params }) {
   if (routeKey === 'cashfree/webhook') return Response.json({ status: 'active', service: 'cashfree-webhook' }, { status: 200 });
   if (routeKey === 'phonepe/webhook') return Response.json({ status: 'active', service: 'phonepe-webhook' }, { status: 200 });
   if (routeKey === 'paypal/webhook') return Response.json({ status: 'active', service: 'paypal-webhook' }, { status: 200 });
+  if (routeKey === 'paypal/client-token') return paypalClientToken(request);
+  if (routeKey === 'paypal/order-status') return paypalOrderStatus(request);
 
   return Response.json({ error: `GET /api/${routeKey} Not Found` }, { status: 404 });
 }
@@ -104,6 +108,7 @@ export async function POST(request, { params }) {
   if (routeKey === 'phonepe/create-order') return phonepeCreateOrder(request);
   if (routeKey === 'phonepe/verify-order') return phonepeVerifyOrder(request);
   if (routeKey === 'phonepe/webhook') return phonepeWebhook(request);
+  if (routeKey === 'paypal/client-token') return paypalClientToken(request);
   if (routeKey === 'paypal/create-order') return paypalCreateOrder(request);
   if (routeKey === 'paypal/capture-order') return paypalCaptureOrder(request);
   if (routeKey === 'paypal/cancel-order') return paypalCancelOrder(request);

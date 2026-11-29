@@ -25,6 +25,7 @@ import {
 } from '../components/icons.jsx';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { formatMoney, fallbackProductImage } from '../storefrontShared.jsx';
+import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
 import { storeConfig } from '../config.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
@@ -39,6 +40,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
   const [copied, setCopied] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentSuccessMsg, setPaymentSuccessMsg] = useState('');
+  const [paymentErrorMsg, setPaymentErrorMsg] = useState('');
   const autoTriggeredRef = useRef(false);
 
   const handleCopyId = () => {
@@ -50,7 +52,8 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
   };
 
   const orderCurrency = useMemo(() => {
-    if (order?.currency) return String(order.currency).toUpperCase();
+    if (order?.display_currency) return String(order.display_currency).trim().toUpperCase();
+    if (order?.currency) return String(order.currency).trim().toUpperCase();
     if (order?.message) {
       const match = order.message.match(/Currency:\s*([A-Z]{3})/i);
       if (match) return match[1].toUpperCase();
@@ -68,8 +71,8 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
   const isInternationalOrder = useMemo(() => {
     if (!order) return false;
-    const code = String(order.recipient_country_code || order.dropship_recipient_country_code || '').trim().toUpperCase();
-    const country = String(order.recipient_country || order.dropship_recipient_country || '').trim();
+    const code = String(order.recipient_country_code || order.dropship_recipient_country_code || order.recipient?.country_code || order.country_code || '').trim().toUpperCase();
+    const country = String(order.recipient_country || order.dropship_recipient_country || order.recipient?.country || order.country_name || '').trim();
     return Boolean(
       order.is_international ||
       (code && code !== 'IN') ||
@@ -79,30 +82,49 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
   const destinationCountry = useMemo(() => {
     if (!order) return '';
-    const raw = String(order.recipient_country || order.dropship_recipient_country || '').trim();
+    const raw = String(order.recipient_country || order.dropship_recipient_country || order.recipient?.country || order.country_name || '').trim();
     if (raw) return raw;
     return isInternationalOrder ? 'International Destination' : 'India';
   }, [order, isInternationalOrder]);
 
   const destinationCountryCode = useMemo(() => {
     if (!order) return '';
-    const raw = String(order.recipient_country_code || order.dropship_recipient_country_code || '').trim().toUpperCase();
+    const raw = String(order.recipient_country_code || order.dropship_recipient_country_code || order.recipient?.country_code || order.country_code || '').trim().toUpperCase();
     if (raw) return raw;
     return isInternationalOrder ? '' : 'IN';
   }, [order, isInternationalOrder]);
 
-  const billingCurrency = useMemo(() => {
-    const isResellerOrIntl = Boolean(
-      order?._sourceTable === 'api_orders' ||
-      order?.reseller_order_id ||
-      order?.order_currency ||
-      isInternationalOrder ||
-      Number(order?.wholesale_subtotal_inr || 0) > 0 ||
-      Number(order?.shipping_fee_inr || 0) > 0 ||
-      Number(order?.total_wholesale_inr || 0) > 0
+  const isApiWholesaleBilling = useMemo(() => {
+    if (!order) return false;
+    const method = String(order.payment_method || order.payment_gateway || '').toLowerCase();
+    const isStorefrontIntlGateway = order._sourceTable === 'orders' && (method === 'paypal' || method === 'bank_transfer');
+    if (isStorefrontIntlGateway) return false;
+    return Boolean(
+      order._sourceTable === 'api_orders' ||
+      order.reseller_order_id ||
+      order.inquiry_type === 'reseller_api_order' ||
+      Number(order.wholesale_subtotal_inr || 0) > 0 ||
+      Number(order.total_wholesale_inr || 0) > 0 ||
+      (Number(order.shipping_fee_inr || 0) > 0 && order._sourceTable !== 'orders')
     );
-    return isResellerOrIntl ? 'INR' : orderCurrency;
-  }, [order, isInternationalOrder, orderCurrency]);
+  }, [order]);
+
+  const billingCurrency = useMemo(() => {
+    return isApiWholesaleBilling ? 'INR' : orderCurrency;
+  }, [isApiWholesaleBilling, orderCurrency]);
+
+  const billingFractionDigits = (billingCurrency === 'INR' || PAYPAL_ZERO_DECIMAL_CURRENCIES.has(billingCurrency)) ? 0 : 2;
+
+  const paymentMethodKey = useMemo(() => {
+    return String(order?.payment_gateway || order?.payment_method || '').trim().toLowerCase();
+  }, [order?.payment_gateway, order?.payment_method]);
+
+  const settlementInfo = useMemo(() => {
+    const curr = String(order?.settlement_currency || order?.captured_currency || '').trim().toUpperCase();
+    const amt = Number(order?.settlement_amount || order?.captured_amount || 0);
+    if (!curr || !(amt > 0)) return null;
+    return { currency: curr, amount: amt };
+  }, [order?.settlement_currency, order?.captured_currency, order?.settlement_amount, order?.captured_amount]);
 
   // Resolve item details (image, title, unitPrice, totalPrice) consistently for display & total calculations
   const resolvedItems = useMemo(() => {
@@ -282,7 +304,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
     let couponDiscount = Number(order?.coupon_discount || 0);
     let couponCode = order?.coupon_code || '';
     if (!couponDiscount && order?.message) {
-      const match = order.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(-?₹?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
+      const match = order.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(-?(?:[₹$€£¥]|[A-Z]{2,4}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
       if (match) {
         couponCode = couponCode || match[1];
         couponDiscount = Number(match[2].replace(/,/g, '')) || 0;
@@ -298,7 +320,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
     let explicitIntlShippingFee = Number(order?.shipping_fee_inr || 0);
     if (!explicitIntlShippingFee && combinedNotes) {
-      const intlShipMatch = combinedNotes.match(/International Shipping[^:]*:\s*₹?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+      const intlShipMatch = combinedNotes.match(/International Shipping[^:]*:\s*(?:[₹$€£¥]|[A-Z]{2,4}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
       if (intlShipMatch) {
         explicitIntlShippingFee = Number(intlShipMatch[1].replace(/,/g, '')) || 0;
       }
@@ -310,20 +332,23 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
     // Check if the order explicitly requested expedited delivery (domestic)
     let isExpedited = false;
-    let explicitShippingFee = null;
+    let explicitShippingFee = Number(order?.shipping_amount || 0) > 0 ? Number(order.shipping_amount) : null;
 
-    if (!isInternationalOrder && order?.shipping_speed) {
+    if (order?.shipping_speed) {
       isExpedited = String(order.shipping_speed).toLowerCase() === 'expedited';
     }
 
-    if (!isInternationalOrder && order?.message) {
+    if (order?.message) {
       if (/Shipping:\s*Expedited/i.test(order.message)) {
         isExpedited = true;
       }
-      const feeMatch = order.message.match(/Shipping Fee:\s*₹?([0-9][0-9,]*(?:\.[0-9]+)?)/i) ||
-                       order.message.match(/Expedited\s*\([^)]*\)\s*\(\+?₹?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
-      if (feeMatch) {
-        explicitShippingFee = Number(feeMatch[1].replace(/,/g, ''));
+      if (explicitShippingFee === null) {
+        const feeMatch = order.message.match(/Shipping Fee:\s*(?:[₹$€£¥]|[A-Z]{2,4}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i) ||
+                         order.message.match(/(?:Expedited|Standard)\s*\([^)]*\)\s*\(\+?(?:[₹$€£¥]|[A-Z]{2,4}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i) ||
+                         order.message.match(/Shipping:\s*Standard\s*\(\+?(?:[₹$€£¥]|[A-Z]{2,4}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
+        if (feeMatch) {
+          explicitShippingFee = Number(feeMatch[1].replace(/,/g, ''));
+        }
       }
     }
 
@@ -334,13 +359,20 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
     }
 
     let shippingFee = 0;
-    if (isInternationalOrder) {
+    if (isInternationalOrder && isApiWholesaleBilling) {
       shippingFee = isAwaitingQuote ? 0 : Math.max(0, explicitIntlShippingFee);
       if (isAwaitingQuote) {
         finalTotal = netItems;
       } else if (Number(order?.total_wholesale_inr || 0) > 0) {
         finalTotal = Number(order.total_wholesale_inr);
       } else {
+        finalTotal = Math.max(0, netItems + shippingFee);
+      }
+    } else if (isInternationalOrder) {
+      shippingFee = isAwaitingQuote ? 0 : (explicitShippingFee !== null && !isNaN(explicitShippingFee) ? explicitShippingFee : Math.max(0, finalTotal - netItems));
+      if (finalTotal > 0 && Math.abs((itemsSubtotal - couponDiscount + shippingFee) - finalTotal) > 0.01) {
+        itemsSubtotal = Math.max(0, finalTotal - shippingFee + couponDiscount);
+      } else if (!(finalTotal > 0)) {
         finalTotal = Math.max(0, netItems + shippingFee);
       }
     } else if (isExpedited) {
@@ -379,7 +411,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
       customerShippingAmount,
       customerShippingMethod,
     };
-  }, [resolvedItems, order, totalOrderValue, customerStoreCurrency, isInternationalOrder]);
+  }, [resolvedItems, order, totalOrderValue, customerStoreCurrency, isInternationalOrder, isApiWholesaleBilling]);
 
   // Ensure catalog products are available for image & title lookups
   useEffect(() => {
@@ -447,13 +479,22 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
           try {
             const [{ data, error: rpcError }, { data: ordRow }] = await Promise.all([
               supabase.rpc('get_order_tracking', { order_id: cleanId }),
-              safeQuery(supabase.from('orders').select('id, status, tracking_carrier, tracking_number, tracking_message').eq('id', cleanId).maybeSingle())
+              safeQuery(supabase.from('orders').select('id, status, payment_method, payment_gateway, currency, display_currency, display_amount, settlement_currency, settlement_amount, captured_amount, captured_currency, paypal_order_id, paypal_capture_id, payment_status, refunded_amount, shipping_speed, shipping_amount, country_code, country_name, tracking_carrier, tracking_number, tracking_message').eq('id', cleanId).maybeSingle())
             ]);
             if (!rpcError && data && data.length > 0) {
               trackingOrder = {
                 ...data[0],
-                // Master status in orders table set by admin takes precedence
+                ...(ordRow || {}),
+                _sourceTable: 'orders',
+                // Master status in orders table set by admin takes precedence; preserve coalesced RPC values when ordRow fields are null
                 status: ordRow?.status || data[0].status,
+                paypal_order_id: ordRow?.paypal_order_id || data[0].paypal_order_id,
+                payment_status: ordRow?.payment_status || data[0].payment_status,
+                refunded_amount: ordRow?.refunded_amount ?? data[0].refunded_amount,
+                shipping_speed: ordRow?.shipping_speed || data[0].shipping_speed,
+                shipping_amount: ordRow?.shipping_amount ?? data[0].shipping_amount,
+                country_code: ordRow?.country_code || data[0].country_code,
+                country_name: ordRow?.country_name || data[0].country_name,
               };
             }
           } catch (rpcErr) {
@@ -518,6 +559,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   trackingOrder = {
                     ...ordData,
                     ...rpcData[0],
+                    _sourceTable: 'orders',
                     // Canonical admin status from orders table takes precedence
                     status: ordData.status || rpcData[0].status,
                     total_amount: (rpcData[0].total_amount !== undefined && rpcData[0].total_amount !== null && Number(rpcData[0].total_amount) > 0)
@@ -545,8 +587,8 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                 }))
               : (ordData.items || []);
 
-            const ordCountryCode = String(deliveryAddr?.country_code || ordData.recipient_country_code || '').trim().toUpperCase();
-            const ordCountryName = String(deliveryAddr?.country || ordData.recipient_country || '').trim();
+            const ordCountryCode = String(deliveryAddr?.country_code || ordData.country_code || ordData.recipient_country_code || '').trim().toUpperCase();
+            const ordCountryName = String(ordData.country_name || deliveryAddr?.country || ordData.recipient_country || '').trim();
             const ordIsIntl = Boolean(
               ordData.is_international ||
               (ordCountryCode && ordCountryCode !== 'IN') ||
@@ -565,7 +607,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
               wholesale_subtotal_inr: Number(ordData.wholesale_subtotal_inr || 0),
               total_wholesale_inr: Number(ordData.total_wholesale_inr || 0),
               billed_weight_kg: Number(ordData.billed_weight_kg || 0),
-              order_currency: String(ordData.order_currency || ordData.currency || 'INR').trim().toUpperCase() || 'INR',
+              order_currency: String(ordData.order_currency || ordData.display_currency || ordData.currency || 'INR').trim().toUpperCase() || 'INR',
               customer_shipping_amount: Number(ordData.customer_shipping_amount || 0),
               customer_shipping_method: ordData.customer_shipping_method || null,
               order_delivery_addresses: deliveryAddr,
@@ -846,14 +888,14 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
   ];
 
   const getStepProgress = () => {
-    if (currentStatus === 'cancelled' || currentStatus === 'rejected') return -1;
+    if (['cancelled', 'rejected', 'refunded', 'reversed', 'expired'].includes(currentStatus)) return -1;
     if (currentStatus === 'awaiting_shipping_quote') return 0;
-    if (currentStatus === 'payment_pending' || currentStatus === 'pending_payment') return 0;
+    if (currentStatus === 'awaiting_bank_transfer' || currentStatus === 'payment_pending' || currentStatus === 'pending_payment') return 0;
     if (currentStatus === 'delivered' || currentStatus === 'done' || currentStatus === 'completed') return 5;
     if (currentStatus === 'shipped' || currentStatus === 'dispatched' || currentStatus === 'in_transit') return 4;
     if (currentStatus === 'in_process' || currentStatus === 'verified' || currentStatus === 'processing' || currentStatus === 'active' || currentStatus === 'qc' || currentStatus === 'packing') return 3;
     if (currentStatus === 'order_confirmed' || currentStatus === 'confirmed') return 2;
-    if (currentStatus === 'payment_received' || currentStatus === 'paid' || currentStatus === 'new') return 1;
+    if (currentStatus === 'payment_received' || currentStatus === 'paid' || currentStatus === 'partially_refunded' || currentStatus === 'disputed' || currentStatus === 'new') return 1;
     return 0;
   };
 
@@ -863,6 +905,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
     if (!order?.id) return;
     setIsProcessingPayment(true);
     setPaymentSuccessMsg('');
+    setPaymentErrorMsg('');
     try {
       const returnUrl = `${window.location.origin}/order-tracking/${encodeURIComponent(order.order_number || order.id)}`;
       const res = await fetch('/api/v1/initiate-order-payment', {
@@ -925,12 +968,55 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
             updated_at: new Date().toISOString(),
           }));
         } else {
-          alert(vData?.message || 'Payment completed but verification pending. Please refresh in a moment.');
+          setPaymentErrorMsg(vData?.message || 'Payment completed but verification pending. Please refresh in a moment.');
         }
       }
     } catch (e) {
       console.error('Payment gateway initiation error:', e);
-      alert(e.message || 'Unable to connect to payment gateway right now. Please try again.');
+      setPaymentErrorMsg(e.message || 'Unable to connect to payment gateway right now. Please try again.');
+    } finally {
+      setIsProcessingPayment(false);
+    }
+  };
+
+  const handleRefreshPayPalStatus = async () => {
+    const ppOrderId = order?.paypal_order_id || (String(order?.cf_order_id || '').startsWith('PAYPAL_') ? String(order.cf_order_id).slice(7) : '');
+    if (!ppOrderId) return;
+    setIsProcessingPayment(true);
+    setPaymentErrorMsg('');
+    setPaymentSuccessMsg('');
+    try {
+      const headers = {};
+      if (isSupabaseConfigured && supabase) {
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData?.session?.access_token) {
+            headers.Authorization = `Bearer ${sessionData.session.access_token}`;
+          }
+        } catch {
+          // Guest tracking fallback without token
+        }
+      }
+      const res = await fetch(
+        `/api/paypal/order-status?paypal_order_id=${encodeURIComponent(ppOrderId)}&db_order_id=${encodeURIComponent(order.id)}`,
+        { headers }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (data?.is_paid || data?.order_status === 'COMPLETED' || data?.db_status === 'paid' || data?.status === 'paid') {
+        setPaymentSuccessMsg('PayPal payment confirmed! Your order is verified and queued for processing.');
+        setOrder(prev => ({
+          ...prev,
+          status: 'paid',
+          payment_status: 'COMPLETED',
+          updated_at: new Date().toISOString(),
+        }));
+      } else if (data?.order_status === 'PENDING' || data?.payment_status === 'PENDING') {
+        setPaymentErrorMsg('PayPal is still clearing this payment (e.g. eCheck or review). Status will update automatically once settled.');
+      } else {
+        setPaymentErrorMsg(data?.error || 'PayPal payment has not been completed yet. You can place a new checkout from your cart if needed.');
+      }
+    } catch (e) {
+      setPaymentErrorMsg('Unable to check PayPal status right now. Please refresh shortly.');
     } finally {
       setIsProcessingPayment(false);
     }
@@ -949,6 +1035,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
     if ((ppOrderId || cfOrderId) && !autoTriggeredRef.current) {
       autoTriggeredRef.current = true;
       setIsProcessingPayment(true);
+      setPaymentErrorMsg('');
       fetch('/api/v1/verify-order-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -974,24 +1061,29 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
             } catch {}
           } else {
             console.warn('Payment verification pending or failed:', data);
+            setPaymentErrorMsg(data?.message || 'Payment verification is pending. Please refresh in a moment.');
           }
         })
-        .catch(err => console.error('Verification error:', err))
+        .catch(err => {
+          console.error('Verification error:', err);
+          setPaymentErrorMsg('Unable to verify payment status automatically. Please refresh.');
+        })
         .finally(() => setIsProcessingPayment(false));
       return;
     }
 
-    // 2. Opened via invoice payment link (?pay=1) -> prompt / auto-launch payment gateway (never when awaiting quote)
+    // 2. Opened via invoice payment link (?pay=1) -> prompt / auto-launch INR wholesale PG only (never for PayPal/Bank Transfer or awaiting quote)
     const statusLower = (order.status || '').toLowerCase().trim();
+    const isStorefrontIntlMethod = order._sourceTable === 'orders' && (paymentMethodKey === 'paypal' || paymentMethodKey === 'bank_transfer');
     const isPending = ['payment_pending', 'pending_payment', 'new'].includes(statusLower) && statusLower !== 'awaiting_shipping_quote';
-    if (payFlag === '1' && isPending && !autoTriggeredRef.current) {
+    if (payFlag === '1' && isPending && !isStorefrontIntlMethod && billingCurrency === 'INR' && !autoTriggeredRef.current) {
       autoTriggeredRef.current = true;
       const timer = setTimeout(() => {
         handlePayWholesaleOrder();
       }, 700);
       return () => clearTimeout(timer);
     }
-  }, [order?.id, order?.status]);
+  }, [order?.id, order?.status, order?._sourceTable, paymentMethodKey, billingCurrency]);
 
   const getStatusMessage = () => {
     if (
@@ -1006,6 +1098,18 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
       case 'cancelled':
       case 'rejected':
         return 'This order checkout has been cancelled. Please reach out to our team if you need assistance.';
+      case 'expired':
+        return 'This pending payment session expired before confirmation. Please return to checkout to place a fresh order.';
+      case 'refunded':
+        return 'This PayPal payment has been refunded. Funds typically return to your original payment method in 3–5 business days.';
+      case 'partially_refunded':
+        return 'A partial refund has been issued on this PayPal order. Check your PayPal transaction details or contact support.';
+      case 'reversed':
+        return 'This PayPal payment was reversed or held by the payment processor. Fulfillment is paused pending review.';
+      case 'disputed':
+        return 'A PayPal buyer dispute is currently open for this order. Our export support team is reviewing the case.';
+      case 'awaiting_bank_transfer':
+        return 'Your order is placed and awaiting SBI International Bank Wire (SWIFT) settlement. Dispatch begins once funds clear (1–3 business days).';
       case 'delivered':
       case 'done':
       case 'completed':
@@ -1028,11 +1132,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
       case 'paid':
         return 'Payment received successfully! Your order is confirmed and queued for processing at our Varanasi center.';
       case 'awaiting_shipping_quote':
-        return `Weave365's export team is confirming the international courier shipping quote${destinationCountry ? ` for ${destinationCountry}` : ''}. Your INR payment link will be sent shortly once shipping is finalized.`;
+        return `Weave365's export team is confirming the international courier shipping quote${destinationCountry ? ` for ${destinationCountry}` : ''}. Your ${billingCurrency} payment link will be sent shortly once shipping is finalized.`;
       case 'payment_pending':
       case 'pending_payment':
       case 'new':
-        return 'Payment pending. Please complete payment to confirm your order and release it for Varanasi quality check & dispatch.';
+        return paymentMethodKey === 'paypal'
+          ? 'PayPal payment confirmation is pending. If you just completed PayPal checkout, status will update shortly.'
+          : 'Payment pending. Please complete payment to confirm your order and release it for Varanasi quality check & dispatch.';
       default:
         return 'Order received. Our team will verify and update your order status shortly.';
     }
@@ -1326,8 +1432,28 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
               </div>
             )}
 
-            {/* Payment Pending Action Card */}
-            {currentStatus !== 'awaiting_shipping_quote' && (currentStatus === 'payment_pending' || currentStatus === 'pending_payment' || currentStatus === 'new') && (
+            {/* Payment Pending / Bank Wire / PayPal Status Action Card */}
+            {currentStatus === 'awaiting_bank_transfer' && (
+              <div className="order-payment-pending-panel" role="status" style={{
+                background: '#fffbeb',
+                border: '1px solid #fde68a',
+                borderRadius: '0.625rem',
+                padding: '1rem 1.25rem',
+                marginBottom: '1.25rem',
+              }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#92400e' }}>
+                  Awaiting SBI International Wire (SWIFT)
+                </div>
+                <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#78350f', marginTop: '0.25rem' }}>
+                  Amount Due: {formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
+                </div>
+                <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: '0.25rem' }}>
+                  Dispatch begins automatically once your SWIFT wire transfer is confirmed by our finance desk.
+                </div>
+              </div>
+            )}
+
+            {currentStatus !== 'awaiting_shipping_quote' && currentStatus !== 'awaiting_bank_transfer' && (currentStatus === 'payment_pending' || currentStatus === 'pending_payment' || currentStatus === 'new') && (
               <div className="order-payment-pending-panel" style={{
                 background: '#f8fafc',
                 border: '1px solid #e2e8f0',
@@ -1342,39 +1468,84 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
               }}>
                 <div>
                   <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#334155' }}>
-                    Action Required
+                    {paymentMethodKey === 'paypal' ? 'PayPal Payment Pending' : 'Action Required'}
                   </div>
                   <div style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginTop: '0.25rem' }}>
-                    Amount Due: {formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency })}
+                    Amount Due: {formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
+                    {settlementInfo && settlementInfo.currency !== billingCurrency && (
+                      <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#475569', marginLeft: '0.5rem' }}>
+                        (PayPal: {formatMoney(settlementInfo.amount, { currency: settlementInfo.currency, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementInfo.currency) ? 0 : 2 })})
+                      </span>
+                    )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={isProcessingPayment}
-                  onClick={handlePayWholesaleOrder}
-                  style={{
-                    background: '#0f172a',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '0 1.25rem',
-                    height: '2.25rem',
-                    borderRadius: '0.5rem',
-                    fontSize: '0.875rem',
-                    fontWeight: 600,
-                    cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.375rem',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-                  }}
-                >
-                  {isProcessingPayment ? 'Connecting...' : `Pay ${formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency })} →`}
-                </button>
+                {paymentMethodKey === 'paypal' ? (
+                  <button
+                    type="button"
+                    disabled={isProcessingPayment}
+                    onClick={handleRefreshPayPalStatus}
+                    style={{
+                      background: '#0f172a',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '0 1.25rem',
+                      height: '2.25rem',
+                      borderRadius: '0.5rem',
+                      fontSize: '0.875rem',
+                      fontWeight: 600,
+                      cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.375rem',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                    }}
+                  >
+                    {isProcessingPayment ? 'Checking PayPal...' : 'Verify PayPal Payment Status'}
+                  </button>
+                ) : (isApiWholesaleBilling || billingCurrency === 'INR') ? (
+                  <button
+                    type="button"
+                    disabled={isProcessingPayment}
+                    onClick={handlePayWholesaleOrder}
+                    style={{
+                      background: '#0f172a',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '0 1.25rem',
+                      height: '2.25rem',
+                      borderRadius: '0.5rem',
+                      fontSize: '0.875rem',
+                      fontWeight: 600,
+                      cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.375rem',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                    }}
+                  >
+                    {isProcessingPayment ? 'Connecting...' : `Pay ${formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency })} →`}
+                  </button>
+                ) : null}
+              </div>
+            )}
+
+            {paymentErrorMsg && (
+              <div role="alert" style={{
+                background: '#fff7ed',
+                border: '1px solid #fed7aa',
+                borderRadius: '0.625rem',
+                padding: '0.875rem 1.125rem',
+                marginBottom: '1.25rem',
+                color: '#9a3412',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+              }}>
+                {paymentErrorMsg}
               </div>
             )}
 
             {paymentSuccessMsg && (
-              <div style={{
+              <div role="status" style={{
                 background: '#f0fdf4',
                 border: '1px solid #bbf7d0',
                 borderRadius: '0.625rem',
@@ -1616,7 +1787,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                       {currentStatus === 'awaiting_shipping_quote'
                         ? 'Pending Quote'
                         : amountBreakdown.shippingFee > 0
-                          ? `+${formatMoney(amountBreakdown.shippingFee, { currency: billingCurrency })}`
+                          ? `+${formatMoney(amountBreakdown.shippingFee, { currency: billingCurrency, fractionDigits: billingFractionDigits })}`
                           : 'FREE'}
                     </span>
                   </div>
@@ -1626,17 +1797,47 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   <div className="tracking-breakup-row tracking-total-row">
                     <span className="tracking-total-label">
                       {currentStatus === 'awaiting_shipping_quote'
-                        ? 'Total Payable (INR)'
-                        : (currentStatus === 'payment_pending' || currentStatus === 'pending_payment' || currentStatus === 'new'
+                        ? `Total Payable (${billingCurrency})`
+                        : (['payment_pending', 'pending_payment', 'awaiting_bank_transfer', 'new'].includes(currentStatus)
                             ? `Amount Due (${billingCurrency})`
-                            : `Total Paid (${billingCurrency})`)}
+                            : currentStatus === 'refunded'
+                              ? `Order Total — Refunded (${billingCurrency})`
+                              : `Total Paid (${billingCurrency})`)}
                     </span>
                     <strong className="tracking-total-amount">
                       {currentStatus === 'awaiting_shipping_quote'
                         ? 'Pending Shipping Quote'
-                        : formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency })}
+                        : formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                     </strong>
                   </div>
+
+                  {settlementInfo && (settlementInfo.currency !== billingCurrency || paymentMethodKey === 'paypal') && (
+                    <div className="tracking-breakup-row">
+                      <span className="tracking-breakup-label">
+                        PayPal Settlement ({settlementInfo.currency})
+                      </span>
+                      <span className="tracking-breakup-val">
+                        {formatMoney(settlementInfo.amount, {
+                          currency: settlementInfo.currency,
+                          fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementInfo.currency) ? 0 : 2,
+                        })}
+                      </span>
+                    </div>
+                  )}
+
+                  {Number(order?.refunded_amount || 0) > 0 && (
+                    <div className="tracking-breakup-row" style={{ color: '#b91c1c' }}>
+                      <span className="tracking-breakup-label">
+                        Refunded via PayPal
+                      </span>
+                      <span className="tracking-breakup-val">
+                        -{formatMoney(Number(order.refunded_amount), {
+                          currency: settlementInfo?.currency || billingCurrency,
+                          fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementInfo?.currency || billingCurrency) ? 0 : 2,
+                        })}
+                      </span>
+                    </div>
+                  )}
 
                   {(amountBreakdown.customerOrderTotal > 0 || amountBreakdown.customerShippingAmount > 0 || (customerStoreCurrency && customerStoreCurrency !== billingCurrency)) && (
                     <>

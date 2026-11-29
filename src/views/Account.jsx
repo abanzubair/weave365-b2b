@@ -54,6 +54,7 @@ import {
   ChevronUp
 } from '../components/icons.jsx';
 import { customerPrice, fallbackProductImage, formatMoney, calculateLocalizedHybridCartTotals, getLocalizedPrice, calculateComboDiscount } from '../storefrontShared.jsx';
+import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
 import { priceNoticeForAccess, isAccountLocked, detectAccountCategory, isVendorProfile } from '../utils/buyerAccess.js';
@@ -102,12 +103,18 @@ function getStatusBadgeStyle(status) {
     case 'active':
       return { backgroundColor: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe' };
     case 'awaiting_shipping_quote':
+    case 'awaiting_bank_transfer':
       return { backgroundColor: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa' };
     case 'pending_payment':
     case 'payment_pending':
+    case 'partially_refunded':
       return { backgroundColor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' };
     case 'cancelled':
     case 'rejected':
+    case 'refunded':
+    case 'reversed':
+    case 'disputed':
+    case 'expired':
       return { backgroundColor: '#ffebee', color: '#c62828', border: '1px solid rgba(198, 40, 40, 0.2)' };
     default:
       return { backgroundColor: '#f5f5f5', color: '#616161', border: '1px solid rgba(97, 97, 97, 0.2)' };
@@ -137,13 +144,20 @@ function getOrderIntlMetadata(order) {
       totalWholesaleInr: 0,
       billedWeightKg: 0,
       orderCurrency: 'INR',
+      billingCurrency: 'INR',
+      billingFractionDigits: undefined,
+      settlementCurrency: '',
+      settlementAmount: 0,
+      settlementFractionDigits: 2,
+      shippingAmount: 0,
+      isApiWholesale: false,
       customerOrderAmount: 0,
       isAwaitingQuote: false,
     };
   }
   const deliveryAddr = Array.isArray(order.order_delivery_addresses) ? order.order_delivery_addresses[0] : order.order_delivery_addresses;
-  const rawCode = String(order.recipient_country_code || order.dropship_recipient_country_code || deliveryAddr?.country_code || '').trim().toUpperCase();
-  const rawCountry = String(order.recipient_country || order.dropship_recipient_country || deliveryAddr?.country || '').trim();
+  const rawCode = String(order.recipient_country_code || order.dropship_recipient_country_code || order.country_code || deliveryAddr?.country_code || '').trim().toUpperCase();
+  const rawCountry = String(order.country_name || order.recipient_country || order.dropship_recipient_country || deliveryAddr?.country || '').trim();
   const isInternational = Boolean(
     order.is_international ||
     (rawCode && rawCode !== 'IN') ||
@@ -156,6 +170,24 @@ function getOrderIntlMetadata(order) {
     : '';
   const statusLower = String(order.status || '').toLowerCase().trim();
   const isAwaitingQuote = statusLower === 'awaiting_shipping_quote';
+  const orderCurrency = String(order.display_currency || order.currency || order.order_currency || 'INR').trim().toUpperCase() || 'INR';
+  const method = String(order.payment_gateway || order.payment_method || '').trim().toLowerCase();
+  const isStorefrontIntlGateway = order._sourceTable === 'orders' && (method === 'paypal' || method === 'bank_transfer');
+  const isApiWholesale = !isStorefrontIntlGateway && Boolean(
+    order._sourceTable === 'api_orders' ||
+    order.reseller_order_id ||
+    order.inquiry_type === 'reseller_api_order' ||
+    Number(order.wholesale_subtotal_inr || 0) > 0 ||
+    Number(order.total_wholesale_inr || 0) > 0 ||
+    (Number(order.shipping_fee_inr || 0) > 0 && order._sourceTable !== 'orders')
+  );
+  const billingCurrency = isApiWholesale ? 'INR' : orderCurrency;
+  const billingFractionDigits = billingCurrency === 'INR'
+    ? undefined
+    : (PAYPAL_ZERO_DECIMAL_CURRENCIES.has(billingCurrency) ? 0 : 2);
+  const settlementCurrency = String(order.settlement_currency || order.captured_currency || '').trim().toUpperCase();
+  const settlementAmount = Number(order.settlement_amount || order.captured_amount || 0);
+  const settlementFractionDigits = PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementCurrency) ? 0 : 2;
   return {
     isInternational,
     recipientCountry,
@@ -165,7 +197,14 @@ function getOrderIntlMetadata(order) {
     wholesaleSubtotalInr: Number(order.wholesale_subtotal_inr || 0),
     totalWholesaleInr: Number(order.total_wholesale_inr || 0),
     billedWeightKg: Number(order.billed_weight_kg || 0),
-    orderCurrency: String(order.order_currency || order.currency || 'INR').trim().toUpperCase() || 'INR',
+    orderCurrency,
+    billingCurrency,
+    billingFractionDigits,
+    settlementCurrency,
+    settlementAmount,
+    settlementFractionDigits,
+    shippingAmount: Number(order.shipping_amount || 0),
+    isApiWholesale,
     customerOrderAmount: Number(order.customer_order_amount || 0),
     isAwaitingQuote,
   };
@@ -174,11 +213,17 @@ function getOrderIntlMetadata(order) {
 function formatOrderStatusLabel(order) {
   const s = String(order?.status || '').toLowerCase().trim();
   if (s === 'awaiting_shipping_quote') return 'Awaiting Shipping Quote';
+  if (s === 'awaiting_bank_transfer') return 'Awaiting Bank Wire';
   if (s === 'payment_received') return 'Payment Received';
   if (s === 'order_confirmed') return 'Order Confirmed';
   if (s === 'in_process') return 'In Process';
   if (s === 'shipped') return 'Shipped';
   if (s === 'pending_payment' || s === 'payment_pending') return 'Payment Pending';
+  if (s === 'partially_refunded') return 'Partially Refunded';
+  if (s === 'refunded') return 'Refunded';
+  if (s === 'reversed') return 'Payment Reversed';
+  if (s === 'disputed') return 'Payment Disputed';
+  if (s === 'expired') return 'Expired';
   return order?.status?.replace(/_/g, ' ') || (order?._sourceTable === 'inquiries' ? 'Inquiry Submitted' : 'Received');
 }
 
@@ -1488,9 +1533,14 @@ export function Account({
                                         <span className="ledger-total-value">
                                           {intlMeta.isAwaitingQuote
                                             ? 'Quote Pending'
-                                            : (orderTotal > 0 ? formatMoney(orderTotal, { currency: 'INR' }) : 'Price on request')}
+                                            : (orderTotal > 0 ? formatMoney(orderTotal, { currency: intlMeta.billingCurrency, fractionDigits: intlMeta.billingFractionDigits }) : 'Price on request')}
                                         </span>
-                                        {intlMeta.isInternational && (intlMeta.shippingFeeInr > 0 || intlMeta.billedWeightKg > 0 || intlMeta.isAwaitingQuote) && (
+                                        {intlMeta.settlementCurrency && intlMeta.settlementCurrency !== intlMeta.billingCurrency && intlMeta.settlementAmount > 0 && (
+                                          <span style={{ fontSize: '11px', color: '#475569', display: 'block' }}>
+                                            PayPal: {formatMoney(intlMeta.settlementAmount, { currency: intlMeta.settlementCurrency, fractionDigits: intlMeta.settlementFractionDigits })}
+                                          </span>
+                                        )}
+                                        {intlMeta.isInternational && intlMeta.isApiWholesale && (intlMeta.shippingFeeInr > 0 || intlMeta.billedWeightKg > 0 || intlMeta.isAwaitingQuote) && (
                                           <span style={{ fontSize: '11px', color: intlMeta.isAwaitingQuote ? '#c2410c' : '#475569', display: 'block' }}>
                                             {intlMeta.isAwaitingQuote
                                               ? `${intlMeta.wholesaleSubtotalInr > 0 ? `Items ${formatMoney(intlMeta.wholesaleSubtotalInr, { currency: 'INR' })} · ` : ''}Ship Quote Pending`
@@ -1593,7 +1643,7 @@ export function Account({
                                                       <span className="expand-item-title">{it.product_title || it.title || 'Banarasi Saree'}</span>
                                                       <span className="expand-item-meta">
                                                         {it.color ? `${it.color} · ` : ''}Qty {it.quantity || 1}
-                                                        {(it.unit_price || it.price) ? ` · ${formatMoney(it.unit_price || it.price)}` : ''}
+                                                        {(it.unit_price || it.price) ? ` · ${formatMoney(it.unit_price || it.price, { currency: intlMeta.billingCurrency, fractionDigits: intlMeta.billingFractionDigits })}` : ''}
                                                       </span>
                                                     </div>
                                                   </div>
@@ -1804,9 +1854,14 @@ export function Account({
                                       <span className="order-total-value">
                                         {intlMeta.isAwaitingQuote
                                           ? 'Quote Pending'
-                                          : (orderTotal > 0 ? formatMoney(orderTotal, { currency: 'INR' }) : 'Price on request')}
+                                          : (orderTotal > 0 ? formatMoney(orderTotal, { currency: intlMeta.billingCurrency, fractionDigits: intlMeta.billingFractionDigits }) : 'Price on request')}
                                       </span>
-                                      {intlMeta.isInternational && (intlMeta.shippingFeeInr > 0 || intlMeta.billedWeightKg > 0 || intlMeta.isAwaitingQuote) && (
+                                      {intlMeta.settlementCurrency && intlMeta.settlementCurrency !== intlMeta.billingCurrency && intlMeta.settlementAmount > 0 && (
+                                        <span style={{ fontSize: '11px', color: '#475569', display: 'block' }}>
+                                          PayPal: {formatMoney(intlMeta.settlementAmount, { currency: intlMeta.settlementCurrency, fractionDigits: intlMeta.settlementFractionDigits })}
+                                        </span>
+                                      )}
+                                      {intlMeta.isInternational && intlMeta.isApiWholesale && (intlMeta.shippingFeeInr > 0 || intlMeta.billedWeightKg > 0 || intlMeta.isAwaitingQuote) && (
                                         <span style={{ fontSize: '11px', color: intlMeta.isAwaitingQuote ? '#c2410c' : '#475569', display: 'block' }}>
                                           {intlMeta.isAwaitingQuote
                                             ? `${intlMeta.wholesaleSubtotalInr > 0 ? `Items ${formatMoney(intlMeta.wholesaleSubtotalInr, { currency: 'INR' })} · ` : ''}Ship Quote Pending`

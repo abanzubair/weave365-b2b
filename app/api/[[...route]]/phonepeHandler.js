@@ -19,6 +19,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { sendBuyerOrderConfirmationEmail } from './buyerEmailService.js';
 import { recordCouponUsage } from './couponsHandler.js';
+import { verifyOrderPricing } from '../../../src/services/orderPricingVerifier.js';
 
 export const runtime = 'edge';
 
@@ -62,19 +63,29 @@ export function getPhonePeConfig() {
 }
 
 let supabaseAdminInstance = null;
+let _mockCatalogOverride = null;
+let _mockExchangeRatesOverride = null;
 
 export function _setSupabaseAdminForTesting(client) {
   supabaseAdminInstance = client;
+}
+
+export function _setCatalogForTesting(catalog) {
+  _mockCatalogOverride = Array.isArray(catalog) ? catalog : null;
+}
+
+export function _setExchangeRatesForTesting(rates) {
+  _mockExchangeRatesOverride = rates || null;
 }
 
 export function getSupabaseAdmin() {
   if (supabaseAdminInstance) return supabaseAdminInstance;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !supabaseServiceKey) {
-    throw new Error('Supabase server credentials missing in environment.');
+    throw new Error('Supabase server credentials (SUPABASE_SERVICE_ROLE_KEY) missing in environment.');
   }
 
   supabaseAdminInstance = createClient(supabaseUrl, supabaseServiceKey, {
@@ -237,6 +248,7 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
         phone: order.phone,
         discountAmount: order.coupon_discount,
         orderTotal: order.total_amount,
+        currency: order.display_currency || order.currency || 'INR',
       });
     }
   } catch (emailErr) {
@@ -262,64 +274,30 @@ export async function handleCreateOrder(request) {
 
   try {
     const body = await request.json();
-    const {
-      user_id,
-      email,
-      delivery_details = {},
-      dropship_details = {},
-      items = [],
-      total_amount = 0,
-      currency = 'INR',
-      base_inr_total = 0,
-      shipping_mode = 'standard',
-      shipping_speed = 'standard',
-      shipping_amount = 0,
-      shipping_amount_inr = null,
-      coupon_code = null,
-      coupon_discount = 0,
-      coupon_discount_inr = null,
-      notes = '',
-    } = body;
+    const supabase = getSupabaseAdmin();
 
-    const fullName = String(delivery_details.full_name || '').trim();
-    let phone = String(delivery_details.phone_number || '').trim().replace(/[^0-9]/g, '');
-    if (phone.length > 10) phone = phone.slice(-10);
-    const addr1 = String(delivery_details.address_line1 || '').trim();
-    const city = String(delivery_details.city || '').trim();
-    const state = String(delivery_details.state || '').trim();
-    const pincode = String(delivery_details.pincode || '').trim();
+    const verified = await verifyOrderPricing({
+      request,
+      supabase,
+      body,
+      gateway: 'phonepe',
+      catalogOverride: _mockCatalogOverride,
+      exchangeRatesOverride: _mockExchangeRatesOverride,
+    });
 
-    if (!fullName || !phone || !addr1 || !city || !state || !pincode) {
+    if (!verified.ok) {
       return Response.json(
-        { success: false, error: 'Recipient name, phone, address, city, state, and pincode are required.' },
-        { status: 400, headers: corsHeaders }
+        { success: false, code: verified.code, error: verified.error },
+        { status: verified.status || 400, headers: corsHeaders }
       );
     }
 
-    if (!Array.isArray(items) || items.length === 0 || total_amount <= 0) {
-      return Response.json(
-        { success: false, error: 'Invalid cart or order amount.' },
-        { status: 400, headers: corsHeaders }
-      );
-    }
-
-    // PhonePe is restricted to domestic Indian (INR) orders
-    const orderCountryCode = String(delivery_details?.country_code || body.country_code || 'IN').trim().toUpperCase();
-    const requestedCurrency = String(currency || 'INR').toUpperCase();
-    if (orderCountryCode !== 'IN' || requestedCurrency !== 'INR') {
-      return Response.json(
-        { success: false, error: 'PhonePe is enabled for Indian (INR) payments only. International orders use PayPal or International Bank Transfer.' },
-        { status: 400, headers: corsHeaders }
-      );
-    }
-    const isInr = true;
-    const chargeInr = Number(Number(isInr ? total_amount : (base_inr_total || 0)).toFixed(2));
-    const resolvedShippingInr = isInr
-      ? (Number(shipping_amount) || 0)
-      : (shipping_amount_inr != null ? Number(shipping_amount_inr) : 0);
-    const resolvedCouponInr = isInr
-      ? (Number(coupon_discount) || 0)
-      : (coupon_discount_inr != null ? Number(coupon_discount_inr) : 0);
+    const d = verified.deliveryDetails;
+    const ds = verified.dropshipDetails || {};
+    const isDropship = verified.isDropship;
+    const chargeInr = Number(verified.baseInrTotal);
+    const resolvedShippingInr = Number(verified.shippingInr) || 0;
+    const resolvedCouponInr = Number(verified.discountInr) || 0;
     const amountPaise = Math.round(chargeInr * 100);
 
     if (!Number.isFinite(amountPaise) || amountPaise < 100) {
@@ -329,64 +307,71 @@ export async function handleCreateOrder(request) {
       );
     }
 
-    const isDropship = shipping_mode === 'dropship';
-    const supabase = getSupabaseAdmin();
-
-    // 1. Auto-clean stale abandoned drafts older than 30 minutes
+    // 1. Mark stale abandoned PhonePe drafts older than 4 hours as expired (same-gateway only, never delete)
     try {
-      const thirtyMinsAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-      await supabase.from('orders').delete().eq('status', 'pending_payment').lt('created_at', thirtyMinsAgo);
+      const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString();
+      await supabase
+        .from('orders')
+        .update({
+          status: 'expired',
+          payment_status: 'EXPIRED',
+          payment_status_reason: 'DRAFT_EXPIRED_4H',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('status', 'pending_payment')
+        .eq('payment_method', 'phonepe')
+        .lt('created_at', fourHoursAgo);
     } catch (cleanupErr) {
-      console.warn('[PhonePe createOrder] Stale draft cleanup error:', cleanupErr);
+      console.warn('[PhonePe createOrder] Stale draft expiry note:', cleanupErr);
     }
 
     // 2. Pre-insert (or refresh) the draft order as 'pending_payment'
-    const validUserId = (user_id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user_id))
-      ? user_id
-      : null;
+    const validUserId = verified.verifiedUserId;
     const generatedOrderNumber = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     const orderPayload = {
       order_number: generatedOrderNumber,
       user_id: validUserId,
-      email: email || null,
-      buyer_name: isDropship ? (dropship_details.sender_name || fullName) : fullName,
-      business_name: isDropship ? (dropship_details.sender_name || null) : (delivery_details.business_name || null),
-      phone: isDropship ? (dropship_details.sender_phone || phone) : phone,
-      pincode,
+      email: verified.email,
+      buyer_name: isDropship ? (ds.sender_name || d.fullName) : d.fullName,
+      business_name: isDropship ? (ds.sender_name || null) : d.businessName,
+      phone: isDropship ? (ds.sender_phone || d.phone) : d.phone,
+      pincode: d.pincode,
       status: 'pending_payment',
       payment_method: 'phonepe',
+      payment_gateway: 'phonepe',
+      pg_environment: pp.env,
+      payment_status: 'CREATED',
       total_amount: chargeInr,
-      coupon_code: coupon_code ? String(coupon_code).trim().toUpperCase() : null,
+      currency: 'INR',
+      display_currency: 'INR',
+      display_amount: chargeInr,
+      settlement_currency: 'INR',
+      settlement_amount: chargeInr,
+      base_inr_total: chargeInr,
+      fx_rate_inr_to_settlement: 1,
+      country_code: d.countryCode,
+      country_name: d.countryName,
+      shipping_speed: verified.shippingSpeed,
+      shipping_amount: resolvedShippingInr,
+      coupon_code: verified.couponCode,
       coupon_discount: resolvedCouponInr,
-      message: `PHONEPE CHECKOUT ORDER\nTotal: ₹${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (INR)\nCurrency: INR\nShipping: ${shipping_speed === 'expedited' ? `Expedited (2-3 Days)${resolvedShippingInr > 0 ? ` (+₹${resolvedShippingInr})` : ''}` : (resolvedShippingInr > 0 ? `Standard (+₹${resolvedShippingInr})` : 'Standard Free (4-5 Days)')}${coupon_code ? `\nCoupon: ${String(coupon_code).trim().toUpperCase()} (-₹${resolvedCouponInr})` : ''}${isDropship && dropship_details.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(dropship_details.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && dropship_details.custom_discount ? `\nDiscount on Slip: ₹${Number(dropship_details.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending PhonePe Payment\nNotes: ${notes || 'None'}`,
+      message: `PHONEPE CHECKOUT ORDER\nTotal: ₹${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (INR)\nCurrency: INR\nCountry: ${d.countryName} (${d.countryCode})\nShipping: ${verified.shippingSpeed === 'expedited' ? `Expedited (2-3 Days)${resolvedShippingInr > 0 ? ` (+₹${resolvedShippingInr})` : ''}` : (resolvedShippingInr > 0 ? `Standard (+₹${resolvedShippingInr})` : 'Standard Free (4-5 Days)')}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-₹${resolvedCouponInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending PhonePe Payment\nNotes: ${verified.notes || 'None'}`,
       is_dropship: isDropship,
-      dropship_sender_name: isDropship ? (dropship_details.sender_name || null) : null,
-      dropship_sender_phone: isDropship ? (dropship_details.sender_phone || null) : null,
-      dropship_sender_address: isDropship ? (dropship_details.sender_address || null) : null,
-      dropship_sender_city: isDropship ? (dropship_details.sender_city || null) : null,
-      dropship_sender_state: isDropship ? (dropship_details.sender_state || null) : null,
-      dropship_sender_pincode: isDropship ? (dropship_details.sender_pincode || null) : null,
-      dropship_recipient_name: fullName,
-      dropship_recipient_phone: phone,
-      dropship_recipient_address: `${addr1}${delivery_details.address_line2 ? ', ' + delivery_details.address_line2 : ''}`,
-      dropship_recipient_city: city,
-      dropship_recipient_state: state,
-      dropship_recipient_pincode: pincode,
-      dropship_packing_preference: isDropship ? (dropship_details.packing_preference || 'Blind Packaging') : null,
-      items: items.map((item) => ({
-        product_id: item.product_id || item.productGroupKey,
-        product_title: item.product_title || item.title || '',
-        variant_code: item.variant_code || '',
-        color: item.color || item.selectedColorName || 'Standard',
-        quantity: Number(item.quantity) || 1,
-        // Stored in INR because that is what PhonePe actually charges
-        price: isInr ? (Number(item.price) || 0) : (Number(item.base_inr_price) || Number(item.price) || 0),
-        currency: 'INR',
-        base_inr_price: Number(item.base_inr_price) || Number(item.price) || 0,
-        custom_billed_price: item.custom_billed_price || dropship_details.custom_billed_price || null,
-        custom_discount: item.custom_discount || dropship_details.custom_discount || null,
-      })),
+      dropship_sender_name: isDropship ? (ds.sender_name || null) : null,
+      dropship_sender_phone: isDropship ? (ds.sender_phone || null) : null,
+      dropship_sender_address: isDropship ? (ds.sender_address || null) : null,
+      dropship_sender_city: isDropship ? (ds.sender_city || null) : null,
+      dropship_sender_state: isDropship ? (ds.sender_state || null) : null,
+      dropship_sender_pincode: isDropship ? (ds.sender_pincode || null) : null,
+      dropship_recipient_name: d.fullName,
+      dropship_recipient_phone: d.phone,
+      dropship_recipient_address: `${d.addr1}${d.addr2 ? ', ' + d.addr2 : ''}`,
+      dropship_recipient_city: d.city,
+      dropship_recipient_state: d.state,
+      dropship_recipient_pincode: d.pincode,
+      dropship_packing_preference: isDropship ? (ds.packing_preference || 'Blind Packaging') : null,
+      items: verified.verifiedItems,
     };
 
     let dbOrderId = null;
@@ -396,14 +381,15 @@ export async function handleCreateOrder(request) {
       .from('orders')
       .select('id, order_number')
       .eq('status', 'pending_payment')
+      .eq('payment_method', 'phonepe')
       .gt('created_at', twoHoursAgo)
       .order('created_at', { ascending: false })
       .limit(1);
 
     if (validUserId) {
       existingPendingQuery = existingPendingQuery.eq('user_id', validUserId);
-    } else if (phone) {
-      existingPendingQuery = existingPendingQuery.eq('phone', phone);
+    } else if (orderPayload.phone) {
+      existingPendingQuery = existingPendingQuery.eq('phone', orderPayload.phone);
     }
 
     const { data: existingOrders } = await existingPendingQuery;

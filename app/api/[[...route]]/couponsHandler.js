@@ -603,10 +603,12 @@ export async function recordCouponUsage(supabase, {
   phone = null,
   discountAmount = 0,
   orderTotal = 0,
+  currency = 'INR',
 }) {
   if (!supabase || !couponCode) return;
 
   const cleanCode = String(couponCode).trim().toUpperCase();
+  const normalizedCurrency = String(currency || 'INR').trim().toUpperCase() || 'INR';
   try {
     // 1. Fetch current coupon record
     const { data: coupon, error: fetchErr } = await supabase
@@ -620,20 +622,22 @@ export async function recordCouponUsage(supabase, {
       return;
     }
 
-    const currentTimesUsed = Number(coupon.times_used) || 0;
-    const nextTimesUsed = currentTimesUsed + 1;
+    // 2. Idempotency guard when orderId is provided (prevents double increment on webhook + capture races)
+    if (orderId) {
+      const { data: existingUsage } = await supabase
+        .from('coupon_usages')
+        .select('id')
+        .eq('coupon_id', coupon.id)
+        .eq('order_id', orderId)
+        .maybeSingle();
 
-    // 2. Increment times_used
-    await supabase
-      .from('coupons')
-      .update({
-        times_used: nextTimesUsed,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', coupon.id);
+      if (existingUsage?.id) {
+        return;
+      }
+    }
 
-    // 3. Insert usage record into coupon_usages
-    await supabase
+    // 3. Insert usage record first; unique constraint (coupon_id, order_id) stops concurrent races
+    const { error: insertErr } = await supabase
       .from('coupon_usages')
       .insert({
         coupon_id: coupon.id,
@@ -644,7 +648,29 @@ export async function recordCouponUsage(supabase, {
         buyer_phone: phone ? String(phone).trim() : null,
         discount_amount: Number(discountAmount) || 0,
         order_total: Number(orderTotal) || 0,
+        currency: normalizedCurrency,
       });
+
+    if (insertErr) {
+      const msg = String(insertErr.message || '').toLowerCase();
+      if (insertErr.code === '23505' || msg.includes('duplicate') || msg.includes('unique')) {
+        return;
+      }
+      console.warn(`[recordCouponUsage] Usage insert note for "${cleanCode}":`, insertErr);
+      return;
+    }
+
+    // 4. Increment times_used only after usage row was uniquely inserted
+    const currentTimesUsed = Number(coupon.times_used) || 0;
+    const nextTimesUsed = currentTimesUsed + 1;
+
+    await supabase
+      .from('coupons')
+      .update({
+        times_used: nextTimesUsed,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', coupon.id);
 
     console.log(`[recordCouponUsage] Successfully recorded redemption for coupon "${cleanCode}" on order #${orderNumber || orderId}. (Usage count: ${nextTimesUsed}/${coupon.usage_limit})`);
   } catch (err) {

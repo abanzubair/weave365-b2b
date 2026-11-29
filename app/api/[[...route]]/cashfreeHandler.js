@@ -10,6 +10,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { sendBuyerOrderConfirmationEmail } from './buyerEmailService.js';
 import { recordCouponUsage } from './couponsHandler.js';
+import { verifyOrderPricing } from '../../../src/services/orderPricingVerifier.js';
 
 export const runtime = 'edge';
 
@@ -49,19 +50,29 @@ export function getCashfreeConfig() {
 }
 
 let supabaseAdminInstance = null;
+let _mockCatalogOverride = null;
+let _mockExchangeRatesOverride = null;
 
 export function _setSupabaseAdminForTesting(client) {
   supabaseAdminInstance = client;
+}
+
+export function _setCatalogForTesting(catalog) {
+  _mockCatalogOverride = Array.isArray(catalog) ? catalog : null;
+}
+
+export function _setExchangeRatesForTesting(rates) {
+  _mockExchangeRatesOverride = rates || null;
 }
 
 export function getSupabaseAdmin() {
   if (supabaseAdminInstance) return supabaseAdminInstance;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !supabaseServiceKey) {
-    throw new Error('Supabase server credentials missing in environment.');
+    throw new Error('Supabase server credentials (SUPABASE_SERVICE_ROLE_KEY) missing in environment.');
   }
 
   supabaseAdminInstance = createClient(supabaseUrl, supabaseServiceKey, {
@@ -124,141 +135,120 @@ export async function handleCreateOrder(request) {
 
   try {
     const body = await request.json();
-    const {
-      user_id,
-      email,
-      delivery_details = {},
-      dropship_details = {},
-      items = [],
-      total_amount = 0,
-      currency = 'INR',
-      currency_symbol = '',
-      base_inr_total = 0,
-      country_code = 'IN',
-      country_name = 'India',
-      markup_percent = 0,
-      shipping_mode = 'standard',
-      shipping_speed = 'standard',
-      shipping_amount = 0,
-      coupon_code = null,
-      coupon_discount = 0,
-      notes = '',
-    } = body;
-
-    const fullName = String(delivery_details.full_name || '').trim();
-    let phone = String(delivery_details.phone_number || '').trim().replace(/[^0-9]/g, '');
-    if (phone.length > 10) phone = phone.slice(-10); // Standardize 10-digit Indian phone
-    const addr1 = String(delivery_details.address_line1 || '').trim();
-    const city = String(delivery_details.city || '').trim();
-    const state = String(delivery_details.state || '').trim();
-    const pincode = String(delivery_details.pincode || '').trim();
-
-    if (!fullName || !phone || !addr1 || !city || !state || !pincode) {
-      return Response.json(
-        { success: false, error: 'Recipient name, phone, address, city, state, and pincode are required.' },
-        { status: 400, headers: corsHeaders }
-      );
-    }
-
-    if (!Array.isArray(items) || items.length === 0 || total_amount <= 0) {
-      return Response.json(
-        { success: false, error: 'Invalid cart or order amount.' },
-        { status: 400, headers: corsHeaders }
-      );
-    }
-
-    const orderCountryCode = String(delivery_details?.country_code || country_code || 'IN').trim().toUpperCase();
-    const orderCurrency = String(currency || 'INR').toUpperCase();
-    if (orderCountryCode !== 'IN' || orderCurrency !== 'INR') {
-      return Response.json(
-        { success: false, error: 'Cashfree is enabled for Indian (INR) payments only. International orders use PayPal or International Bank Transfer.' },
-        { status: 400, headers: corsHeaders }
-      );
-    }
-    const currencySymbol = currency_symbol || (orderCurrency === 'INR' ? '₹' : orderCurrency === 'USD' ? '$' : orderCurrency === 'EUR' ? '€' : orderCurrency === 'GBP' ? '£' : `${orderCurrency} `);
-    const requestedAmount = Number(Number(total_amount).toFixed(2));
-    const fallbackInrAmount = Number(Number(base_inr_total || total_amount).toFixed(2));
-
-    const isDropship = shipping_mode === 'dropship';
     const supabase = getSupabaseAdmin();
 
-    // 1. Auto-clean any stale abandoned pending_payment drafts older than 30 minutes
-    try {
-      const thirtyMinsAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-      await supabase
-        .from('orders')
-        .delete()
-        .eq('status', 'pending_payment')
-        .lt('created_at', thirtyMinsAgo);
-    } catch (cleanupErr) {
-      console.warn('[Cashfree createOrder] Stale draft cleanup error:', cleanupErr);
+    const verified = await verifyOrderPricing({
+      request,
+      supabase,
+      body,
+      gateway: 'cashfree',
+      catalogOverride: _mockCatalogOverride,
+      exchangeRatesOverride: _mockExchangeRatesOverride,
+    });
+
+    if (!verified.ok) {
+      return Response.json(
+        { success: false, code: verified.code, error: verified.error },
+        { status: verified.status || 400, headers: corsHeaders }
+      );
     }
 
-    // 2. Pre-insert or update order in Supabase with 'pending_payment'
-    const validUserId = (user_id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user_id))
-      ? user_id
-      : null;
+    const d = verified.deliveryDetails;
+    const ds = verified.dropshipDetails || {};
+    const isDropship = verified.isDropship;
+    const orderCurrency = 'INR';
+    const currencySymbol = '₹';
+    const chargeInr = Number(verified.baseInrTotal);
+
+    const payerPhoneSource = isDropship ? (ds.sender_phone || d.phone) : d.phone;
+    let payerPhoneDigits = String(payerPhoneSource || '').replace(/[^0-9]/g, '');
+    if (payerPhoneDigits.length > 10) payerPhoneDigits = payerPhoneDigits.slice(-10);
+
+    // 1. Mark stale abandoned Cashfree pending_payment drafts older than 4 hours as expired (same-gateway only, never delete)
+    try {
+      const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString();
+      await supabase
+        .from('orders')
+        .update({
+          status: 'expired',
+          payment_status: 'EXPIRED',
+          payment_status_reason: 'DRAFT_EXPIRED_4H',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('status', 'pending_payment')
+        .eq('payment_method', 'cashfree')
+        .lt('created_at', fourHoursAgo);
+    } catch (cleanupErr) {
+      console.warn('[Cashfree createOrder] Stale draft expiry note:', cleanupErr);
+    }
+
+    // 2. Pre-insert or reuse recent Cashfree 'pending_payment' draft
+    const validUserId = verified.verifiedUserId;
     const generatedOrderNumber = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     const orderPayload = {
       order_number: generatedOrderNumber,
       user_id: validUserId,
-      email: email || null,
-      buyer_name: isDropship ? (dropship_details.sender_name || fullName) : fullName,
-      business_name: isDropship ? (dropship_details.sender_name || null) : (delivery_details.business_name || null),
-      phone: isDropship ? (dropship_details.sender_phone || phone) : phone,
-      pincode: pincode,
+      email: verified.email,
+      buyer_name: isDropship ? (ds.sender_name || d.fullName) : d.fullName,
+      business_name: isDropship ? (ds.sender_name || null) : d.businessName,
+      phone: isDropship ? (ds.sender_phone || d.phone) : d.phone,
+      pincode: d.pincode,
       status: 'pending_payment',
       payment_method: 'cashfree',
-      total_amount: requestedAmount,
-      coupon_code: coupon_code ? String(coupon_code).trim().toUpperCase() : null,
-      coupon_discount: Number(coupon_discount) || 0,
-      message: `CASHFREE CHECKOUT ORDER\nTotal: ${currencySymbol}${requestedAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (${orderCurrency})\nCurrency: ${orderCurrency}\nShipping: ${shipping_speed === 'expedited' ? `Expedited (2-3 Days)${Number(shipping_amount) > 0 ? ` (+${currencySymbol}${Number(shipping_amount)})` : ''}` : 'Standard Free (4-5 Days)'}${coupon_code ? `\nCoupon: ${String(coupon_code).trim().toUpperCase()} (-${currencySymbol}${Number(coupon_discount) || 0})` : ''}${isDropship && dropship_details.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(dropship_details.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && dropship_details.custom_discount ? `\nDiscount on Slip: ₹${Number(dropship_details.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending Cashfree Payment\nNotes: ${notes || 'None'}`,
+      payment_gateway: 'cashfree',
+      pg_environment: cf.env,
+      payment_status: 'CREATED',
+      total_amount: chargeInr,
+      currency: orderCurrency,
+      display_currency: orderCurrency,
+      display_amount: chargeInr,
+      settlement_currency: orderCurrency,
+      settlement_amount: chargeInr,
+      base_inr_total: chargeInr,
+      fx_rate_inr_to_settlement: 1,
+      country_code: d.countryCode,
+      country_name: d.countryName,
+      shipping_speed: verified.shippingSpeed,
+      shipping_amount: verified.shippingInr,
+      coupon_code: verified.couponCode,
+      coupon_discount: verified.discountInr,
+      message: `CASHFREE CHECKOUT ORDER\nTotal: ${currencySymbol}${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (${orderCurrency})\nCurrency: ${orderCurrency}\nCountry: ${d.countryName} (${d.countryCode})\nShipping: ${verified.shippingSpeed === 'expedited' ? `Expedited (2-3 Days)${verified.shippingInr > 0 ? ` (+${currencySymbol}${verified.shippingInr})` : ''}` : (verified.shippingInr > 0 ? `Standard (+${currencySymbol}${verified.shippingInr})` : 'Standard Free (4-5 Days)')}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${currencySymbol}${verified.discountInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending Cashfree Payment\nNotes: ${verified.notes || 'None'}`,
       is_dropship: isDropship,
-      dropship_sender_name: isDropship ? (dropship_details.sender_name || null) : null,
-      dropship_sender_phone: isDropship ? (dropship_details.sender_phone || null) : null,
-      dropship_sender_address: isDropship ? (dropship_details.sender_address || null) : null,
-      dropship_sender_city: isDropship ? (dropship_details.sender_city || null) : null,
-      dropship_sender_state: isDropship ? (dropship_details.sender_state || null) : null,
-      dropship_sender_pincode: isDropship ? (dropship_details.sender_pincode || null) : null,
-      dropship_recipient_name: fullName,
-      dropship_recipient_phone: phone,
-      dropship_recipient_address: `${addr1}${delivery_details.address_line2 ? ', ' + delivery_details.address_line2 : ''}`,
-      dropship_recipient_city: city,
-      dropship_recipient_state: state,
-      dropship_recipient_pincode: pincode,
-      dropship_packing_preference: isDropship ? (dropship_details.packing_preference || 'Blind Packaging') : null,
-      items: items.map(item => ({
-        product_id: item.product_id || item.productGroupKey,
-        product_title: item.product_title || item.title || '',
-        variant_code: item.variant_code || '',
-        color: item.color || item.selectedColorName || 'Standard',
-        quantity: Number(item.quantity) || 1,
-        price: Number(item.price) || 0,
-        currency: orderCurrency,
-        base_inr_price: Number(item.base_inr_price) || Number(item.price) || 0,
-        custom_billed_price: item.custom_billed_price || dropship_details.custom_billed_price || null,
-        custom_discount: item.custom_discount || dropship_details.custom_discount || null,
-      })),
+      dropship_sender_name: isDropship ? (ds.sender_name || null) : null,
+      dropship_sender_phone: isDropship ? (ds.sender_phone || null) : null,
+      dropship_sender_address: isDropship ? (ds.sender_address || null) : null,
+      dropship_sender_city: isDropship ? (ds.sender_city || null) : null,
+      dropship_sender_state: isDropship ? (ds.sender_state || null) : null,
+      dropship_sender_pincode: isDropship ? (ds.sender_pincode || null) : null,
+      dropship_recipient_name: d.fullName,
+      dropship_recipient_phone: d.phone,
+      dropship_recipient_address: `${d.addr1}${d.addr2 ? ', ' + d.addr2 : ''}`,
+      dropship_recipient_city: d.city,
+      dropship_recipient_state: d.state,
+      dropship_recipient_pincode: d.pincode,
+      dropship_packing_preference: isDropship ? (ds.packing_preference || 'Blind Packaging') : null,
+      items: verified.verifiedItems,
     };
 
     let dbOrderId = null;
     let resolvedOrderNumber = generatedOrderNumber;
 
-    // Check if there is an existing pending_payment order for this user/phone created in the last 2 hours
+    // Check if there is an existing pending_payment Cashfree order for this user/phone created in the last 2 hours
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     let existingPendingQuery = supabase
       .from('orders')
       .select('id, order_number')
       .eq('status', 'pending_payment')
+      .eq('payment_method', 'cashfree')
       .gt('created_at', twoHoursAgo)
       .order('created_at', { ascending: false })
       .limit(1);
 
     if (validUserId) {
       existingPendingQuery = existingPendingQuery.eq('user_id', validUserId);
-    } else if (phone) {
-      existingPendingQuery = existingPendingQuery.eq('phone', phone);
+    } else if (orderPayload.phone) {
+      existingPendingQuery = existingPendingQuery.eq('phone', orderPayload.phone);
     }
 
     const { data: existingOrders } = await existingPendingQuery;
@@ -295,26 +285,26 @@ export async function handleCreateOrder(request) {
     const cleanDbId = dbOrderId.replace(/-/g, '').slice(0, 16);
     const cfOrderId = `CF_${cleanDbId}_${Date.now().toString().slice(-6)}`;
 
-    // 2. Call Cashfree PG /orders API with dynamic order_currency
+    // 2. Call Cashfree PG /orders API in INR
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com';
     const cfReqBody = {
       order_id: cfOrderId,
-      order_amount: requestedAmount,
+      order_amount: chargeInr,
       order_currency: orderCurrency,
       customer_details: {
-        customer_id: validUserId || `cust_${phone}_${cleanDbId.slice(0, 6)}`,
-        customer_name: fullName.slice(0, 50),
-        customer_phone: phone.length === 10 ? phone : '9999999999',
-        customer_email: (email && email.includes('@')) ? email : 'support@weave365.com',
+        customer_id: validUserId || `cust_${payerPhoneDigits || 'guest'}_${cleanDbId.slice(0, 6)}`,
+        customer_name: d.fullName.slice(0, 50),
+        customer_phone: payerPhoneDigits.length === 10 ? payerPhoneDigits : '9999999999',
+        customer_email: (verified.email && verified.email.includes('@')) ? verified.email : 'support@weave365.com',
       },
       order_meta: {
         return_url: `${siteUrl}/checkout?order_id={order_id}`,
         notify_url: `${siteUrl}/api/cashfree/webhook`,
       },
-      order_note: `Weave365 Order #${dbOrderId.slice(0, 8)} (${orderCurrency} ${requestedAmount})`,
+      order_note: `Weave365 Order #${dbOrderId.slice(0, 8)} (${orderCurrency} ${chargeInr})`,
     };
 
-    let cfResponse = await fetch(`${cf.baseUrl}/orders`, {
+    const cfResponse = await fetch(`${cf.baseUrl}/orders`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -325,37 +315,9 @@ export async function handleCreateOrder(request) {
       body: JSON.stringify(cfReqBody),
     });
 
-    let cfData = await cfResponse.json();
-
-    // If the currency is not enabled on the merchant account, fallback gracefully to marked-up INR amount
-    let finalCurrency = orderCurrency;
-    let finalAmount = requestedAmount;
-
-    if (!cfResponse.ok && orderCurrency !== 'INR' && cfData.message && cfData.message.toLowerCase().includes('currency')) {
-      console.warn(`[Cashfree createOrder] Gateway rejected currency ${orderCurrency} (${cfData.message}). Falling back to marked-up INR amount (₹${fallbackInrAmount})...`);
-      finalCurrency = 'INR';
-      finalAmount = fallbackInrAmount;
-
-      const fallbackReqBody = {
-        ...cfReqBody,
-        order_amount: fallbackInrAmount,
-        order_currency: 'INR',
-        order_note: `Weave365 Order #${dbOrderId.slice(0, 8)}`,
-      };
-
-      cfResponse = await fetch(`${cf.baseUrl}/orders`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-client-id': cf.appId,
-          'x-client-secret': cf.secretKey,
-          'x-api-version': cf.apiVersion,
-        },
-        body: JSON.stringify(fallbackReqBody),
-      });
-
-      cfData = await cfResponse.json();
-    }
+    const cfData = await cfResponse.json();
+    const finalCurrency = orderCurrency;
+    const finalAmount = chargeInr;
 
     if (!cfResponse.ok || !cfData.payment_session_id) {
       console.error('[Cashfree createOrder] PG API error:', cfData);
@@ -370,16 +332,12 @@ export async function handleCreateOrder(request) {
     }
 
     // 3. Update Supabase with cf_order_id & session
-    const noteSuffix = finalCurrency !== orderCurrency
-      ? `\n[Admin Note]: Gateway processed in INR (₹${finalAmount}) for ${orderCurrency} ${requestedAmount}`
-      : '';
-
     await supabase
       .from('orders')
       .update({
         cf_order_id: cfOrderId,
         total_amount: finalAmount,
-        message: `${orderPayload.message}${noteSuffix}\nCashfree Order ID: ${cfOrderId}\nSession: ${cfData.payment_session_id}`,
+        message: `${orderPayload.message}\nCashfree Order ID: ${cfOrderId}\nSession: ${cfData.payment_session_id}`,
       })
       .eq('id', dbOrderId);
 
@@ -511,6 +469,7 @@ export async function handleVerifyOrder(request) {
               phone: order3NF.phone,
               discountAmount: order3NF.coupon_discount,
               orderTotal: order3NF.total_amount,
+              currency: order3NF.display_currency || order3NF.currency || 'INR',
             });
           }
         } catch (emailErr) {
@@ -749,6 +708,7 @@ export async function handleWebhook(request) {
                 phone: order3NF.phone,
                 discountAmount: order3NF.coupon_discount,
                 orderTotal: order3NF.total_amount,
+                currency: order3NF.display_currency || order3NF.currency || 'INR',
               });
             }
           } catch (emailErr) {

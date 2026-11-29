@@ -19,9 +19,9 @@
 
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 
-// Zero decimal currencies according to ISO standards
+// Zero decimal currencies according to ISO / gateway standards (includes PayPal HUF & TWD)
 const ZERO_DECIMAL_CURRENCIES = new Set([
-  'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'
+  'BIF', 'CLP', 'DJF', 'GNF', 'HUF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'TWD', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
 ]);
 
 /**

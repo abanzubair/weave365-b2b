@@ -22,6 +22,7 @@ async function runAllTests() {
 
   const files = [
     path.join(__dirname, 'developer-api.test.js'),
+    path.join(__dirname, 'paypal-pg.test.js'),
   ];
 
   const stream = run({

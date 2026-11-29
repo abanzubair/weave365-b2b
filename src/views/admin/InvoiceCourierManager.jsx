@@ -9,6 +9,50 @@ import {
 } from '../../components/icons.jsx';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 import { printCourierSlip } from '../../utils/courierSlipGenerator.js';
+import { formatMoney } from '../../storefrontShared.jsx';
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getInvoiceRowStatusInfo(status) {
+  const s = String(status || '').toLowerCase().trim();
+  if (s === 'payment_received' || s === 'paid' || s === 'completed' || s === 'delivered') {
+    return {
+      label: s === 'payment_received' || s === 'paid' ? 'Payment Received' : s.replace(/_/g, ' '),
+      bg: 'var(--admin-success-bg, #dcfce7)',
+      color: 'var(--admin-success-text, #166534)',
+    };
+  }
+  if (s === 'payment_pending' || s === 'pending_payment' || s === 'awaiting_bank_transfer' || s === 'partially_refunded' || s === 'new') {
+    return {
+      label: s === 'awaiting_bank_transfer'
+        ? 'Awaiting Bank Wire'
+        : s === 'partially_refunded'
+          ? 'Partially Refunded'
+          : 'Payment Pending',
+      bg: 'var(--admin-warning-bg, #fef3c7)',
+      color: 'var(--admin-warning-text, #92400e)',
+    };
+  }
+  if (s === 'refunded' || s === 'reversed' || s === 'disputed' || s === 'cancelled' || s === 'expired') {
+    return {
+      label: s === 'disputed' ? 'PayPal Dispute' : s === 'reversed' ? 'Payment Reversed' : s.replace(/_/g, ' '),
+      bg: '#fee2e2',
+      color: '#991b1b',
+    };
+  }
+  return {
+    label: s ? s.replace(/_/g, ' ') : 'Verified',
+    bg: 'var(--admin-surface-muted, #f3f4f6)',
+    color: 'var(--admin-text-secondary, #374151)',
+  };
+}
 
 /**
  * InvoiceCourierManager Component
@@ -53,53 +97,82 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
 
   const handlePrintInvoice = (inquiry) => {
     if (typeof window === 'undefined') return;
-    const invoiceCode = inquiry.id ? String(inquiry.id).slice(0, 8).toUpperCase() : 'INV-1001';
+    const isApiWholesale = Boolean(
+      inquiry.isApi ||
+      inquiry.reseller_order_id ||
+      Number(inquiry.wholesale_subtotal_inr || 0) > 0 ||
+      Number(inquiry.total_wholesale_inr || 0) > 0
+    );
+    const invCurrency = isApiWholesale
+      ? 'INR'
+      : (String(inquiry.display_currency || inquiry.currency || inquiry.order_currency || 'INR').trim().toUpperCase() || 'INR');
+    const invFmtOpts = { currency: invCurrency, fractionDigits: invCurrency === 'INR' ? undefined : 2 };
+
+    const invoiceCode = inquiry.order_number || (inquiry.id ? String(inquiry.id).slice(0, 8).toUpperCase() : 'INV-1001');
     const dateStr = inquiry.created_at ? new Date(inquiry.created_at).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN');
     const buyerName = inquiry.buyer_name || inquiry.full_name || inquiry.business_name || 'Valued B2B Client';
     const buyerBusiness = inquiry.business_name || '';
     const buyerPhone = inquiry.phone || inquiry.whatsapp || 'N/A';
     const buyerEmail = inquiry.email || 'N/A';
-    const buyerCity = inquiry.city || inquiry.pincode ? `${inquiry.city || ''} - ${inquiry.pincode || ''}` : 'India';
+    const countryLabel = inquiry.recipient_country || inquiry.country || '';
+    const buyerCity = (inquiry.city || inquiry.pincode || countryLabel)
+      ? [inquiry.city, inquiry.pincode, countryLabel].filter(Boolean).join(' - ')
+      : 'India';
+
+    const invItems = Array.isArray(inquiry.order_items) && inquiry.order_items.length > 0
+      ? inquiry.order_items
+      : (Array.isArray(inquiry.items) ? inquiry.items : []);
 
     let itemsHtml = '';
     let totalAmt = 0;
 
-    if (Array.isArray(inquiry.items) && inquiry.items.length > 0) {
-      itemsHtml = inquiry.items.map((it, idx) => {
+    if (invItems.length > 0) {
+      itemsHtml = invItems.map((it, idx) => {
         const qty = Number(it.quantity || 1);
-        const price = Number(it.unit_price || it.price || 1500);
+        const price = Number(it.unit_price || it.wholesale_price || it.price || 0);
         const lineTotal = qty * price;
         totalAmt += lineTotal;
         return `
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${idx + 1}</td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${it.product_title || it.title || 'Banarasi Handloom Textile'}</td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-family: monospace;">${it.variant_code || 'N/A'}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(it.product_title || it.title || 'Banarasi Handloom Textile')}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-family: monospace;">${escapeHtml(it.variant_code || it.sku || 'N/A')}</td>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center;">${qty}</td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">₹${price.toLocaleString('en-IN')}</td>
-            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">₹${lineTotal.toLocaleString('en-IN')}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${escapeHtml(formatMoney(price, invFmtOpts))}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">${escapeHtml(formatMoney(lineTotal, invFmtOpts))}</td>
           </tr>
         `;
       }).join('');
+      if (Number(inquiry.total_amount || 0) > 0 && invCurrency !== 'INR') {
+        totalAmt = Number(inquiry.total_amount);
+      }
     } else {
-      totalAmt = Number(inquiry.estimated_amount || 12500);
+      totalAmt = Number(inquiry.total_amount || inquiry.estimated_amount || 0);
       itemsHtml = `
         <tr>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">1</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${inquiry.message || 'Banarasi Silk Saree Wholesale Order'}</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-family: monospace;">${inquiry.variant_code || 'B2B-BULK'}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(inquiry.message || 'Banarasi Silk Saree Wholesale Order')}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-family: monospace;">${escapeHtml(inquiry.variant_code || 'B2B-BULK')}</td>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center;">1 Lot</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">₹${totalAmt.toLocaleString('en-IN')}</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">₹${totalAmt.toLocaleString('en-IN')}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${escapeHtml(formatMoney(totalAmt, invFmtOpts))}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">${escapeHtml(formatMoney(totalAmt, invFmtOpts))}</td>
         </tr>
       `;
     }
+
+    const settlementCurr = String(inquiry.settlement_currency || '').trim().toUpperCase();
+    const settlementAmt = Number(inquiry.settlement_amount || 0);
+    const paypalMetaHtml = (String(inquiry.payment_method || '').toLowerCase() === 'paypal' || inquiry.paypal_order_id)
+      ? `<div style="font-size: 12px; color: #475569; margin-top: 6px;">
+           Payment: PayPal${inquiry.paypal_order_id ? ` · Order ID: ${escapeHtml(inquiry.paypal_order_id)}` : ''}${settlementCurr && settlementAmt > 0 ? ` · Settled: ${escapeHtml(formatMoney(settlementAmt, { currency: settlementCurr, fractionDigits: 2 }))}` : ''}
+         </div>`
+      : '';
 
     const htmlContent = `
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Commercial Pro-Forma Invoice #${invoiceCode} - Weave365</title>
+        <title>Commercial Pro-Forma Invoice #${escapeHtml(invoiceCode)} - Weave365</title>
         <style>
           body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; color: #1f2937; line-height: 1.5; }
           .invoice-box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 32px; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
@@ -127,19 +200,19 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
             </div>
             <div class="title">
               <h2>PRO-FORMA INVOICE</h2>
-              <span>#${invoiceCode}</span>
-              <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">Date: ${dateStr}</div>
+              <span>#${escapeHtml(invoiceCode)}</span>
+              <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">Date: ${escapeHtml(dateStr)}</div>
             </div>
           </div>
 
           <div class="grid">
             <div class="card">
               <div class="card-title">Billed To (Buyer Profile)</div>
-              <div style="font-size: 16px; font-weight: bold; color: #111827;">${buyerName}</div>
-              ${buyerBusiness ? `<div style="font-weight: 600; color: #4b5563;">${buyerBusiness}</div>` : ''}
-              <div>${buyerCity}</div>
-              <div>Email: ${buyerEmail}</div>
-              <div>Phone: ${buyerPhone}</div>
+              <div style="font-size: 16px; font-weight: bold; color: #111827;">${escapeHtml(buyerName)}</div>
+              ${buyerBusiness ? `<div style="font-weight: 600; color: #4b5563;">${escapeHtml(buyerBusiness)}</div>` : ''}
+              <div>${escapeHtml(buyerCity)}</div>
+              <div>Email: ${escapeHtml(buyerEmail)}</div>
+              <div>Phone: ${escapeHtml(buyerPhone)}</div>
             </div>
             <div class="card">
               <div class="card-title">Supplier Details</div>
@@ -168,7 +241,8 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
           </table>
 
           <div class="total-box">
-            Grand Total: ₹${totalAmt.toLocaleString('en-IN')}
+            Grand Total (${escapeHtml(invCurrency)}): ${escapeHtml(formatMoney(totalAmt, invFmtOpts))}
+            ${paypalMetaHtml}
           </div>
 
           <div class="footer">
@@ -270,6 +344,24 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                 const isCopied = copyFeedback[inq.id];
 
                 const items = Array.isArray(inq.order_items) && inq.order_items.length > 0 ? inq.order_items : (Array.isArray(inq.items) ? inq.items : []);
+                const rowIsApiWholesale = Boolean(
+                  inq.isApi ||
+                  inq.reseller_order_id ||
+                  Number(inq.wholesale_subtotal_inr || 0) > 0 ||
+                  Number(inq.total_wholesale_inr || 0) > 0
+                );
+                const rowBillingCurrency = rowIsApiWholesale
+                  ? 'INR'
+                  : (String(inq.display_currency || inq.currency || inq.order_currency || 'INR').trim().toUpperCase() || 'INR');
+                const rowCustomerCurrency = String(inq.order_currency || inq.currency || 'INR').trim().toUpperCase() || 'INR';
+                const rowBillingFmtOpts = { currency: rowBillingCurrency, fractionDigits: rowBillingCurrency === 'INR' ? undefined : 2 };
+                const rowStatusInfo = getInvoiceRowStatusInfo(inq.status);
+                const isPayPalOrder =
+                  String(inq.payment_method || '').toLowerCase() === 'paypal' ||
+                  String(inq.payment_gateway || '').toLowerCase() === 'paypal' ||
+                  Boolean(inq.paypal_order_id);
+                const rowSettlementCurr = String(inq.settlement_currency || '').trim().toUpperCase();
+                const rowSettlementAmt = Number(inq.settlement_amount || 0);
                 
                 // 1. Slip retail price (what seller wants to print on the courier slip)
                 let slipPrice = 0;
@@ -281,9 +373,9 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                   slipPrice = items.reduce((acc, it) => acc + (Number(it.customer_price || it.selling_price || it.custom_billed_price || it.price || 0) * (it.quantity || 1)), 0);
                 }
 
-                // 2. Wholesale due (what reseller owes Weave365)
+                // 2. Wholesale due (what reseller owes Weave365) or order total in row billing currency
                 let wholesaleDue = Number(inq.total_amount || 0);
-                const mWholesale = noteText.match(/Wholesale (?:Subtotal|Due):\s*₹?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+                const mWholesale = noteText.match(/Wholesale (?:Subtotal|Due):\s*(?:₹|[A-Z]{3}\s*)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
                 if (mWholesale && mWholesale[1]) {
                   wholesaleDue = Number(mWholesale[1].replace(/,/g, '')) || wholesaleDue;
                 } else if (!wholesaleDue && items.length > 0) {
@@ -301,19 +393,26 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                           Ref: {inq.reseller_order_id}
                         </div>
                       )}
+                      {isPayPalOrder && (
+                        <div style={{ fontSize: 'var(--admin-font-size-10, 11px)', color: '#1d4ed8', marginTop: '4px', fontWeight: 600 }}>
+                          PayPal{rowSettlementCurr && rowSettlementAmt > 0 ? ` (${formatMoney(rowSettlementAmt, { currency: rowSettlementCurr, fractionDigits: 2 })})` : ''}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '14px var(--admin-space-4, 16px)' }}>
                       <div style={{ fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-heading, #111827)' }}>{inq.buyer_name || inq.full_name || 'B2B Buyer'}</div>
                       {inq.business_name && <div style={{ fontSize: 'var(--admin-font-size-14, 13px)', color: 'var(--admin-text-secondary, #4b5563)' }}>{inq.business_name}</div>}
                       <div style={{ fontSize: 'var(--admin-font-size-12, 12px)', color: 'var(--admin-text-muted, #6b7280)' }}>{inq.email || 'No email'} · {inq.phone || 'No phone'}</div>
-                      {slipPrice > 0 && (
+                      {(slipPrice > 0 || wholesaleDue > 0) && (
                         <div style={{ marginTop: 'var(--admin-space-1, 6px)', display: 'flex', gap: 'var(--admin-space-1, 6px)', alignItems: 'center', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 'var(--admin-font-size-10, 11px)', background: 'var(--admin-metric-green-bg, #ecfdf5)', color: 'var(--admin-metric-green, #047857)', border: '1px solid var(--admin-metric-green-border, #a7f3d0)', padding: '2px 7px', borderRadius: 'var(--admin-radius-xs, 4px)', fontWeight: 'var(--admin-font-weight-bold, 700)' }} title="Declared retail price to print on the parcel courier slip">
-                            Slip Value: ₹{slipPrice.toLocaleString('en-IN')}
-                          </span>
+                          {slipPrice > 0 && (
+                            <span style={{ fontSize: 'var(--admin-font-size-10, 11px)', background: 'var(--admin-metric-green-bg, #ecfdf5)', color: 'var(--admin-metric-green, #047857)', border: '1px solid var(--admin-metric-green-border, #a7f3d0)', padding: '2px 7px', borderRadius: 'var(--admin-radius-xs, 4px)', fontWeight: 'var(--admin-font-weight-bold, 700)' }} title="Declared retail price to print on the parcel courier slip">
+                              Slip Value: {formatMoney(slipPrice, { currency: rowCustomerCurrency, fractionDigits: rowCustomerCurrency === 'INR' ? undefined : 2 })}
+                            </span>
+                          )}
                           {wholesaleDue > 0 && (
-                            <span style={{ fontSize: 'var(--admin-font-size-10, 11px)', background: 'var(--admin-surface-subtle, #f8fafc)', color: 'var(--admin-text-secondary, #475569)', border: '1px solid var(--admin-border, #e2e8f0)', padding: '2px 7px', borderRadius: 'var(--admin-radius-xs, 4px)', fontWeight: 'var(--admin-font-weight-medium, 500)' }} title="Your wholesale procurement price from reseller">
-                              Wholesale: ₹{wholesaleDue.toLocaleString('en-IN')}
+                            <span style={{ fontSize: 'var(--admin-font-size-10, 11px)', background: 'var(--admin-surface-subtle, #f8fafc)', color: 'var(--admin-text-secondary, #475569)', border: '1px solid var(--admin-border, #e2e8f0)', padding: '2px 7px', borderRadius: 'var(--admin-radius-xs, 4px)', fontWeight: 'var(--admin-font-weight-medium, 500)' }} title={rowIsApiWholesale ? 'Your wholesale procurement price from reseller' : 'Order total'}>
+                              {rowIsApiWholesale ? 'Wholesale' : 'Total'}: {formatMoney(wholesaleDue, rowBillingFmtOpts)}
                             </span>
                           )}
                         </div>
@@ -334,27 +433,15 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                         fontWeight: '700',
                         textTransform: 'uppercase',
                         letterSpacing: '0.04em',
-                        background: inq.status === 'payment_received' || inq.status === 'paid' || inq.status === 'completed' || inq.status === 'delivered'
-                          ? 'var(--admin-success-bg, #dcfce7)'
-                          : inq.status === 'payment_pending' || inq.status === 'pending_payment' || inq.status === 'new'
-                            ? 'var(--admin-warning-bg, #fef3c7)'
-                            : 'var(--admin-surface-muted, #f3f4f6)',
-                        color: inq.status === 'payment_received' || inq.status === 'paid' || inq.status === 'completed' || inq.status === 'delivered'
-                          ? 'var(--admin-success-text, #166534)'
-                          : inq.status === 'payment_pending' || inq.status === 'pending_payment' || inq.status === 'new'
-                            ? 'var(--admin-warning-text, #92400e)'
-                            : 'var(--admin-text-secondary, #374151)',
+                        background: rowStatusInfo.bg,
+                        color: rowStatusInfo.color,
                       }}>
-                        {inq.status === 'payment_pending' || inq.status === 'pending_payment' || inq.status === 'new'
-                          ? 'Payment Pending'
-                          : (inq.status === 'payment_received' || inq.status === 'paid')
-                            ? 'Payment Received'
-                            : (inq.status?.replace('_', ' ') || 'Verified')}
+                        {rowStatusInfo.label}
                       </span>
                     </td>
                     <td style={{ padding: '14px var(--admin-space-4, 16px)', textAlign: 'center' }}>
                       <div style={{ display: 'flex', gap: 'var(--admin-space-2, 8px)', justifyContent: 'center' }}>
-                        {(inq.status === 'payment_pending' || inq.status === 'new') && (
+                        {(inq.status === 'payment_pending' || inq.status === 'new' || inq.status === 'awaiting_bank_transfer') && !isPayPalOrder && (
                           <button
                             type="button"
                             onClick={async () => {

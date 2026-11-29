@@ -26,18 +26,64 @@ export function formatOrderNumber(orderOrId) {
 }
 
 /**
+ * Escape HTML special characters for safe email interpolation
+ */
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const ZERO_DECIMAL_CURRENCIES = new Set(['HUF', 'JPY', 'TWD', 'KRW']);
+
+/**
  * Detect currency from order payload or message narrative
  */
 export function detectOrderCurrency(order = {}) {
-  if (order.currency) return String(order.currency).toUpperCase();
+  const explicit = order.display_currency || order.currency;
+  if (explicit) return String(explicit).trim().toUpperCase();
   if (order.message) {
     const match = order.message.match(/Currency:\s*([A-Z]{3})/i) || order.message.match(/\(([A-Z]{3})\)/);
     if (match) return match[1].toUpperCase();
   }
   if (Array.isArray(order.items) && order.items[0]?.currency) {
-    return String(order.items[0].currency).toUpperCase();
+    return String(order.items[0].currency).trim().toUpperCase();
   }
   return 'INR';
+}
+
+/**
+ * Resolve PayPal/gateway settlement currency & amount when different from display currency
+ */
+function resolveOrderSettlementDetails(order = {}, displayCurrency = 'INR') {
+  const settledCurr = order.captured_currency || order.settlement_currency || null;
+  const settledAmt = Number(order.captured_amount ?? order.settlement_amount ?? 0);
+
+  if (settledCurr && Number.isFinite(settledAmt) && settledAmt > 0) {
+    return {
+      currency: String(settledCurr).trim().toUpperCase(),
+      amount: settledAmt,
+    };
+  }
+
+  if (order.message) {
+    const settleMatch = order.message.match(/PayPal Settlement:\s*[^\d\r\n]*([0-9][0-9,]*(?:\.[0-9]+)?)\s+([A-Z]{3})/i);
+    if (settleMatch) {
+      const parsedAmt = Number(settleMatch[1].replace(/,/g, '')) || 0;
+      const parsedCurr = settleMatch[2].toUpperCase();
+      if (parsedAmt > 0 && parsedCurr) {
+        return { currency: parsedCurr, amount: parsedAmt };
+      }
+    }
+  }
+
+  return {
+    currency: displayCurrency,
+    amount: Number(order.display_amount ?? order.total_amount) || 0,
+  };
 }
 
 /**
@@ -45,7 +91,7 @@ export function detectOrderCurrency(order = {}) {
  */
 export function formatCurrency(amount, currency = 'INR', currencySymbol = null) {
   const num = Number(amount) || 0;
-  const curr = String(currency || 'INR').toUpperCase();
+  const curr = String(currency || 'INR').trim().toUpperCase();
   if (curr === 'INR') {
     return `₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
@@ -55,14 +101,24 @@ export function formatCurrency(amount, currency = 'INR', currencySymbol = null) 
     GBP: '£',
     CAD: 'CA$',
     AUD: 'A$',
+    NZD: 'NZ$',
+    SGD: 'S$',
+    HKD: 'HK$',
+    JPY: '¥',
+    CHF: 'CHF ',
+    THB: '฿',
+    PLN: 'zł',
+    MXN: 'MX$',
     AED: 'AED ',
     QAR: 'QAR ',
     SAR: 'SAR ',
-    SGD: 'S$',
     KWD: 'KWD ',
+    OMR: 'OMR ',
+    BHD: 'BHD ',
   };
   const sym = currencySymbol || symbolMap[curr] || `${curr} `;
-  return `${sym}${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const digits = ZERO_DECIMAL_CURRENCIES.has(curr) ? 0 : 2;
+  return `${sym}${num.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 /**
@@ -78,9 +134,21 @@ export function renderBuyerConfirmationEmailHtml({
   const deliveryAddr = Array.isArray(order.order_delivery_addresses) ? order.order_delivery_addresses[0] : order.order_delivery_addresses;
   const dropshipSender = Array.isArray(order.order_dropship_senders) ? order.order_dropship_senders[0] : order.order_dropship_senders;
 
-  const recipientName = deliveryAddr?.recipient_name || order.buyer_name || order.dropship_recipient_name || 'Valued Buyer';
+  const recipientName = escapeHtml(deliveryAddr?.recipient_name || order.buyer_name || order.dropship_recipient_name || 'Valued Buyer');
   const orderCurrency = detectOrderCurrency(order);
-  const totalAmountFormatted = formatCurrency(order.total_amount, orderCurrency);
+  const displayTotalAmount = Number(order.display_amount ?? order.total_amount) || 0;
+  const totalAmountFormatted = formatCurrency(displayTotalAmount, orderCurrency);
+  const settlement = resolveOrderSettlementDetails(order, orderCurrency);
+  const hasDifferentSettlement = Boolean(
+    order.payment_method === 'paypal' &&
+    settlement.currency &&
+    settlement.currency !== orderCurrency &&
+    settlement.amount > 0
+  );
+  const settledAmountFormatted = hasDifferentSettlement
+    ? formatCurrency(settlement.amount, settlement.currency)
+    : null;
+
   const orderDate = order.created_at
     ? new Date(order.created_at).toLocaleDateString('en-IN', {
         day: 'numeric',
@@ -94,13 +162,27 @@ export function renderBuyerConfirmationEmailHtml({
       });
 
   const isDropship = Boolean(order.is_dropship);
-  const destName = deliveryAddr?.recipient_name || order.dropship_recipient_name || order.buyer_name || recipientName;
-  const destPhone = deliveryAddr?.phone || order.dropship_recipient_phone || order.phone || '';
-  const destAddress = deliveryAddr?.address_line1 || order.dropship_recipient_address || '';
-  const destCity = deliveryAddr?.city || order.dropship_recipient_city || '';
-  const destState = deliveryAddr?.state || order.dropship_recipient_state || '';
-  const destPincode = deliveryAddr?.pincode || order.dropship_recipient_pincode || order.pincode || '';
-  const destCountry = deliveryAddr?.country || order.country_name || (order.message?.match(/Country:\s*([^\n\r]+)/i)?.[1]?.trim()) || 'India';
+  const destName = escapeHtml(deliveryAddr?.recipient_name || order.dropship_recipient_name || order.buyer_name || 'Valued Buyer');
+  const destPhone = escapeHtml(deliveryAddr?.phone || order.dropship_recipient_phone || order.phone || '');
+  const destAddress = escapeHtml(deliveryAddr?.address_line1 || order.dropship_recipient_address || '');
+  const destCity = escapeHtml(deliveryAddr?.city || order.dropship_recipient_city || '');
+  const destState = escapeHtml(deliveryAddr?.state || order.dropship_recipient_state || '');
+  const destPincode = escapeHtml(deliveryAddr?.pincode || order.dropship_recipient_pincode || order.pincode || '');
+
+  const msgCountry = order.message?.match(/Country:\s*([^\n\r]+)/i)?.[1]?.trim() || '';
+  const rawOrderCountry = String(order.country_name || '').trim();
+  const rawAddrCountry = String(deliveryAddr?.country || '').trim();
+  const resolvedCountryCode = String(order.country_code || deliveryAddr?.country_code || '').trim().toUpperCase();
+  const addrIsStaleIndia = rawAddrCountry.toLowerCase() === 'india' && (
+    (resolvedCountryCode && resolvedCountryCode !== 'IN') ||
+    (rawOrderCountry && rawOrderCountry.toLowerCase() !== 'india') ||
+    (msgCountry && msgCountry.toLowerCase() !== 'india')
+  );
+  const destCountry = escapeHtml(
+    addrIsStaleIndia
+      ? (rawOrderCountry || msgCountry || rawAddrCountry)
+      : (rawOrderCountry || rawAddrCountry || msgCountry || 'India')
+  );
 
   const rawItems = (Array.isArray(order.order_items) && order.order_items.length > 0)
     ? order.order_items
@@ -116,7 +198,7 @@ export function renderBuyerConfirmationEmailHtml({
   let couponDiscount = Number(order.coupon_discount || 0);
   let couponCode = order.coupon_code || '';
   if (!couponDiscount && order.message) {
-    const match = order.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(-?₹?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
+    const match = order.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(\s*-?(?:CA\$|A\$|S\$|NZ\$|HK\$|MX\$|[A-Z]{2,4}\s*|[₹$€£¥฿]\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\s*\)/i);
     if (match) {
       couponCode = couponCode || match[1];
       couponDiscount = Number(match[2].replace(/,/g, '')) || 0;
@@ -128,24 +210,26 @@ export function renderBuyerConfirmationEmailHtml({
   if (order.shipping_amount && Number(order.shipping_amount) > 0) {
     shippingFee = Number(order.shipping_amount);
   } else if (order.message) {
-    const feeMatch = order.message.match(/Shipping Fee:\s*₹?([0-9][0-9,]*(?:\.[0-9]+)?)/i) ||
-                     order.message.match(/Expedited\s*\([^)]*\)\s*\(\+?₹?([0-9][0-9,]*(?:\.[0-9]+)?)\)/i);
+    const currPrefix = '(?:CA\\$|A\\$|S\\$|NZ\\$|HK\\$|MX\\$|[A-Z]{2,4}\\s*|[₹$€£¥฿]\\s*)?';
+    const feeMatch = order.message.match(new RegExp(`Shipping Fee:\\s*${currPrefix}([0-9][0-9,]*(?:\\.[0-9]+)?)`, 'i')) ||
+                     order.message.match(new RegExp(`Expedited\\s*\\([^)]*\\)\\s*\\(\\+?${currPrefix}([0-9][0-9,]*(?:\\.[0-9]+)?)\\)`, 'i')) ||
+                     order.message.match(new RegExp(`Standard\\s*\\(\\+?${currPrefix}([0-9][0-9,]*(?:\\.[0-9]+)?)\\)`, 'i'));
     if (feeMatch) {
       shippingFee = Number(feeMatch[1].replace(/,/g, ''));
     }
   }
 
-  const finalPaidTotal = Number(order.total_amount) || 0;
+  const finalPaidTotal = displayTotalAmount;
   let itemsSubtotal = rawSubtotal;
   if (!itemsSubtotal || itemsSubtotal <= 0) {
     itemsSubtotal = Math.max(0, finalPaidTotal + couponDiscount - shippingFee);
   }
 
   const itemsRowsHtml = items.length > 0
-    ? items.map((item, idx) => {
-        const title = item.product_title || item.title || 'Handloom Textile';
-        const color = item.color || item.selectedColorName || 'Standard';
-        const code = item.variant_code || 'N/A';
+    ? items.map((item) => {
+        const title = escapeHtml(item.product_title || item.title || 'Handloom Textile');
+        const color = escapeHtml(item.color || item.selectedColorName || 'Standard');
+        const code = escapeHtml(item.variant_code || 'N/A');
         const qty = item.quantity || 1;
         const itemPrice = item.unit_price ?? item.price ?? 0;
         const lineTotal = formatCurrency((Number(itemPrice) || 0) * (Number(qty) || 1), orderCurrency);
@@ -177,6 +261,15 @@ export function renderBuyerConfirmationEmailHtml({
       </tr>
     `;
 
+  const safeOrderNumber = escapeHtml(orderNumber);
+  const paymentGatewayText = order.payment_method === 'paypal'
+    ? (hasDifferentSettlement ? `PayPal (${settlement.currency} settled)` : `PayPal (${orderCurrency})`)
+    : order.payment_method === 'bank_transfer'
+      ? `SBI International Wire (${orderCurrency})`
+      : order.payment_method === 'phonepe'
+        ? `PhonePe (${orderCurrency})`
+        : `Cashfree PG (${orderCurrency})`;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -203,7 +296,7 @@ export function renderBuyerConfirmationEmailHtml({
                   </td>
                   <td align="right" style="vertical-align: top;">
                     <span style="display: inline-block; font-size: 11px; font-weight: 500; color: #27272a; background-color: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 4px; padding: 4px 8px; letter-spacing: 0.04em;">
-                      ${orderNumber}
+                      ${safeOrderNumber}
                     </span>
                   </td>
                 </tr>
@@ -241,7 +334,7 @@ export function renderBuyerConfirmationEmailHtml({
                       PAYMENT STATUS
                     </div>
                     <div style="font-size: 13px; font-weight: 500; color: #18181b;">
-                      Verified &middot; ${order.payment_method === 'paypal' ? 'PayPal' : order.payment_method === 'bank_transfer' ? 'SBI International Wire' : order.payment_method === 'phonepe' ? 'PhonePe' : 'Cashfree PG'} (${orderCurrency})
+                      Verified &middot; ${paymentGatewayText}
                     </div>
                   </td>
                 </tr>
@@ -251,7 +344,7 @@ export function renderBuyerConfirmationEmailHtml({
                       TOTAL AMOUNT
                     </div>
                     <div style="font-size: 13px; font-weight: 600; color: #18181b; font-variant-numeric: tabular-nums;">
-                      ${totalAmountFormatted}
+                      ${totalAmountFormatted}${hasDifferentSettlement ? `<div style="font-size: 11px; font-weight: 400; color: #71717a; margin-top: 2px;">Charged: ${settledAmountFormatted} (${escapeHtml(settlement.currency)})</div>` : ''}
                     </div>
                   </td>
                   <td width="50%" style="padding: 14px 18px;">
@@ -322,6 +415,16 @@ export function renderBuyerConfirmationEmailHtml({
                     ${totalAmountFormatted}
                   </td>
                 </tr>
+                ${hasDifferentSettlement ? `
+                <tr>
+                  <td align="right" style="font-size: 12px; color: #71717a; padding: 4px 0 0 0;">
+                    Charged via PayPal (${escapeHtml(settlement.currency)}):
+                  </td>
+                  <td align="right" style="font-size: 12px; font-weight: 500; color: #18181b; width: 120px; padding: 4px 0 0 0; font-variant-numeric: tabular-nums;">
+                    ${settledAmountFormatted}
+                  </td>
+                </tr>
+                ` : ''}
               </table>
             </td>
           </tr>
@@ -392,6 +495,7 @@ export async function sendBuyerOrderConfirmationEmail({
   supabase = null,
   overrideEmail = null,
   forceSend = false,
+  claimedByCaller = false,
 }) {
   const resendApiKey = process.env.RESEND_API_KEY;
   if (!resendApiKey) {
@@ -439,23 +543,55 @@ export async function sendBuyerOrderConfirmationEmail({
 
   const orderNumber = formatOrderNumber(orderRecord);
 
-  // Idempotency check: don't double send if already confirmed and not forcing
+  // Idempotency check: don't double send if already confirmed unless forced or already claimed atomically by caller RPC
   const emailSentTag = '[Buyer Confirmation Sent]';
-  if (!forceSend && orderRecord.message && orderRecord.message.includes(emailSentTag)) {
+  const alreadyMarked = Boolean(orderRecord.confirmation_email_sent_at) || Boolean(orderRecord.message && orderRecord.message.includes(emailSentTag));
+  if (!forceSend && !claimedByCaller && alreadyMarked) {
     console.log(`[buyerEmailService] Confirmation email already sent for order ${orderRecord.id}. Skipping.`);
     return { success: true, skipped: true, reason: 'already_sent' };
   }
 
-  // Idempotently mark order in DB before or right after sending
-  if (!forceSend && supabase && orderRecord.id) {
+  // Atomically claim email dispatch in DB before calling Resend when caller hasn't already claimed it via RPC
+  if (!forceSend && !claimedByCaller && supabase && orderRecord.id) {
     const nowIso = new Date().toISOString();
     const updatedMessage = `${orderRecord.message || ''}\n${emailSentTag}: ${nowIso}`;
-    
-    // We update the message in Supabase
-    await supabase
+
+    let claimRes = null;
+    const claimBuilder = supabase
       .from('orders')
-      .update({ message: updatedMessage })
+      .update({
+        confirmation_email_sent_at: nowIso,
+        message: updatedMessage,
+      })
       .eq('id', orderRecord.id);
+
+    if (typeof claimBuilder?.is === 'function') {
+      const isBuilder = claimBuilder.is('confirmation_email_sent_at', null);
+      claimRes = typeof isBuilder?.select === 'function'
+        ? await isBuilder.select('id')
+        : await isBuilder;
+    } else {
+      await supabase
+        .from('orders')
+        .update({ message: updatedMessage })
+        .eq('id', orderRecord.id);
+    }
+
+    if (claimRes?.error) {
+      const errMsg = String(claimRes.error.message || '');
+      const errCode = String(claimRes.error.code || '');
+      if (errCode === '42703' || errCode === 'PGRST204' || /confirmation_email_sent_at|column|schema cache/i.test(errMsg)) {
+        await supabase
+          .from('orders')
+          .update({ message: updatedMessage })
+          .eq('id', orderRecord.id);
+      } else {
+        console.warn('[buyerEmailService] Atomic email claim error:', claimRes.error);
+      }
+    } else if (Array.isArray(claimRes?.data) && claimRes.data.length === 0) {
+      console.log(`[buyerEmailService] Concurrent worker already claimed confirmation email for order ${orderRecord.id}. Skipping.`);
+      return { success: true, skipped: true, reason: 'already_sent' };
+    }
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com';
@@ -472,53 +608,68 @@ export async function sendBuyerOrderConfirmationEmail({
     supportWhatsApp,
   });
 
-  const subject = `Order Confirmed: ${orderNumber} &middot; Weave 365`;
+  const subject = `Order Confirmed: ${orderNumber} · Weave 365`;
 
   let buyerResult = null;
 
   try {
+    const dispatchTasks = [];
+
     // 1. Send confirmation to buyer if valid email provided
     if (targetEmail && targetEmail.includes('@')) {
-      const resendResponse = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${resendApiKey}`,
-        },
-        body: JSON.stringify({
-          from: `Weave 365 <${fromEmail}>`,
-          to: targetEmail,
-          reply_to: replyToEmail,
-          subject: subject,
-          html: htmlContent,
-        }),
-      });
-
-      const resData = await resendResponse.json();
-      if (resendResponse.ok) {
-        buyerResult = resData;
-        console.log(`[buyerEmailService] Confirmation email sent successfully to ${targetEmail}. Resend ID: ${resData.id}`);
-      } else {
-        console.error('[buyerEmailService] Resend buyer dispatch failed:', resData);
-      }
+      dispatchTasks.push(
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${resendApiKey}`,
+          },
+          body: JSON.stringify({
+            from: `Weave 365 <${fromEmail}>`,
+            to: targetEmail,
+            reply_to: replyToEmail,
+            subject: subject,
+            html: htmlContent,
+          }),
+        }).then(async (resendResponse) => {
+          const resData = await resendResponse.json();
+          if (resendResponse.ok) {
+            buyerResult = resData;
+            console.log(`[buyerEmailService] Confirmation email sent successfully to ${targetEmail}. Resend ID: ${resData.id}`);
+          } else {
+            console.error('[buyerEmailService] Resend buyer dispatch failed:', resData);
+          }
+        })
+      );
     }
 
     // 2. Dispatch instant order alert to admin email(s)
     if (adminEmails.length > 0) {
-      try {
-        const recipientName = deliveryAddr?.recipient_name || orderRecord.buyer_name || orderRecord.dropship_recipient_name || 'Valued Buyer';
-        const orderCurrency = detectOrderCurrency(orderRecord);
-        const totalAmountFormatted = formatCurrency(orderRecord.total_amount, orderCurrency);
-        const paymentGatewayLabel = orderRecord.payment_method === 'paypal'
-          ? 'PayPal'
-          : orderRecord.payment_method === 'bank_transfer'
-            ? 'SBI International Wire'
-            : orderRecord.payment_method === 'phonepe'
-              ? 'PhonePe'
-              : 'Cashfree PG';
-        const adminSubject = `🎉 New Order #${orderNumber}: ${recipientName} (${totalAmountFormatted}) - ${paymentGatewayLabel}`;
+      const recipientName = deliveryAddr?.recipient_name || orderRecord.buyer_name || orderRecord.dropship_recipient_name || 'Valued Buyer';
+      const orderCurrency = detectOrderCurrency(orderRecord);
+      const displayTotalAmount = Number(orderRecord.display_amount ?? orderRecord.total_amount) || 0;
+      const totalAmountFormatted = formatCurrency(displayTotalAmount, orderCurrency);
+      const settlement = resolveOrderSettlementDetails(orderRecord, orderCurrency);
+      const hasDifferentSettlement = Boolean(
+        orderRecord.payment_method === 'paypal' &&
+        settlement.currency &&
+        settlement.currency !== orderCurrency &&
+        settlement.amount > 0
+      );
+      const settledSuffix = hasDifferentSettlement
+        ? ` / ${formatCurrency(settlement.amount, settlement.currency)} ${settlement.currency}`
+        : '';
+      const paymentGatewayLabel = orderRecord.payment_method === 'paypal'
+        ? 'PayPal'
+        : orderRecord.payment_method === 'bank_transfer'
+          ? 'SBI International Wire'
+          : orderRecord.payment_method === 'phonepe'
+            ? 'PhonePe'
+            : 'Cashfree PG';
+      const adminSubject = `🎉 New Order #${orderNumber}: ${recipientName} (${totalAmountFormatted}${settledSuffix}) - ${paymentGatewayLabel}`;
 
-        const adminRes = await fetch('https://api.resend.com/emails', {
+      dispatchTasks.push(
+        fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -531,18 +682,23 @@ export async function sendBuyerOrderConfirmationEmail({
             subject: adminSubject,
             html: htmlContent,
           }),
-        });
-
-        const adminData = await adminRes.json();
-        if (adminRes.ok) {
-          console.log(`[buyerEmailService] Admin order notification sent to ${adminEmails.join(', ')}. Resend ID: ${adminData.id}`);
-        } else {
-          console.error('[buyerEmailService] Resend admin dispatch failed:', adminData);
-        }
-      } catch (adminErr) {
-        console.error('[buyerEmailService] Error sending admin notification:', adminErr);
-      }
+        }).then(async (adminRes) => {
+          const adminData = await adminRes.json();
+          if (adminRes.ok) {
+            console.log(`[buyerEmailService] Admin order notification sent to ${adminEmails.join(', ')}. Resend ID: ${adminData.id}`);
+          } else {
+            console.error('[buyerEmailService] Resend admin dispatch failed:', adminData);
+          }
+        })
+      );
     }
+
+    const settled = await Promise.allSettled(dispatchTasks);
+    settled.forEach((outcome) => {
+      if (outcome.status === 'rejected') {
+        console.error('[buyerEmailService] Email dispatch task rejected:', outcome.reason);
+      }
+    });
 
     return {
       success: true,

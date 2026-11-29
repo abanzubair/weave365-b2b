@@ -1,0 +1,1096 @@
+/**
+ * @file src/services/orderPricingVerifier.js
+ * @description Authoritative server-side order pricing, catalog/stock, shipping, coupon,
+ * and settlement verifier for storefront checkout gateways (PayPal, Cashfree, PhonePe).
+ *
+ * Never trusts client-supplied item prices, subtotal, shipping fees, coupon discounts,
+ * exchange rates, or authenticated user_id.
+ */
+
+import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
+import {
+  PAYPAL_SUPPORTED_CURRENCIES,
+  isPayPalCurrencySupported,
+  isPayPalZeroDecimalCurrency,
+  formatPayPalAmount,
+  toPayPalMinorUnits,
+  fromPayPalMinorUnits,
+} from '../constants/paypal.js';
+import { getExchangeRates, DEFAULT_BASELINE_RATES } from './exchangeRateService.js';
+import {
+  calculateLocalizedHybridCartTotals,
+  roundCurrency,
+} from './pricingService.js';
+
+function firstPositiveNumber(...values) {
+  for (const val of values) {
+    const num = Number(val);
+    if (Number.isFinite(num) && num > 0) return num;
+  }
+  return 0;
+}
+
+function parseVariantCodeMarker(rawCode = '') {
+  const value = String(rawCode || '').trim();
+  const marker = '::color=';
+  const idx = value.indexOf(marker);
+  if (idx === -1) return { baseCode: value, encodedColor: '' };
+  let encodedColor = '';
+  try {
+    encodedColor = decodeURIComponent(value.slice(idx + marker.length));
+  } catch {
+    encodedColor = value.slice(idx + marker.length);
+  }
+  return { baseCode: value.slice(0, idx).trim(), encodedColor: encodedColor.trim() };
+}
+
+function applyStockOverridesToCatalog(products, stockRows) {
+  if (!Array.isArray(products) || !Array.isArray(stockRows) || stockRows.length === 0) {
+    return Array.isArray(products) ? products : [];
+  }
+  const stockMap = new Map();
+  for (const row of stockRows) {
+    if (row?.product_id) {
+      stockMap.set(String(row.product_id).trim().toLowerCase(), row);
+    }
+  }
+  return products.map((product) => {
+    if (!product || typeof product !== 'object') return product;
+    const key = String(product.id || product.groupKey || '').trim().toLowerCase();
+    const override = stockMap.get(key);
+    if (!override) return product;
+    const stockKey = String(override.stock_status || '').toLowerCase();
+    return {
+      ...product,
+      stockStatusOverride: stockKey || product.stockStatusOverride,
+      stockStatusLabel: override.stock_status_label || product.stockStatusLabel,
+      isOutOfStock: stockKey === 'out-of-stock',
+      isArchived: stockKey === 'archived' || Boolean(product.isArchived),
+    };
+  });
+}
+
+function mapSellerProduct(sp) {
+  if (!sp || !sp.sku) return null;
+  const baseSku = String(sp.sku).trim();
+  const colors = Array.isArray(sp.colors) ? sp.colors : [];
+  const wholesalePrice = Number(sp.wholesale_price) || 0;
+  const variants = colors.map((c, idx) => ({
+    code: c.sku || `${baseSku}-${idx + 1}`,
+    color: c.color || '',
+    image: c.image_url || sp.cover_image || '',
+    prices: {
+      mrp: wholesalePrice || null,
+      b2r: wholesalePrice || null,
+      single: wholesalePrice || null,
+    },
+  }));
+  return {
+    id: baseSku,
+    groupKey: baseSku,
+    category: sp.category || 'Saree',
+    title: sp.title || `${sp.fabric || ''} ${sp.work || ''} ${sp.category || 'Product'}`.trim(),
+    variants,
+    colorOptions: colors.map((c) => ({ name: c.color || 'Standard', image: c.image_url || sp.cover_image || '' })),
+    totalColors: colors.length || variants.length || 1,
+    isOutOfStock: false,
+    isArchived: false,
+  };
+}
+
+/**
+ * Verifies the optional Bearer JWT from the Authorization header via Supabase Auth.
+ * Never trusts unauthenticated body.user_id.
+ *
+ * @param {Request} request
+ * @param {Object} supabase
+ * @returns {Promise<{ userId: string|null, authEmail: string|null }>}
+ */
+export async function verifyRequestUser(request, supabase) {
+  const authHeader = request?.headers?.get('authorization') || request?.headers?.get('Authorization') || '';
+  const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!bearerToken || !supabase?.auth?.getUser) {
+    return { userId: null, authEmail: null };
+  }
+
+  try {
+    const { data, error } = await supabase.auth.getUser(bearerToken);
+    if (!error && data?.user?.id) {
+      return {
+        userId: data.user.id,
+        authEmail: data.user.email ? String(data.user.email).trim().toLowerCase() : null,
+      };
+    }
+  } catch (err) {
+    console.warn('[orderPricingVerifier] Optional JWT verification note:', err?.message || err);
+  }
+  return { userId: null, authEmail: null };
+}
+
+/**
+ * Loads the authoritative catalog (products_json + vendor_product_stock + approved seller_products).
+ *
+ * @param {Object} supabase
+ * @returns {Promise<Array<Object>>}
+ */
+export async function loadVerifiedCatalog(supabase) {
+  if (!supabase?.from) return [];
+
+  let products = [];
+  try {
+    const sheetQuery = supabase.from('sheet_data').select('csv_data').eq('id', 'products_json');
+    const { data: sheetRow } = typeof sheetQuery.maybeSingle === 'function'
+      ? await sheetQuery.maybeSingle()
+      : await sheetQuery.single();
+    if (sheetRow?.csv_data) {
+      const parsed = typeof sheetRow.csv_data === 'string'
+        ? JSON.parse(sheetRow.csv_data)
+        : sheetRow.csv_data;
+      if (Array.isArray(parsed)) products = parsed;
+    }
+  } catch (err) {
+    console.error('[orderPricingVerifier] Failed to load products_json:', err?.message || err);
+  }
+
+  try {
+    const { data: stockRows } = await supabase.from('vendor_product_stock').select('*');
+    if (Array.isArray(stockRows) && stockRows.length > 0) {
+      products = applyStockOverridesToCatalog(products, stockRows);
+    }
+  } catch {
+    // Optional stock override table
+  }
+
+  try {
+    const sellerQuery = supabase.from('seller_products').select('*');
+    const { data: sellerRows } = typeof sellerQuery.eq === 'function'
+      ? await sellerQuery.eq('status', 'approved')
+      : await sellerQuery;
+    if (Array.isArray(sellerRows) && sellerRows.length > 0) {
+      const mapped = sellerRows.map(mapSellerProduct).filter(Boolean);
+      products = [...mapped, ...products];
+    }
+  } catch {
+    // Optional seller products table
+  }
+
+  return products;
+}
+
+/**
+ * Loads merged country pricing configs matching countryPricingHandler.js.
+ *
+ * @param {Object} supabase
+ * @returns {Promise<Array<Object>>}
+ */
+export async function loadVerifiedCountryConfigs(supabase) {
+  let sheetCountries = [];
+  if (supabase?.from) {
+    try {
+      const { data: sheetData } = await supabase
+        .from('sheet_data')
+        .select('csv_data')
+        .eq('id', 'country_pricing_config')
+        .maybeSingle();
+      if (sheetData?.csv_data) {
+        const parsed = typeof sheetData.csv_data === 'string'
+          ? JSON.parse(sheetData.csv_data)
+          : sheetData.csv_data;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          sheetCountries = parsed;
+        }
+      }
+    } catch {
+      // Optional backup config
+    }
+
+    try {
+      const { data: dbRows, error: dbErr } = await supabase
+        .from('country_pricing_configs')
+        .select('*');
+      if (!dbErr && Array.isArray(dbRows) && dbRows.length > 0) {
+        return dbRows.map((r) => {
+          const code = String(r.code || '').trim().toUpperCase();
+          const sheetMatch = sheetCountries.find((sc) => String(sc.code || '').trim().toUpperCase() === code);
+          const shippingVal = Number(
+            r.shipping_fee ??
+            r.shipping_rate ??
+            sheetMatch?.shippingRate ??
+            sheetMatch?.shippingFee ??
+            sheetMatch?.shipping_fee ??
+            0
+          );
+          const shippingUnit = String(r.shipping_unit || sheetMatch?.shippingUnit || 'kg').toLowerCase() === 'g' ? 'g' : 'kg';
+          return {
+            code,
+            name: String(r.name || sheetMatch?.name || code).trim(),
+            currency: String(r.currency || sheetMatch?.currency || 'USD').trim().toUpperCase(),
+            currencySymbol: String(r.currency_symbol || sheetMatch?.currencySymbol || r.currency || '').trim(),
+            markupPercent: Number(r.markup_percent ?? sheetMatch?.markupPercent ?? 0) || 0,
+            shippingFee: Number.isFinite(shippingVal) ? Math.max(0, shippingVal) : 0,
+            shippingRate: Number.isFinite(shippingVal) ? Math.max(0, shippingVal) : 0,
+            shippingUnit,
+            enabled: r.enabled !== false,
+            isBase: Boolean(r.is_base),
+          };
+        });
+      }
+    } catch {
+      // Fall back to sheet or baseline countries
+    }
+  }
+
+  if (sheetCountries.length > 0) {
+    return sheetCountries.map((c) => {
+      const shippingVal = Number(c.shippingRate ?? c.shippingFee ?? c.shipping_fee ?? 0);
+      return {
+        code: String(c.code || '').trim().toUpperCase(),
+        name: String(c.name || '').trim(),
+        currency: String(c.currency || 'USD').trim().toUpperCase(),
+        currencySymbol: String(c.currencySymbol || c.currency || '').trim(),
+        markupPercent: Number(c.markupPercent || 0) || 0,
+        shippingFee: Number.isFinite(shippingVal) ? Math.max(0, shippingVal) : 0,
+        shippingRate: Number.isFinite(shippingVal) ? Math.max(0, shippingVal) : 0,
+        shippingUnit: String(c.shippingUnit || 'kg').toLowerCase() === 'g' ? 'g' : 'kg',
+        enabled: c.enabled !== false,
+        isBase: Boolean(c.isBase),
+      };
+    });
+  }
+
+  return ALL_EXISTING_COUNTRIES.map((c) => ({
+    ...c,
+    code: String(c.code || '').trim().toUpperCase(),
+    currency: String(c.currency || 'USD').trim().toUpperCase(),
+    markupPercent: Number(c.markupPercent || 0) || 0,
+    shippingFee: Number(c.shippingFee || 0) || 0,
+    shippingRate: Number(c.shippingRate || c.shippingFee || 0) || 0,
+    shippingUnit: 'kg',
+    enabled: c.enabled !== false,
+  }));
+}
+
+function buildPayPalBreakdownAndItems({
+  tierEntries,
+  settlementCurrency,
+  settlementAmount,
+  shippingAmountInr,
+  discountAmountInr,
+  shippingInDisplay,
+  discountInDisplay,
+  convertedToUsd,
+  usdRate,
+}) {
+  const targetMinor = toPayPalMinorUnits(settlementAmount, settlementCurrency);
+  if (targetMinor <= 0 || !Array.isArray(tierEntries) || tierEntries.length === 0) {
+    return { items: undefined, breakdown: undefined };
+  }
+
+  const paypalItems = [];
+  let itemTotalMinor = 0;
+
+  for (const entry of tierEntries) {
+    const qty = Math.max(1, Math.round(Number(entry.quantity) || 1));
+    const unitRaw = convertedToUsd
+      ? roundCurrency(entry.unitInr * usdRate, 'USD')
+      : entry.unitDisplay;
+    const unitMinor = toPayPalMinorUnits(unitRaw, settlementCurrency);
+    if (unitMinor <= 0) {
+      return { items: undefined, breakdown: undefined };
+    }
+    const formattedUnit = formatPayPalAmount(fromPayPalMinorUnits(unitMinor, settlementCurrency), settlementCurrency);
+    const label = entry.tierLabel
+      ? `${entry.title} (${entry.tierLabel})`
+      : entry.title;
+
+    paypalItems.push({
+      name: String(label || 'Banarasi Handloom Textile').trim().slice(0, 127),
+      sku: String(entry.sku || 'W365-ITEM').trim().slice(0, 127),
+      unit_amount: {
+        currency_code: settlementCurrency,
+        value: formattedUnit,
+      },
+      quantity: String(qty),
+      category: 'PHYSICAL_GOODS',
+    });
+    itemTotalMinor += unitMinor * qty;
+  }
+
+  let shippingMinor = toPayPalMinorUnits(
+    convertedToUsd ? roundCurrency(shippingAmountInr * usdRate, 'USD') : shippingInDisplay,
+    settlementCurrency
+  );
+  let discountMinor = toPayPalMinorUnits(
+    convertedToUsd ? roundCurrency(discountAmountInr * usdRate, 'USD') : discountInDisplay,
+    settlementCurrency
+  );
+
+  // Reconcile minor-unit FX rounding delta (<= a few cents) or omit breakdown safely
+  const delta = targetMinor - (itemTotalMinor + shippingMinor - discountMinor);
+  if (delta !== 0) {
+    if (delta < 0 && Math.abs(delta) <= Math.max(2, paypalItems.length)) {
+      discountMinor += Math.abs(delta);
+    } else if (delta > 0 && discountMinor >= delta) {
+      discountMinor -= delta;
+    } else if (delta > 0 && shippingMinor > 0 && delta <= 5) {
+      shippingMinor += delta;
+    }
+  }
+
+  if (
+    shippingMinor < 0 ||
+    discountMinor < 0 ||
+    itemTotalMinor + shippingMinor - discountMinor !== targetMinor
+  ) {
+    return { items: undefined, breakdown: undefined };
+  }
+
+  const breakdown = {
+    item_total: {
+      currency_code: settlementCurrency,
+      value: formatPayPalAmount(fromPayPalMinorUnits(itemTotalMinor, settlementCurrency), settlementCurrency),
+    },
+  };
+
+  if (shippingMinor > 0) {
+    breakdown.shipping = {
+      currency_code: settlementCurrency,
+      value: formatPayPalAmount(fromPayPalMinorUnits(shippingMinor, settlementCurrency), settlementCurrency),
+    };
+  }
+  if (discountMinor > 0) {
+    breakdown.discount = {
+      currency_code: settlementCurrency,
+      value: formatPayPalAmount(fromPayPalMinorUnits(discountMinor, settlementCurrency), settlementCurrency),
+    };
+  }
+
+  return { items: paypalItems, breakdown };
+}
+
+/**
+ * Validates and computes authoritative pricing, shipping, coupon discount,
+ * user identity, and gateway currency settlement for storefront checkout orders.
+ *
+ * @param {Object} params
+ * @param {Request} params.request
+ * @param {Object} params.supabase
+ * @param {Object} params.body
+ * @param {'paypal'|'cashfree'|'phonepe'} [params.gateway='paypal']
+ * @param {Array<Object>|null} [params.catalogOverride=null]
+ * @param {Object|null} [params.exchangeRatesOverride=null]
+ * @returns {Promise<Object>}
+ */
+export async function verifyOrderPricing({
+  request,
+  supabase,
+  body = {},
+  gateway = 'paypal',
+  catalogOverride = null,
+  exchangeRatesOverride = null,
+}) {
+  const deliveryDetails = body?.delivery_details || {};
+  const dropshipDetails = body?.dropship_details || {};
+  const rawItems = body?.items;
+
+  const fullName = String(deliveryDetails.full_name || '').trim();
+  const phone = String(deliveryDetails.phone_number || '').trim();
+  const addr1 = String(deliveryDetails.address_line1 || '').trim();
+  const city = String(deliveryDetails.city || '').trim();
+  const state = String(deliveryDetails.state || '').trim();
+  const pincode = String(deliveryDetails.pincode || '').trim();
+
+  if (!fullName || !phone || !addr1 || !city || !state || !pincode) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'MISSING_DELIVERY_DETAILS',
+      error: 'Recipient name, phone, address, city, state, and postal code are required.',
+    };
+  }
+
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_CART',
+      error: 'Cart cannot be empty.',
+    };
+  }
+
+  const shippingMode = String(body?.shipping_mode || 'standard').trim().toLowerCase() === 'dropship'
+    ? 'dropship'
+    : 'standard';
+  const isDropship = shippingMode === 'dropship';
+  const shippingSpeed = String(body?.shipping_speed || 'standard').trim().toLowerCase() === 'expedited'
+    ? 'expedited'
+    : 'standard';
+
+  const senderCountry = String(dropshipDetails?.sender_country || deliveryDetails?.dropship_sender_country || '').trim();
+  const senderCountryIsIndia = /^(in|ind|india)$/i.test(senderCountry);
+
+  const countryCode = String(deliveryDetails.country_code || body?.country_code || '').trim().toUpperCase();
+  if (!countryCode || !/^[A-Z]{2}$/.test(countryCode)) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_COUNTRY_CODE',
+      error: 'A valid 2-letter destination country_code is required.',
+    };
+  }
+
+  const requestedCurrency = String(body?.currency || '').trim().toUpperCase();
+  if (gateway === 'paypal' && (countryCode === 'IN' || requestedCurrency === 'INR' || (isDropship && senderCountryIsIndia))) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'PAYPAL_DOMESTIC_NOT_SUPPORTED',
+      error: 'PayPal is only available for international non-Indian orders. Please use PhonePe or Cashfree for Indian (INR) payments.',
+    };
+  }
+
+  const countryConfigs = await loadVerifiedCountryConfigs(supabase);
+  const countryRow = countryConfigs.find((c) => c.code === countryCode) || null;
+  if (!countryRow) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'UNSUPPORTED_COUNTRY',
+      error: `Destination country "${countryCode}" is not configured for checkout.`,
+    };
+  }
+  if (countryRow.enabled === false) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'COUNTRY_DISABLED',
+      error: `Checkout is currently disabled for ${countryRow.name || countryCode}.`,
+    };
+  }
+
+  const rawPref = String(body?.preferred_settlement_currency || '').trim().toUpperCase();
+
+  if (gateway === 'paypal') {
+    if (countryRow.currency === 'INR') {
+      return {
+        ok: false,
+        status: 400,
+        code: 'PAYPAL_DOMESTIC_NOT_SUPPORTED',
+        error: 'PayPal is not available for INR countries. Please use PhonePe or Cashfree.',
+      };
+    }
+    const isAllowedUsdRequest = requestedCurrency === 'USD' && (!rawPref || rawPref === 'USD');
+    if (requestedCurrency && requestedCurrency !== countryRow.currency && !isAllowedUsdRequest) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'CURRENCY_COUNTRY_MISMATCH',
+        error: `Requested currency (${requestedCurrency}) does not match ${countryRow.name} (${countryRow.currency}).`,
+      };
+    }
+  } else {
+    const allowedInrIndia = countryCode === 'IN' && (!requestedCurrency || requestedCurrency === 'INR');
+    const allowedInrIndianDropship = isDropship && senderCountryIsIndia && (
+      !requestedCurrency ||
+      requestedCurrency === 'INR' ||
+      requestedCurrency === countryRow.currency
+    );
+    if (!allowedInrIndia && !allowedInrIndianDropship) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'GATEWAY_INR_ONLY',
+        error: `${gateway === 'phonepe' ? 'PhonePe' : 'Cashfree'} is enabled for Indian (INR) payments only. International orders use PayPal or International Bank Transfer.`,
+      };
+    }
+  }
+
+  // Verify authenticated user (never trust raw body.user_id)
+  const { userId: verifiedUserId, authEmail } = await verifyRequestUser(request, supabase);
+
+  // Load authoritative catalog
+  const catalogList = Array.isArray(catalogOverride) ? catalogOverride : await loadVerifiedCatalog(supabase);
+  if (!Array.isArray(catalogList) || catalogList.length === 0) {
+    return {
+      ok: false,
+      status: 503,
+      code: 'CATALOG_UNAVAILABLE',
+      error: 'Product catalog is temporarily unavailable for price verification.',
+    };
+  }
+
+  const matchedItems = [];
+  let totalGrams = 0;
+
+  for (const rawItem of rawItems) {
+    const qty = Number(rawItem?.quantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 500) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'INVALID_QUANTITY',
+        error: 'Each item quantity must be an integer between 1 and 500.',
+      };
+    }
+
+    const { baseCode, encodedColor } = parseVariantCodeMarker(rawItem?.variant_code || rawItem?.sku || '');
+    const skuRaw = String(baseCode || rawItem?.product_id || rawItem?.productGroupKey || '').trim();
+    const skuLower = skuRaw.toLowerCase();
+    const parentIdRaw = String(rawItem?.product_id || rawItem?.productGroupKey || '').trim().toLowerCase();
+    const baseSku = skuLower.includes('-') ? skuLower.split('-')[0].trim() : skuLower;
+
+    const matchedProduct = catalogList.find((p) => {
+      const pId = String(p?.id || '').trim().toLowerCase();
+      const pGroup = String(p?.groupKey || '').trim().toLowerCase();
+      if (parentIdRaw && (pId === parentIdRaw || pGroup === parentIdRaw)) return true;
+      if (skuLower && (pId === skuLower || pGroup === skuLower)) return true;
+      if (baseSku && (pId === baseSku || pGroup === baseSku)) return true;
+      return Array.isArray(p?.variants) && p.variants.some((v) => String(v?.code || '').trim().toLowerCase() === skuLower);
+    });
+
+    if (!matchedProduct) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'INVALID_PRODUCT_SKU',
+        error: `Unknown product SKU: ${skuRaw || 'unknown'}`,
+      };
+    }
+
+    if (matchedProduct.isArchived || matchedProduct.isOutOfStock || matchedProduct.stockStatusOverride === 'out-of-stock' || matchedProduct.stockStatusOverride === 'archived') {
+      return {
+        ok: false,
+        status: 409,
+        code: 'OUT_OF_STOCK',
+        error: `${matchedProduct.title || matchedProduct.id} is currently out of stock.`,
+      };
+    }
+
+    const colorRaw = String(rawItem?.color || rawItem?.selectedColorName || encodedColor || '').trim();
+    const colorLower = colorRaw.toLowerCase();
+
+    let matchedVariant = Array.isArray(matchedProduct.variants)
+      ? matchedProduct.variants.find((v) => skuLower && String(v?.code || '').trim().toLowerCase() === skuLower)
+      : null;
+
+    if (!matchedVariant && colorLower && Array.isArray(matchedProduct.variants)) {
+      matchedVariant = matchedProduct.variants.find(
+        (v) => String(v?.color || '').trim().toLowerCase() === colorLower
+      );
+    }
+    if (!matchedVariant && Array.isArray(matchedProduct.variants) && matchedProduct.variants.length > 0) {
+      matchedVariant = matchedProduct.variants[0];
+    }
+
+    if (matchedVariant?.isOutOfStock || matchedVariant?.isArchived || matchedVariant?.stockStatusOverride === 'out-of-stock') {
+      return {
+        ok: false,
+        status: 409,
+        code: 'OUT_OF_STOCK',
+        error: `${matchedProduct.title || matchedProduct.id} (${colorRaw || matchedVariant?.code || 'selected variant'}) is out of stock.`,
+      };
+    }
+
+    const stockStatus = String(
+      matchedVariant?.stockStatusOverride || matchedProduct?.stockStatusOverride || ''
+    ).toLowerCase();
+    const rawTrackedStock =
+      matchedVariant?.availableStock ??
+      matchedVariant?.stock ??
+      matchedVariant?.quantity ??
+      matchedProduct?.availableStock ??
+      matchedProduct?.stock ??
+      matchedProduct?.quantity;
+    if (
+      stockStatus !== 'pre-order' &&
+      rawTrackedStock !== undefined &&
+      rawTrackedStock !== null &&
+      rawTrackedStock !== '' &&
+      Number.isFinite(Number(rawTrackedStock))
+    ) {
+      const trackedQty = Number(rawTrackedStock);
+      if (trackedQty <= 0) {
+        return {
+          ok: false,
+          status: 409,
+          code: 'OUT_OF_STOCK',
+          error: `${matchedProduct.title || matchedProduct.id} is currently out of stock.`,
+        };
+      }
+      if (qty > trackedQty) {
+        return {
+          ok: false,
+          status: 400,
+          code: 'INSUFFICIENT_STOCK',
+          error: `Only ${trackedQty} units of ${matchedProduct.title || matchedProduct.id} are currently in stock.`,
+        };
+      }
+    }
+
+    const fallbackPrices = matchedProduct.variants?.[0]?.prices || {};
+    const rawPrices = matchedVariant?.prices || fallbackPrices;
+    const baseWholesaleInr = firstPositiveNumber(rawPrices.mrp, rawPrices.offer, matchedProduct.wholesale_price, matchedProduct.wholesalePrice);
+    const baseResellerInr = firstPositiveNumber(
+      rawPrices.b2r,
+      rawPrices.single,
+      rawPrices.reseller,
+      matchedVariant?.price,
+      matchedProduct.resellerPrice,
+      matchedProduct.reseller_price,
+      matchedProduct.price,
+      matchedProduct.retail_price,
+      baseWholesaleInr
+    );
+
+    if (baseResellerInr <= 0 && baseWholesaleInr <= 0) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'UNPRICED_PRODUCT_SKU',
+        error: `Product SKU "${skuRaw || matchedProduct.id}" has no valid price.`,
+      };
+    }
+
+    const normalizedVariant = {
+      ...(matchedVariant || {}),
+      code: matchedVariant?.code || skuRaw || String(matchedProduct.id || ''),
+      prices: {
+        ...fallbackPrices,
+        ...rawPrices,
+        mrp: baseWholesaleInr || baseResellerInr,
+        b2r: baseResellerInr || baseWholesaleInr,
+      },
+    };
+
+    const rawW = matchedVariant?.weight ?? matchedVariant?.weight_grams ?? matchedProduct?.weight ?? matchedProduct?.weight_grams;
+    let grams = 1200;
+    if (rawW !== undefined && rawW !== null && rawW !== '' && Number.isFinite(Number(rawW)) && Number(rawW) > 0) {
+      const numW = Number(rawW);
+      grams = numW > 15 ? numW : numW * 1000;
+    }
+    totalGrams += Math.round(grams) * qty;
+
+    matchedItems.push({
+      productGroupKey: String(matchedProduct.id || matchedProduct.groupKey || rawItem?.product_id || ''),
+      product: matchedProduct,
+      variant: normalizedVariant,
+      colorOptions: matchedProduct.colorOptions || [],
+      quantity: qty,
+      color: colorRaw || matchedVariant?.color || 'Standard',
+      rawItem,
+    });
+  }
+
+  // Load exchange rates
+  let rates = DEFAULT_BASELINE_RATES;
+  let rateMeta = { provider: 'Baseline Fallback', lastUpdated: new Date().toISOString() };
+  if (exchangeRatesOverride && typeof exchangeRatesOverride === 'object') {
+    rates = { ...DEFAULT_BASELINE_RATES, ...exchangeRatesOverride, INR: 1 };
+    rateMeta = { provider: 'Override', lastUpdated: new Date().toISOString() };
+  } else {
+    try {
+      const rateRes = await getExchangeRates();
+      if (rateRes?.rates) {
+        rates = { ...DEFAULT_BASELINE_RATES, ...rateRes.rates, INR: 1 };
+        rateMeta = {
+          provider: rateRes.provider || 'ExchangeRate-API',
+          lastUpdated: rateRes.lastUpdated || new Date().toISOString(),
+        };
+      }
+    } catch {
+      // Fallback to baseline rates
+    }
+  }
+
+  const displayCurrency = (gateway !== 'paypal' && isDropship && senderCountryIsIndia)
+    ? 'INR'
+    : countryRow.currency;
+  const displaySymbol = displayCurrency === 'INR' ? '₹' : (countryRow.currencySymbol || displayCurrency);
+
+  const fxDisplayRate = displayCurrency === 'INR'
+    ? 1
+    : (Number(rates?.[displayCurrency]) || Number(DEFAULT_BASELINE_RATES[displayCurrency]) || 0);
+  if (displayCurrency !== 'INR' && (!Number.isFinite(fxDisplayRate) || fxDisplayRate <= 0)) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'EXCHANGE_RATE_UNAVAILABLE',
+      error: `Exchange rate unavailable for ${displayCurrency}.`,
+    };
+  }
+
+  const displayCountryConfig = {
+    code: countryRow.code,
+    name: countryRow.name,
+    currency: displayCurrency,
+    currencySymbol: displaySymbol,
+    markupPercent: countryRow.markupPercent,
+  };
+  const inrCountryConfig = {
+    code: countryRow.code,
+    name: countryRow.name,
+    currency: 'INR',
+    currencySymbol: '₹',
+    markupPercent: countryRow.markupPercent,
+  };
+
+  const displayTotals = calculateLocalizedHybridCartTotals(matchedItems, null, displayCountryConfig, rates);
+  const inrTotals = calculateLocalizedHybridCartTotals(matchedItems, null, inrCountryConfig, rates);
+
+  const verifiedSubtotal = roundCurrency(displayTotals.subtotal, displayCurrency);
+  const markedUpInrSubtotal = roundCurrency(inrTotals.subtotal, 'INR');
+
+  // Reconcile verified line items & PayPal tier entries directly from hybrid groups
+  const verifiedItems = [];
+  const tierEntries = [];
+
+  for (const grp of displayTotals.groups || []) {
+    const inrGrp = (inrTotals.groups || []).find((ig) => ig.key === grp.key) || grp;
+    const p = grp.pricing || {};
+    const pInr = inrGrp.pricing || {};
+    const setSize = Math.max(1, Number(p.setSize) || 1);
+    const completeSets = Number(p.completeSets) || 0;
+    const extraPieces = Number(p.extraPieces) || 0;
+    let remainingWholesaleQty = completeSets * setSize;
+
+    const firstItem = grp.items[0];
+    const groupTitle = String(grp.product?.title || firstItem?.rawItem?.product_title || 'Banarasi Handloom Textile').trim();
+    const groupSku = String(firstItem?.variant?.code || grp.key || 'W365').trim();
+
+    if (completeSets > 0) {
+      tierEntries.push({
+        title: groupTitle,
+        tierLabel: extraPieces > 0 ? 'Wholesale Set' : '',
+        sku: groupSku,
+        quantity: completeSets * setSize,
+        unitDisplay: Number(p.wholesalePrice) || 0,
+        unitInr: Number(pInr.wholesalePrice) || 0,
+      });
+    }
+    if (extraPieces > 0) {
+      tierEntries.push({
+        title: groupTitle,
+        tierLabel: completeSets > 0 ? 'Single Piece' : '',
+        sku: groupSku,
+        quantity: extraPieces,
+        unitDisplay: Number(p.resellerPrice) || 0,
+        unitInr: Number(pInr.resellerPrice) || 0,
+      });
+    }
+
+    for (const item of grp.items) {
+      const qty = item.quantity;
+      const wholesaleUnitsForRow = Math.min(qty, remainingWholesaleQty);
+      const resellerUnitsForRow = qty - wholesaleUnitsForRow;
+      remainingWholesaleQty -= wholesaleUnitsForRow;
+
+      const rowDisplayTotal = roundCurrency(
+        wholesaleUnitsForRow * (Number(p.wholesalePrice) || 0) +
+        resellerUnitsForRow * (Number(p.resellerPrice) || 0),
+        displayCurrency
+      );
+      const rowInrTotal = roundCurrency(
+        wholesaleUnitsForRow * (Number(pInr.wholesalePrice) || 0) +
+        resellerUnitsForRow * (Number(pInr.resellerPrice) || 0),
+        'INR'
+      );
+      const effectiveUnitDisplay = roundCurrency(rowDisplayTotal / qty, displayCurrency);
+      const effectiveUnitInr = roundCurrency(rowInrTotal / qty, 'INR');
+
+      verifiedItems.push({
+        product_id: item.productGroupKey,
+        product_title: groupTitle,
+        variant_code: item.variant.code || '',
+        color: item.color || 'Standard',
+        quantity: qty,
+        price: effectiveUnitDisplay,
+        unit_price: effectiveUnitDisplay,
+        total_price: rowDisplayTotal,
+        currency: displayCurrency,
+        base_inr_price: effectiveUnitInr,
+        thumbnail_url: item.variant?.image || item.product?.images?.[0] || item.product?.cover || null,
+        custom_billed_price: item.rawItem?.custom_billed_price || dropshipDetails?.custom_billed_price || null,
+        custom_discount: item.rawItem?.custom_discount || dropshipDetails?.custom_discount || null,
+      });
+    }
+  }
+
+  // Weight-based + optional expedited shipping (unchanged formula matching CheckoutPage)
+  const totalKg = totalGrams / 1000;
+  const billedWeightKg = Math.max(1, Math.ceil(totalGrams / 1000));
+  const shippingRate = Number(countryRow.shippingRate ?? countryRow.shippingFee ?? 0);
+  const baseShippingInr = shippingRate > 0
+    ? (countryRow.shippingUnit === 'g'
+        ? Math.round(totalGrams * shippingRate)
+        : Math.round(totalKg * shippingRate))
+    : 0;
+  const expExtraInr = shippingSpeed === 'expedited' ? billedWeightKg * 150 : 0;
+  const totalShippingInr = baseShippingInr + expExtraInr;
+
+  const stdShippingDisplay = displayCurrency === 'INR'
+    ? baseShippingInr
+    : roundCurrency(baseShippingInr * fxDisplayRate, displayCurrency);
+  const expExtraDisplay = displayCurrency === 'INR'
+    ? expExtraInr
+    : roundCurrency(expExtraInr * fxDisplayRate, displayCurrency);
+  const verifiedShipping = shippingSpeed === 'expedited'
+    ? roundCurrency(stdShippingDisplay + expExtraDisplay, displayCurrency)
+    : stdShippingDisplay;
+
+  // Authoritative Coupon Validation
+  const cleanEmail = String(body?.email || authEmail || '').trim().toLowerCase();
+  const cleanPhoneDigits = String(phone || '').replace(/[^0-9]/g, '');
+  const normalizedCouponCode = body?.coupon_code ? String(body.coupon_code).trim().toUpperCase() : null;
+  let verifiedCoupon = null;
+  let verifiedDiscount = 0;
+  let verifiedDiscountInr = 0;
+
+  if (normalizedCouponCode) {
+    const { data: couponRow, error: couponErr } = await supabase
+      .from('coupons')
+      .select('*')
+      .ilike('code', normalizedCouponCode)
+      .maybeSingle();
+
+    if (couponErr || !couponRow) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'INVALID_COUPON',
+        error: 'Invalid coupon code.',
+      };
+    }
+
+    if (!couponRow.is_active) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'INACTIVE_COUPON',
+        error: 'This coupon code is currently inactive.',
+      };
+    }
+
+    if (couponRow.expires_at && new Date(couponRow.expires_at).getTime() <= Date.now()) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'EXPIRED_COUPON',
+        error: 'This coupon code has expired.',
+      };
+    }
+
+    const timesUsed = Number(couponRow.times_used) || 0;
+    const usageLimit = Number(couponRow.usage_limit) || 1;
+    if (timesUsed >= usageLimit) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'COUPON_LIMIT_REACHED',
+        error: 'This coupon code has reached its maximum usage limit.',
+      };
+    }
+
+    const perUserLimit = Number(couponRow.per_user_limit) || 1;
+    if (perUserLimit > 0 && (verifiedUserId || cleanEmail || cleanPhoneDigits.length >= 10)) {
+      try {
+        const conditions = [];
+        if (verifiedUserId) conditions.push(`user_id.eq.${verifiedUserId}`);
+        if (cleanEmail) conditions.push(`buyer_email.eq.${cleanEmail}`);
+        if (cleanPhoneDigits.length >= 10) {
+          conditions.push(`buyer_phone.ilike.%${cleanPhoneDigits.slice(-10)}%`);
+        }
+        if (conditions.length > 0) {
+          const usageQuery = supabase
+            .from('coupon_usages')
+            .select('id', { count: 'exact' })
+            .eq('coupon_id', couponRow.id)
+            .or(conditions.join(','));
+          const { count, error: countErr } = await usageQuery;
+          if (!countErr && typeof count === 'number' && count >= perUserLimit) {
+            return {
+              ok: false,
+              status: 400,
+              code: 'COUPON_USER_LIMIT_REACHED',
+              error: `You have already redeemed this coupon the maximum allowed times (${perUserLimit}).`,
+            };
+          }
+        }
+      } catch {
+        // Non-fatal fallback
+      }
+    }
+
+    const convertInrToDisplay = (inrVal) =>
+      displayCurrency === 'INR'
+        ? Number(inrVal)
+        : roundCurrency(Number(inrVal) * fxDisplayRate, displayCurrency);
+
+    const minOrderLocalized = Number(couponRow.min_order_amount) > 0
+      ? convertInrToDisplay(Number(couponRow.min_order_amount))
+      : 0;
+    if (minOrderLocalized > 0 && verifiedSubtotal < minOrderLocalized) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'COUPON_MIN_NOT_MET',
+        error: `Minimum order requirement for coupon ${couponRow.code} is not met.`,
+      };
+    }
+
+    if (couponRow.discount_type === 'percentage') {
+      let rawDisc = (verifiedSubtotal * Number(couponRow.discount_value || 0)) / 100;
+      if (Number(couponRow.max_discount_amount) > 0) {
+        rawDisc = Math.min(rawDisc, convertInrToDisplay(Number(couponRow.max_discount_amount)));
+      }
+      verifiedDiscount = roundCurrency(Math.max(0, Math.min(verifiedSubtotal, rawDisc)), displayCurrency);
+    } else {
+      const fixedDisc = convertInrToDisplay(Number(couponRow.discount_value || 0));
+      verifiedDiscount = roundCurrency(Math.max(0, Math.min(verifiedSubtotal, fixedDisc)), displayCurrency);
+    }
+
+    verifiedDiscountInr = displayCurrency === 'INR'
+      ? verifiedDiscount
+      : roundCurrency(verifiedDiscount / fxDisplayRate, 'INR');
+    verifiedCoupon = couponRow;
+  }
+
+  const verifiedDisplayTotal = roundCurrency(
+    Math.max(0, verifiedSubtotal - verifiedDiscount) + verifiedShipping,
+    displayCurrency
+  );
+  const verifiedMarkedUpInrTotal = roundCurrency(
+    Math.max(0, markedUpInrSubtotal - verifiedDiscountInr) + totalShippingInr,
+    'INR'
+  );
+
+  if (!Number.isFinite(verifiedDisplayTotal) || verifiedDisplayTotal <= 0 || verifiedMarkedUpInrTotal <= 0) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_ORDER_TOTAL',
+      error: 'Unable to calculate a valid positive order total.',
+    };
+  }
+
+  // Settlement currency logic (for PayPal: Local supported OR USD fallback / explicit USD preference)
+  const usdRate = Number(rates?.USD || DEFAULT_BASELINE_RATES.USD || 0.0118);
+  const localPayPalSupported = isPayPalCurrencySupported(displayCurrency);
+  const availableSettlementCurrencies = localPayPalSupported
+    ? (displayCurrency === 'USD' ? ['USD'] : [displayCurrency, 'USD'])
+    : ['USD'];
+
+  if (rawPref && rawPref !== 'LOCAL' && rawPref !== 'USD' && rawPref !== displayCurrency) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_SETTLEMENT_CURRENCY',
+      error: `Settlement currency "${rawPref}" is not valid for ${displayCurrency}.`,
+    };
+  }
+
+  const wantsUsd = gateway === 'paypal' && (
+    !localPayPalSupported ||
+    displayCurrency === 'USD' ||
+    rawPref === 'USD' ||
+    (!rawPref && requestedCurrency === 'USD')
+  );
+
+  let settlementCurrency = displayCurrency;
+  let settlementAmount = verifiedDisplayTotal;
+  let convertedToUsd = false;
+  let fxRateInrToSettlement = fxDisplayRate;
+
+  if (gateway === 'paypal') {
+    if (!wantsUsd) {
+      settlementCurrency = displayCurrency;
+      settlementAmount = isPayPalZeroDecimalCurrency(displayCurrency)
+        ? Math.round(verifiedDisplayTotal)
+        : roundCurrency(verifiedDisplayTotal, displayCurrency);
+      convertedToUsd = false;
+      fxRateInrToSettlement = fxDisplayRate;
+    } else {
+      if (!Number.isFinite(usdRate) || usdRate <= 0) {
+        return {
+          ok: false,
+          status: 400,
+          code: 'USD_RATE_UNAVAILABLE',
+          error: 'USD exchange rate is temporarily unavailable.',
+        };
+      }
+      settlementCurrency = 'USD';
+      settlementAmount = displayCurrency === 'USD'
+        ? roundCurrency(verifiedDisplayTotal, 'USD')
+        : roundCurrency(verifiedMarkedUpInrTotal * usdRate, 'USD');
+      convertedToUsd = displayCurrency !== 'USD';
+      fxRateInrToSettlement = usdRate;
+    }
+  }
+
+  const formattedSettlementValue = gateway === 'paypal'
+    ? formatPayPalAmount(settlementAmount, settlementCurrency)
+    : Number(settlementAmount).toFixed(2);
+
+  const paypalBreakdown = gateway === 'paypal'
+    ? buildPayPalBreakdownAndItems({
+        tierEntries,
+        settlementCurrency,
+        settlementAmount,
+        shippingAmountInr: totalShippingInr,
+        discountAmountInr: verifiedDiscountInr,
+        shippingInDisplay: verifiedShipping,
+        discountInDisplay: verifiedDiscount,
+        convertedToUsd,
+        usdRate,
+      })
+    : { items: undefined, breakdown: undefined };
+
+  return {
+    ok: true,
+    verifiedUserId,
+    authEmail,
+    email: cleanEmail || null,
+    deliveryDetails: {
+      fullName,
+      phone,
+      addr1,
+      addr2: deliveryDetails.address_line2 ? String(deliveryDetails.address_line2).trim() : null,
+      city,
+      state,
+      pincode,
+      businessName: deliveryDetails.business_name ? String(deliveryDetails.business_name).trim() : null,
+      countryCode,
+      countryName: countryRow.name || String(deliveryDetails.country || body?.country_name || countryCode).trim(),
+    },
+    isDropship,
+    senderCountry,
+    senderCountryIsIndia,
+    dropshipDetails,
+    shippingSpeed,
+    totalGrams,
+    billedWeightKg,
+    displayCurrency,
+    displaySymbol,
+    displaySubtotal: verifiedSubtotal,
+    displayShipping: verifiedShipping,
+    displayDiscount: verifiedDiscount,
+    displayAmount: verifiedDisplayTotal,
+    baseInrTotal: verifiedMarkedUpInrTotal,
+    shippingInr: totalShippingInr,
+    discountInr: verifiedDiscountInr,
+    settlementCurrency,
+    settlementAmount,
+    formattedSettlementValue,
+    convertedToUsd,
+    availableSettlementCurrencies,
+    fxRateInrToDisplay: fxDisplayRate,
+    fxRateInrToSettlement,
+    fxProvider: rateMeta.provider,
+    fxTimestamp: rateMeta.lastUpdated,
+    coupon: verifiedCoupon,
+    couponCode: verifiedCoupon?.code || null,
+    verifiedItems,
+    paypalItems: paypalBreakdown.items,
+    paypalAmountBreakdown: paypalBreakdown.breakdown,
+    notes: String(body?.notes || '').trim(),
+  };
+}

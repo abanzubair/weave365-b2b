@@ -1152,6 +1152,36 @@ ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS total_amount numeric(12, 2);
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS cf_order_id text;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS cf_payment_id text;
 
+-- PayPal PG, multi-currency FX audit, destination, shipping & idempotent confirmation columns
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_gateway text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paypal_order_id text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paypal_capture_id text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paypal_payer_id text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paypal_payer_email text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paypal_request_id uuid;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS pg_environment text DEFAULT 'SANDBOX';
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_status text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_status_reason text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS currency text DEFAULT 'INR';
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS display_currency text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS display_amount numeric(12, 2);
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS settlement_currency text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS settlement_amount numeric(12, 2);
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS captured_amount numeric(12, 2);
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS captured_currency text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paypal_fee_amount numeric(12, 2);
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paypal_net_amount numeric(12, 2);
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS base_inr_total numeric(12, 2);
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS fx_rate_inr_to_settlement numeric(16, 8);
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS country_code text DEFAULT 'IN';
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS country_name text DEFAULT 'India';
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_speed text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_amount numeric(12, 2) DEFAULT 0;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paid_at timestamptz;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS refunded_amount numeric(12, 2) DEFAULT 0;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS refunded_at timestamptz;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS confirmation_email_sent_at timestamptz;
+
 -- Enable RLS
 alter table public.orders enable row level security;
 
@@ -1186,6 +1216,10 @@ create index if not exists orders_user_id_idx on public.orders (user_id);
 create index if not exists orders_status_idx on public.orders (status);
 create index if not exists orders_is_dropship_idx on public.orders (is_dropship);
 create index if not exists orders_cf_order_id_idx on public.orders (cf_order_id);
+create unique index if not exists orders_paypal_order_id_uq on public.orders (paypal_order_id) where paypal_order_id is not null;
+create unique index if not exists orders_paypal_capture_id_uq on public.orders (paypal_capture_id) where paypal_capture_id is not null;
+create unique index if not exists orders_paypal_request_id_uq on public.orders (paypal_request_id) where paypal_request_id is not null;
+create index if not exists orders_payment_gateway_status_idx on public.orders (payment_gateway, payment_status);
 
 -- Trigger for updated_at
 drop trigger if exists touch_orders_updated_at on public.orders;
@@ -1210,10 +1244,13 @@ create table if not exists public.order_delivery_addresses (
   state text not null,
   pincode text not null,
   country text not null default 'India',
+  country_code text not null default 'IN',
   company_name text,
   created_at timestamptz default timezone('utc'::text, now()) not null,
   updated_at timestamptz default timezone('utc'::text, now()) not null
 );
+
+alter table public.order_delivery_addresses add column if not exists country_code text default 'IN';
 
 create index if not exists order_delivery_addresses_order_id_idx on public.order_delivery_addresses (order_id);
 create index if not exists order_delivery_addresses_pincode_idx on public.order_delivery_addresses (pincode);
@@ -1402,6 +1439,7 @@ begin
       state,
       pincode,
       country,
+      country_code,
       company_name
     ) values (
       new.id,
@@ -1413,7 +1451,8 @@ begin
       coalesce(new.dropship_recipient_city, 'City'),
       coalesce(new.dropship_recipient_state, 'State'),
       coalesce(new.dropship_recipient_pincode, new.pincode, ''),
-      'India',
+      coalesce(nullif(trim(new.country_name), ''), 'India'),
+      coalesce(nullif(upper(trim(new.country_code)), ''), 'IN'),
       new.business_name
     )
     on conflict (order_id) do update set
@@ -1424,6 +1463,8 @@ begin
       city = excluded.city,
       state = excluded.state,
       pincode = excluded.pincode,
+      country = excluded.country,
+      country_code = excluded.country_code,
       company_name = coalesce(excluded.company_name, public.order_delivery_addresses.company_name),
       updated_at = now();
   end if;
@@ -1460,8 +1501,11 @@ begin
       updated_at = now();
   end if;
 
-  -- 5.3 Order Items Sync
-  if new.items is not null and jsonb_typeof(new.items) = 'array' and jsonb_array_length(new.items) > 0 then
+  -- 5.3 Order Items Sync (skip rewrite on status/note-only updates where items are unchanged)
+  if new.items is not null
+     and jsonb_typeof(new.items) = 'array'
+     and jsonb_array_length(new.items) > 0
+     and (tg_op = 'INSERT' or new.items is distinct from old.items) then
     delete from public.order_items where order_id = new.id;
     insert into public.order_items (
       order_id,
@@ -1485,7 +1529,7 @@ begin
       greatest(1, coalesce((elem->>'quantity')::int, 1)),
       coalesce((elem->>'unit_price')::numeric, (elem->>'price')::numeric, 0),
       coalesce((elem->>'total_price')::numeric, (coalesce((elem->>'unit_price')::numeric, (elem->>'price')::numeric, 0) * greatest(1, coalesce((elem->>'quantity')::int, 1)))),
-      coalesce(elem->>'currency', 'INR'),
+      coalesce(elem->>'currency', new.currency, 'INR'),
       coalesce(elem->>'thumbnail_url', elem->>'image'),
       coalesce((elem->>'base_inr_price')::numeric, (elem->>'price')::numeric, (elem->>'unit_price')::numeric, 0)
     from jsonb_array_elements(new.items) as elem;
@@ -1539,6 +1583,8 @@ begin
     phone = coalesce(orders.phone, new.phone),
     email = coalesce(new.email, orders.email),
     pincode = coalesce(orders.pincode, new.pincode),
+    country_name = coalesce(nullif(trim(new.country), ''), orders.country_name),
+    country_code = coalesce(nullif(upper(trim(new.country_code)), ''), orders.country_code),
     dropship_recipient_name = new.recipient_name,
     dropship_recipient_phone = new.phone,
     dropship_recipient_address = new.address_line1,
@@ -1618,6 +1664,96 @@ drop trigger if exists trigger_sync_fulfillment on public.order_fulfillments;
 create trigger trigger_sync_fulfillment
   after insert or update on public.order_fulfillments
   for each row execute function public.sync_fulfillment_to_orders();
+
+-- ==============================================================================
+-- PAYPAL PG WEBHOOK DEDUPLICATION & PAYMENT TRANSACTIONS LEDGER
+-- ==============================================================================
+
+create table if not exists public.paypal_webhook_events (
+  id uuid primary key default gen_random_uuid(),
+  paypal_event_id text not null unique,
+  event_type text not null,
+  resource_type text,
+  resource_id text,
+  paypal_order_id text,
+  paypal_capture_id text,
+  order_id uuid references public.orders(id) on delete set null,
+  environment text not null default 'SANDBOX',
+  transmission_id text,
+  transmission_time timestamptz,
+  verification_status text not null,
+  processing_status text not null default 'processing' check (processing_status in ('processing', 'processed', 'ignored', 'failed')),
+  processing_error text,
+  payload jsonb not null default '{}'::jsonb,
+  received_at timestamptz not null default timezone('utc'::text, now()),
+  processed_at timestamptz
+);
+
+create index if not exists paypal_webhook_events_paypal_order_id_idx on public.paypal_webhook_events (paypal_order_id);
+create index if not exists paypal_webhook_events_paypal_capture_id_idx on public.paypal_webhook_events (paypal_capture_id);
+create index if not exists paypal_webhook_events_order_id_idx on public.paypal_webhook_events (order_id);
+create index if not exists paypal_webhook_events_type_received_idx on public.paypal_webhook_events (event_type, received_at desc);
+
+alter table public.paypal_webhook_events enable row level security;
+
+drop policy if exists "paypal_webhook_events admin select" on public.paypal_webhook_events;
+create policy "paypal_webhook_events admin select"
+  on public.paypal_webhook_events for select
+  to authenticated
+  using (public.is_admin());
+
+create table if not exists public.payment_transactions (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid references public.orders(id) on delete set null,
+  gateway text not null,
+  environment text not null default 'SANDBOX',
+  transaction_type text not null check (transaction_type in ('order_create', 'capture', 'refund', 'reversal', 'dispute')),
+  paypal_order_id text,
+  paypal_capture_id text,
+  paypal_refund_id text,
+  paypal_dispute_id text,
+  paypal_request_id uuid,
+  amount numeric(12, 2),
+  currency text,
+  fee_amount numeric(12, 2),
+  net_amount numeric(12, 2),
+  status text not null,
+  reason_code text,
+  raw_payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default timezone('utc'::text, now())
+);
+
+create index if not exists payment_transactions_order_id_idx on public.payment_transactions (order_id, created_at desc);
+create index if not exists payment_transactions_paypal_order_id_idx on public.payment_transactions (paypal_order_id);
+create index if not exists payment_transactions_paypal_capture_id_idx on public.payment_transactions (paypal_capture_id);
+
+create unique index if not exists payment_transactions_req_type_uq
+  on public.payment_transactions (transaction_type, paypal_request_id)
+  where paypal_request_id is not null;
+
+create unique index if not exists payment_transactions_capture_status_uq
+  on public.payment_transactions (gateway, paypal_capture_id, status)
+  where transaction_type = 'capture' and paypal_capture_id is not null;
+
+create unique index if not exists payment_transactions_refund_status_uq
+  on public.payment_transactions (gateway, paypal_refund_id, status)
+  where transaction_type = 'refund' and paypal_refund_id is not null;
+
+create unique index if not exists payment_transactions_dispute_status_uq
+  on public.payment_transactions (gateway, paypal_dispute_id, status)
+  where transaction_type = 'dispute' and paypal_dispute_id is not null;
+
+create unique index if not exists payment_transactions_reversal_status_uq
+  on public.payment_transactions (gateway, paypal_capture_id, status)
+  where transaction_type = 'reversal' and paypal_capture_id is not null;
+
+alter table public.payment_transactions enable row level security;
+
+drop policy if exists "payment_transactions admin select" on public.payment_transactions;
+create policy "payment_transactions admin select"
+  on public.payment_transactions for select
+  to authenticated
+  using (public.is_admin());
 
 -- ========================================================
 -- B2B Developer API Keys & Reseller Integrations
@@ -1854,6 +1990,47 @@ create policy "api_usage_daily modify admin"
   using (public.is_admin())
   with check (public.is_admin());
 
+-- Immutable ledger of Developer API subscription payments (INR via Cashfree / PhonePe)
+create table if not exists public.api_subscription_payments (
+  id uuid primary key default gen_random_uuid(),
+  api_key_id uuid references public.api_keys(id) on delete set null,
+  user_id uuid references auth.users(id) on delete set null,
+  plan text not null,
+  amount numeric(12, 2) not null,
+  currency text not null default 'INR',
+  payment_gateway text not null,
+  gateway_order_id text not null,
+  gateway_payment_id text,
+  status text not null default 'completed',
+  billing_cycle_days integer not null default 30,
+  orders_enabled boolean not null default false,
+  allowed_endpoints jsonb not null default '["catalog", "stock", "product"]'::jsonb,
+  period_start timestamptz,
+  period_end timestamptz,
+  created_at timestamptz not null default timezone('utc'::text, now())
+);
+
+create unique index if not exists api_subscription_payments_gateway_order_uq
+  on public.api_subscription_payments (gateway_order_id)
+  where status = 'completed';
+create index if not exists api_subscription_payments_api_key_id_idx on public.api_subscription_payments (api_key_id, created_at desc);
+create index if not exists api_subscription_payments_user_id_idx on public.api_subscription_payments (user_id, created_at desc);
+
+alter table public.api_subscription_payments enable row level security;
+
+drop policy if exists "api_subscription_payments select own or admin" on public.api_subscription_payments;
+create policy "api_subscription_payments select own or admin"
+  on public.api_subscription_payments for select
+  to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists "api_subscription_payments admin modify" on public.api_subscription_payments;
+create policy "api_subscription_payments admin modify"
+  on public.api_subscription_payments for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
 -- -------------------------------------------------------------------------------
 -- B2B DEVELOPER API & RESELLER DROPSHIP ORDERS TABLE
 -- -------------------------------------------------------------------------------
@@ -1955,6 +2132,20 @@ RETURNS TABLE (
   id uuid,
   order_number text,
   status text,
+  payment_method text,
+  payment_gateway text,
+  paypal_order_id text,
+  payment_status text,
+  refunded_amount numeric(12, 2),
+  shipping_speed text,
+  shipping_amount numeric(12, 2),
+  country_code text,
+  country_name text,
+  currency text,
+  display_currency text,
+  display_amount numeric(12, 2),
+  settlement_currency text,
+  settlement_amount numeric(12, 2),
   tracking_carrier text,
   tracking_number text,
   tracking_message text,
@@ -1987,6 +2178,7 @@ RETURNS TABLE (
 ) 
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
 BEGIN
   RETURN QUERY
@@ -1994,12 +2186,39 @@ BEGIN
     o.id,
     coalesce(o.order_number, 'ORD-' || substring(o.id::text from 1 for 8)) AS order_number,
     coalesce(o.status, f.status) AS status,
+    o.payment_method,
+    coalesce(o.payment_gateway, o.payment_method) AS payment_gateway,
+    coalesce(nullif(trim(o.paypal_order_id), ''), case when o.cf_order_id like 'PAYPAL_%' then substring(o.cf_order_id from 8) else null end) AS paypal_order_id,
+    o.payment_status,
+    coalesce(o.refunded_amount, 0) AS refunded_amount,
+    o.shipping_speed,
+    coalesce(o.shipping_amount, 0) AS shipping_amount,
+    coalesce(nullif(upper(trim(o.country_code)), ''), nullif(upper(trim(a.country_code)), ''), 'IN') AS country_code,
+    coalesce(nullif(trim(o.country_name), ''), nullif(trim(a.country), ''), 'India') AS country_name,
+    coalesce(nullif(upper(trim(o.currency)), ''), nullif(upper(trim(o.display_currency)), ''), 'INR') AS currency,
+    coalesce(nullif(upper(trim(o.display_currency)), ''), nullif(upper(trim(o.currency)), ''), 'INR') AS display_currency,
+    coalesce(o.display_amount, o.total_amount) AS display_amount,
+    coalesce(nullif(upper(trim(o.settlement_currency)), ''), nullif(upper(trim(o.currency)), ''), 'INR') AS settlement_currency,
+    coalesce(o.settlement_amount, o.total_amount) AS settlement_amount,
     coalesce(f.tracking_carrier, o.tracking_carrier) AS tracking_carrier,
     coalesce(f.tracking_number, o.tracking_number) AS tracking_number,
     coalesce(f.tracking_message, o.tracking_message) AS tracking_message,
     f.dispatched_at,
     f.delivered_at,
-    to_jsonb(a.*) AS recipient,
+    case
+      when a.id is not null then
+        to_jsonb(a.*) || jsonb_build_object(
+          'country',
+          case
+            when a.country = 'India' and coalesce(nullif(upper(trim(o.country_code)), ''), 'IN') <> 'IN'
+              then coalesce(nullif(trim(o.country_name), ''), a.country)
+            else a.country
+          end,
+          'country_code',
+          coalesce(nullif(upper(trim(a.country_code)), ''), nullif(upper(trim(o.country_code)), ''), 'IN')
+        )
+      else null
+    end AS recipient,
     to_jsonb(s.*) AS sender,
     coalesce(
       (
@@ -2577,13 +2796,17 @@ create table if not exists public.coupon_usages (
   buyer_phone text,
   discount_amount numeric(10, 2) not null,
   order_total numeric(10, 2),
+  currency text default 'INR',
   used_at timestamptz default timezone('utc'::text, now()) not null
 );
+
+alter table public.coupon_usages add column if not exists currency text default 'INR';
 
 create index if not exists coupon_usages_coupon_id_idx on public.coupon_usages (coupon_id);
 create index if not exists coupon_usages_phone_idx on public.coupon_usages (buyer_phone);
 create index if not exists coupon_usages_email_idx on public.coupon_usages (buyer_email);
 create index if not exists coupon_usages_user_id_idx on public.coupon_usages (user_id);
+create unique index if not exists coupon_usages_coupon_order_uq on public.coupon_usages (coupon_id, order_id);
 
 -- Ensure orders table tracks applied coupons
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS coupon_code text;
@@ -2607,6 +2830,291 @@ create policy "Admin all on coupon_usages"
   to authenticated
   using (public.is_admin())
   with check (public.is_admin());
+
+-- ==============================================================================
+-- ATOMIC PAYPAL CAPTURE / WEBHOOK CONFIRMATION RPC
+-- ==============================================================================
+
+create or replace function public.confirm_paypal_order_payment(
+  p_paypal_order_id text,
+  p_paypal_capture_id text,
+  p_captured_amount numeric,
+  p_captured_currency text,
+  p_paypal_payer_id text default null,
+  p_paypal_payer_email text default null,
+  p_fee_amount numeric default null,
+  p_net_amount numeric default null,
+  p_source text default 'Capture',
+  p_pg_environment text default 'SANDBOX',
+  p_raw_payload jsonb default '{}'::jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_now timestamptz := timezone('utc'::text, now());
+  v_pp_order_id text := nullif(trim(p_paypal_order_id), '');
+  v_pp_capture_id text := nullif(trim(p_paypal_capture_id), '');
+  v_currency text := upper(nullif(trim(p_captured_currency), ''));
+  v_env text := upper(coalesce(nullif(trim(p_pg_environment), ''), 'SANDBOX'));
+  v_source text := coalesce(nullif(trim(p_source), ''), 'Capture');
+  v_order public.orders%rowtype;
+  v_expected_currency text;
+  v_expected_amount numeric;
+  v_already_paid boolean := false;
+  v_should_send_email boolean := false;
+  v_coupon_id uuid;
+  v_coupon_usage_id uuid;
+  v_resolved_order_number text;
+  v_audit_line text;
+begin
+  if v_pp_order_id is null then
+    return jsonb_build_object('ok', false, 'reason', 'missing_paypal_order_id');
+  end if;
+
+  if v_currency is null or p_captured_amount is null or p_captured_amount <= 0 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_capture_amount');
+  end if;
+
+  select *
+  into v_order
+  from public.orders
+  where paypal_order_id = v_pp_order_id
+     or cf_order_id = ('PAYPAL_' || v_pp_order_id)
+  order by created_at desc
+  limit 1
+  for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_found');
+  end if;
+
+  v_resolved_order_number := coalesce(v_order.order_number, 'ORD-' || upper(substring(v_order.id::text from 1 for 8)));
+
+  if v_order.pg_environment is not null and upper(trim(v_order.pg_environment)) <> v_env then
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'environment_mismatch',
+      'order_id', v_order.id,
+      'order_environment', v_order.pg_environment,
+      'received_environment', v_env
+    );
+  end if;
+
+  v_expected_currency := upper(coalesce(nullif(trim(v_order.settlement_currency), ''), nullif(trim(v_order.currency), '')));
+  if v_expected_currency is not null and v_currency <> v_expected_currency then
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'currency_mismatch',
+      'order_id', v_order.id,
+      'expected_currency', v_expected_currency,
+      'captured_currency', v_currency
+    );
+  end if;
+
+  if v_order.settlement_amount is not null then
+    v_expected_amount := v_order.settlement_amount;
+  elsif v_order.currency is not null and upper(trim(v_order.currency)) = v_currency then
+    v_expected_amount := v_order.total_amount;
+  else
+    v_expected_amount := null;
+  end if;
+
+  if v_expected_amount is not null and p_captured_amount < v_expected_amount then
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'amount_mismatch',
+      'order_id', v_order.id,
+      'expected_amount', v_expected_amount,
+      'captured_amount', p_captured_amount
+    );
+  end if;
+
+  if v_order.status in ('paid', 'order_confirmed', 'in_process', 'processing', 'shipped', 'dispatched', 'in_transit', 'delivered') then
+    v_already_paid := true;
+    v_should_send_email := (v_order.confirmation_email_sent_at is null);
+
+    if v_should_send_email then
+      update public.orders
+      set confirmation_email_sent_at = v_now,
+          paypal_order_id = coalesce(paypal_order_id, v_pp_order_id),
+          paypal_capture_id = coalesce(paypal_capture_id, v_pp_capture_id),
+          updated_at = v_now
+      where id = v_order.id;
+    end if;
+  elsif v_order.status in ('pending_payment', 'payment_pending') then
+    v_should_send_email := (v_order.confirmation_email_sent_at is null);
+    v_audit_line := E'\n\n[PayPal ' || v_source || ' Confirmed] Capture: ' || coalesce(v_pp_capture_id, v_pp_order_id) || ' (' || v_currency || ' ' || p_captured_amount::text || ') at ' || to_char(v_now at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+
+    update public.orders
+    set
+      status = 'paid',
+      payment_method = 'paypal',
+      payment_gateway = 'paypal',
+      paypal_order_id = coalesce(paypal_order_id, v_pp_order_id),
+      paypal_capture_id = coalesce(v_pp_capture_id, paypal_capture_id),
+      paypal_payer_id = coalesce(nullif(trim(p_paypal_payer_id), ''), paypal_payer_id),
+      paypal_payer_email = coalesce(nullif(trim(p_paypal_payer_email), ''), paypal_payer_email),
+      pg_environment = coalesce(pg_environment, v_env),
+      payment_status = 'COMPLETED',
+      payment_status_reason = null,
+      cf_order_id = coalesce(cf_order_id, 'PAYPAL_' || v_pp_order_id),
+      cf_payment_id = coalesce(v_pp_capture_id, v_pp_order_id, cf_payment_id),
+      captured_amount = p_captured_amount,
+      captured_currency = v_currency,
+      paypal_fee_amount = coalesce(p_fee_amount, paypal_fee_amount),
+      paypal_net_amount = coalesce(p_net_amount, paypal_net_amount),
+      paid_at = coalesce(paid_at, v_now),
+      confirmation_email_sent_at = coalesce(confirmation_email_sent_at, v_now),
+      message = case
+        when coalesce(message, '') like ('%' || coalesce(v_pp_capture_id, v_pp_order_id) || '%') then message
+        else coalesce(message, '') || v_audit_line
+      end,
+      updated_at = v_now
+    where id = v_order.id;
+
+    if nullif(trim(v_order.coupon_code), '') is not null then
+      select id
+      into v_coupon_id
+      from public.coupons
+      where upper(code) = upper(trim(v_order.coupon_code))
+      limit 1
+      for update;
+
+      if v_coupon_id is not null then
+        insert into public.coupon_usages (
+          coupon_id,
+          order_id,
+          order_number,
+          user_id,
+          buyer_email,
+          buyer_phone,
+          discount_amount,
+          order_total,
+          currency
+        ) values (
+          v_coupon_id,
+          v_order.id,
+          v_resolved_order_number,
+          v_order.user_id,
+          lower(nullif(trim(v_order.email), '')),
+          nullif(trim(v_order.phone), ''),
+          coalesce(v_order.coupon_discount, 0),
+          coalesce(v_order.display_amount, v_order.total_amount, 0),
+          upper(coalesce(nullif(trim(v_order.display_currency), ''), nullif(trim(v_order.currency), ''), 'INR'))
+        )
+        on conflict (coupon_id, order_id) do nothing
+        returning id into v_coupon_usage_id;
+
+        if v_coupon_usage_id is not null then
+          update public.coupons
+          set times_used = coalesce(times_used, 0) + 1,
+              updated_at = v_now
+          where id = v_coupon_id;
+        end if;
+      end if;
+    end if;
+  else
+    insert into public.payment_transactions (
+      order_id,
+      gateway,
+      environment,
+      transaction_type,
+      paypal_order_id,
+      paypal_capture_id,
+      amount,
+      currency,
+      fee_amount,
+      net_amount,
+      status,
+      reason_code,
+      raw_payload,
+      created_at
+    ) values (
+      v_order.id,
+      'paypal',
+      v_env,
+      'capture',
+      v_pp_order_id,
+      v_pp_capture_id,
+      p_captured_amount,
+      v_currency,
+      p_fee_amount,
+      p_net_amount,
+      'COMPLETED',
+      'ORDER_STATUS_' || upper(coalesce(v_order.status, 'UNKNOWN')),
+      coalesce(p_raw_payload, '{}'::jsonb),
+      v_now
+    )
+    on conflict (gateway, paypal_capture_id, status)
+    where transaction_type = 'capture' and paypal_capture_id is not null
+    do nothing;
+
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'invalid_order_status',
+      'order_id', v_order.id,
+      'order_number', v_resolved_order_number,
+      'order_status', v_order.status,
+      'should_send_email', false
+    );
+  end if;
+
+  insert into public.payment_transactions (
+    order_id,
+    gateway,
+    environment,
+    transaction_type,
+    paypal_order_id,
+    paypal_capture_id,
+    amount,
+    currency,
+    fee_amount,
+    net_amount,
+    status,
+    raw_payload,
+    created_at
+  ) values (
+    v_order.id,
+    'paypal',
+    v_env,
+    'capture',
+    v_pp_order_id,
+    v_pp_capture_id,
+    p_captured_amount,
+    v_currency,
+    p_fee_amount,
+    p_net_amount,
+    'COMPLETED',
+    coalesce(p_raw_payload, '{}'::jsonb),
+    v_now
+  )
+  on conflict (gateway, paypal_capture_id, status)
+  where transaction_type = 'capture' and paypal_capture_id is not null
+  do nothing;
+
+  return jsonb_build_object(
+    'ok', true,
+    'already_paid', v_already_paid,
+    'should_send_email', v_should_send_email,
+    'order_id', v_order.id,
+    'order_number', v_resolved_order_number,
+    'status', case when v_already_paid then v_order.status else 'paid' end,
+    'payment_status', 'COMPLETED',
+    'paypal_order_id', v_pp_order_id,
+    'paypal_capture_id', v_pp_capture_id,
+    'settlement_currency', v_currency,
+    'settlement_amount', p_captured_amount,
+    'display_currency', upper(coalesce(nullif(trim(v_order.display_currency), ''), nullif(trim(v_order.currency), ''), v_currency)),
+    'display_amount', coalesce(v_order.display_amount, v_order.total_amount, p_captured_amount)
+  );
+end;
+$$;
+
+revoke all on function public.confirm_paypal_order_payment(text, text, numeric, text, text, text, numeric, numeric, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.confirm_paypal_order_payment(text, text, numeric, text, text, text, numeric, numeric, text, text, jsonb) to service_role;
 
 
 
