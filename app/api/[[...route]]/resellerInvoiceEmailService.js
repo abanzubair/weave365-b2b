@@ -37,6 +37,8 @@ export function renderResellerInvoiceEmailHtml({
   isInternational = false,
   destinationCountry = '',
   billedWeightKg = 0,
+  shippingPartner = '',
+  shippingZone = '',
   awaitingQuote = false,
   recipientName = '',
   shippingAddress = '',
@@ -80,6 +82,8 @@ export function renderResellerInvoiceEmailHtml({
 
   const weightNum = toFiniteNumber(billedWeightKg, 0);
   const weightSuffix = weightNum > 0 ? ` &middot; ${escapeHtml(weightNum)} kg` : '';
+  const safePartner = String(shippingPartner || '').trim();
+  const partnerSuffix = safePartner ? ` &middot; ${escapeHtml(safePartner)}${shippingZone ? ` (${escapeHtml(shippingZone)})` : ''}` : '';
 
   const dateStr = new Date(createdAt || Date.now()).toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -176,9 +180,9 @@ export function renderResellerInvoiceEmailHtml({
       <tr>
         <td style="font-size: 12px; color: #64748b; padding: 4px 0;">
           Shipping &amp; Delivery
-          <div style="font-size: 11px; color: #64748b; margin-top: 2px;">International Shipping (${safeCountryHtml}${weightSuffix})</div>
+          <div style="font-size: 11px; color: #64748b; margin-top: 2px;">International Shipping (${safeCountryHtml}${partnerSuffix}${weightSuffix})</div>
         </td>
-        <td align="right" style="font-size: 12px; color: #0f172a; font-weight: 600; padding: 4px 0; vertical-align: top;">₹${formattedShipping}</td>
+        <td align="right" style="font-size: 12px; color: ${shippingAmount > 0 ? '#0f172a' : '#b45309'}; font-weight: 600; padding: 4px 0; vertical-align: top;">${shippingAmount > 0 ? `₹${formattedShipping}` : 'Pending Confirmation'}</td>
       </tr>
     `;
   } else if (shippingAmount > 0) {
@@ -376,6 +380,8 @@ export async function sendResellerInvoiceEmail({
   isInternational,
   destinationCountry,
   billedWeightKg,
+  shippingPartner,
+  shippingZone,
   awaitingQuote,
   items,
   recipientName,
@@ -443,6 +449,8 @@ export async function sendResellerInvoiceEmail({
     isInternational: resolvedIsInternational,
     destinationCountry: resolvedDestinationCountry,
     billedWeightKg: resolvedBilledWeightKg,
+    shippingPartner: String(shippingPartner || order?.shipping_partner || '').trim(),
+    shippingZone: String(shippingZone || order?.shipping_zone || '').trim(),
     awaitingQuote: resolvedAwaitingQuote,
     recipientName,
     shippingAddress,
@@ -478,8 +486,9 @@ export async function sendResellerInvoiceEmail({
 
     console.log(`[resellerInvoiceEmailService] Invoice & payment link email successfully dispatched to ${targetEmail}. Resend ID: ${data.id}`);
 
-    // If supabase client provided, record email dispatch note in order message / shipping notes
-    if (supabase && order?.id) {
+    // If supabase client provided and order is an api_orders row, record email dispatch note in shipping_notes
+    const isApiOrderRecord = Boolean(order?.api_key_id || order?._sourceTable === 'api_orders' || order?.reseller_order_id);
+    if (supabase && order?.id && isApiOrderRecord) {
       try {
         const notePrefix = resolvedAwaitingQuote
           ? 'Quote Pending Notification Dispatched'

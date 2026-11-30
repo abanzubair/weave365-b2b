@@ -229,7 +229,8 @@ export function calculateLocalizedHybridProductPrice(
     ? groupItemsOrQty.reduce((sum, it) => sum + (Number(it.quantity) || 0), 0)
     : Math.max(0, Number(groupItemsOrQty) || 0);
 
-  const currency = countryConfig?.currency || 'INR';
+  // Reflect actual resolved currency (e.g. INR if getLocalizedPrice fell back due to unmapped FX rate)
+  const currency = localizedReseller.currency || localizedWholesale.currency || countryConfig?.currency || 'INR';
 
   if (isUnder999 || setSize <= 1) {
     const totalPrice = roundCurrency(totalQty * localizedReseller.finalPrice, currency);
@@ -277,16 +278,19 @@ export function calculateLocalizedHybridProductPrice(
  * Calculates localized cart totals across all grouped items
  */
 export function calculateLocalizedHybridCartTotals(items = [], priceAccess = null, countryConfig = null, exchangeRates = null) {
-  const currency = countryConfig?.currency || 'INR';
+  const initialCurrency = countryConfig?.currency || 'INR';
 
   if (!items || !items.length) {
+    const fallbackCurrency = initialCurrency !== 'INR'
+      ? getLocalizedPrice(0, countryConfig, exchangeRates).currency
+      : 'INR';
     return {
       subtotal: 0,
       discount: 0,
       total: 0,
       groups: [],
-      currency,
-      formattedTotal: formatCurrency(0, currency),
+      currency: fallbackCurrency,
+      formattedTotal: formatCurrency(0, fallbackCurrency),
     };
   }
 
@@ -327,7 +331,8 @@ export function calculateLocalizedHybridCartTotals(items = [], priceAccess = nul
     }
   });
 
-  const roundedSubtotal = roundCurrency(subtotal, currency);
+  const resolvedCurrency = groups[0]?.pricing?.currency || initialCurrency;
+  const roundedSubtotal = roundCurrency(subtotal, resolvedCurrency);
 
   return {
     subtotal: roundedSubtotal,
@@ -335,8 +340,8 @@ export function calculateLocalizedHybridCartTotals(items = [], priceAccess = nul
     total: roundedSubtotal,
     groups,
     productPricing,
-    currency,
-    formattedSubtotal: formatCurrency(roundedSubtotal, currency),
-    formattedTotal: formatCurrency(roundedSubtotal, currency),
+    currency: resolvedCurrency,
+    formattedSubtotal: formatCurrency(roundedSubtotal, resolvedCurrency),
+    formattedTotal: formatCurrency(roundedSubtotal, resolvedCurrency),
   };
 }

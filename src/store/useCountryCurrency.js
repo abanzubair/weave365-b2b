@@ -10,8 +10,34 @@ import { create } from 'zustand';
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 import { getLocalizedPrice, calculateLocalizedHybridProductPrice, calculateLocalizedHybridCartTotals, formatCurrency } from '../services/pricingService.js';
+import { getDefaultShippingPartners, normalizeShippingPartners } from '../services/internationalShippingService.js';
 
-export const INITIAL_COUNTRIES = ALL_EXISTING_COUNTRIES;
+function normalizeCountryEntry(sc, base = null) {
+  const shippingVal = Number(
+    sc?.shippingRate ?? sc?.shippingFee ?? sc?.shipping_fee ?? base?.shippingRate ?? base?.shippingFee ?? 0
+  );
+  const safeShipping = Number.isFinite(shippingVal) ? Math.max(0, shippingVal) : 0;
+  const rawUnit = String(sc?.shippingUnit ?? sc?.shipping_unit ?? base?.shippingUnit ?? 'kg').toLowerCase();
+  const code = String(sc?.code || base?.code || '').trim().toUpperCase();
+  const currency = String(sc?.currency || base?.currency || 'INR').trim().toUpperCase();
+
+  return {
+    ...base,
+    ...sc,
+    code,
+    name: String(sc?.name || base?.name || code).trim(),
+    currency,
+    currencySymbol: String(sc?.currencySymbol || sc?.currency_symbol || base?.currencySymbol || currency).trim(),
+    markupPercent: Number(sc?.markupPercent ?? sc?.markup_percent ?? base?.markupPercent ?? 0) || 0,
+    flag: sc?.flag && sc.flag !== '🌐' ? sc.flag : (base?.flag || sc?.flag || '🌐'),
+    shippingFee: safeShipping,
+    shippingRate: safeShipping,
+    shippingUnit: rawUnit === 'g' ? 'g' : 'kg',
+    enabled: sc?.enabled !== false,
+  };
+}
+
+export const INITIAL_COUNTRIES = ALL_EXISTING_COUNTRIES.map((c) => normalizeCountryEntry(c));
 
 export const PRESET_ADDITIONAL_COUNTRIES = [
   { code: 'GB', name: 'United Kingdom', currency: 'GBP', currencySymbol: '£', markupPercent: 12, flag: '🇬🇧' },
@@ -47,8 +73,13 @@ export const useCountryCurrency = create((set, get) => ({
   // State: always initialize identically on server SSR and initial client hydration
   // to prevent hydration mismatch. Client storage (localStorage/cookie) is hydrated
   // immediately upon mount in initCountryCurrency().
-  currentCountry: ALL_EXISTING_COUNTRIES[0],
-  countries: ALL_EXISTING_COUNTRIES,
+  currentCountry: INITIAL_COUNTRIES[0],
+  countries: INITIAL_COUNTRIES,
+  shippingPartners: getDefaultShippingPartners(),
+  shippingPartnersMeta: {
+    source: 'seed',
+    hasConfiguredPartners: false,
+  },
   exchangeRates: DEFAULT_BASELINE_RATES,
   exchangeRateMeta: {
     provider: 'ExchangeRate-API (open.er-api.com)',
@@ -85,11 +116,26 @@ export const useCountryCurrency = create((set, get) => ({
 
   setCountries: (countries) => {
     const current = get().currentCountry;
-    const resolvedCountries = Array.isArray(countries) ? countries : ALL_EXISTING_COUNTRIES;
+    const resolvedCountries = Array.isArray(countries) && countries.length > 0
+      ? countries.map((sc) => {
+          const base = INITIAL_COUNTRIES.find((b) => b.code === String(sc?.code || '').trim().toUpperCase());
+          return normalizeCountryEntry(sc, base);
+        })
+      : INITIAL_COUNTRIES;
     const currentStillValid = resolvedCountries.find((c) => c.code === current.code && c.enabled !== false);
     set({
       countries: resolvedCountries,
-      currentCountry: currentStillValid || resolvedCountries[0] || ALL_EXISTING_COUNTRIES[0],
+      currentCountry: currentStillValid || resolvedCountries[0] || INITIAL_COUNTRIES[0],
+    });
+  },
+
+  setShippingPartners: (shippingPartners, meta = null) => {
+    const normalized = Array.isArray(shippingPartners)
+      ? normalizeShippingPartners(shippingPartners)
+      : getDefaultShippingPartners();
+    set({
+      shippingPartners: normalized,
+      ...(meta ? { shippingPartnersMeta: { ...get().shippingPartnersMeta, ...meta } } : {}),
     });
   },
 
@@ -105,8 +151,8 @@ export const useCountryCurrency = create((set, get) => ({
   },
 
   // Initialize and hydrate country selection & rates
-  initCountryCurrency: async () => {
-    if (get().isInitialized) return;
+  initCountryCurrency: async (forceRefresh = false) => {
+    if (get().isInitialized && !forceRefresh) return;
 
     let savedCode = null;
     let isManual = false;
@@ -139,26 +185,24 @@ export const useCountryCurrency = create((set, get) => ({
           : [];
 
         // When admin has configured countries in database, use ONLY the admin-configured list.
-        // Fallback to ALL_EXISTING_COUNTRIES only if database has zero configured countries.
+        // Fallback to INITIAL_COUNTRIES only if database has zero configured countries.
         let resolvedCountries = [];
         if (serverCountries.length > 0) {
           resolvedCountries = serverCountries.map((sc) => {
-            const base = ALL_EXISTING_COUNTRIES.find((b) => b.code?.toUpperCase() === sc.code?.toUpperCase());
-            return {
-              ...base,
-              ...sc,
-              flag: sc.flag && sc.flag !== '🌐' ? sc.flag : (base?.flag || sc.flag || '🌐'),
-              shippingFee: Number(sc.shippingFee ?? sc.shipping_fee ?? 0),
-              enabled: sc.enabled !== false,
-            };
+            const base = INITIAL_COUNTRIES.find((b) => b.code?.toUpperCase() === sc.code?.toUpperCase());
+            return normalizeCountryEntry(sc, base);
           });
         } else {
-          resolvedCountries = ALL_EXISTING_COUNTRIES;
+          resolvedCountries = INITIAL_COUNTRIES;
         }
 
         const serverRates = data.exchangeRates || DEFAULT_BASELINE_RATES;
         const serverMeta = data.exchangeRateMeta || {};
         const detectedCode = (data.detectedCountry || 'IN').toUpperCase();
+        const serverPartners = Array.isArray(data.shippingPartners)
+          ? normalizeShippingPartners(data.shippingPartners)
+          : get().shippingPartners;
+        const serverPartnersMeta = data.shippingPartnersMeta || get().shippingPartnersMeta;
 
         // MANUAL SELECTION ALWAYS TAKES PRIORITY OVER AUTOMATIC DETECTION.
         // Non-manual saved codes must NEVER block live IP detection (e.g. when traveling or after cache fixes).
@@ -179,6 +223,8 @@ export const useCountryCurrency = create((set, get) => ({
         set({
           countries: resolvedCountries,
           currentCountry: selectedCountry,
+          shippingPartners: serverPartners,
+          shippingPartnersMeta: serverPartnersMeta,
           exchangeRates: serverRates,
           exchangeRateMeta: serverMeta,
           isManualSelection: isManual,

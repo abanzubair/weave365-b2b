@@ -22,6 +22,7 @@ import { generateSitemapXml } from './sitemapHandler.js';
 import { GET as catalogGet } from './catalogHandler.js';
 import { handleDeveloperApiGet, handleDeveloperApiPost } from './developerApiHandler.js';
 import { GET as countryPricingGet, POST as countryPricingPost } from './countryPricingHandler.js';
+import { GET as shippingRatesGet, POST as shippingRatesPost } from './shippingRatesHandler.js';
 import {
   handleCreateOrder as cashfreeCreateOrder,
   handleVerifyOrder as cashfreeVerifyOrder,
@@ -74,6 +75,7 @@ export async function GET(request, { params }) {
   if (routeKey === 'sitemap.xml' || routeKey === 'sitemap') return generateSitemapXml(request);
   if (routeKey === 'catalog') return catalogGet(request);
   if (routeKey === 'country-pricing' || routeKey === 'countries') return countryPricingGet(request);
+  if (routeKey === 'shipping-rates' || routeKey === 'admin/shipping-rates') return shippingRatesGet(request);
   if (routeKey === 'image') return imageGet(request);
   if (routeKey === 'storefront') return storefrontGet(request);
   if (routeKey === 'feed/google-shopping') return googleShoppingGet(request);
@@ -116,6 +118,7 @@ export async function POST(request, { params }) {
   if (routeKey === 'bank-transfer/create-order') return bankTransferCreateOrder(request);
   if (routeKey === 'bank-transfer/submit-proof') return bankTransferSubmitProof(request);
   if (routeKey === 'country-pricing' || routeKey === 'admin/country-pricing') return countryPricingPost(request);
+  if (routeKey === 'shipping-rates' || routeKey === 'admin/shipping-rates') return shippingRatesPost(request);
   if (routeKey === 'contact') return contactPost(request);
   if (routeKey === 'analytics') return analyticsPost(request);
   if (routeKey === 'inquiry-notification') return inquiryNotificationPost(request);
@@ -171,7 +174,7 @@ export async function OPTIONS(request, { params }) {
       status: 204,
       headers: {
         'Access-Control-Allow-Origin': isAllowed ? origin : 'https://www.weave365.com',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Vary': 'Origin',
       },

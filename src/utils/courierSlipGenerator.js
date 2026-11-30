@@ -4,6 +4,17 @@
  * identically to official logistics slips (matching user specification).
  */
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const ZERO_DECIMAL_CURRENCIES = new Set(['BIF', 'CLP', 'DJF', 'GNF', 'HUF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'TWD', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF']);
+
 /**
  * Convert number to words in Indian numbering system format (Lakhs, Crores, Thousands).
  * @param {number} num 
@@ -86,7 +97,7 @@ export function getDropshipCustomPricing(inquiry) {
 
   const msgText = inquiry.shipping_notes || inquiry.message || '';
   if (!billedPrice && msgText) {
-    const m = msgText.match(/Billed (?:Retail )?Price on (?:Parcel )?Slip:\s*(?:₹|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+    const m = msgText.match(/Billed (?:Retail )?Price on (?:Parcel )?Slip:\s*(?:₹|[$€£¥]|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
     if (m && m[1]) {
       billedPrice = Number(m[1].replace(/,/g, '')) || 0;
     }
@@ -97,7 +108,7 @@ export function getDropshipCustomPricing(inquiry) {
   }
 
   if (!discount && msgText) {
-    const m = msgText.match(/Discount on (?:Slip|Bill):\s*(?:₹|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+    const m = msgText.match(/Discount on (?:Slip|Bill):\s*(?:₹|[$€£¥]|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
     if (m && m[1]) {
       discount = Number(m[1].replace(/,/g, '')) || 0;
     }
@@ -130,19 +141,16 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
     : inquiry.order_dropship_senders;
 
   // 1. Recipient Details
-  const recipientName = deliveryAddr?.recipient_name || inquiry.dropship_recipient_name || inquiry.buyer_name || 'Tulika Verma';
-  const recipientPhone = deliveryAddr?.phone || inquiry.dropship_recipient_phone || inquiry.phone || inquiry.whatsapp || '7979815308';
-  
-  const rawRecipientCity = deliveryAddr?.city || inquiry.dropship_recipient_city || inquiry.city || '';
-  const rawRecipientState = deliveryAddr?.state || inquiry.dropship_recipient_state || inquiry.state || '';
-  const rawRecipientPin = deliveryAddr?.pincode || inquiry.dropship_recipient_pincode || inquiry.pincode || '';
+  const recipientName = deliveryAddr?.recipient_name || inquiry.dropship_recipient_name || inquiry.recipient_name || inquiry.buyer_name || 'Customer';
+  const recipientPhone = deliveryAddr?.phone || inquiry.dropship_recipient_phone || inquiry.recipient_phone || inquiry.phone || inquiry.whatsapp || '';
 
-  let rawRecipientAddress = deliveryAddr?.address_line1 || inquiry.dropship_recipient_address || parseAddressFromMessage(inquiry.message) || '';
-  
-  // If no address line was found, look at inquiry notes or fallback
-  if (!rawRecipientAddress) {
-    rawRecipientAddress = 'Snehil, Narayan Devi Chowk, Dahiyawan';
-  }
+  const rawRecipientCity = deliveryAddr?.city || inquiry.dropship_recipient_city || inquiry.recipient_city || inquiry.city || '';
+  const rawRecipientState = deliveryAddr?.state || inquiry.dropship_recipient_state || inquiry.recipient_state || inquiry.state || '';
+  const rawRecipientPin = deliveryAddr?.pincode || inquiry.dropship_recipient_pincode || inquiry.recipient_pincode || inquiry.pincode || '';
+
+  let rawRecipientAddress = deliveryAddr?.address_line1
+    ? [deliveryAddr.address_line1, deliveryAddr.address_line2].filter(Boolean).join(', ')
+    : (inquiry.dropship_recipient_address || inquiry.recipient_address || parseAddressFromMessage(inquiry.message) || '');
 
   // If the street address string already contains the city name at the end, clean it up
   let cleanStreetAddress = rawRecipientAddress;
@@ -154,22 +162,35 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
     }
   }
 
-  const recipientCity = rawRecipientCity || 'Chapra';
-  const recipientState = rawRecipientState || 'Bihar';
-  const recipientPincode = rawRecipientPin || '841301';
-  const recipientCountry = deliveryAddr?.country || inquiry.country_name || (inquiry.message?.match(/Country:\s*([^\n\r]+)/i)?.[1]?.trim()) || '';
+  const recipientCity = rawRecipientCity;
+  const recipientState = rawRecipientState;
+  const recipientPincode = rawRecipientPin;
+  const recipientCountryCode = String(
+    deliveryAddr?.country_code || inquiry.recipient_country_code || inquiry.dropship_recipient_country_code || inquiry.country_code || ''
+  ).trim().toUpperCase();
+  const recipientCountry = deliveryAddr?.country
+    || inquiry.recipient_country
+    || inquiry.dropship_recipient_country
+    || inquiry.country_name
+    || (inquiry.message?.match(/Country:\s*([^\n\r]+)/i)?.[1]?.trim())
+    || '';
+  const isInternationalSlip = Boolean(
+    inquiry.is_international ||
+    (recipientCountryCode && recipientCountryCode !== 'IN') ||
+    (recipientCountry && !/^(in|ind|india)$/i.test(recipientCountry))
+  );
   const recipientCityStatePin = [
     recipientCity,
     recipientState,
     recipientPincode,
-    recipientCountry && recipientCountry !== 'India' ? recipientCountry : null,
+    recipientCountry && !/^(in|ind|india)$/i.test(recipientCountry) ? recipientCountry : null,
   ].filter(Boolean).join(', ');
 
   // 2. Sender Details (Ship From)
   const senderName = dropshipSender?.sender_name || inquiry.dropship_sender_name || inquiry.business_name || 'Weave 365 Partner';
-  const senderPhone = dropshipSender?.sender_phone || inquiry.dropship_sender_phone || inquiry.phone || '';
+  const senderPhone = dropshipSender?.sender_phone || inquiry.dropship_sender_phone || inquiry.sender_phone || inquiry.phone || '';
   const senderGstin = dropshipSender?.gstin || inquiry.dropship_sender_gstin || '';
-  
+
   const rawSenderLine1 = dropshipSender?.address_line1 || dropshipSender?.sender_address || inquiry.dropship_sender_address || '';
   const rawSenderLine2 = dropshipSender?.address_line2 || '';
   const senderCity = dropshipSender?.city || inquiry.dropship_sender_city || '';
@@ -181,8 +202,8 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
   const senderLine2 = rawSenderLine2;
 
   // 3. Logistics & Package Info
-  const carrier = inquiry.tracking_carrier || 'Courier Name';
-  const trackingNumber = inquiry.tracking_number || 'Tracking Number';
+  const carrier = inquiry.tracking_carrier || inquiry.shipping_partner || 'Pending Courier';
+  const trackingNumber = inquiry.tracking_number || 'Pending';
 
   // 4. Order & Invoice Meta
   const rawOrderId = inquiry.order_number || String(inquiry.id || '').substring(0, 8);
@@ -191,8 +212,8 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
     .replace(/^ORD[-_\s]*/i, '')
     .replace(/^#+/, '')
     .trim()
-    .substring(0, 8)
-    .toUpperCase() || 'A7F40E1A';
+    .substring(0, 12)
+    .toUpperCase() || 'ORDER';
 
   const orderDateObj = inquiry.created_at ? new Date(inquiry.created_at) : new Date();
   const orderDate = orderDateObj.toLocaleDateString('en-IN', {
@@ -210,34 +231,47 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
     ? inquiry.order_items
     : (Array.isArray(inquiry.items) && inquiry.items.length > 0 ? inquiry.items : []);
 
+  const customPricing = getDropshipCustomPricing(inquiry);
+  const isApiWholesaleSlip = !customPricing.hasCustom && Boolean(
+    inquiry.isApi ||
+    inquiry._sourceTable === 'api_orders' ||
+    inquiry.reseller_order_id ||
+    Number(inquiry.wholesale_subtotal_inr || 0) > 0 ||
+    Number(inquiry.total_wholesale_inr || 0) > 0
+  );
+  const slipCurrency = customPricing.hasCustom
+    ? (String(inquiry.order_currency || inquiry.display_currency || inquiry.currency || 'INR').trim().toUpperCase() || 'INR')
+    : (isApiWholesaleSlip
+        ? 'INR'
+        : (String(inquiry.display_currency || inquiry.currency || inquiry.order_currency || 'INR').trim().toUpperCase() || 'INR'));
+
+  const isZeroDecimalSlip = ZERO_DECIMAL_CURRENCIES.has(slipCurrency);
+  const formatSlipAmount = (val) => {
+    const num = Number(val) || 0;
+    if (slipCurrency === 'INR') return formatCurrencyINR(num);
+    if (isZeroDecimalSlip) return Math.round(num).toLocaleString('en-US');
+    return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
   // Fallback if no items array exists
   const itemsList = rawItems.length > 0 ? rawItems : [
     {
       sku: inquiry.variant_code || '121009',
-      product_title: 'Saree',
+      product_title: 'Handloom Saree',
       quantity: 1,
-      price: inquiry.total_amount || inquiry.price || 4000
+      price: inquiry.total_amount || inquiry.price || 0
     }
   ];
 
-  const customPricing = getDropshipCustomPricing(inquiry);
-  const slipCurrency = String(inquiry.order_currency || 'INR').trim().toUpperCase() || 'INR';
-  const formatSlipAmount = (val) => {
-    const num = Number(val) || 0;
-    return slipCurrency === 'INR'
-      ? formatCurrencyINR(num)
-      : num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  };
-
   let totalQty = 0;
   let grandTotal = 0;
+  const applyExportZeroGst = isInternationalSlip || slipCurrency !== 'INR';
 
   const tableRowsHtml = itemsList.map((item, index) => {
-    const skuCode = String(item.variant_code || item.sku || item.product_id || item.code || inquiry.variant_code || '121009').trim();
-    // Clean sku code if it has variant suffixes
-    const displayCode = skuCode.split('-')[0].trim() || '121009';
+    const skuCode = String(item.variant_code || item.sku || item.product_id || item.code || inquiry.variant_code || 'SKU').trim();
+    const displayCode = skuCode.split('-')[0].trim() || skuCode || 'SKU';
 
-    const goods = item.goods_type || item.product_type || (item.title && item.title.toLowerCase().includes('suit') ? 'Suit' : 'Saree');
+    const goods = item.goods_type || item.product_type || ((item.product_title || item.title || '').toLowerCase().includes('suit') ? 'Suit' : 'Saree');
     const hsn = item.hsn || '5407';
     const qty = Math.max(1, parseInt(item.quantity || 1, 10));
     totalQty += qty;
@@ -254,11 +288,15 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
         unitPrice = customPricing.billedPrice / qty;
         discount = customPricing.discount;
       } else {
-        unitPrice = Math.round(customPricing.billedPrice / itemsList.length / qty);
+        const rawUnit = customPricing.billedPrice / itemsList.length / qty;
+        unitPrice = slipCurrency === 'INR' ? Math.round(rawUnit) : Number(rawUnit.toFixed(2));
         discount = index === 0 ? customPricing.discount : 0;
       }
     } else {
-      unitPrice = Number(item.unit_price) || Number(item.price) || (Number(inquiry.total_amount) ? Number(inquiry.total_amount) / itemsList.length : 4000);
+      const explicitUnit = isApiWholesaleSlip
+        ? Number(item.wholesale_price || item.unit_price || item.price || 0)
+        : Number(item.unit_price || item.price || 0);
+      unitPrice = explicitUnit || (Number(inquiry.total_amount) ? Number(inquiry.total_amount) / (itemsList.length * qty) : 0);
       discount = Number(item.discount || 0);
     }
 
@@ -266,38 +304,60 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
     const netAmount = Math.max(0, amount - discount);
     grandTotal += netAmount;
 
-    // GST 5% reverse calculation for HSN 5407 textiles
-    const taxable = slipCurrency === 'INR' ? Math.round(netAmount / 1.05) : Number((netAmount / 1.05).toFixed(2));
-    const igst = slipCurrency === 'INR' ? (netAmount - taxable) : Number((netAmount - taxable).toFixed(2));
+    // GST 5% reverse calculation applies ONLY to domestic INR textiles (exports are zero-rated)
+    let taxable = netAmount;
+    let igst = 0;
+    if (!applyExportZeroGst) {
+      taxable = Math.round(netAmount / 1.05);
+      igst = netAmount - taxable;
+    } else {
+      taxable = isZeroDecimalSlip ? Math.round(netAmount) : Number(netAmount.toFixed(2));
+      igst = 0;
+    }
 
     return `
       <tr>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: left;">${displayCode}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: left;">${goods}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: center;">${hsn}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: left;">${escapeHtml(displayCode)}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: left;">${escapeHtml(goods)}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: center;">${escapeHtml(hsn)}</td>
         <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: center;">${qty}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${formatSlipAmount(unitPrice)}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${formatSlipAmount(amount)}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: center;">${discount > 0 ? formatSlipAmount(discount) : ''}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${formatSlipAmount(taxable)}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${formatSlipAmount(igst)}</td>
-        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${formatSlipAmount(netAmount)}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${escapeHtml(formatSlipAmount(unitPrice))}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${escapeHtml(formatSlipAmount(amount))}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: center;">${discount > 0 ? escapeHtml(formatSlipAmount(discount)) : ''}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${escapeHtml(formatSlipAmount(taxable))}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${escapeHtml(formatSlipAmount(igst))}</td>
+        <td style="border: 1px solid #000; padding: 5px 6px; font-size: 12px; text-align: right;">${escapeHtml(formatSlipAmount(netAmount))}</td>
       </tr>
     `;
   }).join('');
 
+  const slipShippingAmount = customPricing.hasCustom
+    ? customPricing.customerShipping
+    : (slipCurrency === 'INR'
+        ? Math.max(0, Number(inquiry.shipping_fee_inr || inquiry.shipping_amount || 0) || 0)
+        : Math.max(0, Number(inquiry.shipping_amount || 0) || 0));
+
+  const slipCouponDiscount = customPricing.hasCustom
+    ? 0
+    : Math.max(0, Number(inquiry.coupon_discount || 0) || 0);
+
   if (grandTotal === 0 && Number(inquiry.total_amount)) {
     grandTotal = Number(inquiry.total_amount);
-  } else if (grandTotal === 0) {
-    grandTotal = 4000;
   }
 
-  const slipGrandTotal = (customPricing.hasCustom && customPricing.netPrice > grandTotal)
-    ? customPricing.netPrice
-    : grandTotal;
+  let slipGrandTotal = Math.max(0, grandTotal - slipCouponDiscount + slipShippingAmount);
+  if (customPricing.hasCustom) {
+    slipGrandTotal = customPricing.netPrice;
+  } else if (isApiWholesaleSlip && Number(inquiry.total_wholesale_inr || 0) > 0) {
+    slipGrandTotal = Number(inquiry.total_wholesale_inr);
+  } else if (!customPricing.hasCustom && Number(inquiry.total_amount || 0) > 0 && rawItems.length > 0) {
+    slipGrandTotal = Number(inquiry.total_amount);
+  }
 
   // Weight and dimensions
-  const packageWeight = inquiry.package_weight || `${(totalQty * 1.2).toFixed(1)} KG`;
+  const billedKgVal = Number(inquiry.billed_weight_kg || 0);
+  const packageWeight = inquiry.package_weight
+    || (billedKgVal > 0 ? `${billedKgVal} KG` : `${(totalQty * 1.2).toFixed(1)} KG`);
   const packageDimensions = inquiry.package_dimensions || '40 x 30 x 5 CM';
 
   const amountInWords = slipCurrency === 'INR'
@@ -309,7 +369,7 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Courier Slip - ${displayOrderId}</title>
+  <title>Courier Slip - ${escapeHtml(displayOrderId)}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -505,20 +565,20 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
     <div class="section-top">
       <div class="deliver-to-col">
         <div class="section-label">Deliver To</div>
-        <div class="party-title">${recipientName}</div>
-        <div class="party-text">${cleanStreetAddress}</div>
-        <div class="party-bold-location">${recipientCityStatePin}</div>
-        <div class="party-mobile">Mobile: ${recipientPhone}</div>
+        <div class="party-title">${escapeHtml(recipientName)}</div>
+        ${cleanStreetAddress ? `<div class="party-text">${escapeHtml(cleanStreetAddress)}</div>` : ''}
+        ${recipientCityStatePin ? `<div class="party-bold-location">${escapeHtml(recipientCityStatePin)}</div>` : ''}
+        ${recipientPhone ? `<div class="party-mobile">Mobile: ${escapeHtml(recipientPhone)}</div>` : ''}
       </div>
 
       <div class="ship-from-col">
         <div class="section-label">Ship From</div>
-        <div class="party-title">${senderName}</div>
-        <div class="party-text">${senderLine1}</div>
-        ${senderLine2 ? `<div class="party-text">${senderLine2}</div>` : ''}
-        <div class="party-text">${senderCityStatePin}</div>
-        <div class="party-text" style="margin-top: 2px;">GSTIN: ${senderGstin}</div>
-        <div class="party-text">Mobile: ${senderPhone}</div>
+        <div class="party-title">${escapeHtml(senderName)}</div>
+        <div class="party-text">${escapeHtml(senderLine1)}</div>
+        ${senderLine2 ? `<div class="party-text">${escapeHtml(senderLine2)}</div>` : ''}
+        ${senderCityStatePin ? `<div class="party-text">${escapeHtml(senderCityStatePin)}</div>` : ''}
+        ${senderGstin ? `<div class="party-text" style="margin-top: 2px;">GSTIN: ${escapeHtml(senderGstin)}</div>` : ''}
+        ${senderPhone ? `<div class="party-text">Mobile: ${escapeHtml(senderPhone)}</div>` : ''}
       </div>
     </div>
 
@@ -527,11 +587,11 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
       <div>
         <div class="middle-row">
           <span class="middle-label-col">Logistics:</span>
-          <span class="middle-val-col">${carrier}</span>
+          <span class="middle-val-col">${escapeHtml(carrier)}</span>
         </div>
         <div class="middle-row">
           <span class="middle-label-col">AWB No.</span>
-          <span class="middle-val-col">${trackingNumber}</span>
+          <span class="middle-val-col">${escapeHtml(trackingNumber)}</span>
         </div>
         <div class="middle-row" style="margin-top: 10px;">
           <span class="middle-label-col">Total Quantity:</span>
@@ -542,28 +602,28 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
       <div>
         <div class="middle-row">
           <span class="middle-label-col">Weight:</span>
-          <span class="middle-val-col">${packageWeight}</span>
+          <span class="middle-val-col">${escapeHtml(packageWeight)}</span>
         </div>
         <div class="middle-row">
-          <span class="middle-label-col">Deminsions:</span>
-          <span class="middle-val-col">${packageDimensions}</span>
+          <span class="middle-label-col">Dimensions:</span>
+          <span class="middle-val-col">${escapeHtml(packageDimensions)}</span>
         </div>
         <div class="middle-row" style="margin-top: 10px;">
           <span class="middle-label-col">Total Value:</span>
-          <span class="middle-val-col">${slipCurrency === 'INR' ? '₹' : slipCurrency} ${formatSlipAmount(slipGrandTotal)}</span>
+          <span class="middle-val-col">${escapeHtml(slipCurrency === 'INR' ? '₹' : slipCurrency)} ${escapeHtml(formatSlipAmount(slipGrandTotal))}</span>
         </div>
       </div>
     </div>
 
     <!-- Bottom Section: Tax Invoice -->
     <div class="section-bottom">
-      <div class="tax-invoice-heading">Tax Invoice</div>
+      <div class="tax-invoice-heading">${applyExportZeroGst ? 'Commercial Invoice' : 'Tax Invoice'}</div>
       
       <div class="invoice-meta-row">
-        <div>Order ID: &nbsp;${displayOrderId}</div>
-        <div>Order Date: &nbsp;${orderDate}</div>
-        <div>Invoice No. &nbsp;${invoiceNo}</div>
-        <div>Invoice Date: &nbsp;${invoiceDate}</div>
+        <div>Order ID: &nbsp;${escapeHtml(displayOrderId)}</div>
+        <div>Order Date: &nbsp;${escapeHtml(orderDate)}</div>
+        <div>Invoice No. &nbsp;${escapeHtml(invoiceNo)}</div>
+        <div>Invoice Date: &nbsp;${escapeHtml(invoiceDate)}</div>
       </div>
 
       <table class="invoice-table">
@@ -577,7 +637,7 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
             <th style="width: 11%; text-align: right;">Amount</th>
             <th style="width: 9%; text-align: center;">Discount</th>
             <th style="width: 10%; text-align: right;">Taxable</th>
-            <th style="width: 8%; text-align: right;">IGST</th>
+            <th style="width: 8%; text-align: right;">${applyExportZeroGst ? 'Tax' : 'IGST'}</th>
             <th style="width: 11%; text-align: right;">Total</th>
           </tr>
         </thead>
@@ -586,9 +646,16 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
         </tbody>
       </table>
 
+      ${(slipShippingAmount > 0 || slipCouponDiscount > 0) ? `
+      <div style="display: flex; justify-content: flex-end; gap: 18px; font-size: 12px; margin-bottom: 10px;">
+        ${slipShippingAmount > 0 ? `<div><strong>Shipping:</strong> ${escapeHtml(slipCurrency === 'INR' ? '₹' : slipCurrency)} ${escapeHtml(formatSlipAmount(slipShippingAmount))}</div>` : ''}
+        ${slipCouponDiscount > 0 ? `<div><strong>Coupon Discount:</strong> -${escapeHtml(slipCurrency === 'INR' ? '₹' : slipCurrency)} ${escapeHtml(formatSlipAmount(slipCouponDiscount))}</div>` : ''}
+      </div>
+      ` : ''}
+
       <!-- Amount in words (resolves Excel formula #VALUE! to correct amount) -->
       <div class="amount-words-row">
-        ${amountInWords}
+        ${escapeHtml(amountInWords)}
       </div>
 
       <div class="disclaimer-block">

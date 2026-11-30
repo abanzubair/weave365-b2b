@@ -10,7 +10,12 @@
 import { createClient } from '@supabase/supabase-js';
 import { sendBuyerOrderConfirmationEmail } from './buyerEmailService.js';
 import { recordCouponUsage } from './couponsHandler.js';
-import { verifyOrderPricing } from '../../../src/services/orderPricingVerifier.js';
+import {
+  insertOrderWithSchemaFallback,
+  updateOrderWithSchemaFallback,
+  verifyOrderPricing,
+  verifyRequestUser,
+} from '../../../src/services/orderPricingVerifier.js';
 
 export const runtime = 'edge';
 
@@ -186,6 +191,12 @@ export async function handleCreateOrder(request) {
     const validUserId = verified.verifiedUserId;
     const generatedOrderNumber = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
+    const shippingLabel = verified.shippingPartner
+      ? `${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}${verified.billedSlabKg ? ` · ${verified.billedSlabKg} kg` : ''}${verified.shippingInr > 0 ? ` (+${currencySymbol}${verified.shippingInr})` : ''}`
+      : (verified.shippingSpeed === 'expedited'
+          ? `Expedited (2-3 Days)${verified.shippingInr > 0 ? ` (+${currencySymbol}${verified.shippingInr})` : ''}`
+          : (verified.shippingInr > 0 ? `Standard (+${currencySymbol}${verified.shippingInr})` : 'Standard Free (4-5 Days)'));
+
     const orderPayload = {
       order_number: generatedOrderNumber,
       user_id: validUserId,
@@ -211,9 +222,12 @@ export async function handleCreateOrder(request) {
       country_name: d.countryName,
       shipping_speed: verified.shippingSpeed,
       shipping_amount: verified.shippingInr,
+      shipping_partner: verified.shippingPartner || null,
+      shipping_zone: verified.shippingZone || null,
+      billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
       coupon_code: verified.couponCode,
       coupon_discount: verified.discountInr,
-      message: `CASHFREE CHECKOUT ORDER\nTotal: ${currencySymbol}${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (${orderCurrency})\nCurrency: ${orderCurrency}\nCountry: ${d.countryName} (${d.countryCode})\nShipping: ${verified.shippingSpeed === 'expedited' ? `Expedited (2-3 Days)${verified.shippingInr > 0 ? ` (+${currencySymbol}${verified.shippingInr})` : ''}` : (verified.shippingInr > 0 ? `Standard (+${currencySymbol}${verified.shippingInr})` : 'Standard Free (4-5 Days)')}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${currencySymbol}${verified.discountInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending Cashfree Payment\nNotes: ${verified.notes || 'None'}`,
+      message: `CASHFREE CHECKOUT ORDER\nTotal: ${currencySymbol}${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (${orderCurrency})\nCurrency: ${orderCurrency}\nCountry: ${d.countryName} (${d.countryCode})${verified.shippingPartner ? `\nShipping Partner: ${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}` : ''}\nShipping: ${shippingLabel}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${currencySymbol}${verified.discountInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending Cashfree Payment\nNotes: ${verified.notes || 'None'}`,
       is_dropship: isDropship,
       dropship_sender_name: isDropship ? (ds.sender_name || null) : null,
       dropship_sender_phone: isDropship ? (ds.sender_phone || null) : null,
@@ -258,16 +272,17 @@ export async function handleCreateOrder(request) {
       if (existingOrders[0].order_number) {
         resolvedOrderNumber = existingOrders[0].order_number;
       }
-      await supabase
-        .from('orders')
-        .update({ ...orderPayload, order_number: resolvedOrderNumber })
-        .eq('id', dbOrderId);
+      await updateOrderWithSchemaFallback(
+        supabase,
+        dbOrderId,
+        { ...orderPayload, order_number: resolvedOrderNumber }
+      );
     } else {
-      const { data: dbOrder, error: dbError } = await supabase
-        .from('orders')
-        .insert(orderPayload)
-        .select('id, order_number')
-        .single();
+      const { data: dbOrder, error: dbError } = await insertOrderWithSchemaFallback(
+        supabase,
+        orderPayload,
+        'id, order_number'
+      );
 
       if (dbError) {
         console.error('[Cashfree createOrder] Supabase insert error:', dbError);
@@ -350,6 +365,9 @@ export async function handleCreateOrder(request) {
         order_number: resolvedOrderNumber,
         order_currency: cfData.order_currency || finalCurrency,
         order_amount: cfData.order_amount || finalAmount,
+        shipping_partner: verified.shippingPartner || null,
+        shipping_zone: verified.shippingZone || null,
+        billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
         environment: cf.env,
       },
       { status: 200, headers: corsHeaders }
@@ -400,9 +418,54 @@ export async function handleVerifyOrder(request) {
 
     const orderStatus = cfOrder.order_status; // 'PAID', 'ACTIVE', 'EXPIRED', 'FAILED'
     const isPaid = orderStatus === 'PAID';
+    let targetOrderId = db_order_id || null;
+    let order3NF = null;
 
     if (isPaid) {
       const supabase = getSupabaseAdmin();
+      const paidCurrency = String(cfOrder.order_currency || 'INR').toUpperCase();
+      const paidAmount = Number(cfOrder.order_amount);
+      if (paidCurrency !== 'INR') {
+        return Response.json(
+          { success: false, code: 'CURRENCY_MISMATCH', error: `Unexpected Cashfree settlement currency: ${paidCurrency}` },
+          { status: 409, headers: corsHeaders }
+        );
+      }
+
+      // Look up target order first to validate amount & db_order_id consistency
+      let matchedOrder = null;
+      if (db_order_id) {
+        const { data: byId } = await supabase
+          .from('orders')
+          .select('id, cf_order_id, total_amount, currency, status')
+          .eq('id', db_order_id)
+          .maybeSingle();
+        matchedOrder = byId || null;
+      } else if (order_id) {
+        const { data: byCf } = await supabase
+          .from('orders')
+          .select('id, cf_order_id, total_amount, currency, status')
+          .eq('cf_order_id', order_id)
+          .maybeSingle();
+        matchedOrder = byCf || null;
+      }
+
+      if (matchedOrder) {
+        if (db_order_id && matchedOrder.cf_order_id && matchedOrder.cf_order_id !== order_id) {
+          return Response.json(
+            { success: false, code: 'ORDER_ID_MISMATCH', error: 'Cashfree order_id does not match db_order_id.' },
+            { status: 409, headers: corsHeaders }
+          );
+        }
+        const expectedAmt = Number(matchedOrder.total_amount || 0);
+        if (expectedAmt > 0 && Number.isFinite(paidAmount) && Math.abs(expectedAmt - paidAmount) > 0.01) {
+          return Response.json(
+            { success: false, code: 'AMOUNT_MISMATCH', error: `Paid amount (${paidAmount}) does not match expected total (${expectedAmt}).` },
+            { status: 409, headers: corsHeaders }
+          );
+        }
+      }
+
       const updatePayload = {
         status: 'paid',
         payment_method: 'cashfree',
@@ -413,7 +476,6 @@ export async function handleVerifyOrder(request) {
 
       // Only flip pending_payment -> paid. The status filter makes this atomic and idempotent,
       // so repeat verifies can never downgrade an order that has already progressed (shipped, etc.).
-      let targetOrderId = db_order_id;
       if (db_order_id) {
         await supabase
           .from('orders')
@@ -439,8 +501,6 @@ export async function handleVerifyOrder(request) {
           if (existing) targetOrderId = existing.id;
         }
       }
-
-      let order3NF = null;
 
       // Automatically dispatch minimal confirmation email to buyer using normalized 3NF data
       if (targetOrderId) {
@@ -647,7 +707,7 @@ export async function handleWebhook(request) {
         let target = null;
         const { data: indexedOrders } = await supabase
           .from('orders')
-          .select('id, status, message, cf_order_id, cf_payment_id')
+          .select('id, status, message, cf_order_id, cf_payment_id, total_amount')
           .eq('cf_order_id', cfOrderId)
           .limit(1);
 
@@ -657,7 +717,7 @@ export async function handleWebhook(request) {
           // Fallback to message search for legacy orders created before migration
           const { data: legacyOrders } = await supabase
             .from('orders')
-            .select('id, status, message, cf_order_id, cf_payment_id')
+            .select('id, status, message, cf_order_id, cf_payment_id, total_amount')
             .ilike('message', `%${cfOrderId}%`)
             .limit(1);
           if (legacyOrders && legacyOrders.length > 0) {
@@ -666,9 +726,17 @@ export async function handleWebhook(request) {
         }
 
         if (target) {
+          const paidAmount = Number(orderData?.order_amount);
+          const expectedAmt = Number(target.total_amount || 0);
+          const paidCurrency = String(orderData?.order_currency || 'INR').toUpperCase();
+          if (paidCurrency !== 'INR' || (expectedAmt > 0 && Number.isFinite(paidAmount) && Math.abs(expectedAmt - paidAmount) > 0.01)) {
+            console.error(`[Cashfree Webhook] Amount/currency mismatch for ${cfOrderId}: expected ${expectedAmt} INR, got ${paidAmount} ${paidCurrency}`);
+            return Response.json({ status: 'Mismatch' }, { status: 409 });
+          }
+
           // Only flip pending_payment -> paid (atomic via the status filter). A late or duplicate
           // webhook must not revert an order that is already paid/shipped/delivered.
-          if (target.status === 'pending_payment') {
+          if (target.status === 'pending_payment' || target.status === 'payment_pending') {
             await supabase
               .from('orders')
               .update({
@@ -679,7 +747,7 @@ export async function handleWebhook(request) {
                 message: `${target.message || ''}\n\n[Webhook Confirmed] Payment ID: ${paymentId || 'N/A'} at ${new Date().toISOString()}`,
               })
               .eq('id', target.id)
-              .eq('status', 'pending_payment');
+              .in('status', ['pending_payment', 'payment_pending']);
           } else {
             console.log(`[Cashfree Webhook] Order ${target.id} already '${target.status}'. Skipping status update.`);
           }
@@ -714,6 +782,37 @@ export async function handleWebhook(request) {
           } catch (emailErr) {
             console.error('[Cashfree Webhook] Error sending buyer confirmation email:', emailErr);
           }
+        } else if (cfOrderId.startsWith('CF_ORD_')) {
+          // 2. Reconcile Developer API order (api_orders) via order_tags.order_id or cf_order_id
+          try {
+            const taggedOrderId = orderData?.order_tags?.order_id;
+            let apiOrd = null;
+            if (taggedOrderId) {
+              const { data } = await supabase.from('api_orders').select('*').eq('id', taggedOrderId).maybeSingle();
+              apiOrd = data || null;
+            }
+            if (!apiOrd) {
+              const { data } = await supabase.from('api_orders').select('*').ilike('shipping_notes', `%${cfOrderId}%`).maybeSingle();
+              apiOrd = data || null;
+            }
+            if (apiOrd && ['payment_pending', 'pending_payment', 'new'].includes(String(apiOrd.status || '').toLowerCase())) {
+              const paidAmt = Number(orderData?.order_amount);
+              const expectedAmt = Number(apiOrd.total_wholesale_inr || 0) || (Number(apiOrd.wholesale_subtotal_inr || 0) + Number(apiOrd.shipping_fee_inr || 0));
+              if (expectedAmt <= 0 || !Number.isFinite(paidAmt) || Math.abs(expectedAmt - paidAmt) <= 0.01) {
+                const paymentNote = `[Wholesale Payment Received: Cashfree Webhook ${cfOrderId} / ${paymentId || 'N/A'} at ${new Date().toISOString()}]`;
+                await supabase
+                  .from('api_orders')
+                  .update({
+                    status: 'payment_received',
+                    shipping_notes: `${apiOrd.shipping_notes ? `${apiOrd.shipping_notes} | ` : ''}${paymentNote}`,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq('id', apiOrd.id);
+              }
+            }
+          } catch (apiOrdErr) {
+            console.warn('[Cashfree Webhook] api_orders reconciliation note:', apiOrdErr?.message || apiOrdErr);
+          }
         }
       }
     }
@@ -727,7 +826,7 @@ export async function handleWebhook(request) {
 
 /**
  * POST /api/cashfree/cancel-order
- * Discards unfulfilled/abandoned draft order if user dismisses Cashfree payment modal without paying
+ * Ownership-verified cancellation: transitions `pending_payment` -> `cancelled` (never hard-deletes).
  */
 export async function handleCancelOrder(request) {
   const corsHeaders = getCorsHeaders(request);
@@ -741,25 +840,72 @@ export async function handleCancelOrder(request) {
     }
 
     const supabase = getSupabaseAdmin();
-    // Safety check: ONLY delete rows that are still in 'pending_payment' status (never touch paid orders)
-    let query = supabase.from('orders').delete().eq('status', 'pending_payment');
+    let order = null;
     if (db_order_id) {
-      query = query.eq('id', db_order_id);
+      const { data } = await supabase.from('orders').select('id, user_id, cf_order_id, status').eq('id', db_order_id).maybeSingle();
+      order = data || null;
     } else if (order_id) {
-      query = query.eq('cf_order_id', order_id);
+      const { data } = await supabase.from('orders').select('id, user_id, cf_order_id, status').eq('cf_order_id', order_id).maybeSingle();
+      order = data || null;
     }
 
-    const { error: delError } = await query;
-    if (delError) {
-      console.warn('[Cashfree cancelOrder] Supabase deletion error:', delError);
+    if (!order) {
       return Response.json(
-        { success: false, error: delError.message },
+        { success: false, error: 'Order not found.' },
+        { status: 404, headers: corsHeaders }
+      );
+    }
+
+    if (order_id && order.cf_order_id && order.cf_order_id !== order_id) {
+      return Response.json(
+        { success: false, error: 'order_id does not match db_order_id.' },
+        { status: 409, headers: corsHeaders }
+      );
+    }
+
+    if (order.user_id) {
+      const { userId: verifiedUserId } = await verifyRequestUser(request, supabase);
+      if (!verifiedUserId || verifiedUserId !== order.user_id) {
+        return Response.json(
+          { success: false, error: 'Not authorized to cancel this order.' },
+          { status: 403, headers: corsHeaders }
+        );
+      }
+    } else if (!db_order_id || !order_id || !order.cf_order_id || order.cf_order_id !== order_id) {
+      return Response.json(
+        { success: false, error: 'Both db_order_id and order_id are required to cancel a guest order.' },
+        { status: 403, headers: corsHeaders }
+      );
+    }
+
+    if (String(order.status || '').toLowerCase() !== 'pending_payment') {
+      return Response.json(
+        { success: false, error: `Order cannot be cancelled in status "${order.status}".` },
+        { status: 409, headers: corsHeaders }
+      );
+    }
+
+    const { error: updError } = await supabase
+      .from('orders')
+      .update({
+        status: 'cancelled',
+        payment_status: 'CANCELLED',
+        payment_status_reason: 'BUYER_CANCELLED',
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', order.id)
+      .eq('status', 'pending_payment');
+
+    if (updError) {
+      console.warn('[Cashfree cancelOrder] Supabase cancellation error:', updError);
+      return Response.json(
+        { success: false, error: updError.message },
         { status: 500, headers: corsHeaders }
       );
     }
 
     return Response.json(
-      { success: true, message: 'Unpaid order draft deleted.' },
+      { success: true, message: 'Unpaid order draft cancelled.' },
       { status: 200, headers: corsHeaders }
     );
   } catch (err) {

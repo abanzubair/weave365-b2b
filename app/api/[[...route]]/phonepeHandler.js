@@ -19,7 +19,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { sendBuyerOrderConfirmationEmail } from './buyerEmailService.js';
 import { recordCouponUsage } from './couponsHandler.js';
-import { verifyOrderPricing } from '../../../src/services/orderPricingVerifier.js';
+import {
+  insertOrderWithSchemaFallback,
+  updateOrderWithSchemaFallback,
+  verifyOrderPricing,
+} from '../../../src/services/orderPricingVerifier.js';
 
 export const runtime = 'edge';
 
@@ -202,7 +206,7 @@ async function verifyWebhookAuth(request, pp) {
 // ---------------------------------------------------------------------------
 // Shared "mark as paid" used by both verify-order and the webhook (idempotent)
 // ---------------------------------------------------------------------------
-async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, transactionId, source }) {
+async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, transactionId, source, udf1OrderId = null }) {
   const { data: order, error } = await supabase
     .from('orders')
     .select('*, order_delivery_addresses(*), order_dropship_senders(*), order_items(*), order_fulfillments(*)')
@@ -210,6 +214,37 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
     .maybeSingle();
 
   if (error || !order) {
+    if (String(merchantOrderId || '').startsWith('PP_ORD_')) {
+      let apiOrd = null;
+      if (udf1OrderId) {
+        const { data } = await supabase.from('api_orders').select('*').eq('id', udf1OrderId).maybeSingle();
+        apiOrd = data || null;
+      }
+      if (!apiOrd) {
+        const { data } = await supabase.from('api_orders').select('*').ilike('shipping_notes', `%${merchantOrderId}%`).maybeSingle();
+        apiOrd = data || null;
+      }
+      if (apiOrd) {
+        const expectedApiPaise = Math.round(
+          (Number(apiOrd.total_wholesale_inr || 0) || (Number(apiOrd.wholesale_subtotal_inr || 0) + Number(apiOrd.shipping_fee_inr || 0))) * 100
+        );
+        if (expectedApiPaise > 0 && Number.isFinite(paidAmountPaise) && paidAmountPaise !== expectedApiPaise) {
+          return { ok: false, reason: 'amount_mismatch', orderId: apiOrd.id };
+        }
+        if (['payment_pending', 'pending_payment', 'new'].includes(String(apiOrd.status || '').toLowerCase())) {
+          const paymentNote = `[Wholesale Payment Received: PhonePe ${source} (${transactionId || merchantOrderId}) at ${new Date().toISOString()}]`;
+          await supabase
+            .from('api_orders')
+            .update({
+              status: 'payment_received',
+              shipping_notes: `${apiOrd.shipping_notes ? `${apiOrd.shipping_notes} | ` : ''}${paymentNote}`,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', apiOrd.id);
+        }
+        return { ok: true, orderId: apiOrd.id, orderNumber: apiOrd.reseller_order_id || apiOrd.id };
+      }
+    }
     console.warn(`[PhonePe ${source}] No order found for ${merchantOrderId}`, error || '');
     return { ok: false, reason: 'order_not_found' };
   }
@@ -329,6 +364,12 @@ export async function handleCreateOrder(request) {
     const validUserId = verified.verifiedUserId;
     const generatedOrderNumber = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
+    const shippingLabel = verified.shippingPartner
+      ? `${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}${verified.billedSlabKg ? ` · ${verified.billedSlabKg} kg` : ''}${resolvedShippingInr > 0 ? ` (+₹${resolvedShippingInr})` : ''}`
+      : (verified.shippingSpeed === 'expedited'
+          ? `Expedited (2-3 Days)${resolvedShippingInr > 0 ? ` (+₹${resolvedShippingInr})` : ''}`
+          : (resolvedShippingInr > 0 ? `Standard (+₹${resolvedShippingInr})` : 'Standard Free (4-5 Days)'));
+
     const orderPayload = {
       order_number: generatedOrderNumber,
       user_id: validUserId,
@@ -354,9 +395,12 @@ export async function handleCreateOrder(request) {
       country_name: d.countryName,
       shipping_speed: verified.shippingSpeed,
       shipping_amount: resolvedShippingInr,
+      shipping_partner: verified.shippingPartner || null,
+      shipping_zone: verified.shippingZone || null,
+      billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
       coupon_code: verified.couponCode,
       coupon_discount: resolvedCouponInr,
-      message: `PHONEPE CHECKOUT ORDER\nTotal: ₹${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (INR)\nCurrency: INR\nCountry: ${d.countryName} (${d.countryCode})\nShipping: ${verified.shippingSpeed === 'expedited' ? `Expedited (2-3 Days)${resolvedShippingInr > 0 ? ` (+₹${resolvedShippingInr})` : ''}` : (resolvedShippingInr > 0 ? `Standard (+₹${resolvedShippingInr})` : 'Standard Free (4-5 Days)')}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-₹${resolvedCouponInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending PhonePe Payment\nNotes: ${verified.notes || 'None'}`,
+      message: `PHONEPE CHECKOUT ORDER\nTotal: ₹${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (INR)\nCurrency: INR\nCountry: ${d.countryName} (${d.countryCode})${verified.shippingPartner ? `\nShipping Partner: ${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}` : ''}\nShipping: ${shippingLabel}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-₹${resolvedCouponInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending PhonePe Payment\nNotes: ${verified.notes || 'None'}`,
       is_dropship: isDropship,
       dropship_sender_name: isDropship ? (ds.sender_name || null) : null,
       dropship_sender_phone: isDropship ? (ds.sender_phone || null) : null,
@@ -399,13 +443,23 @@ export async function handleCreateOrder(request) {
       if (existingOrders[0].order_number) {
         resolvedOrderNumber = existingOrders[0].order_number;
       }
-      await supabase.from('orders').update({ ...orderPayload, order_number: resolvedOrderNumber }).eq('id', dbOrderId);
+      const { error: reuseErr } = await updateOrderWithSchemaFallback(
+        supabase,
+        dbOrderId,
+        { ...orderPayload, order_number: resolvedOrderNumber }
+      );
+      if (reuseErr) {
+        return Response.json(
+          { success: false, error: 'Failed to update pending order record: ' + reuseErr.message },
+          { status: 500, headers: corsHeaders }
+        );
+      }
     } else {
-      const { data: dbOrder, error: dbError } = await supabase
-        .from('orders')
-        .insert(orderPayload)
-        .select('id, order_number')
-        .single();
+      const { data: dbOrder, error: dbError } = await insertOrderWithSchemaFallback(
+        supabase,
+        orderPayload,
+        'id, order_number'
+      );
 
       if (dbError) {
         console.error('[PhonePe createOrder] Supabase insert error:', dbError);
@@ -475,6 +529,9 @@ export async function handleCreateOrder(request) {
         order_number: resolvedOrderNumber,
         order_currency: 'INR',
         order_amount: chargeInr,
+        shipping_partner: verified.shippingPartner || null,
+        shipping_zone: verified.shippingZone || null,
+        billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
         environment: pp.env,
       },
       { status: 200, headers: corsHeaders }
@@ -684,6 +741,7 @@ export async function handleWebhook(request) {
               .eq('id', keyRecord.id);
 
             try {
+              const transactionId = payload.paymentDetails?.[0]?.transactionId || null;
               await supabase
                 .from('api_subscription_payments')
                 .insert([{
@@ -724,6 +782,7 @@ export async function handleWebhook(request) {
           paidAmountPaise: Number(status.data.amount),
           transactionId: status.data.paymentDetails?.[0]?.transactionId,
           source: 'Webhook',
+          udf1OrderId: status.data.metaInfo?.udf1 || payload.metaInfo?.udf1 || null,
         });
       } else {
         console.warn(`[PhonePe Webhook] Status re-check did not confirm ${merchantOrderId}:`, status.data);

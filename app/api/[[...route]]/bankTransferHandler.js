@@ -20,7 +20,11 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { formatCurrency } from '../../../src/services/pricingService.js';
-import { verifyOrderPricing } from '../../../src/services/orderPricingVerifier.js';
+import {
+  insertOrderWithSchemaFallback,
+  verifyOrderPricing,
+  verifyRequestUser,
+} from '../../../src/services/orderPricingVerifier.js';
 
 export const runtime = 'edge';
 
@@ -103,13 +107,24 @@ function getSupabaseAdmin() {
   });
 }
 
-async function sendProformaInvoiceEmail({ email, fullName, orderNumber, totalFormatted, orderCurrency, purposeNote, bankDetails, countryName }) {
+async function sendProformaInvoiceEmail({
+  email,
+  fullName,
+  orderNumber,
+  totalFormatted,
+  orderCurrency,
+  purposeNote,
+  bankDetails,
+  countryName,
+  shippingPartner = null,
+  billedWeightKg = 0,
+}) {
   const resendApiKey = process.env.RESEND_API_KEY;
   if (!resendApiKey || !email) return;
 
   const fromEmail = process.env.RESEND_PAYMENTS_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'payments@updates.weave365.com';
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com').replace(/\/+$/, '');
-  const trackingUrl = `${siteUrl}/order-tracking`;
+  const trackingUrl = `${siteUrl}/order-tracking/${encodeURIComponent(orderNumber)}`;
   const supportWhatsApp = '919919101369';
   const safeOrderNumber = escapeHtml(orderNumber);
   const safeName = escapeHtml(fullName || 'Valued Buyer');
@@ -184,7 +199,7 @@ async function sendProformaInvoiceEmail({ email, fullName, orderNumber, totalFor
                 Awaiting Bank Transfer
               </h1>
               <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #52525b;">
-                Thank you for your order, ${safeName}. Please complete your IMPS / NEFT bank transfer using the details below. Your order will be prepared for dispatch as soon as payment is verified.
+                Thank you for your order, ${safeName}. Please complete your International SWIFT / Wire transfer using the details below. Your order will be prepared for dispatch as soon as payment is verified.
               </p>
             </td>
           </tr>
@@ -207,7 +222,7 @@ async function sendProformaInvoiceEmail({ email, fullName, orderNumber, totalFor
                       PAYMENT STATUS
                     </div>
                     <div style="font-size: 13px; font-weight: 500; color: #18181b;">
-                      Awaiting Transfer &middot; IMPS / NEFT
+                      Awaiting Wire Transfer &middot; SWIFT
                     </div>
                   </td>
                 </tr>
@@ -225,7 +240,7 @@ async function sendProformaInvoiceEmail({ email, fullName, orderNumber, totalFor
                       DESTINATION
                     </div>
                     <div style="font-size: 13px; font-weight: 500; color: #18181b;">
-                      ${safeCountry}
+                      ${safeCountry}${shippingPartner ? ` &middot; ${escapeHtml(shippingPartner)}` : ''}${billedWeightKg > 0 ? ` (${escapeHtml(billedWeightKg)} kg)` : ''}
                     </div>
                   </td>
                 </tr>
@@ -329,6 +344,101 @@ export async function handleCreateOrder(request) {
       );
     }
 
+    const bankDetails = {
+      bankName: bankConfig.bankName,
+      beneficiaryName: bankConfig.beneficiaryName,
+      accountType: bankConfig.accountType,
+      accountNumber: bankConfig.accountNumber,
+      ifscCode: bankConfig.ifscCode,
+      swiftCode: bankConfig.swiftCode,
+      branchName: bankConfig.branchName,
+      bankAddress: bankConfig.bankAddress,
+      iecCode: bankConfig.iecCode,
+    };
+
+    const existingOrderId = body?.existing_order_id ? String(body.existing_order_id).trim() : '';
+    if (existingOrderId) {
+      const { data: quotedOrder, error: fetchErr } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('id', existingOrderId)
+        .maybeSingle();
+
+      if (fetchErr || !quotedOrder) {
+        return Response.json(
+          { success: false, code: 'ORDER_NOT_FOUND', error: 'Quoted order not found.' },
+          { status: 404, headers: corsHeaders }
+        );
+      }
+
+      const quotedStatus = String(quotedOrder.status || '').toLowerCase();
+      if (quotedStatus !== 'payment_pending' && quotedStatus !== 'awaiting_bank_transfer') {
+        return Response.json(
+          { success: false, code: 'INVALID_ORDER_STATUS', error: `Order cannot use Bank Transfer in status "${quotedOrder.status}".` },
+          { status: 409, headers: corsHeaders }
+        );
+      }
+      if (String(quotedOrder.country_code || 'IN').toUpperCase() === 'IN') {
+        return Response.json(
+          { success: false, code: 'BANK_TRANSFER_DOMESTIC_NOT_SUPPORTED', error: 'International bank transfer is only available for international non-Indian orders.' },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+      if (!(Number(quotedOrder.shipping_amount || 0) > 0)) {
+        return Response.json(
+          { success: false, code: 'AWAITING_SHIPPING_QUOTE', error: 'International shipping quote has not been finalized yet.' },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+
+      const resolvedOrderNumber = quotedOrder.order_number || `ORD-${quotedOrder.id.slice(0, 8).toUpperCase()}`;
+      const orderCurrency = quotedOrder.display_currency || quotedOrder.currency || 'USD';
+      const orderAmount = Number(quotedOrder.display_amount ?? quotedOrder.total_amount ?? 0);
+      const purposeNote = `Export of Banarasi Silk Sarees & Handloom Textiles - Order #${resolvedOrderNumber}`;
+      const totalFormatted = formatCurrency(orderAmount, orderCurrency);
+
+      await supabase
+        .from('orders')
+        .update({
+          status: 'awaiting_bank_transfer',
+          payment_method: 'bank_transfer',
+          payment_gateway: 'bank_transfer',
+          payment_status: 'AWAITING_WIRE',
+          cf_order_id: `SWIFT_${resolvedOrderNumber}`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', quotedOrder.id);
+
+      await sendProformaInvoiceEmail({
+        email: quotedOrder.email,
+        fullName: quotedOrder.dropship_recipient_name || quotedOrder.buyer_name,
+        orderNumber: resolvedOrderNumber,
+        totalFormatted,
+        orderCurrency,
+        purposeNote,
+        bankDetails,
+        countryName: quotedOrder.country_name || quotedOrder.country_code,
+        shippingPartner: quotedOrder.shipping_partner || null,
+        billedWeightKg: Number(quotedOrder.billed_weight_kg || 0),
+      });
+
+      return Response.json(
+        {
+          success: true,
+          db_order_id: quotedOrder.id,
+          order_number: resolvedOrderNumber,
+          order_amount: orderAmount,
+          order_currency: orderCurrency,
+          purpose_note: purposeNote,
+          bank_details: bankDetails,
+          shipping_partner: quotedOrder.shipping_partner || null,
+          shipping_zone: quotedOrder.shipping_zone || null,
+          billed_weight_kg: Number(quotedOrder.billed_weight_kg || 0),
+        },
+        { status: 200, headers: corsHeaders }
+      );
+    }
+
     const verified = await verifyOrderPricing({
       request,
       supabase,
@@ -350,6 +460,11 @@ export async function handleCreateOrder(request) {
     const orderNumber = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const purposeNote = `Export of Banarasi Silk Sarees & Handloom Textiles - Order #${orderNumber}`;
     const totalFormatted = formatCurrency(verified.displayAmount, verified.displayCurrency, { currencySymbol: verified.displaySymbol });
+    const shippingLabel = verified.shippingPartner
+      ? `${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}${verified.billedSlabKg ? ` · ${verified.billedSlabKg} kg` : ''} (+${formatCurrency(verified.displayShipping, verified.displayCurrency)})`
+      : (verified.shippingSpeed === 'expedited'
+          ? `Expedited (2-3 Days) (+${formatCurrency(verified.displayShipping, verified.displayCurrency)})`
+          : (verified.displayShipping > 0 ? `Standard (+${formatCurrency(verified.displayShipping, verified.displayCurrency)})` : 'Standard'));
 
     const orderPayload = {
       order_number: orderNumber,
@@ -373,9 +488,12 @@ export async function handleCreateOrder(request) {
       country_name: d.countryName,
       shipping_speed: verified.shippingSpeed,
       shipping_amount: verified.displayShipping,
+      shipping_partner: verified.shippingPartner || null,
+      shipping_zone: verified.shippingZone || null,
+      billed_weight_kg: verified.billedSlabKg || verified.billedWeightKg || 0,
       coupon_code: verified.couponCode,
       coupon_discount: verified.displayDiscount,
-      message: `SBI INTERNATIONAL BANK TRANSFER (WIRE)\nTotal: ${totalFormatted} (${verified.displayCurrency})\nMarked-up INR Reference: ₹${Number(verified.baseInrTotal || 0).toLocaleString('en-IN')}\nCurrency: ${verified.displayCurrency}\nCountry: ${d.countryName} (${d.countryCode})\nPurpose Note: ${purposeNote}\nShipping: ${verified.shippingSpeed === 'expedited' ? `Expedited (2-3 Days) (+${formatCurrency(verified.displayShipping, verified.displayCurrency)})` : (verified.displayShipping > 0 ? `Standard (+${formatCurrency(verified.displayShipping, verified.displayCurrency)})` : 'Standard')}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${formatCurrency(verified.displayDiscount, verified.displayCurrency)})` : ''}\nStatus: Awaiting Bank Wire Transfer\nNotes: ${verified.notes || 'None'}`,
+      message: `SBI INTERNATIONAL BANK TRANSFER (WIRE)\nTotal: ${totalFormatted} (${verified.displayCurrency})\nMarked-up INR Reference: ₹${Number(verified.baseInrTotal || 0).toLocaleString('en-IN')}\nCurrency: ${verified.displayCurrency}\nCountry: ${d.countryName} (${d.countryCode})\nPurpose Note: ${purposeNote}\nShipping: ${shippingLabel}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${formatCurrency(verified.displayDiscount, verified.displayCurrency)})` : ''}\nStatus: Awaiting Bank Wire Transfer\nNotes: ${verified.notes || 'None'}`,
       is_dropship: verified.isDropship,
       dropship_sender_name: verified.isDropship ? (ds.sender_name || null) : null,
       dropship_sender_phone: verified.isDropship ? (ds.sender_phone || null) : null,
@@ -393,11 +511,11 @@ export async function handleCreateOrder(request) {
       items: verified.verifiedItems,
     };
 
-    const { data: dbOrder, error: dbError } = await supabase
-      .from('orders')
-      .insert(orderPayload)
-      .select('id, order_number')
-      .single();
+    const { data: dbOrder, error: dbError } = await insertOrderWithSchemaFallback(
+      supabase,
+      orderPayload,
+      'id, order_number'
+    );
 
     if (dbError) {
       console.error('[BankTransfer createOrder] Supabase insert error:', dbError);
@@ -408,17 +526,6 @@ export async function handleCreateOrder(request) {
     }
 
     const resolvedOrderNumber = dbOrder.order_number || orderNumber;
-    const bankDetails = {
-      bankName: bankConfig.bankName,
-      beneficiaryName: bankConfig.beneficiaryName,
-      accountType: bankConfig.accountType,
-      accountNumber: bankConfig.accountNumber,
-      ifscCode: bankConfig.ifscCode,
-      swiftCode: bankConfig.swiftCode,
-      branchName: bankConfig.branchName,
-      bankAddress: bankConfig.bankAddress,
-      iecCode: bankConfig.iecCode,
-    };
 
     await sendProformaInvoiceEmail({
       email: verified.email,
@@ -429,6 +536,8 @@ export async function handleCreateOrder(request) {
       purposeNote,
       bankDetails,
       countryName: d.countryName,
+      shippingPartner: verified.shippingPartner || null,
+      billedWeightKg: verified.billedSlabKg || verified.billedWeightKg || 0,
     });
 
     return Response.json(
@@ -440,6 +549,9 @@ export async function handleCreateOrder(request) {
         order_currency: verified.displayCurrency,
         purpose_note: purposeNote,
         bank_details: bankDetails,
+        shipping_partner: verified.shippingPartner || null,
+        shipping_zone: verified.shippingZone || null,
+        billed_weight_kg: verified.billedSlabKg || verified.billedWeightKg || 0,
       },
       { status: 200, headers: corsHeaders }
     );
@@ -479,7 +591,7 @@ export async function handleSubmitProof(request) {
         { status: 503, headers: corsHeaders }
       );
     }
-    let query = supabase.from('orders').select('id, status, message');
+    let query = supabase.from('orders').select('id, user_id, order_number, status, message');
     query = orderId ? query.eq('id', orderId) : query.eq('order_number', orderNumber);
     const { data: order, error } = await query.maybeSingle();
 
@@ -490,11 +602,35 @@ export async function handleSubmitProof(request) {
       );
     }
 
+    if (order.user_id) {
+      const { userId: verifiedUserId } = await verifyRequestUser(request, supabase);
+      if (verifiedUserId && verifiedUserId !== order.user_id) {
+        return Response.json(
+          { success: false, error: 'Not authorized to submit proof for this order.' },
+          { status: 403, headers: corsHeaders }
+        );
+      }
+      if (!verifiedUserId && (!orderNumber || orderNumber !== order.order_number)) {
+        return Response.json(
+          { success: false, error: 'Order number verification is required to submit wire proof.' },
+          { status: 403, headers: corsHeaders }
+        );
+      }
+    }
+
+    const currentStatus = String(order.status || '').toLowerCase();
+    if (!['awaiting_bank_transfer', 'payment_pending', 'payment_proof_submitted'].includes(currentStatus)) {
+      return Response.json(
+        { success: false, error: `Wire proof cannot be submitted for an order in status "${order.status}".` },
+        { status: 409, headers: corsHeaders }
+      );
+    }
+
     const proofNote = `\n\n[Bank Wire Proof Submitted] Ref: ${wireReference}${senderBank ? ` | Sender Bank: ${senderBank}` : ''} at ${new Date().toISOString()}`;
     const { error: updateErr } = await supabase
       .from('orders')
       .update({
-        status: order.status === 'paid' ? 'paid' : 'payment_proof_submitted',
+        status: 'payment_proof_submitted',
         cf_payment_id: wireReference,
         message: `${order.message || ''}${proofNote}`,
       })

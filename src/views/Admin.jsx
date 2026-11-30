@@ -35,6 +35,7 @@ import {
   ShieldCheck,
   CurrencyDollarIcon,
   Tag,
+  Globe,
 } from '../components/icons.jsx';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { getStorefrontSupabase } from '../services/boutiqueSyncService.js';
@@ -61,6 +62,7 @@ import { InvoiceCourierManager } from './admin/InvoiceCourierManager.jsx';
 import AdminStockManager from './admin/AdminStockManager.jsx';
 import ApiManager from './admin/ApiManager.jsx';
 import CountryPricingManager from './admin/CountryPricingManager.jsx';
+import ShippingRatesManager from './admin/ShippingRatesManager.jsx';
 import CouponsManager from './admin/CouponsManager.jsx';
 
 import { storeConfig } from '../config.js';
@@ -146,6 +148,10 @@ export const TAB_LOADING_METADATA = {
   'country-pricing': {
     title: 'Loading Country Pricing...',
     subtitle: 'Fetching international currency rules and regional markups…',
+  },
+  'shipping-rates': {
+    title: 'Loading International Shipping Rates...',
+    subtitle: 'Fetching courier partner zone matrices, weight slabs, and markup rules…',
   },
   'blogs': {
     title: 'Loading Blog Articles...',
@@ -1077,6 +1083,7 @@ export function Admin({
       title: 'Settings',
       items: [
         { key: 'country-pricing', label: 'Country Pricing', icon: CurrencyDollarIcon, badge: null },
+        { key: 'shipping-rates', label: 'Shipping Rates', icon: Globe, badge: null },
         { key: 'blogs', label: 'Blog Manager', icon: FileText, badge: null },
         { key: 'builder', label: 'Page Builder', icon: Layers, badge: null },
         { key: 'directory', label: 'Internal Link', icon: Compass, badge: null },
@@ -1432,7 +1439,18 @@ export function Admin({
               )}
 
               {activeTab === 'country-pricing' && (
-                <CountryPricingManager adminData={adminData} loading={isDataLoading} />
+                <CountryPricingManager
+                  adminData={adminData}
+                  loading={isDataLoading}
+                  onOpenShippingRates={() => setActiveTab('shipping-rates')}
+                />
+              )}
+
+              {activeTab === 'shipping-rates' && (
+                <ShippingRatesManager
+                  adminData={adminData}
+                  loading={isDataLoading}
+                />
               )}
 
               {activeTab === 'api-manager' && (

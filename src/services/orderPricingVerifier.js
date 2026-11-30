@@ -21,6 +21,75 @@ import {
   calculateLocalizedHybridCartTotals,
   roundCurrency,
 } from './pricingService.js';
+import {
+  calculateInternationalShippingQuotes,
+  convertShippingInrToCurrency,
+  getDefaultShippingPartners,
+  loadShippingPartnersFromSupabase,
+} from './internationalShippingService.js';
+
+const OPTIONAL_ORDER_COLUMNS = [
+  'shipping_partner',
+  'shipping_zone',
+  'billed_weight_kg',
+  'shipping_notes',
+];
+
+function isMissingColumnSchemaError(err) {
+  if (!err) return false;
+  const code = String(err.code || '');
+  const msg = String(err.message || '');
+  return code === 'PGRST204' || code === '42703' || /column|schema cache/i.test(msg);
+}
+
+function stripOptionalOrderColumns(payload) {
+  const cleaned = { ...payload };
+  for (const col of OPTIONAL_ORDER_COLUMNS) {
+    delete cleaned[col];
+  }
+  return cleaned;
+}
+
+/**
+ * Inserts an order row with graceful fallback if optional shipping columns
+ * (`shipping_partner`, `shipping_zone`, `billed_weight_kg`, `shipping_notes`)
+ * are not yet present in Supabase schema cache.
+ */
+export async function insertOrderWithSchemaFallback(supabase, orderPayload, selectCols = 'id, order_number') {
+  let res = await supabase
+    .from('orders')
+    .insert(orderPayload)
+    .select(selectCols)
+    .single();
+
+  if (res?.error && isMissingColumnSchemaError(res.error)) {
+    console.warn('[orderPricingVerifier] Retrying orders insert without optional shipping columns:', res.error.message);
+    res = await supabase
+      .from('orders')
+      .insert(stripOptionalOrderColumns(orderPayload))
+      .select(selectCols)
+      .single();
+  }
+  return res;
+}
+
+/**
+ * Updates an order row by id with graceful fallback if optional shipping columns
+ * are not yet present in Supabase schema cache.
+ */
+export async function updateOrderWithSchemaFallback(supabase, orderId, updatePayload, selectCols = null) {
+  const execUpdate = async (payload) => {
+    const base = supabase.from('orders').update(payload).eq('id', orderId);
+    return selectCols && typeof base.select === 'function' ? await base.select(selectCols) : await base;
+  };
+
+  let res = await execUpdate(updatePayload);
+  if (res?.error && isMissingColumnSchemaError(res.error)) {
+    console.warn('[orderPricingVerifier] Retrying orders update without optional shipping columns:', res.error.message);
+    res = await execUpdate(stripOptionalOrderColumns(updatePayload));
+  }
+  return res;
+}
 
 function firstPositiveNumber(...values) {
   for (const val of values) {
@@ -270,7 +339,7 @@ export async function loadVerifiedCountryConfigs(supabase) {
   }));
 }
 
-function buildPayPalBreakdownAndItems({
+export function buildPayPalBreakdownAndItems({
   tierEntries,
   settlementCurrency,
   settlementAmount,
@@ -376,9 +445,11 @@ function buildPayPalBreakdownAndItems({
  * @param {Request} params.request
  * @param {Object} params.supabase
  * @param {Object} params.body
- * @param {'paypal'|'cashfree'|'phonepe'} [params.gateway='paypal']
+ * @param {'paypal'|'bank_transfer'|'cashfree'|'phonepe'|'quote_request'|'storefront_order'} [params.gateway='paypal']
  * @param {Array<Object>|null} [params.catalogOverride=null]
  * @param {Object|null} [params.exchangeRatesOverride=null]
+ * @param {Array<Object>|null} [params.partnersOverride=null]
+ * @param {boolean} [params.allowAwaitingQuote=false]
  * @returns {Promise<Object>}
  */
 export async function verifyOrderPricing({
@@ -388,6 +459,8 @@ export async function verifyOrderPricing({
   gateway = 'paypal',
   catalogOverride = null,
   exchangeRatesOverride = null,
+  partnersOverride = null,
+  allowAwaitingQuote = false,
 }) {
   const deliveryDetails = body?.delivery_details || {};
   const dropshipDetails = body?.dropship_details || {};
@@ -440,7 +513,17 @@ export async function verifyOrderPricing({
   }
 
   const isInternationalGateway = gateway === 'paypal' || gateway === 'bank_transfer';
+  const isQuoteRequest = gateway === 'quote_request';
+  const isStorefrontOrder = gateway === 'storefront_order';
   const requestedCurrency = String(body?.currency || '').trim().toUpperCase();
+  if (isQuoteRequest && countryCode === 'IN') {
+    return {
+      ok: false,
+      status: 400,
+      code: 'QUOTE_NOT_REQUIRED_FOR_INDIA',
+      error: 'Domestic Indian orders have instant checkout and do not require an international shipping quote.',
+    };
+  }
   if (isInternationalGateway && (countryCode === 'IN' || requestedCurrency === 'INR' || (isDropship && senderCountryIsIndia))) {
     return {
       ok: false,
@@ -489,7 +572,7 @@ export async function verifyOrderPricing({
         error: `Requested currency (${requestedCurrency}) does not match ${countryRow.name} (${countryRow.currency}).`,
       };
     }
-  } else {
+  } else if (!isQuoteRequest && !isStorefrontOrder) {
     const allowedInrIndia = countryCode === 'IN' && (!requestedCurrency || requestedCurrency === 'INR');
     const allowedInrIndianDropship = isDropship && senderCountryIsIndia && (
       !requestedCurrency ||
@@ -663,11 +746,14 @@ export async function verifyOrderPricing({
       },
     };
 
-    const rawW = matchedVariant?.weight ?? matchedVariant?.weight_grams ?? matchedProduct?.weight ?? matchedProduct?.weight_grams;
+    const explicitGrams = matchedVariant?.weight_grams ?? matchedProduct?.weight_grams;
+    const rawW = matchedVariant?.weight ?? matchedProduct?.weight;
     let grams = 1200;
-    if (rawW !== undefined && rawW !== null && rawW !== '' && Number.isFinite(Number(rawW)) && Number(rawW) > 0) {
+    if (explicitGrams !== undefined && explicitGrams !== null && explicitGrams !== '' && Number.isFinite(Number(explicitGrams)) && Number(explicitGrams) > 0) {
+      grams = Number(explicitGrams);
+    } else if (rawW !== undefined && rawW !== null && rawW !== '' && Number.isFinite(Number(rawW)) && Number(rawW) > 0) {
       const numW = Number(rawW);
-      grams = numW > 15 ? numW : numW * 1000;
+      grams = numW > 20 ? numW : numW * 1000;
     }
     totalGrams += Math.round(grams) * qty;
 
@@ -816,25 +902,126 @@ export async function verifyOrderPricing({
     }
   }
 
-  // Weight-based + optional expedited shipping (unchanged formula matching CheckoutPage)
+  // Weight-based shipping calculation:
+  // - Domestic India ('IN'): standard country_pricing_configs rate + optional ₹150/kg expedited
+  // - International (!== 'IN'): multi-partner zone-slab matrix via internationalShippingService
   const totalKg = totalGrams / 1000;
   const billedWeightKg = Math.max(1, Math.ceil(totalGrams / 1000));
-  const shippingRate = Number(countryRow.shippingRate ?? countryRow.shippingFee ?? 0);
-  const baseShippingInr = shippingRate > 0
-    ? (countryRow.shippingUnit === 'g'
-        ? Math.round(totalGrams * shippingRate)
-        : Math.round(totalKg * shippingRate))
-    : 0;
-  const expExtraInr = shippingSpeed === 'expedited' ? billedWeightKg * 150 : 0;
-  const totalShippingInr = baseShippingInr + expExtraInr;
+  let billedSlabKg = Math.max(0.5, Math.ceil((totalGrams / 1000) * 2) / 2);
+  let baseShippingInr = 0;
+  let expExtraInr = 0;
+  let totalShippingInr = 0;
+  let shippingPartner = null;
+  let shippingPartnerSlug = null;
+  let shippingZone = null;
+  let shippingTransitEstimate = null;
+  let shippingQuote = null;
+  let awaitingQuote = false;
+  const requestedShippingPartner = String(
+    body?.shipping_partner || body?.shippingPartner || ''
+  ).trim() || null;
+
+  if (countryCode === 'IN') {
+    const shippingRate = Number(countryRow.shippingRate ?? countryRow.shippingFee ?? 0);
+    baseShippingInr = shippingRate > 0
+      ? (countryRow.shippingUnit === 'g'
+          ? Math.round(totalGrams * shippingRate)
+          : Math.round(totalKg * shippingRate))
+      : 0;
+    expExtraInr = shippingSpeed === 'expedited' ? billedWeightKg * 150 : 0;
+    totalShippingInr = baseShippingInr + expExtraInr;
+  } else {
+    let partnersToUse = null;
+    let hasConfiguredPartners = false;
+    if (Array.isArray(partnersOverride)) {
+      partnersToUse = partnersOverride;
+      hasConfiguredPartners = true;
+    } else {
+      const loaded = await loadShippingPartnersFromSupabase(supabase, {
+        fallbackToSeed: false,
+        activeOnly: true,
+      });
+      hasConfiguredPartners = loaded.hasConfiguredPartners;
+      partnersToUse = loaded.partners;
+    }
+
+    const legacyCountryShippingRate = Number(countryRow.shippingRate ?? countryRow.shippingFee ?? 0);
+    const useLegacyCountryFallback =
+      !hasConfiguredPartners &&
+      !requestedShippingPartner &&
+      !isQuoteRequest &&
+      legacyCountryShippingRate > 0;
+
+    if (useLegacyCountryFallback) {
+      baseShippingInr = countryRow.shippingUnit === 'g'
+        ? Math.round(totalGrams * legacyCountryShippingRate)
+        : Math.round(totalKg * legacyCountryShippingRate);
+      expExtraInr = shippingSpeed === 'expedited' ? billedWeightKg * 150 : 0;
+      totalShippingInr = baseShippingInr + expExtraInr;
+    } else {
+      const effectivePartners = hasConfiguredPartners
+        ? partnersToUse
+        : getDefaultShippingPartners().filter((p) => p.enabled !== false);
+      const quoteRes = calculateInternationalShippingQuotes({
+        countryCode,
+        countryName: countryRow.name,
+        totalGrams,
+        partners: effectivePartners,
+        shippingPartner: requestedShippingPartner,
+      });
+      billedSlabKg = quoteRes.billedSlabKg;
+
+      if (requestedShippingPartner && !quoteRes.requestedPartnerValid) {
+        return {
+          ok: false,
+          status: 400,
+          code: 'INVALID_SHIPPING_PARTNER',
+          error: quoteRes.awaitingQuote
+            ? `Courier partner "${requestedShippingPartner}" is unavailable for ${countryRow.name || countryCode} (${quoteRes.billedSlabKg} kg). Manual shipping quote is required.`
+            : `Courier partner "${requestedShippingPartner}" is not available or does not quote ${countryRow.name || countryCode} at ${quoteRes.billedSlabKg} kg.`,
+        };
+      }
+
+      if (quoteRes.awaitingQuote || !quoteRes.selectedQuote || !(quoteRes.selectedQuote.finalRateInr > 0)) {
+        awaitingQuote = true;
+        if (!allowAwaitingQuote && !isQuoteRequest) {
+          return {
+            ok: false,
+            status: 400,
+            code: 'AWAITING_SHIPPING_QUOTE',
+            error: `Automatic courier rate is not available for ${countryRow.name || countryCode} (${quoteRes.billedSlabKg} kg). Please submit an International Shipping Quote Request.`,
+          };
+        }
+        baseShippingInr = 0;
+        totalShippingInr = 0;
+      } else {
+        if (isQuoteRequest) {
+          return {
+            ok: false,
+            status: 400,
+            code: 'INSTANT_SHIPPING_AVAILABLE',
+            error: `Instant courier rates are available for ${countryRow.name || countryCode}. Please select a shipping partner and complete checkout.`,
+          };
+        }
+        const chosen = quoteRes.selectedQuote;
+        baseShippingInr = chosen.finalRateInr;
+        totalShippingInr = chosen.finalRateInr;
+        shippingPartner = chosen.partnerName;
+        shippingPartnerSlug = chosen.partnerSlug;
+        shippingZone = chosen.zoneKey;
+        shippingTransitEstimate = chosen.transitEstimate;
+        shippingQuote = chosen;
+      }
+    }
+  }
 
   const stdShippingDisplay = displayCurrency === 'INR'
     ? baseShippingInr
-    : roundCurrency(baseShippingInr * fxDisplayRate, displayCurrency);
-  const expExtraDisplay = displayCurrency === 'INR'
-    ? expExtraInr
-    : roundCurrency(expExtraInr * fxDisplayRate, displayCurrency);
-  const verifiedShipping = shippingSpeed === 'expedited'
+    : convertShippingInrToCurrency(baseShippingInr, displayCurrency, rates);
+  const expExtraDisplay = expExtraInr > 0
+    ? (displayCurrency === 'INR' ? expExtraInr : roundCurrency(expExtraInr * fxDisplayRate, displayCurrency))
+    : 0;
+  const verifiedShipping = expExtraInr > 0
     ? roundCurrency(stdShippingDisplay + expExtraDisplay, displayCurrency)
     : stdShippingDisplay;
 
@@ -892,11 +1079,15 @@ export async function verifyOrderPricing({
     }
 
     const perUserLimit = Number(couponRow.per_user_limit) || 1;
-    if (perUserLimit > 0 && (verifiedUserId || cleanEmail || cleanPhoneDigits.length >= 10)) {
+    const safeEmail = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleanEmail) ? cleanEmail : '';
+    const safeUserId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(verifiedUserId || ''))
+      ? verifiedUserId
+      : null;
+    if (perUserLimit > 0 && (safeUserId || safeEmail || cleanPhoneDigits.length >= 10)) {
       try {
         const conditions = [];
-        if (verifiedUserId) conditions.push(`user_id.eq.${verifiedUserId}`);
-        if (cleanEmail) conditions.push(`buyer_email.eq.${cleanEmail}`);
+        if (safeUserId) conditions.push(`user_id.eq.${safeUserId}`);
+        if (safeEmail) conditions.push(`buyer_email.eq.${safeEmail}`);
         if (cleanPhoneDigits.length >= 10) {
           conditions.push(`buyer_phone.ilike.%${cleanPhoneDigits.slice(-10)}%`);
         }
@@ -1069,6 +1260,13 @@ export async function verifyOrderPricing({
     shippingSpeed,
     totalGrams,
     billedWeightKg,
+    billedSlabKg,
+    shippingPartner,
+    shippingPartnerSlug,
+    shippingZone,
+    shippingTransitEstimate,
+    shippingQuote,
+    awaitingQuote,
     displayCurrency,
     displaySymbol,
     displaySubtotal: verifiedSubtotal,

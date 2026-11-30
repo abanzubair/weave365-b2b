@@ -101,17 +101,24 @@ async function updateSupabaseOrderTracking(id, { status, trackingCarrier, tracki
       const isDelivered = status === 'delivered';
       const fulfillmentStatus = isDelivered ? 'delivered' : (isShipped ? 'dispatched' : status);
 
-      // Always sync existing order_fulfillments rows to prevent stale "dispatched" status overriding master order status
-      await supabase.from('order_fulfillments').update({
-        status: fulfillmentStatus,
-        tracking_message: cleanMessage,
-        ...(cleanCarrier ? { tracking_carrier: cleanCarrier } : {}),
-        ...(cleanNumber ? { tracking_number: cleanNumber } : {}),
-        updated_at: new Date().toISOString()
-      }).eq('order_id', id);
+      // Sync existing order_fulfillments row if present; insert only once when missing
+      const { data: existingFulfillments } = await supabase
+        .from('order_fulfillments')
+        .select('id')
+        .eq('order_id', id)
+        .limit(1);
 
-      // Only insert a new fulfillment record if tracking details exist AND order is shipped or delivered
-      if ((cleanCarrier || cleanNumber) && (isShipped || isDelivered)) {
+      if (Array.isArray(existingFulfillments) && existingFulfillments.length > 0) {
+        await supabase.from('order_fulfillments').update({
+          status: fulfillmentStatus,
+          tracking_message: cleanMessage,
+          ...(cleanCarrier ? { tracking_carrier: cleanCarrier } : {}),
+          ...(cleanNumber ? { tracking_number: cleanNumber } : {}),
+          ...(isShipped ? { dispatched_at: new Date().toISOString() } : {}),
+          ...(isDelivered ? { delivered_at: new Date().toISOString() } : {}),
+          updated_at: new Date().toISOString()
+        }).eq('order_id', id);
+      } else if ((cleanCarrier || cleanNumber) && (isShipped || isDelivered)) {
         await supabase.from('order_fulfillments').insert({
           order_id: id,
           tracking_carrier: cleanCarrier || '',
@@ -292,9 +299,17 @@ export function getOrderStatusDisplay(status) {
       category: 'disputed'
     };
   }
-  if (s === 'paid' || s === 'payment_received' || s === 'payment received' || s === 'new' || s === 'unfulfilled') {
+  if (s === 'new' || s === 'unfulfilled') {
     return {
-      label: s === 'unfulfilled' ? 'Needs Attention' : 'Payment Received',
+      label: s === 'unfulfilled' ? 'Needs Attention' : 'New Order',
+      pillClass: 'pill-needs_attention',
+      dotColor: '#d97706',
+      category: 'needs_attention'
+    };
+  }
+  if (s === 'paid' || s === 'payment_received' || s === 'payment received') {
+    return {
+      label: 'Payment Received',
       pillClass: 'pill-needs_attention',
       dotColor: '#d97706',
       category: 'payment_received'
@@ -424,14 +439,31 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
   const [formTrackingNum, setFormTrackingNum] = useState('');
   const [formMessage, setFormMessage] = useState('');
 
+  // Form State for finalizing international shipping quote
+  const [quoteFeeInr, setQuoteFeeInr] = useState('');
+  const [quotePartner, setQuotePartner] = useState('Aramex');
+  const [quoteZone, setQuoteZone] = useState('');
+  const [quoteWeightKg, setQuoteWeightKg] = useState('');
+  const [quoteNotes, setQuoteNotes] = useState('');
+  const [quoteSubmitting, setQuoteSubmitting] = useState(false);
+  const [quoteError, setQuoteError] = useState('');
+  const [quoteSuccess, setQuoteSuccess] = useState('');
+
   // Open editor modal with selected order details
   const handleOpenEditor = (inquiry, defaultTab = 'tracking') => {
     setSelectedInquiry(inquiry);
     setActiveModalTab(defaultTab);
     setFormStatus(inquiry.status || 'new');
-    setFormCarrier(inquiry.tracking_carrier || '');
+    setFormCarrier(inquiry.tracking_carrier || inquiry.shipping_partner || '');
     setFormTrackingNum(inquiry.tracking_number || '');
     setFormMessage(inquiry.tracking_message || '');
+    setQuoteFeeInr(Number(inquiry.shipping_fee_inr || 0) > 0 ? String(inquiry.shipping_fee_inr) : '');
+    setQuotePartner(inquiry.shipping_partner || inquiry.tracking_carrier || 'Aramex');
+    setQuoteZone(inquiry.shipping_zone || '');
+    setQuoteWeightKg(Number(inquiry.billed_weight_kg || 0) > 0 ? String(inquiry.billed_weight_kg) : '');
+    setQuoteNotes('');
+    setQuoteError('');
+    setQuoteSuccess('');
   };
 
   const handleCopy = (text, id) => {
@@ -458,7 +490,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
   };
 
   // Resolve item image and title from products catalog or item properties
-  const resolveItemDetails = (item) => {
+  const resolveItemDetails = (item, orderBillingCurrency = 'INR') => {
     const skuCode = String(item.variant_code || item.sku || item.product_id || item.id || '').trim();
     const baseCode = skuCode.includes('-') ? skuCode.split('-')[0].trim().toLowerCase() : skuCode.toLowerCase();
     const itemColor = String(item.color || '').trim().toLowerCase();
@@ -520,12 +552,15 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
     );
 
     let price = recordedPrice;
-    // If recordedPrice was saved as wholesale mrp (or 0) but item was ordered as single-piece,
-    // resolve to b2rPrice (the single-piece price shown to buyers on the storefront product page)
-    if (!Number(item.wholesale_price) && isSinglePiece && b2rPrice > 0 && (recordedPrice <= mrpPrice || recordedPrice === 0)) {
-      price = b2rPrice;
-    } else if (!price) {
-      price = (isSinglePiece && b2rPrice > 0) ? b2rPrice : (mrpPrice || b2rPrice || 0);
+    const itemCurr = String(item.currency || orderBillingCurrency || 'INR').trim().toUpperCase();
+    const isForeignCurrencyItem = itemCurr !== 'INR';
+    // Only fall back to INR catalog prices when the order/item is in INR
+    if (!isForeignCurrencyItem) {
+      if (!Number(item.wholesale_price) && isSinglePiece && b2rPrice > 0 && (recordedPrice <= mrpPrice || recordedPrice === 0)) {
+        price = b2rPrice;
+      } else if (!price) {
+        price = (isSinglePiece && b2rPrice > 0) ? b2rPrice : (mrpPrice || b2rPrice || 0);
+      }
     }
     const targetProductId = matchedProd?.id || item.product_id || baseCode || skuCode;
     const categorySlug = getProductCategorySlug(targetProductId, matchedProd?.category);
@@ -631,6 +666,61 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
     setFormTrackingNum(nextTracking);
     if (isShippedStatus(formStatus) && (!formMessage || formMessage.startsWith('Package shipped'))) {
       setFormMessage(getTrackingNoteForStatus('shipped', formCarrier, nextTracking));
+    }
+  };
+
+  // Finalize international shipping quote (awaiting_shipping_quote -> payment_pending)
+  const handleFinalizeShippingQuote = async () => {
+    if (!selectedInquiry) return;
+    const feeNum = Number(quoteFeeInr);
+    if (!Number.isFinite(feeNum) || feeNum <= 0) {
+      setQuoteError('Enter a valid positive shipping quote amount in INR.');
+      return;
+    }
+    if (!quotePartner.trim()) {
+      setQuoteError('Select or enter a courier partner name.');
+      return;
+    }
+
+    setQuoteSubmitting(true);
+    setQuoteError('');
+    setQuoteSuccess('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token || '';
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action: 'finalize_shipping_quote',
+          order_id: selectedInquiry.id,
+          source_table: selectedInquiry._sourceTable === 'api_orders' ? 'api_orders' : 'orders',
+          shipping_fee_inr: feeNum,
+          shipping_partner: quotePartner.trim(),
+          shipping_zone: quoteZone.trim() || null,
+          billed_weight_kg: Number(quoteWeightKg) > 0 ? Number(quoteWeightKg) : (Number(selectedInquiry.billed_weight_kg) || 1),
+          shipping_notes: quoteNotes.trim() || null,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to finalize shipping quote.');
+      }
+
+      setFormStatus('payment_pending');
+      setFormCarrier(quotePartner.trim());
+      setQuoteSuccess('Shipping quote finalized and payment notice sent!');
+      if (loadAdminData) {
+        await loadAdminData({ silent: true });
+      }
+    } catch (err) {
+      setQuoteError(err.message || 'Failed to finalize shipping quote.');
+    } finally {
+      setQuoteSubmitting(false);
     }
   };
 
@@ -1200,6 +1290,8 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         {isIntl && (
                           <div className="admin-sender-subtext" style={{ color: isAwaitingQuote ? '#c2410c' : '#3730a3', fontWeight: 600 }} title={countryDisplay}>
                             {inquiry.recipient_country_code || countryLabel}
+                            {inquiry.shipping_partner ? ` · ${inquiry.shipping_partner}` : ''}
+                            {inquiry.shipping_zone ? ` (${inquiry.shipping_zone})` : ''}
                             {inquiry.billed_weight_kg > 0 ? ` · ${inquiry.billed_weight_kg} kg` : ''}
                             {' · '}
                             {isAwaitingQuote
@@ -1334,14 +1426,14 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
 
                     {/* Logistics Carrier & Tracking */}
                     <td>
-                      {inquiry.tracking_carrier || inquiry.tracking_number ? (
+                      {inquiry.tracking_carrier || inquiry.shipping_partner || inquiry.tracking_number ? (
                         <div className="admin-carrier-col">
                           <strong className="admin-carrier-title">
-                            {inquiry.tracking_carrier || "Courier"}
+                            {inquiry.tracking_carrier || inquiry.shipping_partner || "Courier"}
                           </strong>
                           <div className="admin-awb-row">
                             <span className="admin-carrier-awb" title={inquiry.tracking_number ? `AWB: ${inquiry.tracking_number}` : 'Pending'}>
-                              {inquiry.tracking_number || 'Pending'}
+                              {inquiry.tracking_number || 'Pending AWB'}
                             </span>
                             {inquiry.tracking_number && (
                               <button 
@@ -1471,6 +1563,8 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                     {selectedInquiry.is_international && (selectedInquiry.recipient_country_code || selectedInquiry.recipient_country)
                       ? `, ${selectedInquiry.recipient_country_code || selectedInquiry.recipient_country}`
                       : ''}
+                    {selectedInquiry.shipping_partner ? ` · ${selectedInquiry.shipping_partner}` : ''}
+                    {selectedInquiry.shipping_zone ? ` (${selectedInquiry.shipping_zone})` : ''}
                     {selectedInquiry.billed_weight_kg > 0 ? ` · ${selectedInquiry.billed_weight_kg} kg` : ''}
                   </span>
                 </div>
@@ -1536,6 +1630,99 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
               {/* TAB 1: Tracking & Fulfillment Form */}
               {activeModalTab === 'tracking' && (
                 <form onSubmit={handleFormSubmit} className="admin-fulfillment-form">
+
+                  {/* Quote Finalization Section for Awaiting Shipping Quote Orders */}
+                  {isAwaitingShippingQuoteStatus(selectedInquiry.status) && (
+                    <div className="admin-form-section" style={{ background: '#fff7ed', borderColor: '#fed7aa' }}>
+                      <div className="admin-section-header">
+                        <span className="admin-section-title" style={{ color: '#c2410c' }}>
+                          Finalize International Shipping Quote
+                        </span>
+                      </div>
+                      <div className="admin-form-grid-2col">
+                        <div className="admin-form-field-wrap">
+                          <label className="admin-field-label" htmlFor="admin-quote-fee-inr">Quoted Shipping (INR ₹) *</label>
+                          <input
+                            id="admin-quote-fee-inr"
+                            type="number"
+                            min="1"
+                            step="1"
+                            placeholder="e.g. 2450"
+                            value={quoteFeeInr}
+                            onChange={(e) => setQuoteFeeInr(e.target.value)}
+                            className="admin-form-input"
+                          />
+                        </div>
+                        <div className="admin-form-field-wrap">
+                          <label className="admin-field-label" htmlFor="admin-quote-partner">Courier Partner *</label>
+                          <input
+                            id="admin-quote-partner"
+                            type="text"
+                            placeholder="e.g. Aramex, DHL Express"
+                            value={quotePartner}
+                            onChange={(e) => setQuotePartner(e.target.value)}
+                            className="admin-form-input"
+                          />
+                        </div>
+                        <div className="admin-form-field-wrap">
+                          <label className="admin-field-label" htmlFor="admin-quote-zone">Shipping Zone</label>
+                          <input
+                            id="admin-quote-zone"
+                            type="text"
+                            placeholder="e.g. Zone 7"
+                            value={quoteZone}
+                            onChange={(e) => setQuoteZone(e.target.value)}
+                            className="admin-form-input"
+                          />
+                        </div>
+                        <div className="admin-form-field-wrap">
+                          <label className="admin-field-label" htmlFor="admin-quote-weight">Billed Weight (kg)</label>
+                          <input
+                            id="admin-quote-weight"
+                            type="number"
+                            min="0.5"
+                            step="0.5"
+                            placeholder="e.g. 1.5"
+                            value={quoteWeightKg}
+                            onChange={(e) => setQuoteWeightKg(e.target.value)}
+                            className="admin-form-input"
+                          />
+                        </div>
+                      </div>
+                      <div className="admin-form-field-wrap">
+                        <label className="admin-field-label" htmlFor="admin-quote-notes">Quote Note (Optional)</label>
+                        <input
+                          id="admin-quote-notes"
+                          type="text"
+                          placeholder="Optional transit / customs note for buyer"
+                          value={quoteNotes}
+                          onChange={(e) => setQuoteNotes(e.target.value)}
+                          className="admin-form-input"
+                        />
+                      </div>
+                      {quoteError && (
+                        <div role="alert" style={{ fontSize: '0.78rem', color: '#b91c1c', fontWeight: 600 }}>
+                          {quoteError}
+                        </div>
+                      )}
+                      {quoteSuccess && (
+                        <div role="status" style={{ fontSize: '0.78rem', color: '#166534', fontWeight: 600 }}>
+                          ✓ {quoteSuccess}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <button
+                          type="button"
+                          onClick={handleFinalizeShippingQuote}
+                          disabled={quoteSubmitting}
+                          className="admin-btn-save-primary"
+                          style={{ background: '#c2410c', borderColor: '#c2410c' }}
+                        >
+                          {quoteSubmitting ? 'Finalizing Quote...' : 'Finalize Quote & Move to Payment Pending'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   
                   {/* Section 1: Status Picker */}
                   <div className="admin-form-section">
@@ -1778,7 +1965,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
 
                 const totalQuantity = inspectItems.reduce((acc, it) => acc + (Number(it.quantity) || 1), 0);
                 const itemsSubtotal = inspectItems.reduce((acc, it) => {
-                  const resolved = resolveItemDetails(it);
+                  const resolved = resolveItemDetails(it, modalBillingCurrency);
                   return acc + (resolved.price * resolved.quantity);
                 }, 0);
 
@@ -1835,6 +2022,9 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
 
                 if (modalIsIntl) {
                   shippingFee = modalIsAwaitingQuote ? 0 : (explicitShippingFee !== null && !isNaN(explicitShippingFee) ? explicitShippingFee : Math.max(0, finalTotal - netItems));
+                  if (!modalIsApiWholesale && finalTotal > 0 && Math.abs((displayItemsSubtotal - couponDiscount + shippingFee) - finalTotal) > 0.01) {
+                    displayItemsSubtotal = Math.max(0, finalTotal - shippingFee + couponDiscount);
+                  }
                 } else if (isExpedited) {
                   shippingFee = (explicitShippingFee !== null && !isNaN(explicitShippingFee))
                     ? explicitShippingFee
@@ -1982,7 +2172,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                       </thead>
                       <tbody>
                         {inspectItems.map((it, idx) => {
-                          const resolved = resolveItemDetails(it);
+                          const resolved = resolveItemDetails(it, modalBillingCurrency);
                           const lineWholesale = resolved.price * resolved.quantity;
                           const lineCustomer = resolved.customerUnitPrice > 0 ? resolved.customerUnitPrice * resolved.quantity : 0;
                           const itemMarkup = (lineCustomer > 0 && lineWholesale > 0 && (modalIsApiWholesale || modalBillingCurrency === 'INR'))
@@ -2075,7 +2265,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         <div className="admin-inspect-total-row">
                           <span>
                             {modalIsIntl
-                              ? `International Shipping (${selectedInquiry.recipient_country_code || modalCountryDisplay}${selectedInquiry.billed_weight_kg > 0 ? ` · ${selectedInquiry.billed_weight_kg} kg` : ''})`
+                              ? `International Shipping (${selectedInquiry.recipient_country_code || modalCountryDisplay}${selectedInquiry.shipping_partner ? ` · ${selectedInquiry.shipping_partner}` : ''}${selectedInquiry.shipping_zone ? ` · ${selectedInquiry.shipping_zone}` : ''}${selectedInquiry.billed_weight_kg > 0 ? ` · ${selectedInquiry.billed_weight_kg} kg` : ''})`
                               : `Shipping${isExpedited ? ' (Expedited)' : ''}`}
                           </span>
                           <span style={modalIsAwaitingQuote ? { color: '#b45309', fontWeight: 600 } : undefined}>

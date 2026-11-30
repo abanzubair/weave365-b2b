@@ -204,9 +204,15 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
       );
 
       // Actual Product Price owed by dropshipper / reseller to Weave 365 (B2C / B2R price from catalog)
+      // Never substitute INR catalog prices when order is in a foreign currency
+      const itemCurrency = String(item.currency || orderCurrency || 'INR').trim().toUpperCase();
+      const isForeignCurrencyOrder = !isApiWholesaleBilling && (orderCurrency !== 'INR' || itemCurrency !== 'INR');
+
       let unitPrice = 0;
       if (item.wholesale_price && Number(item.wholesale_price) > 0) {
         unitPrice = Number(item.wholesale_price);
+      } else if (isForeignCurrencyOrder) {
+        unitPrice = recordedPrice > 0 ? recordedPrice : 0;
       } else if (order?.is_dropship || labelUnitPrice > 0) {
         if (recordedPrice > 0 && labelUnitPrice > 0 && recordedPrice < labelUnitPrice) {
           unitPrice = recordedPrice;
@@ -234,7 +240,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
         totalPrice,
       };
     });
-  }, [order?.items, order?.order_items, catalogProducts]);
+  }, [order?.items, order?.order_items, catalogProducts, isApiWholesaleBilling, orderCurrency, order?.is_dropship, order?.dropship_billed_price]);
 
   // Robust Total Order Value calculation (INR for API/international orders)
   const totalOrderValue = useMemo(() => {
@@ -472,6 +478,95 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
           }
         };
 
+        const normalizeOrdersRow = (ordData, rpcRow = null) => {
+          const merged = rpcRow ? { ...ordData, ...rpcRow } : { ...ordData };
+          const deliveryAddr = Array.isArray(ordData?.order_delivery_addresses)
+            ? ordData.order_delivery_addresses[0]
+            : (ordData?.order_delivery_addresses || rpcRow?.recipient || null);
+          const dropshipSender = Array.isArray(ordData?.order_dropship_senders)
+            ? ordData.order_dropship_senders[0]
+            : (ordData?.order_dropship_senders || rpcRow?.sender || null);
+          const fulfillments = Array.isArray(ordData?.order_fulfillments) ? ordData.order_fulfillments : [];
+          const latestFulfillment = fulfillments.toSorted((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0];
+          const rawOrdItems = (Array.isArray(ordData?.order_items) && ordData.order_items.length > 0)
+            ? ordData.order_items
+            : (Array.isArray(merged.items) ? merged.items : []);
+          const itemsList = rawOrdItems.map(it => ({
+            ...it,
+            price: it.unit_price ?? it.price,
+            product_title: it.product_title || it.title,
+            image: it.thumbnail_url || it.image,
+          }));
+
+          const ordCountryCode = String(
+            ordData?.country_code || deliveryAddr?.country_code || ordData?.recipient_country_code || rpcRow?.country_code || ''
+          ).trim().toUpperCase();
+          const ordCountryName = String(
+            ordData?.country_name || deliveryAddr?.country || ordData?.recipient_country || rpcRow?.country_name || ''
+          ).trim();
+          const ordIsIntl = Boolean(
+            ordData?.is_international ||
+            (ordCountryCode && ordCountryCode !== 'IN') ||
+            (ordCountryName && !/^(in|ind|india)$/i.test(ordCountryName))
+          );
+          const ordResolvedCountry = ordCountryName || (ordIsIntl ? 'International Destination' : 'India');
+          const ordResolvedCode = ordCountryCode || (ordIsIntl ? '' : 'IN');
+
+          return {
+            ...merged,
+            _sourceTable: 'orders',
+            status: ordData?.status || rpcRow?.status,
+            paypal_order_id: ordData?.paypal_order_id || rpcRow?.paypal_order_id,
+            payment_status: ordData?.payment_status || rpcRow?.payment_status,
+            refunded_amount: ordData?.refunded_amount ?? rpcRow?.refunded_amount,
+            shipping_speed: ordData?.shipping_speed || rpcRow?.shipping_speed,
+            shipping_amount: ordData?.shipping_amount ?? rpcRow?.shipping_amount,
+            shipping_partner: ordData?.shipping_partner || rpcRow?.shipping_partner || null,
+            shipping_zone: ordData?.shipping_zone || rpcRow?.shipping_zone || null,
+            shipping_notes: ordData?.shipping_notes || rpcRow?.shipping_notes || null,
+            country_code: ordResolvedCode,
+            country_name: ordResolvedCountry,
+            is_international: ordIsIntl,
+            recipient_country: ordResolvedCountry,
+            recipient_country_code: ordResolvedCode,
+            shipping_fee_inr: Number(ordData?.shipping_fee_inr ?? rpcRow?.shipping_fee_inr ?? 0),
+            wholesale_subtotal_inr: Number(ordData?.wholesale_subtotal_inr || 0),
+            total_wholesale_inr: Number(ordData?.total_wholesale_inr || 0),
+            billed_weight_kg: Number(ordData?.billed_weight_kg ?? rpcRow?.billed_weight_kg ?? 0),
+            order_currency: String(ordData?.order_currency || ordData?.display_currency || ordData?.currency || rpcRow?.display_currency || rpcRow?.currency || 'INR').trim().toUpperCase() || 'INR',
+            customer_shipping_amount: Number(ordData?.customer_shipping_amount || 0),
+            customer_shipping_method: ordData?.customer_shipping_method || null,
+            order_delivery_addresses: deliveryAddr,
+            order_dropship_senders: dropshipSender,
+            order_items: itemsList,
+            items: itemsList,
+            buyer_name: deliveryAddr?.recipient_name || ordData?.buyer_name || rpcRow?.buyer_name,
+            phone: deliveryAddr?.phone || ordData?.phone || rpcRow?.phone,
+            email: deliveryAddr?.email || ordData?.email || rpcRow?.email,
+            pincode: deliveryAddr?.pincode || ordData?.pincode,
+            is_dropship: Boolean(ordData?.is_dropship ?? rpcRow?.is_dropship),
+            dropship_sender_name: dropshipSender?.sender_name || ordData?.dropship_sender_name || rpcRow?.dropship_sender_name,
+            dropship_sender_phone: dropshipSender?.sender_phone || ordData?.dropship_sender_phone || rpcRow?.dropship_sender_phone,
+            dropship_recipient_name: deliveryAddr?.recipient_name || ordData?.dropship_recipient_name || ordData?.buyer_name || rpcRow?.dropship_recipient_name,
+            dropship_recipient_phone: deliveryAddr?.phone || ordData?.dropship_recipient_phone || ordData?.phone || rpcRow?.dropship_recipient_phone,
+            dropship_recipient_address: deliveryAddr?.address_line1 || ordData?.dropship_recipient_address || rpcRow?.dropship_recipient_address,
+            dropship_recipient_city: deliveryAddr?.city || ordData?.dropship_recipient_city || rpcRow?.dropship_recipient_city,
+            dropship_recipient_state: deliveryAddr?.state || ordData?.dropship_recipient_state || rpcRow?.dropship_recipient_state,
+            dropship_recipient_pincode: deliveryAddr?.pincode || ordData?.dropship_recipient_pincode || ordData?.pincode || rpcRow?.dropship_recipient_pincode,
+            dropship_recipient_country: ordResolvedCountry,
+            dropship_recipient_country_code: ordResolvedCode,
+            dropship_packing_preference: dropshipSender?.packing_preference || ordData?.dropship_packing_preference || rpcRow?.dropship_packing_preference,
+            tracking_carrier: latestFulfillment?.tracking_carrier || ordData?.tracking_carrier || rpcRow?.tracking_carrier,
+            tracking_number: latestFulfillment?.tracking_number || ordData?.tracking_number || rpcRow?.tracking_number,
+            tracking_message: latestFulfillment?.tracking_message || ordData?.tracking_message || rpcRow?.tracking_message,
+            dispatched_at: latestFulfillment?.dispatched_at || rpcRow?.dispatched_at || null,
+            delivered_at: latestFulfillment?.delivered_at || rpcRow?.delivered_at || null,
+            total_amount: (rpcRow?.total_amount !== undefined && rpcRow?.total_amount !== null && Number(rpcRow.total_amount) > 0)
+              ? Number(rpcRow.total_amount)
+              : (ordData?.total_amount !== undefined && ordData?.total_amount !== null ? Number(ordData.total_amount) : undefined),
+          };
+        };
+
         let trackingOrder = null;
 
         // 1. If UUID, attempt high-performance get_order_tracking RPC
@@ -479,23 +574,10 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
           try {
             const [{ data, error: rpcError }, { data: ordRow }] = await Promise.all([
               supabase.rpc('get_order_tracking', { order_id: cleanId }),
-              safeQuery(supabase.from('orders').select('id, status, payment_method, payment_gateway, currency, display_currency, display_amount, settlement_currency, settlement_amount, captured_amount, captured_currency, paypal_order_id, paypal_capture_id, payment_status, refunded_amount, shipping_speed, shipping_amount, country_code, country_name, tracking_carrier, tracking_number, tracking_message').eq('id', cleanId).maybeSingle())
+              safeQuery(supabase.from('orders').select('*, order_delivery_addresses(*), order_dropship_senders(*), order_items(*), order_fulfillments(*)').eq('id', cleanId).maybeSingle())
             ]);
             if (!rpcError && data && data.length > 0) {
-              trackingOrder = {
-                ...data[0],
-                ...(ordRow || {}),
-                _sourceTable: 'orders',
-                // Master status in orders table set by admin takes precedence; preserve coalesced RPC values when ordRow fields are null
-                status: ordRow?.status || data[0].status,
-                paypal_order_id: ordRow?.paypal_order_id || data[0].paypal_order_id,
-                payment_status: ordRow?.payment_status || data[0].payment_status,
-                refunded_amount: ordRow?.refunded_amount ?? data[0].refunded_amount,
-                shipping_speed: ordRow?.shipping_speed || data[0].shipping_speed,
-                shipping_amount: ordRow?.shipping_amount ?? data[0].shipping_amount,
-                country_code: ordRow?.country_code || data[0].country_code,
-                country_name: ordRow?.country_name || data[0].country_name,
-              };
+              trackingOrder = normalizeOrdersRow(ordRow || {}, data[0]);
             }
           } catch (rpcErr) {
             console.warn('get_order_tracking RPC fallback:', rpcErr);
@@ -556,16 +638,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   order_id: ordData.id
                 });
                 if (!rpcErr && rpcData && rpcData.length > 0) {
-                  trackingOrder = {
-                    ...ordData,
-                    ...rpcData[0],
-                    _sourceTable: 'orders',
-                    // Canonical admin status from orders table takes precedence
-                    status: ordData.status || rpcData[0].status,
-                    total_amount: (rpcData[0].total_amount !== undefined && rpcData[0].total_amount !== null && Number(rpcData[0].total_amount) > 0)
-                      ? Number(rpcData[0].total_amount)
-                      : (ordData.total_amount !== undefined && ordData.total_amount !== null ? Number(ordData.total_amount) : undefined),
-                  };
+                  trackingOrder = normalizeOrdersRow(ordData, rpcData[0]);
                 }
               } catch (e) {
                 console.warn('RPC lookup with resolved order ID fallback:', e);
@@ -574,68 +647,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
           }
 
           if (!trackingOrder && ordData) {
-            const deliveryAddr = Array.isArray(ordData.order_delivery_addresses) ? ordData.order_delivery_addresses[0] : ordData.order_delivery_addresses;
-            const dropshipSender = Array.isArray(ordData.order_dropship_senders) ? ordData.order_dropship_senders[0] : ordData.order_dropship_senders;
-            const fulfillments = Array.isArray(ordData.order_fulfillments) ? ordData.order_fulfillments : [];
-            const latestFulfillment = fulfillments.toSorted((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0];
-            const itemsList = (Array.isArray(ordData.order_items) && ordData.order_items.length > 0)
-              ? ordData.order_items.map(it => ({
-                  ...it,
-                  price: it.unit_price ?? it.price,
-                  product_title: it.product_title || it.title,
-                  image: it.thumbnail_url || it.image,
-                }))
-              : (ordData.items || []);
-
-            const ordCountryCode = String(deliveryAddr?.country_code || ordData.country_code || ordData.recipient_country_code || '').trim().toUpperCase();
-            const ordCountryName = String(ordData.country_name || deliveryAddr?.country || ordData.recipient_country || '').trim();
-            const ordIsIntl = Boolean(
-              ordData.is_international ||
-              (ordCountryCode && ordCountryCode !== 'IN') ||
-              (ordCountryName && !/^(in|ind|india)$/i.test(ordCountryName))
-            );
-            const ordResolvedCountry = ordCountryName || (ordIsIntl ? 'International Destination' : 'India');
-            const ordResolvedCode = ordCountryCode || (ordIsIntl ? '' : 'IN');
-
-            trackingOrder = {
-              ...ordData,
-              _sourceTable: 'orders',
-              is_international: ordIsIntl,
-              recipient_country: ordResolvedCountry,
-              recipient_country_code: ordResolvedCode,
-              shipping_fee_inr: Number(ordData.shipping_fee_inr || 0),
-              wholesale_subtotal_inr: Number(ordData.wholesale_subtotal_inr || 0),
-              total_wholesale_inr: Number(ordData.total_wholesale_inr || 0),
-              billed_weight_kg: Number(ordData.billed_weight_kg || 0),
-              order_currency: String(ordData.order_currency || ordData.display_currency || ordData.currency || 'INR').trim().toUpperCase() || 'INR',
-              customer_shipping_amount: Number(ordData.customer_shipping_amount || 0),
-              customer_shipping_method: ordData.customer_shipping_method || null,
-              order_delivery_addresses: deliveryAddr,
-              order_dropship_senders: dropshipSender,
-              order_items: itemsList,
-              items: itemsList,
-              buyer_name: deliveryAddr?.recipient_name || ordData.buyer_name,
-              phone: deliveryAddr?.phone || ordData.phone,
-              email: deliveryAddr?.email || ordData.email,
-              pincode: deliveryAddr?.pincode || ordData.pincode,
-              is_dropship: Boolean(ordData.is_dropship),
-              dropship_sender_name: dropshipSender?.sender_name || ordData.dropship_sender_name,
-              dropship_sender_phone: dropshipSender?.sender_phone || ordData.dropship_sender_phone,
-              dropship_recipient_name: deliveryAddr?.recipient_name || ordData.dropship_recipient_name || ordData.buyer_name,
-              dropship_recipient_phone: deliveryAddr?.phone || ordData.dropship_recipient_phone || ordData.phone,
-              dropship_recipient_address: deliveryAddr?.address_line1 || ordData.dropship_recipient_address,
-              dropship_recipient_city: deliveryAddr?.city || ordData.dropship_recipient_city,
-              dropship_recipient_state: deliveryAddr?.state || ordData.dropship_recipient_state,
-              dropship_recipient_pincode: deliveryAddr?.pincode || ordData.dropship_recipient_pincode || ordData.pincode,
-              dropship_recipient_country: ordResolvedCountry,
-              dropship_recipient_country_code: ordResolvedCode,
-              dropship_packing_preference: dropshipSender?.packing_preference || ordData.dropship_packing_preference,
-              tracking_carrier: latestFulfillment?.tracking_carrier || ordData.tracking_carrier,
-              tracking_number: latestFulfillment?.tracking_number || ordData.tracking_number,
-              tracking_message: latestFulfillment?.tracking_message || ordData.tracking_message,
-              dispatched_at: latestFulfillment?.dispatched_at || null,
-              delivered_at: latestFulfillment?.delivered_at || null,
-            };
+            trackingOrder = normalizeOrdersRow(ordData);
           } else if (!trackingOrder) {
             const found = apiData || inqData;
             if (found) {
@@ -781,33 +793,25 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
       : (order.order_delivery_addresses || order.recipient);
 
     if (deliveryAddr && (deliveryAddr.address_line1 || deliveryAddr.city)) {
-      const cityStatePin = [
-        deliveryAddr.city,
-        deliveryAddr.state,
-        deliveryAddr.pincode ? `PIN: ${deliveryAddr.pincode}` : ''
-      ].filter(Boolean).join(', ');
-
       return {
         name: deliveryAddr.recipient_name || order.buyer_name,
         phone: deliveryAddr.phone || order.phone,
         address: deliveryAddr.address_line1 + (deliveryAddr.address_line2 ? `, ${deliveryAddr.address_line2}` : ''),
-        city: cityStatePin,
+        city: deliveryAddr.city || '',
+        state: deliveryAddr.state || '',
+        pincode: deliveryAddr.pincode || '',
       };
     }
 
     // If dedicated dropship columns are populated
     if (order.dropship_recipient_address) {
-      const cityStatePin = [
-        order.dropship_recipient_city,
-        order.dropship_recipient_state,
-        order.dropship_recipient_pincode ? `PIN: ${order.dropship_recipient_pincode}` : ''
-      ].filter(Boolean).join(', ');
-
       return {
         name: order.dropship_recipient_name || order.buyer_name,
         phone: order.dropship_recipient_phone || order.phone,
         address: order.dropship_recipient_address,
-        city: cityStatePin,
+        city: order.dropship_recipient_city || '',
+        state: order.dropship_recipient_state || '',
+        pincode: order.dropship_recipient_pincode || '',
       };
     }
 
@@ -974,6 +978,65 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
     } catch (e) {
       console.error('Payment gateway initiation error:', e);
       setPaymentErrorMsg(e.message || 'Unable to connect to payment gateway right now. Please try again.');
+    } finally {
+      setIsProcessingPayment(false);
+    }
+  };
+
+  const handlePayQuotedInternationalOrder = async (gatewayType = 'paypal') => {
+    if (!order?.id) return;
+    setIsProcessingPayment(true);
+    setPaymentSuccessMsg('');
+    setPaymentErrorMsg('');
+    try {
+      const returnUrl = `${window.location.origin}/order-tracking/${encodeURIComponent(order.order_number || order.id)}`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (isSupabaseConfigured && supabase) {
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData?.session?.access_token) {
+            headers.Authorization = `Bearer ${sessionData.session.access_token}`;
+          }
+        } catch {}
+      }
+
+      if (gatewayType === 'bank_transfer') {
+        const res = await fetch('/api/bank-transfer/create-order', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ existing_order_id: order.id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to initiate international bank wire.');
+        }
+        setPaymentSuccessMsg('Bank wire instructions generated! Your order is awaiting SWIFT wire settlement.');
+        setOrder(prev => ({
+          ...prev,
+          status: 'awaiting_bank_transfer',
+          payment_method: 'bank_transfer',
+          payment_gateway: 'bank_transfer',
+          updated_at: new Date().toISOString(),
+        }));
+        return;
+      }
+
+      const res = await fetch('/api/paypal/create-order', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          existing_order_id: order.id,
+          return_url: returnUrl,
+          cancel_url: returnUrl,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.approve_url) {
+        throw new Error(data.error || 'Failed to initialize PayPal checkout.');
+      }
+      window.location.assign(data.approve_url);
+    } catch (e) {
+      setPaymentErrorMsg(e.message || 'Unable to initiate payment right now. Please try again.');
     } finally {
       setIsProcessingPayment(false);
     }
@@ -1421,11 +1484,12 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   </div>
                   <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#7c2d12', marginTop: '0.25rem' }}>
                     Our export team is confirming the courier quote for {destinationCountry || 'your destination'}
-                    {amountBreakdown.billedWeightKg > 0 ? ` (${amountBreakdown.billedWeightKg} kg)` : ''}. Your INR payment link will be sent shortly.
+                    {amountBreakdown.billedWeightKg > 0 ? ` (${amountBreakdown.billedWeightKg} kg)` : ''}. Your {billingCurrency} payment link will be sent shortly.
                   </div>
                   {amountBreakdown.itemsSubtotal > 0 && (
                     <div style={{ fontSize: '0.8125rem', color: '#9a3412', marginTop: '0.25rem' }}>
-                      Items Wholesale Subtotal: <strong>{formatMoney(amountBreakdown.itemsSubtotal, { currency: 'INR' })}</strong> + International Shipping (Pending Quote)
+                      {isApiWholesaleBilling ? 'Items Wholesale Subtotal' : 'Items Subtotal'}:{' '}
+                      <strong>{formatMoney(amountBreakdown.itemsSubtotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}</strong> + International Shipping (Pending Quote)
                     </div>
                   )}
                 </div>
@@ -1468,7 +1532,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
               }}>
                 <div>
                   <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#334155' }}>
-                    {paymentMethodKey === 'paypal' ? 'PayPal Payment Pending' : 'Action Required'}
+                    {paymentMethodKey === 'paypal' ? 'PayPal Payment Pending' : (isInternationalOrder && amountBreakdown.shippingFee > 0 ? 'Shipping Quote Finalized — Payment Ready' : 'Action Required')}
                   </div>
                   <div style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginTop: '0.25rem' }}>
                     Amount Due: {formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
@@ -1478,6 +1542,14 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                       </span>
                     )}
                   </div>
+                  {isInternationalOrder && (order.shipping_partner || amountBreakdown.shippingFee > 0) && (
+                    <div style={{ fontSize: '0.8125rem', color: '#475569', marginTop: '0.25rem' }}>
+                      {order.shipping_partner ? <>Courier: <strong>{order.shipping_partner}</strong></> : null}
+                      {order.shipping_partner && amountBreakdown.shippingFee > 0 ? ' · ' : ''}
+                      {amountBreakdown.shippingFee > 0 ? <>Quoted Shipping: <strong>{formatMoney(amountBreakdown.shippingFee, { currency: billingCurrency, fractionDigits: billingFractionDigits })}</strong></> : null}
+                      {amountBreakdown.billedWeightKg > 0 ? ` (${amountBreakdown.billedWeightKg} kg)` : ''}
+                    </div>
+                  )}
                 </div>
                 {paymentMethodKey === 'paypal' ? (
                   <button
@@ -1523,9 +1595,56 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                       boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                     }}
                   >
-                    {isProcessingPayment ? 'Connecting...' : `Pay ${formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency })} →`}
+                    {isProcessingPayment ? 'Connecting...' : `Pay ${formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })} →`}
                   </button>
-                ) : null}
+                ) : (
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    {process.env.NEXT_PUBLIC_PAYPAL_ENABLED === 'true' && (
+                      <button
+                        type="button"
+                        disabled={isProcessingPayment}
+                        onClick={() => handlePayQuotedInternationalOrder('paypal')}
+                        style={{
+                          background: '#0f172a',
+                          color: '#ffffff',
+                          border: 'none',
+                          padding: '0 1.25rem',
+                          height: '2.25rem',
+                          borderRadius: '0.5rem',
+                          fontSize: '0.875rem',
+                          fontWeight: 600,
+                          cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.375rem',
+                          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+                        }}
+                      >
+                        {isProcessingPayment ? 'Connecting...' : `Pay ${formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })} via PayPal →`}
+                      </button>
+                    )}
+                    {process.env.NEXT_PUBLIC_BANK_TRANSFER_ENABLED === 'true' && (
+                      <button
+                        type="button"
+                        disabled={isProcessingPayment}
+                        onClick={() => handlePayQuotedInternationalOrder('bank_transfer')}
+                        style={{
+                          background: '#ffffff',
+                          color: '#0f172a',
+                          border: '1px solid #cbd5e1',
+                          padding: '0 1rem',
+                          height: '2.25rem',
+                          borderRadius: '0.5rem',
+                          fontSize: '0.8125rem',
+                          fontWeight: 600,
+                          cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        Bank Wire (SWIFT)
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1609,6 +1728,16 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   </div>
                 ) : (
                   <div className="carrier-pending-box">
+                    {order.shipping_partner && (
+                      <div style={{ marginBottom: '0.375rem' }}>
+                        <span className="carrier-name-tag">{order.shipping_partner}</span>
+                        {order.shipping_zone && (
+                          <span style={{ fontSize: '0.75rem', color: '#475569', marginLeft: '0.5rem' }}>
+                            ({order.shipping_zone})
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <p className="carrier-status-note">
                       Order is undergoing inspection at Varanasi fulfillment hub.
                     </p>
@@ -1644,10 +1773,10 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   <p className="recipient-address">
                     {order.dropship_recipient_address || parsedAddress?.address || (order.message && order.message.includes('Delivery Address:') ? order.message.split('Delivery Address:')[1].trim() : (order.message || 'Standard Address'))}
                   </p>
-                  {(order.dropship_recipient_city || parsedAddress?.city || order.dropship_recipient_pincode || order.pincode) && (
+                  {(order.dropship_recipient_city || parsedAddress?.city || order.dropship_recipient_pincode || parsedAddress?.pincode || order.pincode) && (
                     <p className="recipient-pin-row">
-                      {[order.dropship_recipient_city || parsedAddress?.city, order.dropship_recipient_state].filter(Boolean).join(', ')}
-                      {(order.dropship_recipient_pincode || order.pincode) ? ` • ${isInternationalOrder ? 'Postal Code' : 'PIN'}: ${order.dropship_recipient_pincode || order.pincode}` : ''}
+                      {[order.dropship_recipient_city || parsedAddress?.city, order.dropship_recipient_state || parsedAddress?.state].filter(Boolean).join(', ')}
+                      {(order.dropship_recipient_pincode || parsedAddress?.pincode || order.pincode) ? ` • ${isInternationalOrder ? 'Postal Code' : 'PIN'}: ${order.dropship_recipient_pincode || parsedAddress?.pincode || order.pincode}` : ''}
                     </p>
                   )}
                   {(isInternationalOrder || (destinationCountry && destinationCountry !== 'India')) && (
@@ -1710,7 +1839,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                       </div>
                       <div className="tracking-item-price">
                         <div>
-                          <strong>{item.totalPrice ? formatMoney(item.totalPrice, { currency: billingCurrency }) : (item.price ? formatMoney(item.price * item.qty, { currency: billingCurrency }) : 'Direct')}</strong>
+                          <strong>{item.totalPrice ? formatMoney(item.totalPrice, { currency: billingCurrency, fractionDigits: billingFractionDigits }) : (item.price ? formatMoney(item.price * item.qty, { currency: billingCurrency, fractionDigits: billingFractionDigits }) : 'Direct')}</strong>
                           {item.labelUnitPrice > 0 && (customerStoreCurrency !== 'INR' || item.labelUnitPrice > item.unitPrice) && (
                             <div className="item-slip-subtext">
                               Invoice: {formatMoney(item.labelUnitPrice * item.qty, { currency: customerStoreCurrency })}
@@ -1726,10 +1855,10 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                 <div className="tracking-amount-breakup-card">
                   <div className="tracking-breakup-row">
                     <span className="tracking-breakup-label">
-                      Items Wholesale ({amountBreakdown.totalQuantity} unit{amountBreakdown.totalQuantity > 1 ? 's' : ''})
+                      Items {isApiWholesaleBilling ? 'Wholesale' : 'Subtotal'} ({amountBreakdown.totalQuantity} unit{amountBreakdown.totalQuantity > 1 ? 's' : ''})
                     </span>
                     <span className="tracking-breakup-val">
-                      {formatMoney(amountBreakdown.itemsSubtotal, { currency: billingCurrency })}
+                      {formatMoney(amountBreakdown.itemsSubtotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                     </span>
                   </div>
 
@@ -1740,7 +1869,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                           Price on Invoice
                         </span>
                         <span className="tracking-breakup-val">
-                          {formatMoney(amountBreakdown.totalLabelPrice, { currency: billingCurrency })}
+                          {formatMoney(amountBreakdown.totalLabelPrice, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                         </span>
                       </div>
 
@@ -1749,7 +1878,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                           Reseller Margin
                         </span>
                         <span className="tracking-breakup-val" style={{ fontWeight: 600, color: '#166534' }}>
-                          +{formatMoney(amountBreakdown.resellerMargin, { currency: billingCurrency })}
+                          +{formatMoney(amountBreakdown.resellerMargin, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                         </span>
                       </div>
                     </>
@@ -1766,7 +1895,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                         )}
                       </span>
                       <span className="tracking-breakup-val tracking-coupon-amount">
-                        -{formatMoney(amountBreakdown.couponDiscount, { currency: billingCurrency })}
+                        -{formatMoney(amountBreakdown.couponDiscount, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                       </span>
                     </div>
                   )}
@@ -1774,7 +1903,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   <div className="tracking-breakup-row">
                     <span className="tracking-breakup-label">
                       {isInternationalOrder
-                        ? `International Shipping (${destinationCountry}${amountBreakdown.billedWeightKg > 0 ? ` · ${amountBreakdown.billedWeightKg} kg` : ''})`
+                        ? `International Shipping (${destinationCountry}${order.shipping_partner ? ` · ${order.shipping_partner}` : ''}${amountBreakdown.billedWeightKg > 0 ? ` · ${amountBreakdown.billedWeightKg} kg` : ''})`
                         : 'Shipping & Delivery'}
                       {amountBreakdown.isExpedited && (
                         <span className="tracking-shipping-badge">Expedited</span>

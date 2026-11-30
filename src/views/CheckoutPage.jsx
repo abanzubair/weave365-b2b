@@ -31,6 +31,10 @@ import { PAYPAL_SUPPORTED_CURRENCIES, PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
+import {
+  calculateInternationalShippingQuotes,
+  convertShippingInrToCurrency,
+} from '../services/internationalShippingService.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
 
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
@@ -162,7 +166,20 @@ export function CheckoutPage({
   const [useCustomAddress, setUseCustomAddress] = useState(false);
 
   // Country and currency state
-  const { currentCountry, countries, setCountry, exchangeRates, isInitialized: isCountryInitialized } = useCountryCurrency();
+  const {
+    currentCountry,
+    countries,
+    shippingPartners,
+    setCountry,
+    exchangeRates,
+    isInitialized: isCountryInitialized,
+    initCountryCurrency,
+  } = useCountryCurrency();
+  const [selectedShippingPartner, setSelectedShippingPartner] = useState('');
+
+  useEffect(() => {
+    initCountryCurrency?.(true);
+  }, [initCountryCurrency]);
 
   const availableCountries = useMemo(() => {
     const list = Array.isArray(countries) && countries.length > 0 ? countries : ALL_EXISTING_COUNTRIES;
@@ -640,12 +657,13 @@ export function CheckoutPage({
           cleanReturnQueryUrl();
           if (data.success && (data.is_paid || data.order_status === 'PAID')) {
             const resolvedId = data.db_order_id || returnOrderId;
+            const cfCurr = String(data.order_currency || 'INR').trim().toUpperCase();
             setCreatedOrder({
               id: resolvedId,
               orderNumber: data.order_number || resolvedId.slice(0, 8).toUpperCase(),
               total: data.order_amount || storedCtx?.fallbackSummary?.total || total,
-              currency: data.order_currency || currentCountry?.currency || 'INR',
-              currencySymbol: currentCountry?.currencySymbol || '₹',
+              currency: cfCurr,
+              currencySymbol: cfCurr === 'INR' ? '₹' : (currentCountry?.currencySymbol || cfCurr),
               paymentMethod: 'cashfree',
               paymentStatus: 'COMPLETED',
               deliveryDetails: storedCtx?.deliveryDetails || {},
@@ -829,8 +847,10 @@ export function CheckoutPage({
   const hasSets = Object.values(productPricing || {}).some((p) => p.completeSets > 0);
 
   // Weight & Shipping Fee calculation
-  const { totalWeightKg, billedWeightKg, baseShippingInr, standardShippingFee, expeditedShippingFee, shippingFee } = useMemo(() => {
-    let totalGrams = 0;
+  const isInternationalDestination = activeCountryCode !== 'IN';
+
+  const { totalGrams, totalWeightKg, billedWeightKg } = useMemo(() => {
+    let gramsSum = 0;
     (items || []).forEach((item) => {
       const qty = Number(item.quantity) || 1;
       const rawW = item.product?.weight ?? item.weight ?? item.variant?.weight;
@@ -839,61 +859,140 @@ export function CheckoutPage({
         const num = Number(rawW);
         grams = num > 15 ? num : num * 1000;
       }
-      totalGrams += Math.round(grams) * qty;
+      gramsSum += Math.round(grams) * qty;
     });
 
-    const totalKg = totalGrams / 1000;
-    const billedKg = Math.max(1, Math.ceil(totalGrams / 1000));
+    return {
+      totalGrams: gramsSum,
+      totalWeightKg: gramsSum / 1000,
+      billedWeightKg: Math.max(1, Math.ceil(gramsSum / 1000)),
+    };
+  }, [items]);
 
-    // Base shipping rate & unit configured in Admin panel for this country (in INR)
+  // International multi-partner shipping quotes (Option B + awaitingQuote fallback)
+  const intlShippingResult = useMemo(() => {
+    if (!isInternationalDestination) {
+      return {
+        isInternational: false,
+        countryCode: 'IN',
+        countryName: 'India',
+        totalGrams,
+        actualKg: totalWeightKg,
+        billedSlabKg: 0,
+        billedWeightKg: 0,
+        quotes: [],
+        cheapestQuote: null,
+        selectedQuote: null,
+        requestedPartner: null,
+        requestedPartnerValid: true,
+        awaitingQuote: false,
+      };
+    }
+
+    return calculateInternationalShippingQuotes({
+      countryCode: activeCountryCode,
+      countryName: currentCountry?.name || '',
+      totalGrams,
+      partners: Array.isArray(shippingPartners) ? shippingPartners : null,
+      shippingPartner: selectedShippingPartner || null,
+    });
+  }, [
+    isInternationalDestination,
+    activeCountryCode,
+    currentCountry?.name,
+    totalGrams,
+    totalWeightKg,
+    shippingPartners,
+    selectedShippingPartner,
+  ]);
+
+  const activeIntlQuote = isInternationalDestination
+    ? (intlShippingResult.selectedQuote || intlShippingResult.cheapestQuote || null)
+    : null;
+
+  // Auto-select cheapest active courier partner by default when international destination/weight changes
+  useEffect(() => {
+    if (!isInternationalDestination) {
+      if (selectedShippingPartner) setSelectedShippingPartner('');
+      return;
+    }
+    const quotes = intlShippingResult.quotes || [];
+    if (quotes.length === 0) {
+      if (selectedShippingPartner) setSelectedShippingPartner('');
+      return;
+    }
+    const stillValid = quotes.some((q) => q.partnerSlug === selectedShippingPartner);
+    if (!stillValid && intlShippingResult.cheapestQuote?.partnerSlug) {
+      setSelectedShippingPartner(intlShippingResult.cheapestQuote.partnerSlug);
+    }
+  }, [isInternationalDestination, intlShippingResult, selectedShippingPartner]);
+
+  const { baseShippingInr, standardShippingFee, expeditedShippingFee, shippingFee } = useMemo(() => {
+    if (isInternationalDestination) {
+      const quoteInr = activeIntlQuote ? activeIntlQuote.finalRateInr : 0;
+      const quoteDisplay = quoteInr > 0
+        ? convertShippingInrToCurrency(quoteInr, activeCurrency, exchangeRates)
+        : 0;
+      return {
+        baseShippingInr: quoteInr,
+        standardShippingFee: quoteDisplay,
+        expeditedShippingFee: quoteDisplay,
+        shippingFee: quoteDisplay,
+      };
+    }
+
+    // Domestic India ('IN') — keep exact existing Standard (FREE / India rate) and Expedited (₹150/kg) logic
     const shippingRate = Number(currentCountry?.shippingRate ?? currentCountry?.shippingFee ?? currentCountry?.shipping_fee ?? 0);
     const shippingUnit = (currentCountry?.shippingUnit || 'kg').toLowerCase();
 
-    // Weight-based base shipping charge in INR
-    let baseShippingInr = 0;
+    let baseInr = 0;
     if (shippingRate > 0) {
       if (shippingUnit === 'g') {
-        baseShippingInr = Math.round(totalGrams * shippingRate);
+        baseInr = Math.round(totalGrams * shippingRate);
       } else {
-        baseShippingInr = Math.round(totalKg * shippingRate);
+        baseInr = Math.round(totalWeightKg * shippingRate);
       }
     }
 
-    const activeCurrency = (currentCountry?.currency || 'INR').toUpperCase();
     const isForeignCurrency = activeCurrency !== 'INR';
     const shippingFxRate = isForeignCurrency
       ? (Number(exchangeRates?.[activeCurrency]) || Number(DEFAULT_BASELINE_RATES[activeCurrency]) || 0)
       : 1;
 
-    // Standard shipping: Uses admin configured weight rate (converted to local currency if foreign)
     let stdFee = 0;
-    if (baseShippingInr > 0) {
+    if (baseInr > 0) {
       if (isForeignCurrency) {
-        stdFee = shippingFxRate > 0 ? roundCurrency(baseShippingInr * shippingFxRate, activeCurrency) : 0;
+        stdFee = shippingFxRate > 0 ? roundCurrency(baseInr * shippingFxRate, activeCurrency) : 0;
       } else {
-        stdFee = baseShippingInr;
+        stdFee = baseInr;
       }
     }
 
-    // Expedited shipping: Standard fee + expedited weight charge (billedKg * 150 INR)
-    const expExtraInr = billedKg * 150;
+    const expExtraInr = billedWeightKg * 150;
     let expExtra = expExtraInr;
     if (isForeignCurrency) {
       expExtra = shippingFxRate > 0 ? roundCurrency(expExtraInr * shippingFxRate, activeCurrency) : 0;
     }
     const expFee = roundCurrency(stdFee + expExtra, activeCurrency);
-
     const actualFee = shippingSpeed === 'expedited' ? expFee : stdFee;
 
     return {
-      totalWeightKg: totalKg,
-      billedWeightKg: billedKg,
-      baseShippingInr,
+      baseShippingInr: baseInr,
       standardShippingFee: stdFee,
       expeditedShippingFee: expFee,
       shippingFee: actualFee,
     };
-  }, [items, shippingSpeed, currentCountry, exchangeRates]);
+  }, [
+    isInternationalDestination,
+    activeIntlQuote,
+    activeCurrency,
+    exchangeRates,
+    currentCountry,
+    totalGrams,
+    totalWeightKg,
+    billedWeightKg,
+    shippingSpeed,
+  ]);
 
 
   const bulkDiscount = useMemo(() => {
@@ -975,7 +1074,9 @@ export function CheckoutPage({
       markupPercent: countryMarkup,
     };
     const inrTotals = calculateLocalizedHybridCartTotals(items, priceAccess, countryInrConfig, exchangeRates);
-    const inrShipping = (baseShippingInr || 0) + (shippingSpeed === 'expedited' ? (billedWeightKg * 150) : 0);
+    const inrShipping = isInternationalDestination
+      ? (activeIntlQuote ? activeIntlQuote.finalRateInr : 0)
+      : ((baseShippingInr || 0) + (shippingSpeed === 'expedited' ? (billedWeightKg * 150) : 0));
     const inrCoupon = activeCurrency === 'INR'
       ? (Number(couponDiscount) || 0)
       : (fxRate > 0 ? roundCurrency((Number(couponDiscount) || 0) / fxRate, 'INR') : 0);
@@ -988,7 +1089,7 @@ export function CheckoutPage({
       couponDiscountInr: inrCoupon,
       shippingAmountInr: inrShipping,
     };
-  }, [items, priceAccess, currentCountry, exchangeRates, shippingSpeed, billedWeightKg, baseShippingInr, couponDiscount]);
+  }, [items, priceAccess, currentCountry, exchangeRates, isInternationalDestination, activeIntlQuote, shippingSpeed, billedWeightKg, baseShippingInr, couponDiscount]);
 
   const { baseAmount, gstAmount } = useMemo(() => {
     const activeCurrency = (currentCountry?.currency || 'INR').toUpperCase();
@@ -1078,6 +1179,9 @@ export function CheckoutPage({
       shippingMode,
       senderCountry,
       shippingSpeed,
+      activeIntlQuote?.partnerSlug || selectedShippingPartner || '',
+      activeIntlQuote?.finalRateInr || 0,
+      intlShippingResult.awaitingQuote,
       appliedCoupon?.code || '',
       couponDiscount,
       preferredSettlementCurrency,
@@ -1089,6 +1193,10 @@ export function CheckoutPage({
     shippingMode,
     senderCountry,
     shippingSpeed,
+    activeIntlQuote?.partnerSlug,
+    activeIntlQuote?.finalRateInr,
+    selectedShippingPartner,
+    intlShippingResult.awaitingQuote,
     appliedCoupon?.code,
     couponDiscount,
     preferredSettlementCurrency,
@@ -1272,12 +1380,13 @@ export function CheckoutPage({
     const customBilledPriceNum = shippingMode === 'dropship' && dropshipBilledPrice ? Number(dropshipBilledPrice) : null;
     const customDiscountNum = shippingMode === 'dropship' && dropshipDiscount ? Number(dropshipDiscount) : null;
     const billingCurrency = isIndiaPayer ? 'INR' : activeCurrency;
+    const slipCurrency = activeCurrency || 'INR';
 
     let resolvedNotes = dropshipNotes || '';
     if (customBilledPriceNum) {
-      const slipPrefix = billingCurrency === 'INR' ? '₹' : `${activeCurrency} `;
-      const priceTag = `Billed Price on Parcel Slip: ${slipPrefix}${customBilledPriceNum.toLocaleString(billingCurrency === 'INR' ? 'en-IN' : 'en-US')}`;
-      const discTag = customDiscountNum ? ` | Discount on Slip: ${slipPrefix}${customDiscountNum.toLocaleString(billingCurrency === 'INR' ? 'en-IN' : 'en-US')}` : '';
+      const slipPrefix = slipCurrency === 'INR' ? '₹' : `${slipCurrency} `;
+      const priceTag = `Billed Price on Parcel Slip: ${slipPrefix}${customBilledPriceNum.toLocaleString(slipCurrency === 'INR' ? 'en-IN' : 'en-US')}`;
+      const discTag = customDiscountNum ? ` | Discount on Slip: ${slipPrefix}${customDiscountNum.toLocaleString(slipCurrency === 'INR' ? 'en-IN' : 'en-US')}` : '';
       resolvedNotes = resolvedNotes ? `${resolvedNotes} | ${priceTag}${discTag}` : `${priceTag}${discTag}`;
     }
 
@@ -1318,6 +1427,12 @@ export function CheckoutPage({
       email: (email || user?.email || '').trim(),
       shipping_mode: shippingMode,
       shipping_speed: shippingSpeed,
+      shipping_partner: isInternationalDestination ? (activeIntlQuote?.partnerSlug || selectedShippingPartner || null) : null,
+      shipping_partner_name: isInternationalDestination ? (activeIntlQuote?.partnerName || null) : null,
+      shipping_zone: isInternationalDestination ? (activeIntlQuote?.zoneKey || null) : null,
+      billed_weight_kg: isInternationalDestination
+        ? (intlShippingResult.billedSlabKg || billedWeightKg)
+        : billedWeightKg,
       shipping_amount: isIndiaPayer ? shippingAmountInr : shippingFee,
       shipping_amount_inr: shippingAmountInr,
       delivery_details: deliveryDetails,
@@ -1332,6 +1447,7 @@ export function CheckoutPage({
         packing_preference: packingPreference,
         custom_billed_price: customBilledPriceNum,
         custom_discount: customDiscountNum,
+        slip_currency: slipCurrency,
       },
       items: mappedItems,
       total_amount: isIndiaPayer ? markedUpInrTotal : total,
@@ -1954,37 +2070,8 @@ export function CheckoutPage({
         const netSaleAmount = rawSaleAmount > 0
           ? Math.max(0, rawSaleAmount - (Number(couponDiscountInr) || 0))
           : Math.max(0, (Number(total) || 0) - (Number(shippingFee) || 0));
-        void recordReferral({
-          orderId: data.db_order_id,
-          buyerId: priceAccess?.userId || user?.id || null,
-          buyerName: priceAccess?.buyerName || deliveryDetails.full_name || 'Guest Buyer',
-          items: items.map((item) => {
-            const pricing = productPricing[item.productGroupKey] || productPricing[item.product?.id];
-            const isCompleteSet = pricing && pricing.completeSets > 0 && pricing.extraPieces === 0;
-            const baseSingle = Number(
-              (isCompleteSet ? (item.variant?.prices?.mrp || item.variant?.prices?.offer) : null) ||
-              item.variant?.prices?.b2r ||
-              item.variant?.prices?.single ||
-              item.variant?.prices?.reseller ||
-              item.variant?.prices?.mrp ||
-              item.variant?.prices?.offer ||
-              item.product?.resellerPrice ||
-              item.product?.price ||
-              0
-            );
-            return {
-              product_id: item.productGroupKey,
-              product_title: item.product?.title || '',
-              variant_code: item.variant?.code || '',
-              color: item.selectedColorName || '',
-              quantity: item.quantity,
-              price: baseSingle,
-            };
-          }),
-          saleAmount: netSaleAmount,
-        });
 
-        triggerReferralRecording(data.db_order_id, itemsSnapshot, deliveryDetails, orderAmt);
+        triggerReferralRecording(data.db_order_id, itemsSnapshot, deliveryDetails, netSaleAmount || orderAmt);
         if (clearCart) clearCart();
         setOrderSuccess(true);
       } else {
@@ -1993,6 +2080,53 @@ export function CheckoutPage({
     } catch (err) {
       console.error('[handleCashfreeCheckout] Error:', err);
       setOrderError(err.message || 'Payment initiation failed. Please try again.');
+    } finally {
+      inFlightRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRequestShippingQuote = async (deliveryDetails) => {
+    setOrderError('');
+
+    try {
+      const headers = await getAuthHeadersAsync();
+      const body = {
+        action: 'request_shipping_quote',
+        ...buildCreateOrderBody(deliveryDetails),
+      };
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to submit shipping quote request.');
+      }
+
+      const resolvedOrderNum = data.orderNumber || data.order_number || (data.orderId ? String(data.orderId).slice(0, 8).toUpperCase() : 'ORD-QUOTE');
+      setCreatedOrder({
+        id: data.orderId || data.id,
+        orderNumber: resolvedOrderNum,
+        status: data.status || 'awaiting_shipping_quote',
+        total: isIndiaPayer ? markedUpInrTotal : total,
+        currency: isIndiaPayer ? 'INR' : activeCurrency,
+        currencySymbol: isIndiaPayer ? '₹' : (currentCountry?.currencySymbol || '$'),
+        paymentMethod: 'quote_request',
+        paymentStatus: 'AWAITING_QUOTE',
+        billedWeightKg: intlShippingResult.billedSlabKg || billedWeightKg,
+        deliveryDetails,
+        couponCode: appliedCoupon?.code,
+        couponDiscount: isIndiaPayer ? couponDiscountInr : couponDiscount,
+      });
+
+      if (clearCart) clearCart();
+      setOrderSuccess(true);
+    } catch (err) {
+      console.error('[handleRequestShippingQuote] Error:', err);
+      setOrderError(err.message || 'Unable to submit shipping quote request. Please try again.');
     } finally {
       inFlightRef.current = false;
       setIsSubmitting(false);
@@ -2013,6 +2147,12 @@ export function CheckoutPage({
 
     // Fire saved-address persistence non-blocking so popup user gestures stay intact
     void saveAddressIfRequested(deliveryDetails);
+
+    // Unmapped international destination -> create awaiting_shipping_quote order without instant payment
+    if (isInternationalDestination && intlShippingResult.awaitingQuote) {
+      handleRequestShippingQuote(deliveryDetails);
+      return;
+    }
 
     if (!isIndiaPayer) {
       if (paymentGateway === 'paypal' && PAYPAL_ENABLED) {
@@ -2133,9 +2273,10 @@ export function CheckoutPage({
     const orderTotal = createdOrder?.total ?? total;
     const orderCurr = String(createdOrder?.currency || currentCountry?.currency || 'INR').toUpperCase();
     const orderCurrFrac = PAYPAL_ZERO_DECIMAL_CURRENCIES.has(orderCurr) ? 0 : 2;
+    const isQuoteRequestOrder = createdOrder?.paymentMethod === 'quote_request' || createdOrder?.status === 'awaiting_shipping_quote';
     const isBankTransferOrder = createdOrder?.paymentMethod === 'bank_transfer';
     const isPayPalOrder = createdOrder?.paymentMethod === 'paypal';
-    const isPendingClearance = createdOrder?.paymentStatus === 'PENDING' && !isBankTransferOrder;
+    const isPendingClearance = createdOrder?.paymentStatus === 'PENDING' && !isBankTransferOrder && !isQuoteRequestOrder;
     const settlementCurr = String(createdOrder?.settlementCurrency || '').toUpperCase();
     const settlementAmt = Number(createdOrder?.settlementAmount || 0);
     const hasSeparateSettlement = isPayPalOrder && settlementCurr && settlementAmt > 0 && settlementCurr !== orderCurr;
@@ -2145,15 +2286,22 @@ export function CheckoutPage({
       : createdOrder?.paymentMethod === 'phonepe'
         ? 'PhonePe'
         : isBankTransferOrder
-          ? 'SBI International Bank Wire'
-          : 'Cashfree Payment Gateway';
+          ? 'SBI International Bank Wire (SWIFT)'
+          : isQuoteRequestOrder
+            ? 'Manual Export Shipping Quote'
+            : 'Cashfree Payment Gateway';
 
-    const statusBoxBg = (isBankTransferOrder || isPendingClearance) ? '#fffbeb' : '#f0fdf4';
-    const statusBoxBorder = (isBankTransferOrder || isPendingClearance) ? '#fde68a' : '#dcfce7';
-    const statusBoxText = (isBankTransferOrder || isPendingClearance) ? '#92400e' : '#166534';
-    const statusBoxHeading = (isBankTransferOrder || isPendingClearance) ? '#78350f' : '#14532d';
+    const statusBoxBg = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#fffbeb' : '#f0fdf4';
+    const statusBoxBorder = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#fde68a' : '#dcfce7';
+    const statusBoxText = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#92400e' : '#166534';
+    const statusBoxHeading = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#78350f' : '#14532d';
 
+    const trackingPath = `/order-tracking/${encodeURIComponent(orderRef || createdOrder?.id || '')}`;
     const handleViewOrderAction = () => {
+      if (isQuoteRequestOrder && typeof window !== 'undefined') {
+        window.location.assign(trackingPath);
+        return;
+      }
       if (user?.id) {
         navigate('account');
       } else if (typeof window !== 'undefined') {
@@ -2207,11 +2355,13 @@ export function CheckoutPage({
           </div>
 
           <h1 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#0f172a', margin: '0 0 6px 0', letterSpacing: '-0.025em' }}>
-            {isBankTransferOrder
-              ? 'Order Placed — Awaiting Bank Transfer'
-              : isPendingClearance
-                ? 'Order Received — Payment Pending Clearance'
-                : 'Payment Confirmed & Order Placed!'}
+            {isQuoteRequestOrder
+              ? 'Order Placed — Shipping Quote Requested'
+              : isBankTransferOrder
+                ? 'Order Placed — Awaiting Bank Transfer'
+                : isPendingClearance
+                  ? 'Order Received — Payment Pending Clearance'
+                  : 'Payment Confirmed & Order Placed!'}
           </h1>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '18px' }}>
@@ -2256,10 +2406,11 @@ export function CheckoutPage({
 
             <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
               <span style={{ color: '#64748b' }}>
-                {isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
+                {isQuoteRequestOrder ? 'Items Subtotal' : isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
               </span>
-              <span style={{ fontWeight: '700', color: isBankTransferOrder ? '#0f172a' : isPendingClearance ? '#b45309' : '#166534', fontSize: '0.96rem', textAlign: 'left' }}>
+              <span style={{ fontWeight: '700', color: (isBankTransferOrder || isQuoteRequestOrder) ? '#0f172a' : isPendingClearance ? '#b45309' : '#166534', fontSize: '0.96rem', textAlign: 'left' }}>
                 {formatMoney(orderTotal, { currency: orderCurr, fractionDigits: orderCurrFrac })}
+                {isQuoteRequestOrder && <span style={{ fontWeight: '500', fontSize: '0.8rem', color: '#c2410c', marginLeft: '6px' }}>(+ Shipping Quote TBD)</span>}
               </span>
             </div>
 
@@ -2275,7 +2426,11 @@ export function CheckoutPage({
             <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
               <span style={{ color: '#64748b' }}>Estimated Delivery</span>
               <span style={{ color: '#0f172a', fontWeight: '500', textAlign: 'left' }}>
-                {shippingSpeed === 'expedited' ? '2–3 Business Days' : '10–14 Days'}
+                {isQuoteRequestOrder
+                  ? 'Pending Manual Export Shipping Quote'
+                  : (activeIntlQuote
+                      ? `${activeIntlQuote.partnerName} · ${activeIntlQuote.transitEstimate}`
+                      : (shippingSpeed === 'expedited' ? '2–3 Business Days' : '10–14 Days'))}
               </span>
             </div>
 
@@ -2404,24 +2559,36 @@ export function CheckoutPage({
               }}
             >
               <div style={{ fontWeight: '600', color: statusBoxHeading, marginBottom: '2px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {isPendingClearance ? 'Pending PayPal Clearance' : 'Order Confirmed'}
+                {isQuoteRequestOrder ? 'Export Shipping Quote Pending' : isPendingClearance ? 'Pending PayPal Clearance' : 'Order Confirmed'}
               </div>
-              {isPendingClearance
-                ? `Your PayPal payment is pending clearance (${createdOrder?.paymentStatusReason || 'eCheck / bank review'}). Check Live Order Tracking for real-time confirmation once PayPal clears the funds.`
-                : `Your payment was successfully received and verified via ${gatewayLabel}. Your order is registered and being prepared for packaging and dispatch from our Varanasi hub.`}
+              {isQuoteRequestOrder
+                ? `Your quote request #${orderRef} has been registered. Our export desk is confirming the best international courier rate for ${recipient.country || currentCountry?.name || 'your destination'} and will send your payment link shortly.`
+                : isPendingClearance
+                  ? `Your PayPal payment is pending clearance (${createdOrder?.paymentStatusReason || 'eCheck / bank review'}). Check Live Order Tracking for real-time confirmation once PayPal clears the funds.`
+                  : `Your payment was successfully received and verified via ${gatewayLabel}. Your order is registered and being prepared for packaging and dispatch from our Varanasi hub.`}
             </div>
           )}
 
           {/* Primary & Secondary Actions */}
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
-            <button
-              type="button"
-              className="checkout-submit-btn"
-              onClick={handleViewOrderAction}
-              style={{ flex: 1, height: '42px', fontSize: '0.85rem' }}
-            >
-              {user?.id ? 'View My Orders' : 'Track Order'}
-            </button>
+            {isQuoteRequestOrder ? (
+              <a
+                href={trackingPath}
+                className="checkout-submit-btn"
+                style={{ flex: 1, height: '42px', fontSize: '0.85rem', textDecoration: 'none' }}
+              >
+                Track Quote &amp; Order
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="checkout-submit-btn"
+                onClick={handleViewOrderAction}
+                style={{ flex: 1, height: '42px', fontSize: '0.85rem' }}
+              >
+                {user?.id ? 'View My Orders' : 'Track Order'}
+              </button>
+            )}
             <button
               type="button"
               className="shipping-mode-btn"
@@ -2458,8 +2625,17 @@ export function CheckoutPage({
               </span>
             </div>
 
-            <div className="checkout-pay-title">Pay Weave365</div>
-            <div className="checkout-total-amount">{formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</div>
+            <div className="checkout-pay-title">
+              {isInternationalDestination && intlShippingResult.awaitingQuote ? 'Items Subtotal (Quote Pending)' : 'Pay Weave365'}
+            </div>
+            <div className="checkout-total-amount">
+              {formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}
+              {isInternationalDestination && intlShippingResult.awaitingQuote && (
+                <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#c2410c', marginTop: '4px' }}>
+                  + International Shipping (Pending Quote)
+                </span>
+              )}
+            </div>
 
             {/* Cart Items List */}
             <div className="checkout-items-wrapper">
@@ -2662,23 +2838,34 @@ export function CheckoutPage({
               )}
 
               <div className="checkout-summary-row">
-                <span>Shipping ({shippingSpeed === 'expedited' ? 'Express' : 'Standard'})</span>
-                <span style={{ color: '#0f172a', fontWeight: '500' }}>
-                  {shippingFee > 0
-                    ? formatMoney(shippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
-                    : (activeCountryCode === 'IN' ? 'FREE' : formatMoney(0, { currency: activeCurrency, fractionDigits: activeFractionDigits }))}
+                <span>
+                  {isInternationalDestination
+                    ? (intlShippingResult.awaitingQuote
+                        ? `International Shipping (${currentCountry?.name || activeCountryCode})`
+                        : `Shipping (${activeIntlQuote?.partnerName || 'Courier'} · ${activeIntlQuote?.billedSlabKg || intlShippingResult.billedSlabKg} kg)`)
+                    : `Shipping (${shippingSpeed === 'expedited' ? 'Express' : 'Standard'})`}
+                </span>
+                <span style={{ color: isInternationalDestination && intlShippingResult.awaitingQuote ? '#c2410c' : '#0f172a', fontWeight: isInternationalDestination && intlShippingResult.awaitingQuote ? '600' : '500' }}>
+                  {isInternationalDestination && intlShippingResult.awaitingQuote
+                    ? 'Pending Quote'
+                    : (shippingFee > 0
+                        ? formatMoney(shippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
+                        : (activeCountryCode === 'IN' ? 'FREE' : formatMoney(0, { currency: activeCurrency, fractionDigits: activeFractionDigits })))}
                 </span>
               </div>
 
               <div className="checkout-summary-row total-row">
-                <span>Total ({activeCurrency})</span>
+                <span>{isInternationalDestination && intlShippingResult.awaitingQuote ? `Items Total (${activeCurrency})` : `Total (${activeCurrency})`}</span>
                 <span>{formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
               </div>
 
               {isIndiaPayer && activeCurrency !== 'INR' && (
                 <div className="checkout-summary-row" style={{ color: '#1e3a8a', fontWeight: '600', fontSize: '0.84rem' }}>
-                  <span>Payable Today (INR Billing)</span>
-                  <span>{formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })}</span>
+                  <span>{intlShippingResult.awaitingQuote ? 'Items Payable (INR, ex-shipping)' : 'Payable Today (INR Billing)'}</span>
+                  <span>
+                    {formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })}
+                    {intlShippingResult.awaitingQuote ? ' + Shipping TBD' : ''}
+                  </span>
                 </div>
               )}
 
@@ -3346,67 +3533,134 @@ export function CheckoutPage({
                   </>
                 )}
 
-                <div className="checkout-section-title" style={{ marginTop: '20px' }}>
-                  <Truck size={18} /> Shipping Method
-                </div>
-
-                <div className="shipping-speed-group">
-                  <label
-                    className={`shipping-speed-card ${shippingSpeed === 'standard' ? 'selected' : ''}`}
-                    onClick={() => setShippingSpeed('standard')}
-                  >
-                    <div className="shipping-speed-left">
-                      <input
-                        type="radio"
-                        name="shipping_speed"
-                        value="standard"
-                        checked={shippingSpeed === 'standard'}
-                        onChange={() => setShippingSpeed('standard')}
-                      />
-                      <div className="shipping-speed-text">
-                        <div className="shipping-speed-title">
-                          <strong>Standard Shipping:</strong>{' '}
-                          <span style={{ color: standardShippingFee > 0 ? '#0f172a' : '#16a34a', fontWeight: '600' }}>
-                            {standardShippingFee > 0
-                              ? formatMoney(standardShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
-                              : 'FREE'}
-                          </span>
-                        </div>
-                        <div className="shipping-delivery-days">
-                          Estimated Delivery: <strong>10–14 Days</strong>
-                        </div>
-                      </div>
+                {!isInternationalDestination ? (
+                  <>
+                    <div className="checkout-section-title" style={{ marginTop: '20px' }}>
+                      <Truck size={18} /> Shipping Method
                     </div>
-                  </label>
 
-                  <label
-                    className={`shipping-speed-card ${shippingSpeed === 'expedited' ? 'selected' : ''}`}
-                    onClick={() => setShippingSpeed('expedited')}
-                  >
-                    <div className="shipping-speed-left">
-                      <input
-                        type="radio"
-                        name="shipping_speed"
-                        value="expedited"
-                        checked={shippingSpeed === 'expedited'}
-                        onChange={() => setShippingSpeed('expedited')}
-                      />
-                      <div className="shipping-speed-text">
-                        <div className="shipping-speed-title">
-                          <strong>Expedited Shipping:</strong>{' '}
-                          <span style={{ color: '#64748b', fontWeight: '500' }}>
-                            {expeditedShippingFee > 0
-                              ? `+${formatMoney(expeditedShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })}`
-                              : 'Charges Apply'}
-                          </span>
+                    <div className="shipping-speed-group">
+                      <label
+                        className={`shipping-speed-card ${shippingSpeed === 'standard' ? 'selected' : ''}`}
+                        onClick={() => setShippingSpeed('standard')}
+                      >
+                        <div className="shipping-speed-left">
+                          <input
+                            type="radio"
+                            name="shipping_speed"
+                            value="standard"
+                            checked={shippingSpeed === 'standard'}
+                            onChange={() => setShippingSpeed('standard')}
+                          />
+                          <div className="shipping-speed-text">
+                            <div className="shipping-speed-title">
+                              <strong>Standard Shipping:</strong>{' '}
+                              <span style={{ color: standardShippingFee > 0 ? '#0f172a' : '#16a34a', fontWeight: '600' }}>
+                                {standardShippingFee > 0
+                                  ? formatMoney(standardShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
+                                  : 'FREE'}
+                              </span>
+                            </div>
+                            <div className="shipping-delivery-days">
+                              Estimated Delivery: <strong>10–14 Days</strong>
+                            </div>
+                          </div>
                         </div>
-                        <div className="shipping-delivery-days">
-                          Estimated Delivery: <strong>2–3 Business Days</strong>
+                      </label>
+
+                      <label
+                        className={`shipping-speed-card ${shippingSpeed === 'expedited' ? 'selected' : ''}`}
+                        onClick={() => setShippingSpeed('expedited')}
+                      >
+                        <div className="shipping-speed-left">
+                          <input
+                            type="radio"
+                            name="shipping_speed"
+                            value="expedited"
+                            checked={shippingSpeed === 'expedited'}
+                            onChange={() => setShippingSpeed('expedited')}
+                          />
+                          <div className="shipping-speed-text">
+                            <div className="shipping-speed-title">
+                              <strong>Expedited Shipping:</strong>{' '}
+                              <span style={{ color: '#64748b', fontWeight: '500' }}>
+                                {expeditedShippingFee > 0
+                                  ? `+${formatMoney(expeditedShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })}`
+                                  : 'Charges Apply'}
+                              </span>
+                            </div>
+                            <div className="shipping-delivery-days">
+                              Estimated Delivery: <strong>2–3 Business Days</strong>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      </label>
                     </div>
-                  </label>
-                </div>
+                  </>
+                ) : intlShippingResult.awaitingQuote ? (
+                  <div className="intl-quote-callout" role="status" style={{ marginTop: '20px' }}>
+                    <div className="intl-quote-callout-header">
+                      <AlertCircle size={18} style={{ color: '#ea580c', flexShrink: 0 }} aria-hidden="true" />
+                      <strong>International Export Shipping Quote Required</strong>
+                    </div>
+                    <p className="intl-quote-callout-body">
+                      Live automated courier rates are not configured for <strong>{currentCountry?.name || activeCountryCode}</strong> ({intlShippingResult.billedSlabKg} kg billed slab). International export shipping requires manual confirmation from our logistics desk before payment.
+                    </p>
+                    <p className="intl-quote-callout-sub">
+                      Submit your order below without immediate payment — we will confirm the best courier rate and send your payment link.
+                    </p>
+                  </div>
+                ) : (
+                  <fieldset className="checkout-payment-fieldset" style={{ marginTop: '20px' }}>
+                    <legend className="checkout-section-title checkout-fieldset-legend">
+                      <Truck size={18} /> Select International Courier Partner
+                    </legend>
+                    <div className="intl-parcel-meta">
+                      Destination: <strong>{currentCountry?.name || activeCountryCode}</strong> · Parcel Weight: <strong>{intlShippingResult.actualKg.toFixed(2)} kg</strong> (Billed Slab: <strong>{intlShippingResult.billedSlabKg} kg</strong>)
+                    </div>
+                    <div className={`intl-partner-grid ${intlShippingResult.quotes.length === 1 ? 'single' : ''}`}>
+                      {intlShippingResult.quotes.map((quote, idx) => {
+                        const isSelected = (activeIntlQuote?.partnerSlug || '') === quote.partnerSlug;
+                        const partnerDisplayCost = convertShippingInrToCurrency(quote.finalRateInr, activeCurrency, exchangeRates);
+                        return (
+                          <label
+                            key={quote.partnerSlug}
+                            className={`intl-partner-card ${isSelected ? 'selected' : ''}`}
+                          >
+                            <div className="intl-partner-card-top">
+                              <input
+                                type="radio"
+                                name="shipping_partner"
+                                value={quote.partnerSlug}
+                                checked={isSelected}
+                                onChange={() => setSelectedShippingPartner(quote.partnerSlug)}
+                              />
+                              <div className="intl-partner-card-title-wrap">
+                                <span className="intl-partner-name">{quote.partnerName}</span>
+                                {idx === 0 && intlShippingResult.quotes.length > 1 && (
+                                  <span className="intl-partner-best-badge">Best Rate</span>
+                                )}
+                              </div>
+                              <span className="intl-partner-price">
+                                {formatMoney(partnerDisplayCost, { currency: activeCurrency, fractionDigits: activeFractionDigits })}
+                              </span>
+                            </div>
+                            <div className="intl-partner-card-meta">
+                              <span>Est. Delivery: <strong>{quote.transitEstimate}</strong></span>
+                              <span>·</span>
+                              <span>{quote.zoneKey} · {quote.billedSlabKg} kg slab</span>
+                            </div>
+                            {isIndiaPayer && activeCurrency !== 'INR' && (
+                              <div className="intl-partner-inr-note">
+                                Indian reseller settlement: {formatMoney(quote.finalRateInr, { currency: 'INR', fractionDigits: 0 })}
+                              </div>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                )}
 
                 {/* Payment Method */}
                 {(() => {
@@ -3445,7 +3699,7 @@ export function CheckoutPage({
                         },
                         {
                           id: 'bank_transfer',
-                          title: 'Bank Transfer (IMPS / NEFT)',
+                          title: 'International Bank Wire (SWIFT)',
                           badge: (
                             <img
                               src="/assets/payment-methods/bank-transfer.svg"
@@ -3495,7 +3749,9 @@ export function CheckoutPage({
 
                   return (
                     <>
-                      <fieldset className="checkout-payment-fieldset" style={{ marginTop: '20px' }}>
+                      {!(isInternationalDestination && intlShippingResult.awaitingQuote) && (
+                        <>
+                          <fieldset className="checkout-payment-fieldset" style={{ marginTop: '20px' }}>
                         <legend className="checkout-section-title checkout-fieldset-legend">
                           <CreditCard size={17} /> Payment Method
                         </legend>
@@ -3628,7 +3884,7 @@ export function CheckoutPage({
 
                       {!isIndiaPayer && paymentGateway === 'bank_transfer' && (
                         <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '8px', lineHeight: '1.45' }}>
-                          * Place your order to receive our State Bank of India (SBI) IMPS / NEFT bank details. Orders dispatch once payment is verified.
+                          * Place your order to receive our State Bank of India (SBI) International Wire (SWIFT) bank details. Orders dispatch once wire settlement is verified.
                         </div>
                       )}
 
@@ -3690,11 +3946,13 @@ export function CheckoutPage({
                                   setPaymentGateway('bank_transfer');
                                 }}
                               >
-                                Switch to Bank Transfer (IMPS / NEFT)
+                                Switch to International Bank Wire (SWIFT)
                               </button>
                             )}
                           </div>
                         </div>
+                      )}
+                        </>
                       )}
 
                       {orderError && (
@@ -3722,18 +3980,20 @@ export function CheckoutPage({
                       <button
                         type="submit"
                         className="checkout-submit-btn"
-                        disabled={isSubmitting || (!isIndiaPayer && !hasInternationalGateway)}
+                        disabled={isSubmitting || (!(isInternationalDestination && intlShippingResult.awaitingQuote) && !isIndiaPayer && !hasInternationalGateway)}
                         style={{
                           marginTop: '18px',
-                          ...(!isIndiaPayer && !hasInternationalGateway ? { opacity: 0.65, cursor: 'not-allowed' } : {}),
+                          ...(!(isInternationalDestination && intlShippingResult.awaitingQuote) && !isIndiaPayer && !hasInternationalGateway ? { opacity: 0.65, cursor: 'not-allowed' } : {}),
                         }}
                       >
                         {isSubmitting ? (
-                          'Processing...'
+                          (isInternationalDestination && intlShippingResult.awaitingQuote ? 'Submitting Quote Request...' : 'Processing...')
+                        ) : isInternationalDestination && intlShippingResult.awaitingQuote ? (
+                          <>Request Shipping Quote &amp; Place Order <ArrowRight size={17} /></>
                         ) : !isIndiaPayer && !hasInternationalGateway ? (
                           'International Payments Coming Soon'
                         ) : !isIndiaPayer && paymentGateway === 'bank_transfer' ? (
-                          <>Place Order (Bank Transfer · {formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}) <ArrowRight size={17} /></>
+                          <>Place Order (Bank Wire · {formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}) <ArrowRight size={17} /></>
                         ) : !isIndiaPayer ? (
                           <>Pay {formatMoney(paypalChargeAmount, { currency: paypalChargeCurrency, fractionDigits: paypalChargeDigits })} via PayPal <ArrowRight size={17} /></>
                         ) : (

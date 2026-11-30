@@ -12,6 +12,16 @@ import { getPhonePeConfig, phonepeFetch, fetchOrderStatus } from './phonepeHandl
 import { sendResellerInvoiceEmail } from './resellerInvoiceEmailService.js';
 import { checkAndSendRenewalReminders, sendApiRenewalEmail } from './apiRenewalReminderService.js';
 import { API_USE_CASES, INTEGRATION_PLATFORMS } from '../../../src/constants/developerOptions.js';
+import {
+  calculateInternationalShippingQuotes,
+  getDefaultShippingPartners,
+  loadShippingPartnersFromSupabase,
+} from '../../../src/services/internationalShippingService.js';
+
+let _mockPartnersForTesting = null;
+export function _setShippingPartnersForTesting(partners) {
+  _mockPartnersForTesting = Array.isArray(partners) ? partners : null;
+}
 
 let supabaseInstance = null;
 export function _setSupabaseClientForTesting(client) {
@@ -2945,6 +2955,8 @@ export async function handleDeveloperApiGet(request, pathSegments) {
         is_international: isInternational,
         destination_country: destCountry,
         destination_country_code: destCountryCode,
+        shipping_partner: o.shipping_partner || null,
+        shipping_zone: o.shipping_zone || null,
         billed_weight_kg: billedWeightKg,
         pricing: {
           wholesale_subtotal_inr: wholesaleSubtotalInr,
@@ -4228,7 +4240,10 @@ export async function handleInitiateOrderPayment(request, supabase, corsHeaders 
     }
     if (!isInternationalOrder && shippingFeeInr <= 0 && order.message && /Shipping:\s*Expedited/i.test(order.message)) {
       const feeMatch = order.message.match(/Shipping Fee:\s*₹?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
-      shippingFeeInr = feeMatch ? (Number(feeMatch[1].replace(/,/g, '')) || 150) : 150;
+      const fallbackWeightKg = Number(order.billed_weight_kg || 0) > 0
+        ? Number(order.billed_weight_kg)
+        : Math.max(1, Math.ceil(calculateWeaveItemsWeightGrams(items) / 1000));
+      shippingFeeInr = feeMatch ? (Number(feeMatch[1].replace(/,/g, '')) || (fallbackWeightKg * 150)) : (fallbackWeightKg * 150);
     }
 
     const totalWholesaleAmount = wholesaleSubtotalInr + shippingFeeInr;
@@ -4359,6 +4374,21 @@ export async function handleInitiateOrderPayment(request, supabase, corsHeaders 
         }, { status: ppRes.status || 500, headers: corsHeaders });
       }
 
+      if (isApiOrder) {
+        await supabase
+          .from('api_orders')
+          .update({
+            shipping_notes: `${order.shipping_notes ? `${order.shipping_notes} | ` : ''}[PhonePe Ref: ${merchantOrderId}]`,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', order.id);
+      } else {
+        await supabase
+          .from('orders')
+          .update({ cf_order_id: merchantOrderId, updated_at: new Date().toISOString() })
+          .eq('id', order.id);
+      }
+
       return Response.json({
         success: true,
         gateway: 'phonepe',
@@ -4422,6 +4452,21 @@ export async function handleInitiateOrderPayment(request, supabase, corsHeaders 
         }, { status: cfRes.status || 500, headers: corsHeaders });
       }
 
+      if (isApiOrder) {
+        await supabase
+          .from('api_orders')
+          .update({
+            shipping_notes: `${order.shipping_notes ? `${order.shipping_notes} | ` : ''}[Cashfree Ref: ${cfOrderId}]`,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', order.id);
+      } else {
+        await supabase
+          .from('orders')
+          .update({ cf_order_id: cfOrderId, updated_at: new Date().toISOString() })
+          .eq('id', order.id);
+      }
+
       return Response.json({
         success: true,
         gateway: 'cashfree',
@@ -4458,10 +4503,12 @@ export async function handleVerifyOrderPayment(request, supabase, corsHeaders = 
     }
 
     const gateway = String(body?.gateway || '').toLowerCase();
+    const requestedPaymentMethod = String(body?.payment_method || '').toLowerCase();
     const ppOrderId = String(body?.pp_order_id || body?.merchant_order_id || '').trim();
     const cfOrderId = String(body?.cf_order_id || body?.payment_id || '').trim();
+    const isAdminReconciliation = requestedPaymentMethod === 'admin_reconciliation';
 
-    if (!ppOrderId && !cfOrderId) {
+    if (!isAdminReconciliation && !ppOrderId && !cfOrderId) {
       return Response.json({
         status: 'error',
         code: 'GATEWAY_VERIFICATION_REQUIRED',
@@ -4469,12 +4516,65 @@ export async function handleVerifyOrderPayment(request, supabase, corsHeaders = 
       }, { status: 400, headers: corsHeaders });
     }
 
-    let paymentMethod = ppOrderId ? 'phonepe' : 'cashfree';
-    let paymentReference = ppOrderId || cfOrderId;
+    // Look up order record first so we can verify amount and ID references
+    const { data: apiOrd } = await supabase
+      .from('api_orders')
+      .select('*')
+      .or(`id.eq.${orderId},reseller_order_id.eq.${orderId}`)
+      .maybeSingle();
+
+    const { data: ord } = await supabase
+      .from('orders')
+      .select('*')
+      .or(`id.eq.${orderId},order_number.eq.${orderId}`)
+      .maybeSingle();
+
+    const targetOrder = apiOrd || ord;
+    if (!targetOrder) {
+      return Response.json({
+        status: 'error',
+        code: 'ORDER_NOT_FOUND',
+        message: `Order '${orderId}' was not found in the database.`,
+      }, { status: 404, headers: corsHeaders });
+    }
+
+    const expectedAmountInr = apiOrd
+      ? (Number(apiOrd.total_wholesale_inr || 0) || (Number(apiOrd.wholesale_subtotal_inr || 0) + Number(apiOrd.shipping_fee_inr || 0)))
+      : Number(ord.base_inr_total || ord.total_amount || 0);
+
+    let paymentMethod = ppOrderId ? 'phonepe' : (cfOrderId ? 'cashfree' : 'admin_reconciliation');
+    let paymentReference = ppOrderId || cfOrderId || 'ADMIN_MANUAL';
     let gatewayVerified = false;
 
+    if (isAdminReconciliation) {
+      const authHeader = request.headers.get('Authorization') || request.headers.get('authorization') || '';
+      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+      if (!token || !supabase?.auth?.getUser) {
+        return Response.json({ status: 'error', code: 'UNAUTHORIZED', message: 'Admin authentication required.' }, { status: 401, headers: corsHeaders });
+      }
+      const { data: { user: authUser } = {}, error: userErr } = await supabase.auth.getUser(token);
+      if (userErr || !authUser?.email) {
+        return Response.json({ status: 'error', code: 'UNAUTHORIZED', message: 'Invalid or expired admin token.' }, { status: 401, headers: corsHeaders });
+      }
+      const adminEmails = String(process.env.NEXT_PUBLIC_ADMIN_EMAILS || '')
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean);
+      let isAdmin = adminEmails.includes(authUser.email.trim().toLowerCase());
+      if (!isAdmin) {
+        const { data: prof } = await supabase.from('profiles').select('role').eq('id', authUser.id).maybeSingle();
+        if (prof?.role === 'admin') isAdmin = true;
+      }
+      if (!isAdmin) {
+        return Response.json({ status: 'error', code: 'FORBIDDEN', message: 'Admin privileges required.' }, { status: 403, headers: corsHeaders });
+      }
+      paymentMethod = 'admin_reconciliation';
+      paymentReference = `ADMIN_${authUser.email.split('@')[0]}`;
+      gatewayVerified = true;
+    }
+
     // 1. Verify with PhonePe if pp_order_id is provided
-    if (ppOrderId || gateway === 'phonepe') {
+    if (!gatewayVerified && (ppOrderId || gateway === 'phonepe')) {
       const pp = getPhonePeConfig();
       if (!pp.clientId || !pp.clientSecret || !ppOrderId) {
         return Response.json({ status: 'error', message: 'PhonePe verification unavailable.' }, { status: 500, headers: corsHeaders });
@@ -4482,8 +4582,13 @@ export async function handleVerifyOrderPayment(request, supabase, corsHeaders = 
       const status = await fetchOrderStatus(pp, ppOrderId);
       if (status.ok && status.data?.state === 'COMPLETED') {
         const metaOrderId = status.data?.metaInfo?.udf1;
-        if (metaOrderId && metaOrderId !== orderId && !ppOrderId.includes(orderId.replace(/-/g, '').slice(0, 12))) {
+        const cleanTargetId = String(targetOrder.id || '').replace(/-/g, '').slice(0, 12);
+        if (metaOrderId && metaOrderId !== targetOrder.id && (!cleanTargetId || !ppOrderId.includes(cleanTargetId))) {
           return Response.json({ status: 'error', message: 'Payment reference does not match order.' }, { status: 400, headers: corsHeaders });
+        }
+        const paidInr = Number(status.data?.amount) / 100;
+        if (expectedAmountInr > 0 && Number.isFinite(paidInr) && Math.abs(expectedAmountInr - paidInr) > 0.01) {
+          return Response.json({ status: 'error', code: 'AMOUNT_MISMATCH', message: 'Paid amount does not match order total.' }, { status: 409, headers: corsHeaders });
         }
         paymentMethod = 'phonepe';
         paymentReference = status.data?.paymentDetails?.[0]?.transactionId || ppOrderId;
@@ -4518,8 +4623,13 @@ export async function handleVerifyOrderPayment(request, supabase, corsHeaders = 
       const cfData = await cfRes.json();
       if (cfRes.ok && cfData?.order_status === 'PAID') {
         const tagOrderId = cfData?.order_tags?.order_id;
-        if (tagOrderId && tagOrderId !== orderId && !cfOrderId.includes(orderId.replace(/-/g, '').slice(0, 12))) {
+        const cleanTargetId = String(targetOrder.id || '').replace(/-/g, '').slice(0, 12);
+        if (tagOrderId && tagOrderId !== targetOrder.id && (!cleanTargetId || !cfOrderId.includes(cleanTargetId))) {
           return Response.json({ status: 'error', message: 'Payment reference does not match order.' }, { status: 400, headers: corsHeaders });
+        }
+        const paidInr = Number(cfData?.order_amount);
+        if (expectedAmountInr > 0 && Number.isFinite(paidInr) && Math.abs(expectedAmountInr - paidInr) > 0.01) {
+          return Response.json({ status: 'error', code: 'AMOUNT_MISMATCH', message: 'Paid amount does not match order total.' }, { status: 409, headers: corsHeaders });
         }
         paymentMethod = 'cashfree';
         paymentReference = cfOrderId;
@@ -4547,13 +4657,6 @@ export async function handleVerifyOrderPayment(request, supabase, corsHeaders = 
 
     let updatedOrder = null;
 
-    // 1. Try finding in api_orders table (Primary for developer orders)
-    const { data: apiOrd } = await supabase
-      .from('api_orders')
-      .select('*')
-      .or(`id.eq.${orderId},reseller_order_id.eq.${orderId}`)
-      .maybeSingle();
-
     if (apiOrd) {
       const paymentNote = `[Wholesale Payment Received: Verified via ${paymentMethod} (Ref: ${paymentReference}) on ${new Date().toISOString()}]`;
       const { data: updatedApiOrd, error: updateErr } = await supabase
@@ -4571,13 +4674,6 @@ export async function handleVerifyOrderPayment(request, supabase, corsHeaders = 
         updatedOrder = updatedApiOrd;
       }
     }
-
-    // 2. Also check fallback orders table
-    const { data: ord } = await supabase
-      .from('orders')
-      .select('*')
-      .or(`id.eq.${orderId},order_number.eq.${orderId}`)
-      .maybeSingle();
 
     if (ord) {
       const paymentNote = `\n[Wholesale Payment Received: Verified via ${paymentMethod} (Ref: ${paymentReference}) on ${new Date().toISOString()}]`;
@@ -5009,11 +5105,14 @@ export async function handleDeveloperApiPost(request, pathSegments) {
         const productTitle = item.product_title || matchedProduct?.title || matchedProduct?.name || 'Handloom Banarasi Saree';
 
         // Weight per item in grams (default 1200g = 1.2kg, matching CheckoutPage.jsx)
+        const rawItemGrams = matchedVariant?.weight_grams ?? matchedProduct?.weight_grams;
         const rawItemWeight = matchedVariant?.weight ?? matchedProduct?.weight;
         let itemWeightGrams = 1200;
-        if (rawItemWeight !== undefined && rawItemWeight !== null && rawItemWeight !== '' && !isNaN(Number(rawItemWeight)) && Number(rawItemWeight) > 0) {
+        if (rawItemGrams !== undefined && rawItemGrams !== null && rawItemGrams !== '' && !isNaN(Number(rawItemGrams)) && Number(rawItemGrams) > 0) {
+          itemWeightGrams = Math.round(Number(rawItemGrams));
+        } else if (rawItemWeight !== undefined && rawItemWeight !== null && rawItemWeight !== '' && !isNaN(Number(rawItemWeight)) && Number(rawItemWeight) > 0) {
           const numWeight = Number(rawItemWeight);
-          itemWeightGrams = Math.round(numWeight > 15 ? numWeight : numWeight * 1000);
+          itemWeightGrams = Math.round(numWeight > 20 ? numWeight : numWeight * 1000);
         }
 
         return {
@@ -5177,25 +5276,80 @@ export async function handleDeveloperApiPost(request, pathSegments) {
       let recipientCountryCode = initialCountryCode;
       let recipientCountry = initialCountryName;
       let shippingFeeInr = 0;
+      let shippingPartner = null;
+      let shippingZone = null;
+      let effectiveBilledWeightKg = billedWeightKg;
       let awaitingQuote = false;
       let orderStatus = 'payment_pending';
+      const requestedShippingPartner = String(body?.shipping_partner || body?.shippingPartner || '').trim() || null;
 
       if (isInternational) {
-        const countryConfigs = await fetchCountryPricingConfigs(supabase);
-        const matchedCountryConfig = resolveCountryShippingConfig(countryConfigs, initialCountryCode, initialCountryName);
-        recipientCountryCode = initialCountryCode || matchedCountryConfig?.code || '';
-        recipientCountry = initialCountryName || matchedCountryConfig?.name || recipientCountryCode || 'International Destination';
-
-        if (!matchedCountryConfig || matchedCountryConfig.enabled === false || !(matchedCountryConfig.shippingRate > 0)) {
-          awaitingQuote = true;
-          orderStatus = 'awaiting_shipping_quote';
-          shippingFeeInr = 0;
+        let partners = [];
+        let hasConfiguredPartners = false;
+        if (Array.isArray(_mockPartnersForTesting)) {
+          partners = _mockPartnersForTesting;
+          hasConfiguredPartners = true;
         } else {
-          awaitingQuote = false;
-          orderStatus = 'payment_pending';
-          shippingFeeInr = matchedCountryConfig.shippingUnit === 'g'
-            ? Math.round(totalGrams * matchedCountryConfig.shippingRate)
-            : Math.round(billedWeightKg * matchedCountryConfig.shippingRate);
+          const loaded = await loadShippingPartnersFromSupabase(supabase, {
+            fallbackToSeed: false,
+            activeOnly: true,
+          });
+          partners = loaded.partners;
+          hasConfiguredPartners = loaded.hasConfiguredPartners;
+        }
+
+        if (!hasConfiguredPartners && !requestedShippingPartner) {
+          const countryConfigs = await fetchCountryPricingConfigs(supabase);
+          const matchedCountryConfig = resolveCountryShippingConfig(countryConfigs, initialCountryCode, initialCountryName);
+          recipientCountryCode = initialCountryCode || matchedCountryConfig?.code || '';
+          recipientCountry = initialCountryName || matchedCountryConfig?.name || recipientCountryCode || 'International Destination';
+
+          if (!matchedCountryConfig || matchedCountryConfig.enabled === false || !(matchedCountryConfig.shippingRate > 0)) {
+            awaitingQuote = true;
+            orderStatus = 'awaiting_shipping_quote';
+            shippingFeeInr = 0;
+          } else {
+            awaitingQuote = false;
+            orderStatus = 'payment_pending';
+            shippingFeeInr = matchedCountryConfig.shippingUnit === 'g'
+              ? Math.round(totalGrams * matchedCountryConfig.shippingRate)
+              : Math.round(billedWeightKg * matchedCountryConfig.shippingRate);
+          }
+        } else {
+          const effectivePartners = hasConfiguredPartners
+            ? partners
+            : getDefaultShippingPartners().filter((p) => p.enabled !== false);
+          const quoteRes = calculateInternationalShippingQuotes({
+            countryCode: initialCountryCode,
+            countryName: initialCountryName,
+            totalGrams,
+            partners: effectivePartners,
+            shippingPartner: requestedShippingPartner,
+          });
+          recipientCountryCode = quoteRes.countryCode || initialCountryCode || '';
+          recipientCountry = quoteRes.countryName || initialCountryName || recipientCountryCode || 'International Destination';
+          effectiveBilledWeightKg = quoteRes.billedSlabKg || billedWeightKg;
+
+          if (requestedShippingPartner && !quoteRes.requestedPartnerValid) {
+            return Response.json({
+              status: 'error',
+              code: 'INVALID_SHIPPING_PARTNER',
+              message: `Courier partner '${requestedShippingPartner}' is unavailable or does not quote ${recipientCountry} at ${effectiveBilledWeightKg} kg.`,
+            }, { status: 400, headers: cors });
+          }
+
+          if (quoteRes.awaitingQuote || !quoteRes.selectedQuote || !(quoteRes.selectedQuote.finalRateInr > 0)) {
+            awaitingQuote = true;
+            orderStatus = 'awaiting_shipping_quote';
+            shippingFeeInr = 0;
+          } else {
+            const chosen = quoteRes.selectedQuote;
+            awaitingQuote = false;
+            orderStatus = 'payment_pending';
+            shippingFeeInr = chosen.finalRateInr;
+            shippingPartner = chosen.partnerName;
+            shippingZone = chosen.zoneKey;
+          }
         }
       } else {
         recipientCountryCode = 'IN';
@@ -5209,7 +5363,7 @@ export async function handleDeveloperApiPost(request, pathSegments) {
       const countryDisplay = recipientCountry || recipientCountryCode || (isInternational ? 'International Destination' : 'India');
 
       const resolvedPlatform = platform || (isShopify ? 'shopify' : 'api');
-      const platformLabel = platform === 'woocommerce' ? 'WooCommerce' : 'Shopify';
+      const platformLabel = resolvedPlatform === 'woocommerce' ? 'WooCommerce' : (resolvedPlatform === 'shopify' ? 'Shopify' : 'API');
       const filterNote = isMixedOrder ? `[${platformLabel} Multi-Vendor: ${normalizedItems.length} of ${rawItems.length} items fulfilled by Weave 365]` : '';
       const resolvedNotes = [shipping_notes || body?.note || body?.notes || '', filterNote].filter(Boolean).join(' | ');
 
@@ -5229,9 +5383,10 @@ export async function handleDeveloperApiPost(request, pathSegments) {
 
       let intlShippingNote = '';
       if (isInternational) {
+        const partnerTag = shippingPartner ? `, ${shippingPartner}${shippingZone ? ` - ${shippingZone}` : ''}` : '';
         intlShippingNote = awaitingQuote
-          ? `Wholesale Subtotal: ₹${totalWholesaleAmount.toLocaleString('en-IN')} | International Shipping (${countryDisplay}, ${billedWeightKg} kg): Pending Quote (Manual international shipping quote required before payment) | Total Payable (INR): Pending Quote`
-          : `Wholesale Subtotal: ₹${totalWholesaleAmount.toLocaleString('en-IN')} | International Shipping (${countryDisplay}, ${billedWeightKg} kg): ₹${shippingFeeInr.toLocaleString('en-IN')} | Total Payable (INR): ₹${totalPayableInr.toLocaleString('en-IN')}`;
+          ? `Wholesale Subtotal: ₹${totalWholesaleAmount.toLocaleString('en-IN')} | International Shipping (${countryDisplay}, ${effectiveBilledWeightKg} kg): Pending Quote (Manual international shipping quote required before payment) | Total Payable (INR): Pending Quote`
+          : `Wholesale Subtotal: ₹${totalWholesaleAmount.toLocaleString('en-IN')} | International Shipping (${countryDisplay}${partnerTag}, ${effectiveBilledWeightKg} kg): ₹${shippingFeeInr.toLocaleString('en-IN')} | Total Payable (INR): ₹${totalPayableInr.toLocaleString('en-IN')}`;
       }
 
       const finalShippingNotes = [resolvedNotes, courierSlipSummary, intlShippingNote].filter(Boolean).join(' | ');
@@ -5288,7 +5443,9 @@ export async function handleDeveloperApiPost(request, pathSegments) {
         wholesale_subtotal_inr: totalWholesaleAmount,
         shipping_fee_inr: shippingFeeInr,
         total_wholesale_inr: totalPayableInr,
-        billed_weight_kg: billedWeightKg,
+        billed_weight_kg: effectiveBilledWeightKg,
+        shipping_partner: shippingPartner,
+        shipping_zone: shippingZone,
       };
 
       let insertedOrder = null;
@@ -5327,6 +5484,17 @@ export async function handleDeveloperApiPost(request, pathSegments) {
           phone: customerPhone,
           email: recipientEmail || resellerEmail || '',
           pincode: customerPincode || '',
+          country_code: recipientCountryCode || (isInternational ? '' : 'IN'),
+          country_name: countryDisplay,
+          is_dropship: true,
+          currency: 'INR',
+          display_currency: 'INR',
+          display_amount: totalPayableInr,
+          base_inr_total: totalPayableInr,
+          shipping_amount: shippingFeeInr,
+          shipping_partner: shippingPartner,
+          shipping_zone: shippingZone,
+          billed_weight_kg: effectiveBilledWeightKg,
           message: `[Wholesale API Order #${resolvedResellerOrderId || 'N/A'}] Delivery Address: ${fullAddressStr}. ${courierSlipSummary}${intlShippingNote ? ` ${intlShippingNote}.` : ''} Notes: ${resolvedNotes || 'Wholesale Packaging'}`,
           items: normalizedItems,
           total_amount: totalPayableInr,
@@ -5385,7 +5553,9 @@ export async function handleDeveloperApiPost(request, pathSegments) {
           totalPayableInr,
           isInternational,
           destinationCountry: countryDisplay,
-          billedWeightKg,
+          billedWeightKg: effectiveBilledWeightKg,
+          shippingPartner,
+          shippingZone,
           awaitingQuote,
           items: normalizedItems,
           recipientName: customerName,
@@ -5438,7 +5608,9 @@ export async function handleDeveloperApiPost(request, pathSegments) {
         is_international: isInternational,
         destination_country: countryDisplay,
         destination_country_code: recipientCountryCode || null,
-        billed_weight_kg: billedWeightKg,
+        shipping_partner: shippingPartner,
+        shipping_zone: shippingZone,
+        billed_weight_kg: effectiveBilledWeightKg,
         invoice_email_sent_to: resellerEmail,
         email_dispatched: Boolean(emailResult?.success),
         pricing: pricingResponse,
@@ -5470,7 +5642,9 @@ export async function handleDeveloperApiPost(request, pathSegments) {
           is_international: isInternational,
           destination_country: countryDisplay,
           destination_country_code: recipientCountryCode || null,
-          billed_weight_kg: billedWeightKg,
+          shipping_partner: shippingPartner,
+          shipping_zone: shippingZone,
+          billed_weight_kg: effectiveBilledWeightKg,
           pricing: pricingResponse,
           items: normalizedItems,
           customer: completeCustomerResponse,

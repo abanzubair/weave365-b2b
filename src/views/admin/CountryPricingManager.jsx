@@ -19,6 +19,8 @@ import {
   Lock,
   X,
   Loader2,
+  Globe,
+  ArrowRight,
 } from '../../components/icons.jsx';
 import { useCountryCurrency, PRESET_ADDITIONAL_COUNTRIES } from '../../store/useCountryCurrency.js';
 import { ALL_EXISTING_COUNTRIES } from '../../constants/allCountries.js';
@@ -46,7 +48,12 @@ function serializeCountriesForDiff(list) {
   );
 }
 
-export default function CountryPricingManager({ adminData, loading = false }) {
+export default function CountryPricingManager({
+  adminData,
+  loading = false,
+  onOpenShippingRates = null,
+  setActiveTab = null,
+}) {
   const {
     countries: storeCountries,
     exchangeRates: storeRates,
@@ -505,6 +512,26 @@ export default function CountryPricingManager({ adminData, loading = false }) {
     }
   }, [exchangeMeta?.lastUpdated]);
 
+  const handleOpenShippingRates = () => {
+    if (typeof onOpenShippingRates === 'function') {
+      onOpenShippingRates();
+      return;
+    }
+    if (typeof setActiveTab === 'function') {
+      setActiveTab('shipping-rates');
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('weave365_admin_active_tab', 'shipping-rates');
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', 'shipping-rates');
+        window.history.pushState({}, '', url.toString());
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      } catch {}
+    }
+  };
+
   if (loading) {
     return (
       <AdminLoadingScreen
@@ -730,12 +757,27 @@ export default function CountryPricingManager({ adminData, loading = false }) {
             </div>
 
             <div className="cpa-sim-row">
-              <span>Standard Delivery / Shipping Fee</span>
+              <span>
+                {(() => {
+                  const targetCountry = countries.find((c) => c.code === previewCountryCode) || countries[0];
+                  const isDomesticIndia = Boolean(targetCountry?.isBase || String(targetCountry?.code || '').toUpperCase() === 'IN');
+                  return isDomesticIndia ? 'Standard Delivery / Shipping Fee' : 'International Shipping (Zone Slabs / Fallback)';
+                })()}
+              </span>
               <span className="cpa-sim-val">
                 {(() => {
                   const targetCountry = countries.find((c) => c.code === previewCountryCode) || countries[0];
+                  const isDomesticIndia = Boolean(targetCountry?.isBase || String(targetCountry?.code || '').toUpperCase() === 'IN');
                   const fee = Number(targetCountry?.shippingRate ?? targetCountry?.shippingFee ?? 0);
                   const unit = targetCountry?.shippingUnit || 'kg';
+                  if (!isDomesticIndia) {
+                    if (fee <= 0) return 'Configured in Shipping Rates tab';
+                    if (typeof previewCalculation.exchangeRate === 'number' && previewCalculation.exchangeRate > 0) {
+                      const loc = (fee * previewCalculation.exchangeRate).toFixed(2);
+                      return `Fallback: ₹${fee.toLocaleString('en-IN')} / ${unit} (≈ ${previewCalculation.currencySymbol || previewCalculation.currency} ${loc} / ${unit})`;
+                    }
+                    return `Fallback: ₹${fee.toLocaleString('en-IN')} / ${unit}`;
+                  }
                   if (fee === 0) return 'FREE';
                   if (previewCalculation.currency === 'INR') return `₹${fee.toLocaleString('en-IN')} / ${unit}`;
                   if (typeof previewCalculation.exchangeRate === 'number' && previewCalculation.exchangeRate > 0) {
@@ -765,20 +807,32 @@ export default function CountryPricingManager({ adminData, loading = false }) {
           <div className="cpa-table-card-info">
             <h2 className="cpa-table-title">Country Configurations</h2>
             <p className="cpa-table-subtitle">
-              Set country-specific markups and toggle localized storefront availability.
+              Set country-specific markups, India domestic delivery rates, and localized storefront availability. International courier matrices live in Shipping Rates.
             </p>
           </div>
 
-          {availablePresets.length > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button
               type="button"
               className="cpa-btn cpa-btn-secondary"
-              onClick={() => setShowAddModal(true)}
+              onClick={handleOpenShippingRates}
             >
-              <Plus size={14} />
-              <span>Add Country</span>
+              <Globe size={14} />
+              <span>Shipping Rates</span>
+              <ArrowRight size={13} />
             </button>
-          )}
+
+            {availablePresets.length > 0 && (
+              <button
+                type="button"
+                className="cpa-btn cpa-btn-secondary"
+                onClick={() => setShowAddModal(true)}
+              >
+                <Plus size={14} />
+                <span>Add Country</span>
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="cpa-table-wrap">
@@ -843,46 +897,109 @@ export default function CountryPricingManager({ adminData, loading = false }) {
 
                     {/* Delivery / Shipping Fee */}
                     <td>
-                      <div className="cpa-shipping-cell-wrap">
-                        <div className="cpa-shipping-controls-row">
-                          <div className="cpa-shipping-input-wrap">
-                            <span className="cpa-shipping-prefix">₹</span>
-                            <input
-                              type="number"
-                              className="cpa-shipping-input"
-                              value={country.shippingRate ?? country.shippingFee ?? (country.isBase ? 0 : '')}
-                              onChange={(e) => handleShippingChange(country.code, e.target.value)}
-                              placeholder={country.isBase ? '0 (Free)' : 'e.g. 1500'}
-                              min="0"
-                              step={country.shippingUnit === 'g' ? '0.1' : '50'}
-                              aria-label={`Delivery rate for ${country.name}`}
-                            />
+                      {(() => {
+                        const isDomesticIndia = Boolean(country.isBase || String(country.code || '').toUpperCase() === 'IN');
+                        const fee = Number(country.shippingRate ?? country.shippingFee ?? 0);
+                        const unit = country.shippingUnit || 'kg';
+                        const rate = exchangeRates?.[country.currency];
+                        const converted = typeof rate === 'number' && rate > 0 ? (fee * rate).toFixed(2) : null;
+
+                        if (isDomesticIndia) {
+                          return (
+                            <div className="cpa-shipping-cell-wrap">
+                              <div className="cpa-shipping-controls-row">
+                                <div className="cpa-shipping-input-wrap">
+                                  <span className="cpa-shipping-prefix">₹</span>
+                                  <input
+                                    type="number"
+                                    className="cpa-shipping-input"
+                                    value={country.shippingRate ?? country.shippingFee ?? 0}
+                                    onChange={(e) => handleShippingChange(country.code, e.target.value)}
+                                    placeholder="0 (Free)"
+                                    min="0"
+                                    step={unit === 'g' ? '0.1' : '50'}
+                                    aria-label={`Delivery rate for ${country.name}`}
+                                  />
+                                </div>
+                                <select
+                                  className="cpa-shipping-unit-select"
+                                  value={unit}
+                                  onChange={(e) => handleShippingUnitChange(country.code, e.target.value)}
+                                  aria-label={`Shipping unit for ${country.name}`}
+                                >
+                                  <option value="kg">/ kg</option>
+                                  <option value="g">/ g</option>
+                                </select>
+                              </div>
+                              <span className="cpa-shipping-converted">
+                                {fee === 0 ? 'Free Delivery' : `₹${fee} / ${unit}`}
+                              </span>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <div className="cpa-shipping-cell-wrap">
+                            <button
+                              type="button"
+                              onClick={handleOpenShippingRates}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                padding: '2px 8px',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                color: 'var(--admin-info-text, #1e40af)',
+                                background: 'var(--admin-info-bg, #eff6ff)',
+                                border: '1px solid var(--admin-info-border, #bfdbfe)',
+                                borderRadius: 'var(--admin-radius-full, 9999px)',
+                                cursor: 'pointer',
+                                width: 'fit-content',
+                                fontFamily: 'inherit',
+                                lineHeight: 1.35,
+                              }}
+                              title={`Manage ${country.name} courier zones & weight slabs in Shipping Rates`}
+                            >
+                              <Globe size={11} />
+                              <span>Shipping Rates</span>
+                              <ArrowRight size={11} />
+                            </button>
+
+                            <div className="cpa-shipping-controls-row">
+                              <div className="cpa-shipping-input-wrap" title="Optional legacy fallback rate when no partner zone slab applies">
+                                <span className="cpa-shipping-prefix">₹</span>
+                                <input
+                                  type="number"
+                                  className="cpa-shipping-input"
+                                  value={country.shippingRate ?? country.shippingFee ?? ''}
+                                  onChange={(e) => handleShippingChange(country.code, e.target.value)}
+                                  placeholder="Fallback"
+                                  min="0"
+                                  step={unit === 'g' ? '0.1' : '50'}
+                                  aria-label={`Fallback shipping rate for ${country.name}`}
+                                />
+                              </div>
+                              <select
+                                className="cpa-shipping-unit-select"
+                                value={unit}
+                                onChange={(e) => handleShippingUnitChange(country.code, e.target.value)}
+                                aria-label={`Fallback shipping unit for ${country.name}`}
+                              >
+                                <option value="kg">/ kg</option>
+                                <option value="g">/ g</option>
+                              </select>
+                            </div>
+                            <span className="cpa-shipping-converted">
+                              {fee === 0
+                                ? 'Zone Slabs / Quote Required'
+                                : converted
+                                  ? `Fallback: ₹${fee} / ${unit} (≈ ${country.currencySymbol || country.currency} ${converted} / ${unit})`
+                                  : `Fallback: ₹${fee} / ${unit}`}
+                            </span>
                           </div>
-                          <select
-                            className="cpa-shipping-unit-select"
-                            value={country.shippingUnit || 'kg'}
-                            onChange={(e) => handleShippingUnitChange(country.code, e.target.value)}
-                            aria-label={`Shipping unit for ${country.name}`}
-                          >
-                            <option value="kg">/ kg</option>
-                            <option value="g">/ g</option>
-                          </select>
-                        </div>
-                        <span className="cpa-shipping-converted">
-                          {(() => {
-                            const fee = Number(country.shippingRate ?? country.shippingFee ?? 0);
-                            const unit = country.shippingUnit || 'kg';
-                            if (fee === 0) return 'Free Delivery';
-                            if (country.currency === 'INR') return `₹${fee} / ${unit}`;
-                            const rate = exchangeRates?.[country.currency];
-                            if (typeof rate === 'number' && rate > 0) {
-                              const converted = (fee * rate).toFixed(2);
-                              return `≈ ${country.currencySymbol || country.currency} ${converted} / ${unit}`;
-                            }
-                            return `₹${fee} / ${unit}`;
-                          })()}
-                        </span>
-                      </div>
+                        );
+                      })()}
                     </td>
 
                     {/* Exchange Rate */}
@@ -1087,7 +1204,7 @@ export default function CountryPricingManager({ adminData, loading = false }) {
               </div>
 
               <div className="cpa-field-group">
-                <label htmlFor="cpa-shipping-charge" className="cpa-label">Delivery / Shipping Charge (Rate & Unit)</label>
+                <label htmlFor="cpa-shipping-charge" className="cpa-label">Fallback Shipping Charge (Optional Rate & Unit)</label>
                 <div className="cpa-shipping-controls-row" style={{ width: '100%', gap: '8px' }}>
                   <div className="cpa-shipping-input-wrap" style={{ flex: 1 }}>
                     <span className="cpa-shipping-prefix">₹</span>
@@ -1097,7 +1214,7 @@ export default function CountryPricingManager({ adminData, loading = false }) {
                       className="cpa-shipping-input"
                       value={customShippingFee}
                       onChange={(e) => setCustomShippingFee(e.target.value)}
-                      placeholder="0 for Free Delivery, or e.g. 1500"
+                      placeholder="0 (Use Shipping Rates Tab / Quote)"
                       min="0"
                       step={customShippingUnit === 'g' ? '0.1' : '50'}
                       style={{ textAlign: 'left', paddingLeft: '1.75rem' }}
@@ -1115,7 +1232,7 @@ export default function CountryPricingManager({ adminData, loading = false }) {
                   </select>
                 </div>
                 <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-dim, #94a3b8)' }}>
-                  Delivery rate per unit weight. Select unit (kg or g) and enter price in INR. Enter 0 for Free Shipping.
+                  International shipping uses partner zone slabs in the Shipping Rates tab. Leave 0 to require a manual quote if unmapped.
                 </span>
               </div>
             </div>

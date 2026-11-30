@@ -1177,6 +1177,10 @@ ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS country_code text DEFAULT 'IN
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS country_name text DEFAULT 'India';
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_speed text;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_amount numeric(12, 2) DEFAULT 0;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_partner text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_zone text;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS billed_weight_kg numeric(8, 2) DEFAULT 0;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_notes text;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS paid_at timestamptz;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS refunded_amount numeric(12, 2) DEFAULT 0;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS refunded_at timestamptz;
@@ -1220,6 +1224,7 @@ create unique index if not exists orders_paypal_order_id_uq on public.orders (pa
 create unique index if not exists orders_paypal_capture_id_uq on public.orders (paypal_capture_id) where paypal_capture_id is not null;
 create unique index if not exists orders_paypal_request_id_uq on public.orders (paypal_request_id) where paypal_request_id is not null;
 create index if not exists orders_payment_gateway_status_idx on public.orders (payment_gateway, payment_status);
+create index if not exists orders_shipping_partner_idx on public.orders (shipping_partner) where shipping_partner is not null;
 
 -- Trigger for updated_at
 drop trigger if exists touch_orders_updated_at on public.orders;
@@ -2082,6 +2087,8 @@ alter table public.api_orders add column if not exists wholesale_subtotal_inr nu
 alter table public.api_orders add column if not exists shipping_fee_inr numeric(12,2) default 0;
 alter table public.api_orders add column if not exists total_wholesale_inr numeric(12,2) default 0;
 alter table public.api_orders add column if not exists billed_weight_kg numeric(8,2) default 0;
+alter table public.api_orders add column if not exists shipping_partner text;
+alter table public.api_orders add column if not exists shipping_zone text;
 alter table public.api_orders alter column recipient_pincode set default '', alter column recipient_pincode drop not null;
 
 -- Indices for api_orders
@@ -2091,6 +2098,7 @@ create index if not exists api_orders_reseller_id_idx on public.api_orders (rese
 create index if not exists api_orders_status_idx on public.api_orders (status);
 create index if not exists api_orders_is_international_idx on public.api_orders (is_international);
 create index if not exists api_orders_recipient_country_code_idx on public.api_orders (recipient_country_code);
+create index if not exists api_orders_shipping_partner_idx on public.api_orders (shipping_partner) where shipping_partner is not null;
 
 -- Trigger for api_orders updated_at
 drop trigger if exists touch_api_orders_updated_at on public.api_orders;
@@ -2139,6 +2147,10 @@ RETURNS TABLE (
   refunded_amount numeric(12, 2),
   shipping_speed text,
   shipping_amount numeric(12, 2),
+  shipping_partner text,
+  shipping_zone text,
+  billed_weight_kg numeric(8, 2),
+  shipping_notes text,
   country_code text,
   country_name text,
   currency text,
@@ -2193,6 +2205,10 @@ BEGIN
     coalesce(o.refunded_amount, 0) AS refunded_amount,
     o.shipping_speed,
     coalesce(o.shipping_amount, 0) AS shipping_amount,
+    o.shipping_partner,
+    o.shipping_zone,
+    coalesce(o.billed_weight_kg, 0) AS billed_weight_kg,
+    o.shipping_notes,
     coalesce(nullif(upper(trim(o.country_code)), ''), nullif(upper(trim(a.country_code)), ''), 'IN') AS country_code,
     coalesce(nullif(trim(o.country_name), ''), nullif(trim(a.country), ''), 'India') AS country_name,
     coalesce(nullif(upper(trim(o.currency)), ''), nullif(upper(trim(o.display_currency)), ''), 'INR') AS currency,
@@ -3118,3 +3134,562 @@ grant execute on function public.confirm_paypal_order_payment(text, text, numeri
 
 
 
+
+-- ==============================================================================
+-- INTERNATIONAL MULTI-PARTNER SHIPPING RATES (ZONES, COUNTRIES, WEIGHT SLABS)
+-- ==============================================================================
+
+create table if not exists public.shipping_partners (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  transit_estimate text not null default '5-7 Business Days',
+  markup_percent numeric(8, 2) not null default 0,
+  enabled boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default timezone('utc'::text, now()),
+  updated_at timestamptz not null default timezone('utc'::text, now())
+);
+
+create table if not exists public.shipping_partner_zones (
+  id uuid primary key default gen_random_uuid(),
+  partner_id uuid not null references public.shipping_partners(id) on delete cascade,
+  zone_key text not null,
+  zone_label text,
+  extra_per_kg_inr numeric(10, 2) not null default 0 check (extra_per_kg_inr >= 0),
+  sort_order integer not null default 0,
+  created_at timestamptz not null default timezone('utc'::text, now()),
+  updated_at timestamptz not null default timezone('utc'::text, now()),
+  unique (partner_id, zone_key)
+);
+
+create table if not exists public.shipping_zone_countries (
+  id uuid primary key default gen_random_uuid(),
+  partner_id uuid not null references public.shipping_partners(id) on delete cascade,
+  zone_id uuid not null references public.shipping_partner_zones(id) on delete cascade,
+  country_code text not null check (
+    country_code = upper(country_code)
+    and length(country_code) = 2
+    and country_code <> 'IN'
+  ),
+  country_name text not null,
+  created_at timestamptz not null default timezone('utc'::text, now()),
+  unique (partner_id, country_code)
+);
+
+create table if not exists public.shipping_rate_slabs (
+  id uuid primary key default gen_random_uuid(),
+  partner_id uuid not null references public.shipping_partners(id) on delete cascade,
+  zone_id uuid not null references public.shipping_partner_zones(id) on delete cascade,
+  weight_kg numeric(8, 3) not null check (weight_kg > 0),
+  rate_inr numeric(10, 2) not null default 0 check (rate_inr >= 0),
+  created_at timestamptz not null default timezone('utc'::text, now()),
+  updated_at timestamptz not null default timezone('utc'::text, now()),
+  unique (zone_id, weight_kg)
+);
+
+create index if not exists shipping_partners_enabled_sort_idx
+  on public.shipping_partners (enabled, sort_order);
+
+create index if not exists shipping_partner_zones_partner_sort_idx
+  on public.shipping_partner_zones (partner_id, sort_order);
+
+create index if not exists shipping_zone_countries_zone_id_idx
+  on public.shipping_zone_countries (zone_id);
+
+create index if not exists shipping_zone_countries_country_code_idx
+  on public.shipping_zone_countries (country_code);
+
+create index if not exists shipping_rate_slabs_partner_weight_idx
+  on public.shipping_rate_slabs (partner_id, weight_kg);
+
+drop trigger if exists touch_shipping_partners_updated_at on public.shipping_partners;
+create trigger touch_shipping_partners_updated_at
+  before update on public.shipping_partners
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists touch_shipping_partner_zones_updated_at on public.shipping_partner_zones;
+create trigger touch_shipping_partner_zones_updated_at
+  before update on public.shipping_partner_zones
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists touch_shipping_rate_slabs_updated_at on public.shipping_rate_slabs;
+create trigger touch_shipping_rate_slabs_updated_at
+  before update on public.shipping_rate_slabs
+  for each row execute function public.touch_updated_at();
+
+alter table public.shipping_partners enable row level security;
+alter table public.shipping_partner_zones enable row level security;
+alter table public.shipping_zone_countries enable row level security;
+alter table public.shipping_rate_slabs enable row level security;
+
+drop policy if exists "shipping_partners public read" on public.shipping_partners;
+create policy "shipping_partners public read"
+  on public.shipping_partners for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "shipping_partners admin insert" on public.shipping_partners;
+create policy "shipping_partners admin insert"
+  on public.shipping_partners for insert
+  to authenticated
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_partners admin update" on public.shipping_partners;
+create policy "shipping_partners admin update"
+  on public.shipping_partners for update
+  to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_partners admin delete" on public.shipping_partners;
+create policy "shipping_partners admin delete"
+  on public.shipping_partners for delete
+  to authenticated
+  using ((select public.is_admin()));
+
+drop policy if exists "shipping_partner_zones public read" on public.shipping_partner_zones;
+create policy "shipping_partner_zones public read"
+  on public.shipping_partner_zones for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "shipping_partner_zones admin insert" on public.shipping_partner_zones;
+create policy "shipping_partner_zones admin insert"
+  on public.shipping_partner_zones for insert
+  to authenticated
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_partner_zones admin update" on public.shipping_partner_zones;
+create policy "shipping_partner_zones admin update"
+  on public.shipping_partner_zones for update
+  to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_partner_zones admin delete" on public.shipping_partner_zones;
+create policy "shipping_partner_zones admin delete"
+  on public.shipping_partner_zones for delete
+  to authenticated
+  using ((select public.is_admin()));
+
+drop policy if exists "shipping_zone_countries public read" on public.shipping_zone_countries;
+create policy "shipping_zone_countries public read"
+  on public.shipping_zone_countries for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "shipping_zone_countries admin insert" on public.shipping_zone_countries;
+create policy "shipping_zone_countries admin insert"
+  on public.shipping_zone_countries for insert
+  to authenticated
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_zone_countries admin update" on public.shipping_zone_countries;
+create policy "shipping_zone_countries admin update"
+  on public.shipping_zone_countries for update
+  to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_zone_countries admin delete" on public.shipping_zone_countries;
+create policy "shipping_zone_countries admin delete"
+  on public.shipping_zone_countries for delete
+  to authenticated
+  using ((select public.is_admin()));
+
+drop policy if exists "shipping_rate_slabs public read" on public.shipping_rate_slabs;
+create policy "shipping_rate_slabs public read"
+  on public.shipping_rate_slabs for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "shipping_rate_slabs admin insert" on public.shipping_rate_slabs;
+create policy "shipping_rate_slabs admin insert"
+  on public.shipping_rate_slabs for insert
+  to authenticated
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_rate_slabs admin update" on public.shipping_rate_slabs;
+create policy "shipping_rate_slabs admin update"
+  on public.shipping_rate_slabs for update
+  to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists "shipping_rate_slabs admin delete" on public.shipping_rate_slabs;
+create policy "shipping_rate_slabs admin delete"
+  on public.shipping_rate_slabs for delete
+  to authenticated
+  using ((select public.is_admin()));
+
+create or replace function public.save_international_shipping_rates(
+  p_partners jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_now timestamptz := timezone('utc'::text, now());
+  v_partner jsonb;
+  v_zone jsonb;
+  v_country jsonb;
+  v_rate_entry record;
+  v_partner_id uuid;
+  v_zone_id uuid;
+  v_partner_slug text;
+  v_zone_key text;
+  v_country_code text;
+  v_partner_slugs text[] := '{}';
+  v_zone_keys text[];
+  v_slab_weights numeric[];
+  v_p_idx integer := 0;
+  v_z_idx integer := 0;
+begin
+  if p_partners is null or jsonb_typeof(p_partners) <> 'array' then
+    raise exception 'INVALID_PAYLOAD: p_partners must be a JSON array';
+  end if;
+
+  for v_partner in select value from jsonb_array_elements(p_partners)
+  loop
+    v_partner_slug := lower(trim(coalesce(v_partner->>'slug', '')));
+    if v_partner_slug = '' then
+      raise exception 'INVALID_PARTNER_SLUG: Every partner must include a non-empty slug';
+    end if;
+    v_partner_slugs := array_append(v_partner_slugs, v_partner_slug);
+  end loop;
+
+  if array_length(v_partner_slugs, 1) is null then
+    delete from public.shipping_partners;
+    return jsonb_build_object('ok', true, 'partner_count', 0, 'updated_at', v_now);
+  end if;
+
+  delete from public.shipping_partners
+  where not (slug = any(v_partner_slugs));
+
+  for v_partner in select value from jsonb_array_elements(p_partners)
+  loop
+    v_p_idx := v_p_idx + 1;
+    v_partner_slug := lower(trim(v_partner->>'slug'));
+
+    insert into public.shipping_partners (
+      slug,
+      name,
+      transit_estimate,
+      markup_percent,
+      enabled,
+      sort_order,
+      updated_at
+    ) values (
+      v_partner_slug,
+      trim(coalesce(nullif(v_partner->>'name', ''), v_partner_slug)),
+      coalesce(nullif(trim(coalesce(v_partner->>'transitEstimate', v_partner->>'transit_estimate')), ''), '5-7 Business Days'),
+      coalesce((coalesce(v_partner->>'markupPercent', v_partner->>'markup_percent'))::numeric, 0),
+      coalesce((v_partner->>'enabled')::boolean, true),
+      coalesce((coalesce(v_partner->>'sortOrder', v_partner->>'sort_order'))::integer, v_p_idx),
+      v_now
+    )
+    on conflict (slug) do update set
+      name = excluded.name,
+      transit_estimate = excluded.transit_estimate,
+      markup_percent = excluded.markup_percent,
+      enabled = excluded.enabled,
+      sort_order = excluded.sort_order,
+      updated_at = v_now
+    returning id into v_partner_id;
+
+    delete from public.shipping_zone_countries
+    where partner_id = v_partner_id;
+
+    v_zone_keys := '{}';
+    for v_zone in select value from jsonb_array_elements(coalesce(v_partner->'zones', '[]'::jsonb))
+    loop
+      v_zone_key := trim(coalesce(v_zone->>'zoneKey', v_zone->>'zone_key', ''));
+      if v_zone_key <> '' then
+        v_zone_keys := array_append(v_zone_keys, v_zone_key);
+      end if;
+    end loop;
+
+    if array_length(v_zone_keys, 1) is null then
+      delete from public.shipping_partner_zones where partner_id = v_partner_id;
+    else
+      delete from public.shipping_partner_zones
+      where partner_id = v_partner_id
+        and not (zone_key = any(v_zone_keys));
+    end if;
+
+    v_z_idx := 0;
+    for v_zone in select value from jsonb_array_elements(coalesce(v_partner->'zones', '[]'::jsonb))
+    loop
+      v_z_idx := v_z_idx + 1;
+      v_zone_key := trim(coalesce(v_zone->>'zoneKey', v_zone->>'zone_key', 'Zone ' || v_z_idx));
+
+      insert into public.shipping_partner_zones (
+        partner_id,
+        zone_key,
+        zone_label,
+        extra_per_kg_inr,
+        sort_order,
+        updated_at
+      ) values (
+        v_partner_id,
+        v_zone_key,
+        coalesce(nullif(trim(coalesce(v_zone->>'zoneLabel', v_zone->>'zone_label')), ''), v_zone_key),
+        greatest(0, coalesce((coalesce(v_zone->>'extraPerKgInr', v_zone->>'extra_per_kg_inr'))::numeric, 0)),
+        coalesce((coalesce(v_zone->>'sortOrder', v_zone->>'sort_order'))::integer, v_z_idx),
+        v_now
+      )
+      on conflict (partner_id, zone_key) do update set
+        zone_label = excluded.zone_label,
+        extra_per_kg_inr = excluded.extra_per_kg_inr,
+        sort_order = excluded.sort_order,
+        updated_at = v_now
+      returning id into v_zone_id;
+
+      for v_country in select value from jsonb_array_elements(coalesce(v_zone->'countries', '[]'::jsonb))
+      loop
+        v_country_code := upper(trim(coalesce(v_country->>'code', v_country->>'country_code', '')));
+        if v_country_code <> '' and length(v_country_code) = 2 and v_country_code <> 'IN' then
+          insert into public.shipping_zone_countries (
+            partner_id,
+            zone_id,
+            country_code,
+            country_name
+          ) values (
+            v_partner_id,
+            v_zone_id,
+            v_country_code,
+            coalesce(nullif(trim(coalesce(v_country->>'name', v_country->>'country_name')), ''), v_country_code)
+          );
+        end if;
+      end loop;
+
+      v_slab_weights := '{}';
+      if jsonb_typeof(v_zone->'rates') = 'object' then
+        for v_rate_entry in select key, value from jsonb_each_text(v_zone->'rates')
+        loop
+          if (v_rate_entry.key)::numeric > 0 then
+            v_slab_weights := array_append(v_slab_weights, round((v_rate_entry.key)::numeric, 3));
+            insert into public.shipping_rate_slabs (
+              partner_id,
+              zone_id,
+              weight_kg,
+              rate_inr,
+              updated_at
+            ) values (
+              v_partner_id,
+              v_zone_id,
+              round((v_rate_entry.key)::numeric, 3),
+              greatest(0, coalesce(nullif(trim(v_rate_entry.value), '')::numeric, 0)),
+              v_now
+            )
+            on conflict (zone_id, weight_kg) do update set
+              partner_id = excluded.partner_id,
+              rate_inr = excluded.rate_inr,
+              updated_at = v_now;
+          end if;
+        end loop;
+      end if;
+
+      if array_length(v_slab_weights, 1) is null then
+        delete from public.shipping_rate_slabs where zone_id = v_zone_id;
+      else
+        delete from public.shipping_rate_slabs
+        where zone_id = v_zone_id
+          and not (weight_kg = any(v_slab_weights));
+      end if;
+    end loop;
+  end loop;
+
+  return jsonb_build_object(
+    'ok', true,
+    'partner_count', v_p_idx,
+    'updated_at', v_now
+  );
+end;
+$$;
+
+revoke all on function public.save_international_shipping_rates(jsonb) from public, anon, authenticated;
+grant execute on function public.save_international_shipping_rates(jsonb) to service_role;
+
+do $$
+declare
+  v_aramex_id uuid;
+  v_partner2_id uuid;
+  v_zone_id uuid;
+  v_z1_id uuid;
+  v_w numeric;
+  v_weights numeric[] := array[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+  v_z1_rates numeric[] := array[1100, 1320, 1580, 1820, 2080, 2360, 2620, 2860, 3120, 3320];
+  v_idx integer;
+  v_p2_idx integer;
+begin
+  if not exists (select 1 from public.shipping_partners limit 1) then
+    insert into public.shipping_partners (slug, name, transit_estimate, markup_percent, enabled, sort_order)
+    values ('aramex', 'Aramex', '5-7 Business Days', 0, true, 1)
+    returning id into v_aramex_id;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 1', 'Zone 1', 0, 1)
+    returning id into v_z1_id;
+
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_z1_id, 'BD', 'Bangladesh'),
+      (v_aramex_id, v_z1_id, 'LK', 'Sri Lanka'),
+      (v_aramex_id, v_z1_id, 'AE', 'UAE');
+
+    for v_idx in 1..array_length(v_weights, 1) loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr)
+      values (v_aramex_id, v_z1_id, v_weights[v_idx], v_z1_rates[v_idx]);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 2', 'Zone 2', 0, 2)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'MY', 'Malaysia'),
+      (v_aramex_id, v_zone_id, 'SG', 'Singapore');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 3', 'Zone 3', 0, 3)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'NP', 'Nepal');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 4', 'Zone 4', 0, 4)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'BH', 'Bahrain'),
+      (v_aramex_id, v_zone_id, 'KW', 'Kuwait'),
+      (v_aramex_id, v_zone_id, 'OM', 'Oman'),
+      (v_aramex_id, v_zone_id, 'QA', 'Qatar'),
+      (v_aramex_id, v_zone_id, 'SA', 'Saudi Arabia');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 6', 'Zone 6', 0, 5)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'AU', 'Australia');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 7', 'Zone 7', 0, 6)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'FR', 'France'),
+      (v_aramex_id, v_zone_id, 'DE', 'Germany'),
+      (v_aramex_id, v_zone_id, 'SE', 'Sweden'),
+      (v_aramex_id, v_zone_id, 'CH', 'Switzerland'),
+      (v_aramex_id, v_zone_id, 'GB', 'United Kingdom');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 11', 'Zone 11', 0, 7)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'NZ', 'New Zealand');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 12', 'Zone 12', 0, 8)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'US', 'USA'),
+      (v_aramex_id, v_zone_id, 'CA', 'Canada');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+    values (v_aramex_id, 'Zone 13', 'Zone 13', 0, 9)
+    returning id into v_zone_id;
+    insert into public.shipping_zone_countries (partner_id, zone_id, country_code, country_name) values
+      (v_aramex_id, v_zone_id, 'MU', 'Mauritius'),
+      (v_aramex_id, v_zone_id, 'ZA', 'South Africa');
+    foreach v_w in array v_weights loop
+      insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_aramex_id, v_zone_id, v_w, 0);
+    end loop;
+
+    insert into public.shipping_partners (slug, name, transit_estimate, markup_percent, enabled, sort_order)
+    values ('partner-2', 'Partner 2', '4-6 Business Days', 0, true, 2)
+    returning id into v_partner2_id;
+
+    for v_p2_idx in 1..5 loop
+      insert into public.shipping_partner_zones (partner_id, zone_key, zone_label, extra_per_kg_inr, sort_order)
+      values (v_partner2_id, 'Zone ' || v_p2_idx, 'Zone ' || v_p2_idx, 0, v_p2_idx)
+      returning id into v_zone_id;
+      foreach v_w in array v_weights loop
+        insert into public.shipping_rate_slabs (partner_id, zone_id, weight_kg, rate_inr) values (v_partner2_id, v_zone_id, v_w, 0);
+      end loop;
+    end loop;
+  end if;
+end $$;
+
+insert into public.sheet_data (id, csv_data, updated_at)
+select
+  'international_shipping_rates',
+  coalesce((
+    select jsonb_agg(
+      jsonb_build_object(
+        'id', p.id,
+        'slug', p.slug,
+        'name', p.name,
+        'transitEstimate', p.transit_estimate,
+        'markupPercent', p.markup_percent,
+        'enabled', p.enabled,
+        'sortOrder', p.sort_order,
+        'zones', coalesce((
+          select jsonb_agg(
+            jsonb_build_object(
+              'id', z.id,
+              'zoneKey', z.zone_key,
+              'zoneLabel', z.zone_label,
+              'extraPerKgInr', z.extra_per_kg_inr,
+              'sortOrder', z.sort_order,
+              'countries', coalesce((
+                select jsonb_agg(
+                  jsonb_build_object('code', c.country_code, 'name', c.country_name)
+                  order by c.country_code
+                )
+                from public.shipping_zone_countries c
+                where c.zone_id = z.id
+              ), '[]'::jsonb),
+              'rates', coalesce((
+                select jsonb_object_agg(
+                  trim(trailing '.' from trim(trailing '0' from to_char(s.weight_kg, 'FM999990.999'))),
+                  s.rate_inr
+                )
+                from public.shipping_rate_slabs s
+                where s.zone_id = z.id
+              ), '{}'::jsonb)
+            )
+            order by z.sort_order
+          )
+          from public.shipping_partner_zones z
+          where z.partner_id = p.id
+        ), '[]'::jsonb)
+      )
+      order by p.sort_order
+    )::text
+    from public.shipping_partners p
+  ), '[]'),
+  now()
+on conflict (id) do nothing;

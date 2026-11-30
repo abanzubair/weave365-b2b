@@ -190,6 +190,9 @@ export function renderBuyerConfirmationEmailHtml({
   const items = rawItems;
 
   const rawSubtotal = items.reduce((acc, it) => {
+    if (it.total_price !== undefined && it.total_price !== null && Number.isFinite(Number(it.total_price))) {
+      return acc + Number(it.total_price);
+    }
     const itemPrice = Number(it.unit_price ?? it.price ?? 0) || 0;
     const qty = Number(it.quantity || 1);
     return acc + (itemPrice * qty);
@@ -198,7 +201,7 @@ export function renderBuyerConfirmationEmailHtml({
   let couponDiscount = Number(order.coupon_discount || 0);
   let couponCode = order.coupon_code || '';
   if (!couponDiscount && order.message) {
-    const match = order.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(\s*-?(?:CA\$|A\$|S\$|NZ\$|HK\$|MX\$|[A-Z]{2,4}\s*|[₹$€£¥฿]\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\s*\)/i);
+    const match = order.message.match(/Coupon:\s*([A-Z0-9_-]+)\s*\(\s*-?(?:CA\$|A\$|S\$|NZ\$|HK\$|MX\$|zł|Ft|Kč|lei|[A-Z]{2,4}\s*|[₹$€£¥฿]\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)\s*\)/i);
     if (match) {
       couponCode = couponCode || match[1];
       couponDiscount = Number(match[2].replace(/,/g, '')) || 0;
@@ -207,10 +210,18 @@ export function renderBuyerConfirmationEmailHtml({
 
   let shippingFee = 0;
   const isExpedited = order.shipping_speed === 'expedited' || (order.message && /Shipping:\s*Expedited/i.test(order.message));
+  const shippingPartner = String(
+    order.shipping_partner ||
+    order.tracking_carrier ||
+    order.message?.match(/Shipping Partner:\s*([^\n\r(]+)/i)?.[1] ||
+    ''
+  ).trim();
+  const billedWeightKg = Number(order.billed_weight_kg || 0) || 0;
+
   if (order.shipping_amount && Number(order.shipping_amount) > 0) {
     shippingFee = Number(order.shipping_amount);
   } else if (order.message) {
-    const currPrefix = '(?:CA\\$|A\\$|S\\$|NZ\\$|HK\\$|MX\\$|[A-Z]{2,4}\\s*|[₹$€£¥฿]\\s*)?';
+    const currPrefix = '(?:CA\\$|A\\$|S\\$|NZ\\$|HK\\$|MX\\$|zł|Ft|Kč|lei|[A-Z]{2,4}\\s*|[₹$€£¥฿]\\s*)?';
     const feeMatch = order.message.match(new RegExp(`Shipping Fee:\\s*${currPrefix}([0-9][0-9,]*(?:\\.[0-9]+)?)`, 'i')) ||
                      order.message.match(new RegExp(`Expedited\\s*\\([^)]*\\)\\s*\\(\\+?${currPrefix}([0-9][0-9,]*(?:\\.[0-9]+)?)\\)`, 'i')) ||
                      order.message.match(new RegExp(`Standard\\s*\\(\\+?${currPrefix}([0-9][0-9,]*(?:\\.[0-9]+)?)\\)`, 'i'));
@@ -232,7 +243,10 @@ export function renderBuyerConfirmationEmailHtml({
         const code = escapeHtml(item.variant_code || 'N/A');
         const qty = item.quantity || 1;
         const itemPrice = item.unit_price ?? item.price ?? 0;
-        const lineTotal = formatCurrency((Number(itemPrice) || 0) * (Number(qty) || 1), orderCurrency);
+        const rawLine = (item.total_price !== undefined && item.total_price !== null && Number.isFinite(Number(item.total_price)))
+          ? Number(item.total_price)
+          : (Number(itemPrice) || 0) * (Number(qty) || 1);
+        const lineTotal = formatCurrency(rawLine, orderCurrency);
 
         return `
           <tr>
@@ -401,7 +415,9 @@ export function renderBuyerConfirmationEmailHtml({
                 ` : ''}
                 <tr>
                   <td align="right" style="font-size: 12px; color: #71717a; padding: 4px 0;">
-                    ${isExpedited ? 'Expedited Shipping (2-3 Days):' : 'Insured Shipping:'}
+                    ${shippingPartner
+                      ? `Insured Shipping (${escapeHtml(shippingPartner)}${billedWeightKg > 0 ? ` &middot; ${escapeHtml(billedWeightKg)} kg` : ''}):`
+                      : (isExpedited ? 'Expedited Shipping (2-3 Days):' : 'Insured Shipping:')}
                   </td>
                   <td align="right" style="font-size: 12px; color: #18181b; width: 120px; padding: 4px 0; font-variant-numeric: tabular-nums;">
                     ${shippingFee > 0 ? formatCurrency(shippingFee, orderCurrency) : 'Complimentary'}

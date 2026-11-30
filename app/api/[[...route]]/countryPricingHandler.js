@@ -6,8 +6,45 @@
 
 export const runtime = 'edge';
 
-import { getExchangeRates, refreshExchangeRates } from '../../../src/services/exchangeRateService.js';
+import { getExchangeRates, refreshExchangeRates, DEFAULT_BASELINE_RATES } from '../../../src/services/exchangeRateService.js';
 import { INITIAL_COUNTRIES } from '../../../src/store/useCountryCurrency.js';
+import {
+  getDefaultShippingPartners,
+  loadShippingPartnersFromSupabase,
+} from '../../../src/services/internationalShippingService.js';
+
+function normalizeCountryEntry(raw = {}, sheetMatch = null, index = 0) {
+  const shippingFeeVal = Number(
+    raw.shipping_fee ??
+    raw.shipping_rate ??
+    raw.shippingRate ??
+    raw.shippingFee ??
+    sheetMatch?.shippingRate ??
+    sheetMatch?.shippingFee ??
+    sheetMatch?.shipping_fee ??
+    0
+  );
+  const cleanShipping = Number.isFinite(shippingFeeVal) && shippingFeeVal >= 0 ? shippingFeeVal : 0;
+  const rawUnit = String(raw.shipping_unit || raw.shippingUnit || sheetMatch?.shippingUnit || 'kg').toLowerCase();
+  const shippingUnit = rawUnit === 'g' ? 'g' : 'kg';
+  const code = String(raw.code || sheetMatch?.code || '').trim().toUpperCase();
+  const currency = String(raw.currency || sheetMatch?.currency || 'INR').trim().toUpperCase();
+
+  return {
+    code,
+    name: String(raw.name || sheetMatch?.name || code).trim(),
+    currency,
+    currencySymbol: String(raw.currency_symbol || raw.currencySymbol || sheetMatch?.currencySymbol || currency).trim(),
+    markupPercent: Number(raw.markup_percent ?? raw.markupPercent ?? sheetMatch?.markupPercent ?? 0) || 0,
+    shippingFee: cleanShipping,
+    shippingRate: cleanShipping,
+    shippingUnit,
+    flag: raw.flag || sheetMatch?.flag || '🌐',
+    enabled: raw.enabled !== false,
+    isBase: Boolean(raw.is_base ?? raw.isBase),
+    sortOrder: raw.sort_order ?? raw.sortOrder ?? index + 1,
+  };
+}
 
 const ALLOWED_ADMIN_ORIGINS = [
   'https://www.weave365.com',
@@ -108,27 +145,12 @@ export async function GET(request) {
           .order('created_at', { ascending: true });
 
         if (!dbError && Array.isArray(dbRows) && dbRows.length > 0) {
-          countries = dbRows.map((r) => {
+          countries = dbRows.map((r, idx) => {
             const sheetMatch = sheetCountries.find((sc) => sc.code?.toUpperCase() === r.code?.toUpperCase());
-            const shippingFeeVal = Number(r.shipping_fee ?? r.shipping_rate ?? sheetMatch?.shippingRate ?? sheetMatch?.shippingFee ?? sheetMatch?.shipping_fee ?? 0);
-            const shippingUnitVal = (r.shipping_unit || sheetMatch?.shippingUnit || 'kg').toLowerCase() === 'g' ? 'g' : 'kg';
-            return {
-              code: r.code,
-              name: r.name,
-              currency: r.currency,
-              currencySymbol: r.currency_symbol || r.currency,
-              markupPercent: Number(r.markup_percent) || 0,
-              shippingFee: isNaN(shippingFeeVal) ? 0 : shippingFeeVal,
-              shippingRate: isNaN(shippingFeeVal) ? 0 : shippingFeeVal,
-              shippingUnit: shippingUnitVal,
-              flag: r.flag || '🌐',
-              enabled: r.enabled !== false,
-              isBase: Boolean(r.is_base),
-              sortOrder: r.sort_order ?? 0,
-            };
+            return normalizeCountryEntry(r, sheetMatch, idx);
           });
         } else if (sheetCountries.length > 0) {
-          countries = sheetCountries;
+          countries = sheetCountries.map((sc, idx) => normalizeCountryEntry(sc, null, idx));
         }
       } catch (err) {
         console.warn('[CountryPricingHandler] Supabase query error:', err.message);
@@ -137,10 +159,17 @@ export async function GET(request) {
 
     // Safety fallback only if Supabase returned zero records
     if (!countries || countries.length === 0) {
-      countries = INITIAL_COUNTRIES;
+      countries = INITIAL_COUNTRIES.map((c, idx) => normalizeCountryEntry(c, null, idx));
     }
 
-    const { rates, provider, lastUpdated, nextRefresh, cacheStatus } = await getExchangeRates();
+    const [{ rates, provider, lastUpdated, nextRefresh, cacheStatus }, shippingRes] = await Promise.all([
+      getExchangeRates(),
+      loadShippingPartnersFromSupabase(supabase, { fallbackToSeed: true, activeOnly: true }).catch(() => ({
+        partners: getDefaultShippingPartners(),
+        source: 'seed',
+        hasConfiguredPartners: false,
+      })),
+    ]);
 
     return new Response(
       JSON.stringify({
@@ -154,6 +183,11 @@ export async function GET(request) {
           lastUpdated,
           nextRefresh,
           cacheStatus,
+        },
+        shippingPartners: shippingRes?.partners || getDefaultShippingPartners(),
+        shippingPartnersMeta: {
+          source: shippingRes?.source || 'seed',
+          hasConfiguredPartners: Boolean(shippingRes?.hasConfiguredPartners),
         },
       }),
       {
@@ -173,6 +207,8 @@ export async function GET(request) {
         error: err.message || 'Internal server error',
         countries: INITIAL_COUNTRIES,
         detectedCountry: 'IN',
+        exchangeRates: DEFAULT_BASELINE_RATES,
+        shippingPartners: getDefaultShippingPartners(),
       }),
       {
         status: 500,
@@ -278,13 +314,32 @@ export async function POST(request) {
       }
 
       // Validate countries structure & numeric markups and shipping fees
-      const validatedCountries = countries.map((c, index) => {
+      const seenCodes = new Set();
+      const validatedCountries = [];
+      for (let index = 0; index < countries.length; index++) {
+        const c = countries[index];
+        const code = String(c?.code || '').trim().toUpperCase();
+        const name = String(c?.name || '').trim();
+        if (!/^[A-Z]{2}$/.test(code) || !name) {
+          return new Response(
+            JSON.stringify({ error: `Invalid country entry at index ${index}: 2-letter code and name are required.` }),
+            { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+          );
+        }
+        if (seenCodes.has(code)) {
+          return new Response(
+            JSON.stringify({ error: `Duplicate country code: ${code}` }),
+            { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+          );
+        }
+        seenCodes.add(code);
+
         const markup = Number(c.markupPercent);
         const shipping = Number(c.shippingRate ?? c.shippingFee ?? 0);
         const unit = (c.shippingUnit || 'kg').toLowerCase() === 'g' ? 'g' : 'kg';
-        return {
-          code: String(c.code || '').trim().toUpperCase(),
-          name: String(c.name || '').trim(),
+        validatedCountries.push({
+          code,
+          name,
           currency: String(c.currency || 'INR').trim().toUpperCase(),
           currencySymbol: String(c.currencySymbol || c.currency || '').trim(),
           markupPercent: isNaN(markup) ? 0 : markup,
@@ -295,8 +350,8 @@ export async function POST(request) {
           enabled: c.enabled !== false,
           isBase: Boolean(c.isBase),
           sortOrder: index + 1,
-        };
-      });
+        });
+      }
 
       const timestamp = new Date().toISOString();
 

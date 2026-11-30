@@ -27,7 +27,12 @@ import {
   normalizePayPalCurrency,
   toPayPalMinorUnits,
 } from '../../../src/constants/paypal.js';
-import { verifyOrderPricing, verifyRequestUser } from '../../../src/services/orderPricingVerifier.js';
+import {
+  buildPayPalBreakdownAndItems,
+  insertOrderWithSchemaFallback,
+  verifyOrderPricing,
+  verifyRequestUser,
+} from '../../../src/services/orderPricingVerifier.js';
 
 export const runtime = 'edge';
 
@@ -1094,6 +1099,192 @@ export async function handleCreateOrder(request) {
       );
     }
 
+    const existingOrderId = body?.existing_order_id ? String(body.existing_order_id).trim() : '';
+    const siteUrl = resolveSiteUrl(request);
+
+    const resolveSafeRedirectUrl = (candidate, fallback) => {
+      if (!candidate) return fallback;
+      try {
+        const parsed = new URL(String(candidate));
+        const allowedHosts = new Set(
+          getAllowedOriginsList()
+            .map((u) => {
+              try {
+                return new URL(u).hostname.toLowerCase();
+              } catch {
+                return null;
+              }
+            })
+            .filter(Boolean)
+        );
+        if (process.env.NODE_ENV !== 'production') {
+          allowedHosts.add('localhost');
+          allowedHosts.add('127.0.0.1');
+        }
+        if (allowedHosts.has(parsed.hostname.toLowerCase())) {
+          return parsed.toString();
+        }
+      } catch {}
+      return fallback;
+    };
+
+    if (existingOrderId) {
+      if (!isValidUuid(existingOrderId)) {
+        return Response.json(
+          { success: false, code: 'INVALID_DB_ORDER_ID', error: 'Invalid existing_order_id format.' },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+
+      const { data: quotedOrder, error: fetchErr } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('id', existingOrderId)
+        .maybeSingle();
+
+      if (fetchErr || !quotedOrder) {
+        return Response.json(
+          { success: false, code: 'ORDER_NOT_FOUND', error: 'Quoted order not found.' },
+          { status: 404, headers: corsHeaders }
+        );
+      }
+
+      const quotedStatus = String(quotedOrder.status || '').toLowerCase();
+      if (quotedStatus !== 'payment_pending' && quotedStatus !== 'pending_payment') {
+        return Response.json(
+          { success: false, code: 'INVALID_ORDER_STATUS', error: `Order cannot be paid via PayPal in status "${quotedOrder.status}".` },
+          { status: 409, headers: corsHeaders }
+        );
+      }
+
+      if (String(quotedOrder.country_code || 'IN').toUpperCase() === 'IN') {
+        return Response.json(
+          { success: false, code: 'PAYPAL_DOMESTIC_NOT_SUPPORTED', error: 'PayPal is only available for international non-Indian orders.' },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+
+      const quotedShipping = Number(quotedOrder.shipping_amount || 0);
+      if (!(quotedShipping > 0)) {
+        return Response.json(
+          { success: false, code: 'AWAITING_SHIPPING_QUOTE', error: 'International shipping quote has not been finalized yet.' },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+
+      let rates = DEFAULT_BASELINE_RATES;
+      if (_mockExchangeRatesOverride && typeof _mockExchangeRatesOverride === 'object') {
+        rates = { ...DEFAULT_BASELINE_RATES, ..._mockExchangeRatesOverride, INR: 1 };
+      } else {
+        try {
+          const rateRes = await getExchangeRates();
+          if (rateRes?.rates) rates = { ...DEFAULT_BASELINE_RATES, ...rateRes.rates, INR: 1 };
+        } catch {}
+      }
+
+      const displayCurrency = normalizePayPalCurrency(quotedOrder.display_currency || quotedOrder.currency || 'USD');
+      const displayAmount = Number(quotedOrder.display_amount ?? quotedOrder.total_amount ?? 0);
+      const baseInrTotal = Number(quotedOrder.base_inr_total || 0);
+      const prefCurr = String(body?.preferred_settlement_currency || '').trim().toUpperCase();
+      const settlement = resolvePayPalSettlement({
+        displayCurrency,
+        displayTotal: displayAmount,
+        baseInrTotal,
+        exchangeRates: rates,
+        preferredCurrency: prefCurr,
+      });
+
+      const paypalRequestId = crypto.randomUUID();
+      const resolvedOrderNumber = quotedOrder.order_number || `ORD-${quotedOrder.id.slice(0, 8).toUpperCase()}`;
+      const returnUrl = resolveSafeRedirectUrl(
+        body?.return_url,
+        `${siteUrl}/order-tracking/${encodeURIComponent(resolvedOrderNumber)}?paypal_order=${encodeURIComponent(quotedOrder.id)}`
+      );
+      const cancelUrl = resolveSafeRedirectUrl(
+        body?.cancel_url,
+        `${siteUrl}/order-tracking/${encodeURIComponent(resolvedOrderNumber)}?paypal_cancelled=1&paypal_order=${encodeURIComponent(quotedOrder.id)}`
+      );
+
+      const ppPayload = {
+        intent: 'CAPTURE',
+        purchase_units: [{
+          reference_id: 'default',
+          invoice_id: resolvedOrderNumber,
+          custom_id: quotedOrder.id,
+          description: `Weave365 Order ${resolvedOrderNumber}`.slice(0, 127),
+          amount: {
+            currency_code: settlement.settlementCurrency,
+            value: settlement.formattedValue,
+          },
+        }],
+        payment_source: {
+          paypal: {
+            experience_context: {
+              payment_method_preference: 'IMMEDIATE_PAYMENT_REQUIRED',
+              brand_name: 'Weave365',
+              locale: 'en-US',
+              landing_page: 'LOGIN',
+              shipping_preference: 'NO_SHIPPING',
+              user_action: 'PAY_NOW',
+              return_url: returnUrl,
+              cancel_url: cancelUrl,
+            },
+          },
+        },
+      };
+
+      const ppRes = await paypalFetch(pp, '/v2/checkout/orders', {
+        method: 'POST',
+        requestId: paypalRequestId,
+        body: JSON.stringify(ppPayload),
+      });
+      const ppData = await parseJsonSafe(ppRes);
+      if (!ppRes.ok || !ppData?.id) {
+        const mapped = mapPayPalApiError(ppRes.status, ppData, 'PayPal rejected order creation.');
+        return Response.json(
+          { success: false, code: mapped.issue, error: mapped.error, db_order_id: quotedOrder.id },
+          { status: mapped.httpStatus, headers: corsHeaders }
+        );
+      }
+
+      await supabase
+        .from('orders')
+        .update({
+          payment_method: 'paypal',
+          payment_gateway: 'paypal',
+          pg_environment: pp.env,
+          paypal_order_id: ppData.id,
+          paypal_request_id: paypalRequestId,
+          cf_order_id: `PAYPAL_${ppData.id}`,
+          settlement_currency: settlement.settlementCurrency,
+          settlement_amount: settlement.settlementAmount,
+          payment_status: ppData.status || 'CREATED',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', quotedOrder.id);
+
+      const approveLink =
+        (ppData.links || []).find((l) => l.rel === 'payer-action' || l.rel === 'approve')?.href || null;
+
+      return Response.json(
+        {
+          success: true,
+          paypal_order_id: ppData.id,
+          db_order_id: quotedOrder.id,
+          order_number: resolvedOrderNumber,
+          approve_url: approveLink,
+          settlement_currency: settlement.settlementCurrency,
+          settlement_amount: settlement.settlementAmount,
+          formatted_settlement_amount: settlement.formattedValue,
+          converted_to_usd: settlement.convertedToUsd,
+          display_currency: displayCurrency,
+          display_amount: displayAmount,
+          environment: pp.env,
+        },
+        { status: 200, headers: corsHeaders }
+      );
+    }
+
     const verified = await verifyOrderPricing({
       request,
       supabase,
@@ -1118,9 +1309,15 @@ export async function handleCreateOrder(request) {
     const d = verified.deliveryDetails;
     const ds = verified.dropshipDetails || {};
     const sym = verified.displaySymbol || `${verified.displayCurrency} `;
+    const fmtDisplayTotal = formatPayPalAmount(verified.displayAmount, verified.displayCurrency);
+    const fmtDisplayShipping = formatPayPalAmount(verified.displayShipping, verified.displayCurrency);
+    const fmtDisplayDiscount = formatPayPalAmount(verified.displayDiscount, verified.displayCurrency);
 
     const conversionNote = verified.convertedToUsd
-      ? `\nPayPal Settlement: $${verified.formattedSettlementValue} USD (converted from ${sym}${verified.displayAmount.toFixed(2)} ${verified.displayCurrency})`
+      ? `\nPayPal Settlement: $${verified.formattedSettlementValue} USD (converted from ${sym}${fmtDisplayTotal} ${verified.displayCurrency})`
+      : '';
+    const partnerLine = verified.shippingPartner
+      ? `\nShipping Partner: ${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}${verified.billedSlabKg ? ` · ${verified.billedSlabKg} kg` : ''}`
       : '';
 
     const orderPayload = {
@@ -1149,10 +1346,13 @@ export async function handleCreateOrder(request) {
       country_name: d.countryName,
       shipping_speed: verified.shippingSpeed,
       shipping_amount: verified.displayShipping,
+      shipping_partner: verified.shippingPartner || null,
+      shipping_zone: verified.shippingZone || null,
+      billed_weight_kg: verified.billedSlabKg || verified.billedWeightKg || 0,
       coupon_code: verified.couponCode,
       coupon_discount: verified.displayDiscount,
       items: verified.verifiedItems,
-      message: `PAYPAL INTERNATIONAL ORDER\nTotal: ${sym}${verified.displayAmount.toFixed(2)} (${verified.displayCurrency})${conversionNote}\nCurrency: ${verified.displayCurrency}\nCountry: ${d.countryName} (${d.countryCode})\nShipping: ${verified.shippingSpeed === 'expedited' ? `Expedited (2-3 Days)${verified.displayShipping > 0 ? ` (+${sym}${verified.displayShipping.toFixed(2)})` : ''}` : (verified.displayShipping > 0 ? `Standard (+${sym}${verified.displayShipping.toFixed(2)})` : 'Standard')}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${sym}${verified.displayDiscount.toFixed(2)})` : ''}\nDelivery Address: ${d.addr1}${d.addr2 ? `, ${d.addr2}` : ''}, ${d.city}, ${d.state} - ${d.pincode}, ${d.countryName}\nStatus: Pending PayPal Payment\nNotes: ${verified.notes || 'None'}`,
+      message: `PAYPAL INTERNATIONAL ORDER\nTotal: ${sym}${fmtDisplayTotal} (${verified.displayCurrency})${conversionNote}\nCurrency: ${verified.displayCurrency}\nCountry: ${d.countryName} (${d.countryCode})${partnerLine}\nShipping: ${verified.shippingPartner ? `${verified.shippingPartner} (+${sym}${fmtDisplayShipping})` : (verified.shippingSpeed === 'expedited' ? `Expedited (2-3 Days)${verified.displayShipping > 0 ? ` (+${sym}${fmtDisplayShipping})` : ''}` : (verified.displayShipping > 0 ? `Standard (+${sym}${fmtDisplayShipping})` : 'Standard'))}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${sym}${fmtDisplayDiscount})` : ''}\nDelivery Address: ${d.addr1}${d.addr2 ? `, ${d.addr2}` : ''}, ${d.city}, ${d.state} - ${d.pincode}, ${d.countryName}\nStatus: Pending PayPal Payment\nNotes: ${verified.notes || 'None'}`,
       is_dropship: verified.isDropship,
       dropship_sender_name: verified.isDropship ? (ds.sender_name || null) : null,
       dropship_sender_phone: verified.isDropship ? (ds.sender_phone || null) : null,
@@ -1169,11 +1369,11 @@ export async function handleCreateOrder(request) {
       dropship_packing_preference: verified.isDropship ? (ds.packing_preference || 'standard_blind') : 'standard',
     };
 
-    const { data: dbOrder, error: dbError } = await supabase
-      .from('orders')
-      .insert(orderPayload)
-      .select('id, order_number')
-      .single();
+    const { data: dbOrder, error: dbError } = await insertOrderWithSchemaFallback(
+      supabase,
+      orderPayload,
+      'id, order_number'
+    );
 
     if (dbError || !dbOrder?.id) {
       console.error('[PayPal createOrder] DB insert error:', dbError);
@@ -1185,7 +1385,6 @@ export async function handleCreateOrder(request) {
 
     const dbOrderId = dbOrder.id;
     const resolvedOrderNumber = dbOrder.order_number || generatedOrderNumber;
-    const siteUrl = resolveSiteUrl(request);
 
     const purchaseUnit = {
       reference_id: 'default',
@@ -1297,6 +1496,9 @@ export async function handleCreateOrder(request) {
         converted_to_usd: verified.convertedToUsd,
         display_currency: verified.displayCurrency,
         display_amount: verified.displayAmount,
+        shipping_partner: verified.shippingPartner || null,
+        shipping_zone: verified.shippingZone || null,
+        billed_weight_kg: verified.billedSlabKg || verified.billedWeightKg || 0,
         available_settlement_currencies: verified.availableSettlementCurrencies,
         environment: pp.env,
       },

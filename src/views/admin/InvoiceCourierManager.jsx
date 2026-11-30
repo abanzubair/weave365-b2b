@@ -10,6 +10,8 @@ import {
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 import { printCourierSlip } from '../../utils/courierSlipGenerator.js';
 import { formatMoney } from '../../storefrontShared.jsx';
+import { supabase } from '../../supabaseClient.js';
+import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../../constants/paypal.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -22,6 +24,13 @@ function escapeHtml(value) {
 
 function getInvoiceRowStatusInfo(status) {
   const s = String(status || '').toLowerCase().trim();
+  if (s === 'awaiting_shipping_quote') {
+    return {
+      label: 'Awaiting Quote',
+      bg: '#fff7ed',
+      color: '#c2410c',
+    };
+  }
   if (s === 'payment_received' || s === 'paid' || s === 'completed' || s === 'delivered') {
     return {
       label: s === 'payment_received' || s === 'paid' ? 'Payment Received' : s.replace(/_/g, ' '),
@@ -97,8 +106,11 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
 
   const handlePrintInvoice = (inquiry) => {
     if (typeof window === 'undefined') return;
-    const isApiWholesale = Boolean(
+    const methodLower = String(inquiry.payment_method || inquiry.payment_gateway || '').toLowerCase();
+    const isStorefrontIntlGateway = inquiry._sourceTable === 'orders' && (methodLower === 'paypal' || methodLower === 'bank_transfer');
+    const isApiWholesale = !isStorefrontIntlGateway && Boolean(
       inquiry.isApi ||
+      inquiry._sourceTable === 'api_orders' ||
       inquiry.reseller_order_id ||
       Number(inquiry.wholesale_subtotal_inr || 0) > 0 ||
       Number(inquiry.total_wholesale_inr || 0) > 0
@@ -106,7 +118,10 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
     const invCurrency = isApiWholesale
       ? 'INR'
       : (String(inquiry.display_currency || inquiry.currency || inquiry.order_currency || 'INR').trim().toUpperCase() || 'INR');
-    const invFmtOpts = { currency: invCurrency, fractionDigits: invCurrency === 'INR' ? undefined : 2 };
+    const invFrac = invCurrency === 'INR'
+      ? undefined
+      : (PAYPAL_ZERO_DECIMAL_CURRENCIES.has(invCurrency) ? 0 : 2);
+    const invFmtOpts = { currency: invCurrency, fractionDigits: invFrac };
 
     const invoiceCode = inquiry.order_number || (inquiry.id ? String(inquiry.id).slice(0, 8).toUpperCase() : 'INV-1001');
     const dateStr = inquiry.created_at ? new Date(inquiry.created_at).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN');
@@ -124,14 +139,16 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
       : (Array.isArray(inquiry.items) ? inquiry.items : []);
 
     let itemsHtml = '';
-    let totalAmt = 0;
+    let itemsSubtotal = 0;
 
     if (invItems.length > 0) {
       itemsHtml = invItems.map((it, idx) => {
-        const qty = Number(it.quantity || 1);
-        const price = Number(it.unit_price || it.wholesale_price || it.price || 0);
+        const qty = Math.max(1, Number(it.quantity || 1));
+        const price = isApiWholesale
+          ? Number(it.wholesale_price || it.unit_price || it.price || 0)
+          : Number(it.unit_price || it.price || it.wholesale_price || 0);
         const lineTotal = qty * price;
-        totalAmt += lineTotal;
+        itemsSubtotal += lineTotal;
         return `
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${idx + 1}</td>
@@ -143,22 +160,51 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
           </tr>
         `;
       }).join('');
-      if (Number(inquiry.total_amount || 0) > 0 && invCurrency !== 'INR') {
-        totalAmt = Number(inquiry.total_amount);
-      }
     } else {
-      totalAmt = Number(inquiry.total_amount || inquiry.estimated_amount || 0);
+      itemsSubtotal = Number(inquiry.total_amount || inquiry.estimated_amount || 0);
       itemsHtml = `
         <tr>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">1</td>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(inquiry.message || 'Banarasi Silk Saree Wholesale Order')}</td>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-family: monospace;">${escapeHtml(inquiry.variant_code || 'B2B-BULK')}</td>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center;">1 Lot</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${escapeHtml(formatMoney(totalAmt, invFmtOpts))}</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">${escapeHtml(formatMoney(totalAmt, invFmtOpts))}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">${escapeHtml(formatMoney(itemsSubtotal, invFmtOpts))}</td>
+          <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: bold;">${escapeHtml(formatMoney(itemsSubtotal, invFmtOpts))}</td>
         </tr>
       `;
     }
+
+    const invShippingFee = invCurrency === 'INR'
+      ? Math.max(0, Number(inquiry.shipping_fee_inr || inquiry.shipping_amount || 0) || 0)
+      : Math.max(0, Number(inquiry.shipping_amount || 0) || 0);
+    const invCouponDiscount = Math.max(0, Number(inquiry.coupon_discount || 0) || 0);
+    const invCarrier = inquiry.tracking_carrier || inquiry.shipping_partner || '';
+    const invWeight = Number(inquiry.billed_weight_kg || 0);
+
+    let totalAmt = Math.max(0, itemsSubtotal - invCouponDiscount + invShippingFee);
+    if (isApiWholesale && Number(inquiry.total_wholesale_inr || 0) > 0) {
+      totalAmt = Number(inquiry.total_wholesale_inr);
+    } else if (Number(inquiry.total_amount || 0) > 0 && (invItems.length === 0 || invShippingFee > 0 || invCouponDiscount > 0 || invCurrency !== 'INR')) {
+      totalAmt = Number(inquiry.total_amount);
+    }
+
+    const summaryRowsHtml = `
+      ${(invShippingFee > 0 || invCouponDiscount > 0) ? `
+        <div style="font-size: 13px; color: #475569; font-weight: 500; margin-bottom: 4px;">
+          Items Subtotal: ${escapeHtml(formatMoney(itemsSubtotal, invFmtOpts))}
+        </div>
+      ` : ''}
+      ${invCouponDiscount > 0 ? `
+        <div style="font-size: 13px; color: #166534; font-weight: 500; margin-bottom: 4px;">
+          Coupon Discount: -${escapeHtml(formatMoney(invCouponDiscount, invFmtOpts))}
+        </div>
+      ` : ''}
+      ${invShippingFee > 0 ? `
+        <div style="font-size: 13px; color: #475569; font-weight: 500; margin-bottom: 8px;">
+          Shipping${invCarrier ? ` (${escapeHtml(invCarrier)}${invWeight > 0 ? ` · ${invWeight} kg` : ''})` : ''}: +${escapeHtml(formatMoney(invShippingFee, invFmtOpts))}
+        </div>
+      ` : ''}
+    `;
 
     const settlementCurr = String(inquiry.settlement_currency || '').trim().toUpperCase();
     const settlementAmt = Number(inquiry.settlement_amount || 0);
@@ -241,6 +287,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
           </table>
 
           <div class="total-box">
+            ${summaryRowsHtml}
             Grand Total (${escapeHtml(invCurrency)}): ${escapeHtml(formatMoney(totalAmt, invFmtOpts))}
             ${paypalMetaHtml}
           </div>
@@ -340,12 +387,15 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
               </tr>
             ) : (
               filteredInquiries.map((inq) => {
-                const invCode = inq.id ? String(inq.id).slice(0, 8).toUpperCase() : 'INV-1001';
+                const invCode = inq.order_number || (inq.id ? String(inq.id).slice(0, 8).toUpperCase() : 'INV-1001');
                 const isCopied = copyFeedback[inq.id];
 
                 const items = Array.isArray(inq.order_items) && inq.order_items.length > 0 ? inq.order_items : (Array.isArray(inq.items) ? inq.items : []);
-                const rowIsApiWholesale = Boolean(
+                const rowMethodLower = String(inq.payment_method || inq.payment_gateway || '').toLowerCase();
+                const rowIsStorefrontIntl = inq._sourceTable === 'orders' && (rowMethodLower === 'paypal' || rowMethodLower === 'bank_transfer');
+                const rowIsApiWholesale = !rowIsStorefrontIntl && Boolean(
                   inq.isApi ||
+                  inq._sourceTable === 'api_orders' ||
                   inq.reseller_order_id ||
                   Number(inq.wholesale_subtotal_inr || 0) > 0 ||
                   Number(inq.total_wholesale_inr || 0) > 0
@@ -354,7 +404,13 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                   ? 'INR'
                   : (String(inq.display_currency || inq.currency || inq.order_currency || 'INR').trim().toUpperCase() || 'INR');
                 const rowCustomerCurrency = String(inq.order_currency || inq.currency || 'INR').trim().toUpperCase() || 'INR';
-                const rowBillingFmtOpts = { currency: rowBillingCurrency, fractionDigits: rowBillingCurrency === 'INR' ? undefined : 2 };
+                const rowBillingFrac = rowBillingCurrency === 'INR'
+                  ? undefined
+                  : (PAYPAL_ZERO_DECIMAL_CURRENCIES.has(rowBillingCurrency) ? 0 : 2);
+                const rowCustomerFrac = rowCustomerCurrency === 'INR'
+                  ? undefined
+                  : (PAYPAL_ZERO_DECIMAL_CURRENCIES.has(rowCustomerCurrency) ? 0 : 2);
+                const rowBillingFmtOpts = { currency: rowBillingCurrency, fractionDigits: rowBillingFrac };
                 const rowStatusInfo = getInvoiceRowStatusInfo(inq.status);
                 const isPayPalOrder =
                   String(inq.payment_method || '').toLowerCase() === 'paypal' ||
@@ -363,24 +419,37 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                 const rowSettlementCurr = String(inq.settlement_currency || '').trim().toUpperCase();
                 const rowSettlementAmt = Number(inq.settlement_amount || 0);
                 
-                // 1. Slip retail price (what seller wants to print on the courier slip)
+                // 1. Slip retail price (declared retail value on dropship parcel slip)
                 let slipPrice = 0;
                 const noteText = inq.shipping_notes || inq.message || '';
-                const mSlip = noteText.match(/Billed (?:Retail )?Price on (?:Parcel )?Slip:\s*(?:₹|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+                const mSlip = noteText.match(/Billed (?:Retail )?Price on (?:Parcel )?Slip:\s*(?:₹|[$€£¥]|[A-Z]{3}\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/i);
                 if (mSlip && mSlip[1]) {
                   slipPrice = Number(mSlip[1].replace(/,/g, '')) || 0;
-                } else if (items.length > 0) {
-                  slipPrice = items.reduce((acc, it) => acc + (Number(it.customer_price || it.selling_price || it.custom_billed_price || it.price || 0) * (it.quantity || 1)), 0);
+                } else if (items.length > 0 && inq.is_dropship) {
+                  slipPrice = items.reduce((acc, it) => acc + (Number(it.customer_price || it.selling_price || it.custom_billed_price || 0) * (it.quantity || 1)), 0);
                 }
 
-                // 2. Wholesale due (what reseller owes Weave365) or order total in row billing currency
-                let wholesaleDue = Number(inq.total_amount || 0);
-                const mWholesale = noteText.match(/Wholesale (?:Subtotal|Due):\s*(?:₹|[A-Z]{3}\s*)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
-                if (mWholesale && mWholesale[1]) {
-                  wholesaleDue = Number(mWholesale[1].replace(/,/g, '')) || wholesaleDue;
-                } else if (!wholesaleDue && items.length > 0) {
-                  wholesaleDue = items.reduce((acc, it) => acc + (Number(it.wholesale_price || it.price || 0) * (it.quantity || 1)), 0);
+                // 2. Wholesale due (authoritative total_wholesale_inr / total_amount including shipping)
+                let wholesaleDue = rowIsApiWholesale
+                  ? Number(inq.total_wholesale_inr || inq.total_amount || 0)
+                  : Number(inq.total_amount || 0);
+                if (!wholesaleDue && noteText) {
+                  const mTotalPayable = noteText.match(/Total Payable \(INR\):\s*(?:₹|[A-Z]{3}\s*)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+                  const mWholesale = noteText.match(/Wholesale (?:Subtotal|Due):\s*(?:₹|[A-Z]{3}\s*)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i);
+                  if (mTotalPayable?.[1]) {
+                    wholesaleDue = Number(mTotalPayable[1].replace(/,/g, '')) || 0;
+                  } else if (mWholesale?.[1]) {
+                    wholesaleDue = Number(mWholesale[1].replace(/,/g, '')) || 0;
+                  }
                 }
+                if (!wholesaleDue && items.length > 0) {
+                  wholesaleDue = items.reduce((acc, it) => acc + (Number(it.wholesale_price || it.unit_price || it.price || 0) * (it.quantity || 1)), 0);
+                }
+
+                const rowShippingDisplay = rowBillingCurrency === 'INR'
+                  ? Number(inq.shipping_fee_inr || inq.shipping_amount || 0)
+                  : Number(inq.shipping_amount || 0);
+                const rowCarrierLabel = inq.tracking_carrier || inq.shipping_partner || 'Standard Courier';
 
                 return (
                   <tr key={inq.id} style={{ borderBottom: '1px solid var(--admin-border-subtle, #f3f4f6)' }}>
@@ -407,7 +476,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                         <div style={{ marginTop: 'var(--admin-space-1, 6px)', display: 'flex', gap: 'var(--admin-space-1, 6px)', alignItems: 'center', flexWrap: 'wrap' }}>
                           {slipPrice > 0 && (
                             <span style={{ fontSize: 'var(--admin-font-size-10, 11px)', background: 'var(--admin-metric-green-bg, #ecfdf5)', color: 'var(--admin-metric-green, #047857)', border: '1px solid var(--admin-metric-green-border, #a7f3d0)', padding: '2px 7px', borderRadius: 'var(--admin-radius-xs, 4px)', fontWeight: 'var(--admin-font-weight-bold, 700)' }} title="Declared retail price to print on the parcel courier slip">
-                              Slip Value: {formatMoney(slipPrice, { currency: rowCustomerCurrency, fractionDigits: rowCustomerCurrency === 'INR' ? undefined : 2 })}
+                              Slip Value: {formatMoney(slipPrice, { currency: rowCustomerCurrency, fractionDigits: rowCustomerFrac })}
                             </span>
                           )}
                           {wholesaleDue > 0 && (
@@ -419,10 +488,19 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                       )}
                     </td>
                     <td style={{ padding: '14px var(--admin-space-4, 16px)' }}>
-                      <div style={{ fontSize: 'var(--admin-font-size-14, 13px)', fontWeight: 'var(--admin-font-weight-medium, 500)' }}>{inq.tracking_carrier || 'Standard Courier'}</div>
+                      <div style={{ fontSize: 'var(--admin-font-size-14, 13px)', fontWeight: 'var(--admin-font-weight-medium, 500)' }}>
+                        {rowCarrierLabel}{inq.shipping_zone ? ` (${inq.shipping_zone})` : ''}
+                      </div>
                       <div style={{ fontSize: 'var(--admin-font-size-12, 12px)', fontFamily: 'monospace', color: 'var(--admin-info, #2563eb)' }}>
                         {inq.tracking_number || 'No tracking ID'}
                       </div>
+                      {(rowShippingDisplay > 0 || Number(inq.billed_weight_kg || 0) > 0) && (
+                        <div style={{ fontSize: '11px', color: 'var(--admin-text-muted, #6b7280)', marginTop: '2px' }}>
+                          {Number(inq.billed_weight_kg || 0) > 0 ? `${inq.billed_weight_kg} kg` : ''}
+                          {Number(inq.billed_weight_kg || 0) > 0 && rowShippingDisplay > 0 ? ' · ' : ''}
+                          {rowShippingDisplay > 0 ? `Ship: ${formatMoney(rowShippingDisplay, rowBillingFmtOpts)}` : ''}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '14px var(--admin-space-4, 16px)' }}>
                       <span style={{
@@ -446,14 +524,25 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                             type="button"
                             onClick={async () => {
                               try {
+                                const { data: { session } } = await supabase.auth.getSession();
+                                const token = session?.access_token || '';
                                 const res = await fetch('/api/v1/verify-order-payment', {
                                   method: 'POST',
-                                  headers: { 'Content-Type': 'application/json' },
+                                  headers: {
+                                    'Content-Type': 'application/json',
+                                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                                  },
                                   body: JSON.stringify({ order_id: inq.id, payment_method: 'admin_reconciliation' }),
                                 });
-                                if (res.ok && loadAdminData) loadAdminData();
+                                const resData = await res.json().catch(() => ({}));
+                                if (!res.ok) {
+                                  alert(resData?.message || resData?.error || 'Failed to mark order as paid.');
+                                  return;
+                                }
+                                if (loadAdminData) loadAdminData({ silent: true });
                               } catch (e) {
                                 console.error('Error marking order paid:', e);
+                                alert(e.message || 'Failed to mark order as paid.');
                               }
                             }}
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1, 4px)', padding: '6px var(--admin-space-2, 10px)', background: 'var(--admin-success-text, #166534)', color: 'var(--admin-text-inverse, #fff)', border: 'none', borderRadius: 'var(--admin-radius-sm, 6px)', fontSize: 'var(--admin-font-size-10, 11px)', fontWeight: 'var(--admin-font-weight-semibold, 600)', cursor: 'pointer' }}
