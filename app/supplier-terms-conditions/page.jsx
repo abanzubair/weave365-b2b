@@ -47,8 +47,6 @@ export default function SupplierTermsConditionsPage() {
         </h1>
 
         <p style={{ margin: '0 0 18px', color: '#1f2937' }}>
-          Dear Supplier,
-          <br />
           Weave 365 ke saath business karne ke liye neeche diye gaye Terms &amp; Conditions ka follow karna zaroori hai. Hum apne customers ko best product quality, accurate designs aur timely delivery provides karne ke liye committed hain. Isliye sabhi suppliers se request hai ki har order mein in guidelines ka strictly follow karein.
         </p>
 
@@ -112,14 +110,8 @@ export default function SupplierTermsConditionsPage() {
           Weave 365 ke saath business continue karne ka matlab hai ki supplier upar diye gaye sabhi Terms &amp; Conditions ko accept karta hai aur unka proper follow karne ke liye agree hai.
         </p>
 
-        <p style={{ margin: '0 0 24px', color: '#1f2937' }}>
+        <p style={{ margin: 0, color: '#1f2937' }}>
           Hum suppliers se professional working relationship, product quality aur timely service maintain karne ki expectation rakhte hain.
-        </p>
-
-        <p style={{ margin: 0, color: '#111111' }}>
-          Regards,
-          <br />
-          Team Weave 365
         </p>
       </article>
     </div>

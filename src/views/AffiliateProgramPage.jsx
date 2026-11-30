@@ -10,22 +10,16 @@
 import { useState } from 'react';
 import {
   ArrowRight,
-  UserPlus,
-  Link2,
   Coins,
-  ShieldCheck,
-  AlertTriangle,
   ChevronDown,
-  LineChart,
   BadgeCheck,
   Building2,
   Globe,
-  Users,
-  BookOpen,
-  Landmark,
   Clock,
   CheckCircle2,
   FileText,
+  Link2,
+  ShieldCheck,
 } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
@@ -35,7 +29,7 @@ import '../styles/affiliateProgramPage.css';
 export const AFFILIATE_FAQS = [
   {
     q: 'Who can join the Weave 365 B2B Affiliate Program?',
-    a: 'Textile brokers, boutique sourcing consultants, B2B fashion educators, wholesale community admins, and trade networks who refer boutique owners, ethnic wear retailers, wholesalers, resellers, and international export buyers to Weave 365. Registration is ₹0 with no sales quotas.',
+    a: 'The Weave 365 B2B Affiliate Programme is open to Banarasi saree brokers, wholesale community administrators, boutique sourcing consultants, B2B fashion educators and trade network professionals who can refer wholesalers, resellers, boutique owners, ethnic wear retailers and international export buyers. Registration is completely free (₹0), with no joining fees or mandatory sales quotas.',
   },
   {
     q: 'How do the tiered B2B commission rates and high-volume bonus work?',
@@ -69,19 +63,16 @@ export const AFFILIATE_FAQS = [
 
 const PERSONAS = [
   {
-    icon: BookOpen,
     tag: 'Media & Advisory',
-    title: 'B2B Fashion & Boutique Business Creators',
+    title: 'B2B Fashion & Boutique Creators',
     desc: 'YouTube business educators, Instagram boutique mentors, and trade publication writers advising store owners on sourcing authentic Banarasi inventory directly from Varanasi.',
   },
   {
-    icon: Building2,
     tag: 'Trade & Export',
     title: 'Textile Brokers & Sourcing Consultants',
     desc: 'Independent merchandising agents, bridal trousseau buyers, and export facilitators introducing multi-brand retailers or international importers for bulk and custom weaving orders.',
   },
   {
-    icon: Users,
     tag: 'Networks & Diaspora',
     title: 'Wholesale & Reseller Community Owners',
     desc: 'Admins running WhatsApp, Telegram, or Facebook trade groups across India and NRI hubs (US, UK, UAE, Singapore) connecting active ethnic wear sellers with factory-direct pricing.',
@@ -108,10 +99,10 @@ const COMMISSION_TIERS = [
     notes: 'Applies to international export consignments, white-label runs, and custom loom POs.',
   },
   {
-    tier: 'High-Volume Partner Bonus',
+    tier: 'High-Volume Affiliate Bonus',
     scope: 'Verified monthly referred GMV > ₹5,00,000',
     rate: '+1% – 2% bonus',
-    notes: 'Stacked above tier rate up to a 10% maximum cap for top recurring partners.',
+    notes: 'Stacked above tier rate up to a 10% maximum cap for top recurring affiliates.',
   },
 ];
 
@@ -142,25 +133,21 @@ const PAYOUT_EXAMPLES = [
 const WORKFLOW_STEPS = [
   {
     num: '01',
-    icon: UserPlus,
     title: 'Apply (24–48h Verification)',
     desc: 'Submit your partner profile via your Weave 365 account at ₹0 joining fee. Our Varanasi team verifies B2B applications within 24–48 business hours.',
   },
   {
     num: '02',
-    icon: Link2,
     title: 'Get Tracked Link & Partner Code',
     desc: 'Once approved, your custom ?ref=CODE URLs and Partner Code unlock in your Account Affiliate Dashboard for direct catalog and bulk-inquiry sharing.',
   },
   {
     num: '03',
-    icon: LineChart,
     title: 'Automatic Checkout & Bulk Inquiry Attribution',
     desc: 'Buyers visiting via your link keep a 30-day last-click attribution token across online catalog checkouts and WhatsApp bulk inquiries.',
   },
   {
     num: '04',
-    icon: Coins,
     title: 'Verified Monthly Payout',
     desc: 'Pending commissions move to Approved after payment, delivery, and the 7-day inspection window, then settle monthly between the 1st and 7th.',
   },
@@ -345,10 +332,10 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
         </div>
       </section>
 
-      {/* 3. Who Should Join (3 B2B Personas) */}
+      {/* 3. Program Overview & Who Should Join */}
       <section className="affiliate-personas-section">
         <div className="affiliate-section-inner">
-          <div className="affiliate-section-header">
+          <div className="affiliate-overview-head">
             <h2>What is the Weave 365 B2B Affiliate Program?</h2>
             <p>
               The Weave 365 B2B Affiliate Program enables individuals, marketers and business networks to refer wholesalers, retailers, boutique owners, resellers and international buyers looking for wholesale Banarasi sarees and suits. Affiliates can share unique tracked referral links or introduce bulk sourcing enquiries to earn tiered commissions on qualifying business generated through their referrals.
@@ -356,21 +343,13 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
           </div>
 
           <div className="affiliate-personas-grid">
-            {PERSONAS.map((persona) => {
-              const Icon = persona.icon;
-              return (
-                <article className="affiliate-persona-card" key={persona.title}>
-                  <div className="persona-card-top">
-                    <span className="persona-icon-box">
-                      <Icon size={20} aria-hidden="true" />
-                    </span>
-                    <span className="persona-tag">{persona.tag}</span>
-                  </div>
-                  <h3>{persona.title}</h3>
-                  <p>{persona.desc}</p>
-                </article>
-              );
-            })}
+            {PERSONAS.map((persona) => (
+              <article className="affiliate-persona-cell" key={persona.title}>
+                <span className="persona-kicker">{persona.tag}</span>
+                <h3>{persona.title}</h3>
+                <p>{persona.desc}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -423,17 +402,13 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
               {PAYOUT_EXAMPLES.map((ex) => (
                 <article className="affiliate-example-card" key={ex.label}>
                   <span className="example-label">{ex.label}</span>
-                  <div className="example-math">
-                    <span className="example-order">
-                      <span className="example-order-currency">₹</span>
-                      {ex.orderValue.replace(/^₹/, '')}
-                    </span>
-                    <span className="example-rate">@ {ex.rateApplied}</span>
-                  </div>
-                  <div className="example-payout">
-                    <span>Estimated Payout</span>
-                    <strong>{ex.payout}</strong>
-                  </div>
+                  <strong className="example-payout-value">
+                    <span className="example-order-currency">₹</span>
+                    {ex.payout.replace(/^₹/, '')}
+                  </strong>
+                  <span className="example-rate">
+                    On {ex.orderValue} order · {ex.rateApplied}
+                  </span>
                   <p className="example-detail">{ex.detail}</p>
                 </article>
               ))}
@@ -453,21 +428,13 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
           </div>
 
           <div className="affiliate-steps-grid">
-            {WORKFLOW_STEPS.map((step) => {
-              const Icon = step.icon;
-              return (
+            {WORKFLOW_STEPS.map((step) => (
                 <article className="affiliate-step-item" key={step.num}>
-                  <div className="affiliate-step-meta">
-                    <span className="affiliate-step-num">{step.num} —</span>
-                    <span className="affiliate-step-icon">
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                  </div>
+                  <span className="affiliate-step-num">{step.num}</span>
                   <h3 className="affiliate-step-title">{step.title}</h3>
                   <p className="affiliate-step-desc">{step.desc}</p>
                 </article>
-              );
-            })}
+            ))}
           </div>
         </div>
       </section>
@@ -565,10 +532,7 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
 
           <div className="affiliate-toolkit-grid">
             <article className="toolkit-card">
-              <div className="toolkit-card-head">
-                <Link2 size={20} aria-hidden="true" />
-                <h3>Shareable Varanasi Catalog Links</h3>
-              </div>
+              <h3><Link2 size={18} aria-hidden="true" /> Shareable Varanasi Catalog Links</h3>
               <p>
                 Append your <code>?ref=CODE</code> parameter to high-converting category and inquiry pages directly from your Affiliate Dashboard:
               </p>
@@ -602,10 +566,7 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
             </article>
 
             <article className="toolkit-card">
-              <div className="toolkit-card-head">
-                <FileText size={20} aria-hidden="true" />
-                <h3>Fabric &amp; Weave Buyer Guides</h3>
-              </div>
+              <h3><FileText size={18} aria-hidden="true" /> Fabric &amp; Weave Buyer Guides</h3>
               <p>
                 Educate retail store owners and international buyers on loom authenticity, silk grades, and custom weaving specifications before they place bulk orders:
               </p>
@@ -634,10 +595,7 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
             </article>
 
             <article className="toolkit-card toolkit-card-accent">
-              <div className="toolkit-card-head">
-                <WhatsappIcon size={20} />
-                <h3>Direct WhatsApp Affiliate Desk</h3>
-              </div>
+              <h3><WhatsappIcon size={18} /> Direct WhatsApp Affiliate Desk</h3>
               <p>
                 Introducing a high-value wholesale showroom, white-label brand, or international export buyer (₹3,00,000+ PO)? Warm-introduce them directly to our Varanasi Affiliate Desk with your Affiliate Code for assisted closing and attribution.
               </p>
@@ -659,69 +617,56 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
       {/* 8. Commission Eligibility & Payment Terms */}
       <section className="affiliate-terms-section">
         <div className="affiliate-section-inner">
-          <div className="affiliate-terms-layout">
-            <div className="affiliate-terms-intro">
-              <h2>Commission Eligibility &amp; Payment Terms</h2>
+          <div className="affiliate-terms-head">
+            <h2>Commission Eligibility &amp; Payment Terms</h2>
+            <p>
+              Transparent B2B accounting built around wholesale margins, verified buyer settlements, and statutory Indian &amp; export payout compliance.
+            </p>
+          </div>
+
+          <div className="affiliate-terms-grid">
+            <article className="term-cell">
+              <span className="term-kicker">01 · Valuation</span>
+              <h3>Commissionable Order Value</h3>
               <p>
-                Transparent B2B accounting built around wholesale margins, verified buyer settlements, and statutory Indian &amp; export payout compliance.
+                Calculated strictly on the <strong>net product value after discounts and coupons</strong>, excluding GST, shipping freight, transit insurance, and international customs duties.
               </p>
+            </article>
 
-              <div className="affiliate-payout-callout">
-                <div className="callout-header">
-                  <AlertTriangle size={20} className="callout-icon" aria-hidden="true" />
-                  <h4>7-Day Post-Delivery Inspection Window</h4>
-                </div>
-                <p>
-                  Because B2B and wholesale bundles ship on tight Varanasi manufacturing margins, Pending commissions transition to Approved only after full buyer payment verification, delivery completion, and expiry of the 7-day post-delivery inspection and defect-claim window (aligned with our{' '}
-                  <a href="/returns-cancellation" onClick={(e) => handleSpaLink(e, 'returns-cancellation')}>
-                    Returns &amp; Cancellation Policy
-                  </a>
-                  ).
-                </p>
-              </div>
-            </div>
+            <article className="term-cell">
+              <span className="term-kicker">02 · Attribution</span>
+              <h3>30-Day Attribution &amp; Approval</h3>
+              <p>
+                30-day last-click tracking window via <code>?ref=CODE</code> plus automatic Affiliate Code tagging on WhatsApp bulk inquiries. Applications are reviewed in <strong>24–48 business hours</strong>; custom referral links are generated upon approval.
+              </p>
+            </article>
 
-            <div className="affiliate-terms-cards">
-              <article className="term-card">
-                <div className="term-card-head">
-                  <Coins size={18} aria-hidden="true" />
-                  <h3>Commissionable Order Value</h3>
-                </div>
-                <p>
-                  Calculated strictly on the <strong>net product value after discounts and coupons</strong>, excluding GST, shipping freight, transit insurance, and international customs duties.
-                </p>
-              </article>
+            <article className="term-cell">
+              <span className="term-kicker">03 · Settlement</span>
+              <h3>Monthly Settlement &amp; Payout Rails</h3>
+              <p>
+                Approved balances settle via <strong>manual monthly payout between the 1st and 7th</strong> of the following month once the <strong>₹2,000 minimum payout threshold</strong> is reached (smaller balances roll over). Supported rails: <strong>UPI, NEFT, IMPS, RTGS</strong> (India) and <strong>SWIFT / Wise</strong> (international export affiliates).
+              </p>
+            </article>
 
-              <article className="term-card">
-                <div className="term-card-head">
-                  <Link2 size={18} aria-hidden="true" />
-                  <h3>30-Day Attribution &amp; Approval</h3>
-                </div>
-                <p>
-                  30-day last-click tracking window via <code>?ref=CODE</code> plus automatic Partner Code tagging on WhatsApp bulk inquiries. Applications are reviewed in <strong>24–48 business hours</strong>; custom referral links are generated upon approval.
-                </p>
-              </article>
+            <article className="term-cell">
+              <span className="term-kicker">04 · Compliance</span>
+              <h3>KYC, Tax &amp; Exclusions</h3>
+              <p>
+                PAN and bank/UPI verification are required before payout release, with applicable <strong>TDS (Section 194H)</strong> and GST compliance. <strong>Self-referrals, cancelled orders, and verified defective returns are excluded</strong> from commission eligibility.
+              </p>
+            </article>
+          </div>
 
-              <article className="term-card">
-                <div className="term-card-head">
-                  <Landmark size={18} aria-hidden="true" />
-                  <h3>Monthly Settlement &amp; Payout Rails</h3>
-                </div>
-                <p>
-                  Approved balances settle via <strong>manual monthly payout between the 1st and 7th</strong> of the following month once the <strong>₹2,000 minimum payout threshold</strong> is reached (smaller balances roll over). Supported rails: <strong>UPI, NEFT, IMPS, RTGS</strong> (India) and <strong>SWIFT / Wise</strong> (international export affiliates).
-                </p>
-              </article>
-
-              <article className="term-card">
-                <div className="term-card-head">
-                  <ShieldCheck size={18} aria-hidden="true" />
-                  <h3>KYC, Tax &amp; Exclusions</h3>
-                </div>
-                <p>
-                  PAN and bank/UPI verification are required before payout release, with applicable <strong>TDS (Section 194H)</strong> and GST compliance. <strong>Self-referrals, cancelled orders, and verified defective returns are excluded</strong> from commission eligibility.
-                </p>
-              </article>
-            </div>
+          <div className="affiliate-payout-callout">
+            <h4>7-Day Post-Delivery Inspection Window</h4>
+            <p>
+              Because B2B and wholesale bundles ship on tight Varanasi manufacturing margins, Pending commissions transition to Approved only after full buyer payment verification, delivery completion, and expiry of the 7-day post-delivery inspection and defect-claim window (aligned with our{' '}
+              <a href="/returns-cancellation" onClick={(e) => handleSpaLink(e, 'returns-cancellation')}>
+                Returns &amp; Cancellation Policy
+              </a>
+              ).
+            </p>
           </div>
         </div>
       </section>
