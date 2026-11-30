@@ -3476,8 +3476,19 @@
 
 .account-profile-actions-body {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 12px;
   width: 100%;
+}
+
+.account-autosave-status {
+  font-size: 0.8125rem;
+  color: #64748b;
+  font-style: italic;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  user-select: none;
 }
 
 .account-save-profile-btn {

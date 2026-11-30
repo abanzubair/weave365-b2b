@@ -45,6 +45,7 @@ const ChatConciergeWidget = dynamic(
   () => import('./chat/ChatConciergeWidget.jsx').then((m) => m.ChatConciergeWidget),
   { ssr: false }
 );
+import { ProfileCompletionPopup } from './ProfileCompletionPopup.jsx';
 import { InternalLinkNetwork } from './InternalLinkNetwork.jsx';
 import { Footer } from './Footer.jsx';
 
@@ -556,21 +557,11 @@ export function AppShell({ children }) {
     return Boolean(isEmailAdmin || isRoleAdmin);
   }, [user, buyerProfile]);
 
-  // Lock authenticated users with incomplete/drop-off profiles on the signup/completion page
-  // until required profile information is filled. If they want to continue browsing, they can
-  // log out via the prominent button and browse freely as a guest.
+  // Track whether user profile still has remaining progressive steps
   const isProfileIncomplete = useMemo(() => {
     if (!user || !isProfileHydrated || isAdmin) return false;
     return !isProfileComplete(user, buyerProfile) || isDropOffAccount(buyerProfile, user);
   }, [user, isProfileHydrated, isAdmin, buyerProfile]);
-
-  useEffect(() => {
-    if (!isProfileIncomplete) return;
-    const isSignupPage = pathname === '/signup' || pathname === '/signup/';
-    if (!isSignupPage) {
-      router.replace('/signup?mode=complete-profile');
-    }
-  }, [isProfileIncomplete, pathname, router]);
 
   const productsById = useMemo(() => {
     const map = new Map();
@@ -857,6 +848,14 @@ export function AppShell({ children }) {
 
 
       {!hideShellSections && <ChatConciergeWidget />}
+      {!hideShellSections && !isAdmin && (
+        <ProfileCompletionPopup
+          user={user}
+          buyerProfile={buyerProfile}
+          pathname={pathname}
+          navigate={navigate}
+        />
+      )}
     </>
   );
 }

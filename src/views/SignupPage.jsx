@@ -9,7 +9,7 @@
 'use client';
 import '../styles/signupPage.css';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,9 +27,12 @@ import { normalizePincodeInput } from '../storefrontShared.jsx';
 import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
 import { syncProfileFromUser, loadProfileForUser, isProfileComplete } from '../utils/profileHelpers.js';
 import { applyAutoApprovalToBuyerProfile, isAccountLocked, isVendorProfile } from '../utils/buyerAccess.js';
+import { calculateProfileCompletion } from '../utils/profileCompletion.js';
+import { ProfileCompletionCard } from '../components/ProfileCompletionCard.jsx';
 import { clearCachedAuth } from '../utils/authCache.js';
 
 import { RoleEntryCards } from '../components/signup/RoleEntryCards.jsx';
+import { SignupRoleChipBanner, getSignupRoleConfig } from '../components/signup/SignupRoleChipBanner.jsx';
 import { BusinessQualificationForm } from '../components/signup/BusinessQualificationForm.jsx';
 import { SupplierOnboardingForm } from '../components/signup/SupplierOnboardingForm.jsx';
 import {
@@ -123,6 +126,12 @@ export function SignupPage({
   const [message, setMessage] = useState('');
   const [resendLoading, setResendLoading] = useState(false);
   const [resendStatus, setResendStatus] = useState('');
+  const [justSignedUp, setJustSignedUp] = useState(false);
+
+  const profileCompletion = useMemo(
+    () => calculateProfileCompletion(user, buyerProfile),
+    [user, buyerProfile]
+  );
 
   // ---------------------------------------------------------------------------
   // NEW SIGNUP FLOW STATE
@@ -156,19 +165,14 @@ export function SignupPage({
         const saved = sessionStorage.getItem('weave365_signup_flow');
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (parsed.signupStep) return parsed.signupStep;
+          if (parsed.signupStep === 'account-form' || parsed.signupStep === 'select-type') {
+            return parsed.signupStep;
+          }
         }
       } catch {}
     }
     if (initialType) {
-      const lower = String(initialType).toLowerCase().trim();
-      if (lower === 'partner' || lower === 'vendor' || lower === 'seller' || lower === 'supplier') {
-        return 'supplier-qualification';
-      }
-      if (lower === 'customer' || lower === 'buyer' || lower === 'user') {
-        return 'account-form';
-      }
-      return 'business-qualification';
+      return 'account-form';
     }
     return 'select-type';
   }); // 'select-type' | 'business-qualification' | 'supplier-qualification' | 'account-form'
@@ -225,7 +229,7 @@ export function SignupPage({
       state: '',
       pincode: '',
       country: 'India',
-      interestedCategories: ['Saree'],
+      interestedCategories: [],
       rememberMe: false,
     };
     if (typeof window !== 'undefined') {
@@ -275,7 +279,7 @@ export function SignupPage({
       const lower = String(initialType).toLowerCase().trim();
       if (lower === 'partner' || lower === 'vendor' || lower === 'seller' || lower === 'supplier') {
         setSelectedUserType('supplier');
-        setSignupStep('supplier-qualification');
+        setSignupStep('account-form');
         setProfile((prev) => ({ ...prev, buyerType: 'vendor', buyerSubtype: 'Supplier' }));
       } else if (lower === 'customer' || lower === 'buyer' || lower === 'user') {
         setSelectedUserType('customer');
@@ -292,9 +296,11 @@ export function SignupPage({
         );
         if (matched) {
           setBusinessForm((prev) => ({ ...prev, business_type: matched.id }));
-          setProfile((prev) => ({ ...prev, buyerSubtype: matched.subtype, buyerType: 'customer' }));
+          setProfile((prev) => ({ ...prev, buyerSubtype: matched.subtype, buyerType: 'business' }));
+        } else {
+          setProfile((prev) => ({ ...prev, buyerType: 'business', buyerSubtype: 'Wholesaler' }));
         }
-        setSignupStep('business-qualification');
+        setSignupStep('account-form');
       }
     }
   }, [initialType]);
@@ -548,16 +554,17 @@ export function SignupPage({
     } else if (typeId === 'business') {
       setProfile((prev) => ({
         ...prev,
-        buyerType: 'customer',
+        buyerType: 'business',
+        buyerSubtype: prev.buyerSubtype || 'Wholesaler',
       }));
-      setSignupStep('business-qualification');
+      setSignupStep(isOnboarding || mode === 'complete-profile' ? 'business-qualification' : 'account-form');
     } else if (typeId === 'supplier') {
       setProfile((prev) => ({
         ...prev,
         buyerType: 'vendor',
         buyerSubtype: 'Supplier',
       }));
-      setSignupStep('supplier-qualification');
+      setSignupStep(isOnboarding || mode === 'complete-profile' ? 'supplier-qualification' : 'account-form');
     }
   }
 
@@ -622,10 +629,14 @@ export function SignupPage({
   }
 
   function handleBackFromAccountForm() {
-    if (selectedUserType === 'business') {
-      setSignupStep('business-qualification');
-    } else if (selectedUserType === 'supplier') {
-      setSignupStep('supplier-qualification');
+    if (isOnboarding || mode === 'complete-profile') {
+      if (selectedUserType === 'business') {
+        setSignupStep('business-qualification');
+      } else if (selectedUserType === 'supplier') {
+        setSignupStep('supplier-qualification');
+      } else {
+        setSignupStep('select-type');
+      }
     } else {
       setSignupStep('select-type');
     }
@@ -636,57 +647,64 @@ export function SignupPage({
   // ---------------------------------------------------------------------------
   // PROFILE BUILDER
   // ---------------------------------------------------------------------------
-  function buildBuyerProfile() {
+  function buildBuyerProfile({ isQuickRegister = false } = {}) {
     const isVendor = selectedUserType === 'supplier';
+    const useSupplierForm = isVendor && !isQuickRegister;
     const cleanName = toTitleCaseName(
-      isVendor ? (supplierForm.contact_person || profile.fullName) : profile.fullName
+      useSupplierForm ? (supplierForm.contact_person || profile.fullName) : profile.fullName
     );
     const cleanWhatsapp = String(
-      isVendor ? (supplierForm.phone || profile.whatsapp) : (profile.whatsapp || '')
+      useSupplierForm ? (supplierForm.phone || profile.whatsapp) : (profile.whatsapp || '')
     ).replace(/\D/g, '').slice(0, 15);
-    const cleanCity = (
-      isVendor ? (supplierForm.location_city || profile.city) : (profile.city || '')
-    ).trim();
+    const cleanCity = isQuickRegister
+      ? ''
+      : (useSupplierForm ? (supplierForm.location_city || profile.city) : (profile.city || '')).trim();
     const cleanBusinessName = (
-      isVendor ? (supplierForm.business_name || profile.businessName) : (profile.businessName || '')
+      useSupplierForm ? (supplierForm.business_name || profile.businessName) : (profile.businessName || '')
     ).trim();
-    const cleanWebsite = (
-      isVendor ? (supplierForm.ecommerce_website || profile.website) : (profile.website || '')
-    ).trim();
-    const cleanSocial = (
-      isVendor ? (supplierForm.instagram || profile.socialHandle) : (profile.socialHandle || '')
-    ).trim();
+    const cleanWebsite = isQuickRegister
+      ? ''
+      : (useSupplierForm ? (supplierForm.ecommerce_website || profile.website) : (profile.website || '')).trim();
+    const cleanSocial = isQuickRegister
+      ? ''
+      : (useSupplierForm ? (supplierForm.instagram || profile.socialHandle) : (profile.socialHandle || '')).trim();
 
     let buyerSubtype = 'Customer';
     if (selectedUserType === 'business') {
       const matched = BUSINESS_TYPES.find((b) => b.id === businessForm.business_type);
-      buyerSubtype = matched?.subtype || profile.buyerSubtype || 'Wholesaler';
+      buyerSubtype = isQuickRegister ? 'Wholesaler' : (matched?.subtype || profile.buyerSubtype || 'Wholesaler');
     } else if (selectedUserType === 'supplier') {
-      buyerSubtype = supplierForm.business_type || 'Supplier';
+      buyerSubtype = isQuickRegister ? 'Supplier' : (supplierForm.business_type || 'Supplier');
     } else {
       buyerSubtype = 'Customer';
     }
 
-    const qualificationData = selectedUserType === 'business'
-      ? {
-          ...businessForm,
-          website: cleanWebsite,
-          social_handle: cleanSocial,
-          user_type: 'business',
-          business_type_label: BUSINESS_TYPES.find((b) => b.id === businessForm.business_type)?.label || 'Wholesaler',
-        }
-      : selectedUserType === 'supplier'
+    const qualificationData = isQuickRegister
+      ? (selectedUserType === 'business'
+          ? { user_type: 'business' }
+          : selectedUserType === 'supplier'
+            ? { user_type: 'supplier' }
+            : null)
+      : selectedUserType === 'business'
         ? {
-            ...supplierForm,
-            user_type: 'supplier',
+            ...businessForm,
+            website: cleanWebsite,
+            social_handle: cleanSocial,
+            user_type: 'business',
+            business_type_label: BUSINESS_TYPES.find((b) => b.id === businessForm.business_type)?.label || 'Wholesaler',
           }
-        : null;
+        : selectedUserType === 'supplier'
+          ? {
+              ...supplierForm,
+              user_type: 'supplier',
+            }
+          : null;
 
     const isBusiness = selectedUserType === 'business';
     const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
     const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
     const role = isVendor ? 'vendor' : (isBusiness ? 'reseller' : 'customer');
-    const resolvedCountryCode = isVendor
+    const resolvedCountryCode = useSupplierForm
       ? (supplierForm.phone_country_code || profile.countryCode || '+91')
       : (profile.countryCode || '+91');
 
@@ -705,10 +723,14 @@ export function SignupPage({
       role: role,
       buying_behavior: profile.buyingBehavior || 'instant',
       city: cleanCity,
-      state: profile.state?.trim() || '',
-      pincode: normalizePincodeInput(profile.pincode),
-      country: (profile.country || 'India').trim(),
-      interested_categories: isVendor ? (supplierForm.supplied_products || ['Saree']) : (profile.interestedCategories || ['Saree']),
+      state: isQuickRegister ? '' : (profile.state?.trim() || ''),
+      pincode: isQuickRegister ? '' : normalizePincodeInput(profile.pincode),
+      country: isQuickRegister ? '' : (profile.country || 'India').trim(),
+      interested_categories: isQuickRegister
+        ? []
+        : isVendor
+          ? (supplierForm.supplied_products || ['Saree'])
+          : (profile.interestedCategories || []),
       price_group: 'approved',
       approval_status: 'approved',
     });
@@ -1119,66 +1141,41 @@ export function SignupPage({
           return;
         }
 
-        if (selectedUserType === 'business') {
-          const bVal = validateBusinessQualification(businessForm);
-          if (!bVal.isValid) {
-            setQualValidationError(bVal.error);
-            setQualErrorField(bVal.field);
-            setSignupStep('business-qualification');
-            setLoading(false);
-            return;
-          }
-        } else if (selectedUserType === 'supplier') {
-          const sVal = validateSupplierQualification(supplierForm);
-          if (!sVal.isValid) {
-            setQualValidationError(sVal.error);
-            setQualErrorField(sVal.field);
-            setSignupStep('supplier-qualification');
-            setLoading(false);
-            return;
-          }
-        }
+        const cleanName = toTitleCaseName(profile.fullName);
+        const cleanWhatsapp = String(profile.whatsapp || '').replace(/\D/g, '').slice(0, 15);
+        const cleanBusinessName = (profile.businessName || '').trim();
+        const cleanEmail = String(email || '').trim();
 
-        const isVendor = selectedUserType === 'supplier';
-        const cleanName = toTitleCaseName(
-          isVendor ? (supplierForm.contact_person || profile.fullName) : profile.fullName
-        );
-        const cleanWhatsapp = String(
-          isVendor ? (supplierForm.phone || profile.whatsapp) : (profile.whatsapp || '')
-        ).replace(/\D/g, '').slice(0, 15);
-        const cleanCity = (
-          isVendor ? (supplierForm.location_city || profile.city) : (profile.city || '')
-        ).trim();
-        const cleanPincode = normalizePincodeInput(profile.pincode);
-
-        if (
-          !cleanName ||
-          !cleanCity ||
-          !profile.state.trim() ||
-          cleanWhatsapp.length < 6 ||
-          cleanWhatsapp.length > 15 ||
-          cleanPincode.trim().length < 3
-        ) {
+        if (!cleanName) {
           setMessage(
-            isVendor
-              ? 'Please enter your State and Postal / Pincode to complete registration.'
-              : 'Please complete every required field. Please enter a valid WhatsApp / phone number and postal / pincode.'
+            selectedUserType === 'supplier'
+              ? 'Please enter the contact person name.'
+              : 'Please enter your full name.'
           );
           setLoading(false);
           return;
         }
 
-        if (selectedUserType === 'business') {
-          if (!(profile.businessName || '').trim()) {
-            setMessage('Please enter your Business / Store Name.');
-            setLoading(false);
-            return;
-          }
-          if (!(profile.socialHandle || '').trim()) {
-            setMessage('Please enter your Social Handle / Instagram profile.');
-            setLoading(false);
-            return;
-          }
+        if ((selectedUserType === 'business' || selectedUserType === 'supplier') && !cleanBusinessName) {
+          setMessage(
+            selectedUserType === 'supplier'
+              ? 'Please enter your Firm / Business Name.'
+              : 'Please enter your Business / Store Name.'
+          );
+          setLoading(false);
+          return;
+        }
+
+        if (cleanWhatsapp.length < 6 || cleanWhatsapp.length > 15) {
+          setMessage('Please enter a valid mobile / WhatsApp number (6-15 digits).');
+          setLoading(false);
+          return;
+        }
+
+        if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          setMessage('Please enter a valid email address.');
+          setLoading(false);
+          return;
         }
 
         if (!password || password.length < 6) {
@@ -1187,15 +1184,27 @@ export function SignupPage({
           return;
         }
 
+        // Keep supplierForm basics in sync in case they continue to full onboarding after signup
+        if (selectedUserType === 'supplier') {
+          setSupplierForm((prev) => ({
+            ...prev,
+            contact_person: cleanName,
+            business_name: cleanBusinessName,
+            business_email: cleanEmail,
+            phone_country_code: profile.countryCode || '+91',
+            phone: cleanWhatsapp,
+          }));
+        }
+
         setProfile((current) => ({
           ...current,
           fullName: cleanName,
+          businessName: cleanBusinessName,
           whatsapp: cleanWhatsapp,
-          city: cleanCity,
         }));
       }
 
-      const registeredProfile = mode === 'register' ? buildBuyerProfile() : {};
+      const registeredProfile = mode === 'register' ? buildBuyerProfile({ isQuickRegister: true }) : {};
       const isVendorRegister = selectedUserType === 'supplier' || registeredProfile.buyer_type === 'vendor' || registeredProfile.role === 'vendor';
 
       if (!isSupabaseConfigured) {
@@ -1205,10 +1214,10 @@ export function SignupPage({
       }
 
       const redirectUrl = typeof window !== 'undefined'
-        ? `${window.location.origin}/`
-        : 'https://www.weave365.com/';
+        ? `${window.location.origin}/signup?mode=complete-profile`
+        : 'https://www.weave365.com/signup?mode=complete-profile';
 
-      const authEmail = (selectedUserType === 'supplier' ? (supplierForm.business_email || email) : email).trim();
+      const authEmail = String(email || '').trim();
 
       const result =
         mode === 'login'
@@ -1239,24 +1248,26 @@ export function SignupPage({
       } else {
         if (mode === 'register') {
           localStorage.setItem('just_registered_b2b', 'true');
+          try {
+            sessionStorage.removeItem('weave365_signup_flow');
+          } catch {}
 
           if (result.data.user && setUser) {
             setUser(result.data.user);
           }
+          if (setBuyerProfile) {
+            setBuyerProfile(registeredProfile);
+          }
           await syncProfileFromUser(result.data.user);
 
-          if (isVendorRegister) {
-            setMessage('seller-registered');
+          if (!result.data.session) {
+            setMessage(isVendorRegister ? 'seller-registered' : 'verification-email-sent');
             setLoading(false);
             return;
           }
 
-          if (!result.data.session) {
-            setMessage('verification-email-sent');
-            setLoading(false);
-          } else {
-            navigate('home');
-          }
+          setLoading(false);
+          navigate('home');
         } else {
           const loggedUser = result.data.user;
           if (setUser) setUser(loggedUser);
@@ -1266,13 +1277,9 @@ export function SignupPage({
             setBuyerProfile(profileData.profile);
           }
           const activeProf = profileData.profile || loggedUser.user_metadata?.buyer_profile;
-          const userIsComplete = isProfileComplete(loggedUser, activeProf);
           const userIsLocked = isAccountLocked(activeProf, loggedUser);
 
-          if (!userIsComplete) {
-            setMode('complete-profile');
-            setLoading(false);
-          } else if (userIsLocked) {
+          if (userIsLocked) {
             navigate('account');
           } else {
             navigate('home');
@@ -1748,18 +1755,43 @@ export function SignupPage({
                  ================================================================= */
               <div className="signup-form-view-wrapper">
                 <div className="signup-form-centered-body">
-                  {(isOnboarding || mode === 'complete-profile') && (
-                    <div className="signup-locked-notice-card">
-                      <div className="signup-locked-notice-main">
-                        <div className="signup-locked-notice-icon">
-                          <Lock size={18} />
+                  {(isOnboarding || mode === 'complete-profile') && user && justSignedUp ? (
+                    <div className="signup-post-register-progress">
+                      <div className="signup-form-header" style={{ marginBottom: '16px' }}>
+                        <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#ecfdf5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+                          <Check size={24} />
                         </div>
-                        <div className="signup-locked-notice-text">
-                          <strong>Profile completion required to activate account</strong>
-                          <span>Please fill in your details below to activate pricing &amp; checkout.</span>
-                        </div>
+                        <h2 className="signup-form-title">Welcome to Weave 365!</h2>
+                        <p className="signup-form-subtitle">
+                          Your account has been created. Complete your profile below to unlock the full Weave 365 experience.
+                        </p>
                       </div>
+                      <ProfileCompletionCard
+                        completion={profileCompletion}
+                        primaryActionLabel="Complete Your Profile"
+                        onPrimaryAction={() => {
+                          setJustSignedUp(false);
+                          if (selectedUserType === 'business') {
+                            setSignupStep('business-qualification');
+                          } else if (selectedUserType === 'supplier') {
+                            setSignupStep('supplier-qualification');
+                          } else {
+                            setSignupStep('account-form');
+                          }
+                        }}
+                        secondaryActionLabel="Skip for now & Explore"
+                        onSecondaryAction={() => navigate(isVendorProfile(buyerProfile) ? 'account' : 'home')}
+                      />
                     </div>
+                  ) : (
+                    <>
+                  {(isOnboarding || mode === 'complete-profile') && user && (
+                    <ProfileCompletionCard
+                      completion={profileCompletion}
+                      compact
+                      secondaryActionLabel="Go to My Account"
+                      onSecondaryAction={() => navigate('account')}
+                    />
                   )}
 
                   {/* STEP 0: Role Selection ("Which best describes you?") */}
@@ -1807,6 +1839,13 @@ export function SignupPage({
                       <p style={{ fontSize: '14.5px', color: '#64748b', lineHeight: 1.6, maxWidth: '380px', margin: '0 auto 20px' }}>
                         We have sent an activation link to <strong>{email}</strong>. Please check your inbox (and spam folder) and verify your email to activate your account.
                       </p>
+                      <div style={{ textAlign: 'left', marginBottom: '20px' }}>
+                        <ProfileCompletionCard
+                          completion={calculateProfileCompletion(null, buildBuyerProfile({ isQuickRegister: true }))}
+                          compact
+                          subtitleOverride="Once you verify your email, complete the remaining steps in your profile to unlock all features."
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() => {
@@ -1828,8 +1867,16 @@ export function SignupPage({
                       </div>
                       <h2 className="seller-verify-title">Check your email</h2>
                       <p className="seller-verify-desc">
-                        We sent a verification link to <span className="seller-verify-email">{supplierForm.business_email || email}</span>. Click the link to confirm your email and activate your seller account.
+                        We sent a verification link to <span className="seller-verify-email">{email || supplierForm.business_email}</span>. Click the link to confirm your email and activate your seller account.
                       </p>
+
+                      <div style={{ textAlign: 'left', margin: '16px 0' }}>
+                        <ProfileCompletionCard
+                          completion={calculateProfileCompletion(null, buildBuyerProfile({ isQuickRegister: true }))}
+                          compact
+                          subtitleOverride="Verify your email, then complete the remaining supplier details in your account."
+                        />
+                      </div>
 
                       <div className="seller-verify-actions">
                         <button
@@ -1880,60 +1927,29 @@ export function SignupPage({
                   ) : (
                     /* STEP 2: Standard Account Creation Form (Old Business Type field removed) */
                     <div className="signup-account-form-view">
-                      {/* Role Chip Banner & Back Navigation */}
-                      <div className="signup-role-chip-banner">
-                        <div className="signup-role-chip-left">
-                          <span className="signup-role-chip-title">
-                            {selectedUserType === 'business'
-                              ? 'Wholesale Business Account'
-                              : selectedUserType === 'supplier'
-                                ? 'Supplier Partner Account'
-                                : 'Personal Customer Account'}
-                          </span>
-                          <span className="signup-role-chip-badge">
-                            {selectedUserType === 'business'
-                              ? (BUSINESS_TYPES.find((b) => b.id === businessForm.business_type)?.label || 'Business')
-                              : selectedUserType === 'supplier'
-                                ? (supplierForm.business_type || 'Artisan Loom')
-                                : 'Personal'}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleBackFromAccountForm}
-                          className="signup-role-chip-change-btn"
-                        >
-                          {selectedUserType === 'business'
-                            ? '← Edit Qualification'
-                            : selectedUserType === 'supplier'
-                              ? '← Edit Onboarding'
-                              : '← Change Type'}
-                        </button>
-                      </div>
+                      <SignupRoleChipBanner
+                        userType={selectedUserType}
+                        isOnboarding={isOnboarding || mode === 'complete-profile'}
+                        onBack={handleBackFromAccountForm}
+                      />
 
                       <div className="signup-form-header">
                         <div className="signup-form-title-row">
                           <h2 className="signup-form-title">
-                            {isOnboarding
+                            {isOnboarding || mode === 'complete-profile'
                               ? 'Complete Your Profile'
-                              : selectedUserType === 'business'
-                                ? 'Create Wholesale Account'
-                                : selectedUserType === 'supplier'
-                                  ? 'Complete Supplier Account'
-                                  : 'Create Personal Account'}
+                              : getSignupRoleConfig(selectedUserType).createTitle}
                           </h2>
                         </div>
-                        <p className="signup-form-subtitle">
-                          {selectedUserType === 'business'
-                            ? 'Enter your account details to access wholesale factory pricing and live inventory.'
-                            : selectedUserType === 'supplier'
-                              ? 'Set your dispatch state, pincode, and password to finalize your supplier application.'
-                              : 'Enter your details to start shopping authentic handloom.'}
-                        </p>
+                        {(isOnboarding || mode === 'complete-profile') && (
+                          <p className="signup-form-subtitle">
+                            {getSignupRoleConfig(selectedUserType).onboardingSubtitle}
+                          </p>
+                        )}
                       </div>
 
-                      {/* Verified Supplier Information Summary Card (Eliminates redundant inputs) */}
-                      {selectedUserType === 'supplier' && (
+                      {/* Verified Supplier Information Summary Card (Only in complete-profile / onboarding) */}
+                      {(isOnboarding || mode === 'complete-profile') && selectedUserType === 'supplier' && (
                         <div className="signup-supplier-verified-card">
                           <div className="signup-supplier-verified-header">
                             <div>
@@ -1967,52 +1983,62 @@ export function SignupPage({
                       <form onSubmit={submit} className="signup-form">
                         <div className="signup-form-grid">
                           {/* =======================================================
-                              Fields for Business & Customer (Not asked in Supplier form)
+                              Essential Fields (Initial Quick Signup OR Non-Supplier Onboarding)
                               ======================================================= */}
-                          {selectedUserType !== 'supplier' && (
+                          {(selectedUserType !== 'supplier' || !(isOnboarding || mode === 'complete-profile')) && (
                             <>
-                              {/* Full Name (Full width as requested) */}
+                              {/* Full Name / Contact Person */}
                               <div className="signup-field signup-field-full">
-                                <label className="signup-label">
-                                  <span>Full Name *</span>
+                                <label className="signup-label" htmlFor="signup-fullname">
+                                  <span>{selectedUserType === 'supplier' ? 'Contact Person Name *' : 'Full Name *'}</span>
                                 </label>
                                 <input
+                                  id="signup-fullname"
+                                  name="fullName"
                                   type="text"
                                   value={profile.fullName}
                                   onChange={(e) => updateProfile('fullName', e.target.value)}
                                   onBlur={(e) => updateProfile('fullName', toTitleCaseName(e.target.value))}
-                                  placeholder="Enter your full name"
+                                  placeholder={selectedUserType === 'supplier' ? 'Enter contact person name' : 'Enter your full name'}
                                   autoComplete="name"
+                                  enterKeyHint="next"
                                   required
                                   className="signup-input"
                                 />
                               </div>
 
-                              {/* Business Name, Website & Social Handle (For Business Wholesale Account) */}
-                              {selectedUserType === 'business' && (
-                                <>
-                                  <div className="signup-field signup-field-full">
-                                    <label className="signup-label">
-                                      <span>Business / Store Name *</span>
-                                    </label>
-                                    <input
-                                      type="text"
-                                      value={profile.businessName}
-                                      onChange={(e) => updateProfile('businessName', e.target.value)}
-                                      placeholder="e.g. Varanasi Silk Palace"
-                                      autoComplete="organization"
-                                      required
-                                      className="signup-input"
-                                    />
-                                  </div>
+                              {/* Business / Firm Name (For Business & Supplier) */}
+                              {(selectedUserType === 'business' || selectedUserType === 'supplier') && (
+                                <div className="signup-field signup-field-full">
+                                  <label className="signup-label" htmlFor="signup-business-name">
+                                    <span>{selectedUserType === 'supplier' ? 'Firm / Business Name *' : 'Business / Store Name *'}</span>
+                                  </label>
+                                  <input
+                                    id="signup-business-name"
+                                    name="businessName"
+                                    type="text"
+                                    value={profile.businessName}
+                                    onChange={(e) => updateProfile('businessName', e.target.value)}
+                                    placeholder={selectedUserType === 'supplier' ? 'e.g. Banaras Handloom Looms' : 'e.g. Varanasi Silk Palace'}
+                                    autoComplete="organization"
+                                    enterKeyHint="next"
+                                    required
+                                    className="signup-input"
+                                  />
+                                </div>
+                              )}
 
-                                  {/* Website URL (Optional) */}
+                              {/* Website & Social Handle (Only during complete-profile for Business) */}
+                              {(isOnboarding || mode === 'complete-profile') && selectedUserType === 'business' && (
+                                <>
                                   <div className="signup-field">
-                                    <label className="signup-label">
+                                    <label className="signup-label" htmlFor="signup-website">
                                       <span>Website URL</span>
                                       <span className="signup-label-subtext">(Optional)</span>
                                     </label>
                                     <input
+                                      id="signup-website"
+                                      name="website"
                                       type="url"
                                       value={profile.website}
                                       onChange={(e) => updateProfile('website', e.target.value)}
@@ -2028,12 +2054,13 @@ export function SignupPage({
                                     />
                                   </div>
 
-                                  {/* Social Handle (Mandatory) */}
                                   <div className="signup-field">
-                                    <label className="signup-label">
+                                    <label className="signup-label" htmlFor="signup-social">
                                       <span>Social Handle / Instagram *</span>
                                     </label>
                                     <input
+                                      id="signup-social"
+                                      name="socialHandle"
                                       type="text"
                                       value={profile.socialHandle}
                                       onChange={(e) => updateProfile('socialHandle', e.target.value)}
@@ -2047,7 +2074,7 @@ export function SignupPage({
 
                               {/* Mobile / WhatsApp Number */}
                               <div className="signup-field signup-field-full">
-                                <label className="signup-label">Mobile / WhatsApp Number *</label>
+                                <label className="signup-label" htmlFor="signup-phone">Mobile / WhatsApp Number *</label>
                                 <div className="signup-input-phone-group">
                                   <select
                                     className="signup-select"
@@ -2062,6 +2089,8 @@ export function SignupPage({
                                     ))}
                                   </select>
                                   <input
+                                    id="signup-phone"
+                                    name="phone"
                                     type="tel"
                                     value={profile.whatsapp}
                                     onChange={(e) =>
@@ -2072,6 +2101,7 @@ export function SignupPage({
                                     }
                                     placeholder="Enter mobile / WhatsApp number"
                                     autoComplete="tel-national"
+                                    enterKeyHint="next"
                                     maxLength={15}
                                     required
                                     className="signup-input"
@@ -2079,15 +2109,77 @@ export function SignupPage({
                                 </div>
                               </div>
 
-                              {/* City */}
+                              {/* City (Only during complete-profile) */}
+                              {(isOnboarding || mode === 'complete-profile') && (
+                                <div className="signup-field">
+                                  <label className="signup-label" htmlFor="signup-city">City *</label>
+                                  <input
+                                    id="signup-city"
+                                    name="city"
+                                    type="text"
+                                    value={profile.city}
+                                    onChange={(e) => updateProfile('city', e.target.value)}
+                                    placeholder="e.g. Varanasi"
+                                    autoComplete="address-level2"
+                                    required
+                                    className="signup-input"
+                                  />
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                          {/* =======================================================
+                              Location Fields (Only during complete-profile / onboarding)
+                              ======================================================= */}
+                          {(isOnboarding || mode === 'complete-profile') && (
+                            <>
+                              {/* State */}
                               <div className="signup-field">
-                                <label className="signup-label">City *</label>
+                                <label className="signup-label" htmlFor="signup-state">State *</label>
                                 <input
+                                  id="signup-state"
+                                  name="state"
                                   type="text"
-                                  value={profile.city}
-                                  onChange={(e) => updateProfile('city', e.target.value)}
-                                  placeholder="e.g. Varanasi"
-                                  autoComplete="address-level2"
+                                  value={profile.state}
+                                  onChange={(e) => updateProfile('state', e.target.value)}
+                                  placeholder="e.g. Uttar Pradesh"
+                                  autoComplete="address-level1"
+                                  required
+                                  className="signup-input"
+                                />
+                              </div>
+
+                              {/* Pincode */}
+                              <div className="signup-field">
+                                <label className="signup-label" htmlFor="signup-pincode">Pincode *</label>
+                                <input
+                                  id="signup-pincode"
+                                  name="pincode"
+                                  type="text"
+                                  value={profile.pincode}
+                                  onChange={(e) =>
+                                    updateProfile('pincode', normalizePincodeInput(e.target.value))
+                                  }
+                                  placeholder="Postal / Pincode"
+                                  autoComplete="postal-code"
+                                  maxLength={12}
+                                  required
+                                  className="signup-input"
+                                />
+                              </div>
+
+                              {/* Country */}
+                              <div className={`signup-field ${selectedUserType === 'supplier' ? 'signup-field-full' : ''}`}>
+                                <label className="signup-label" htmlFor="signup-country">Country *</label>
+                                <input
+                                  id="signup-country"
+                                  name="country"
+                                  type="text"
+                                  value={profile.country ?? ''}
+                                  onChange={(e) => updateProfile('country', e.target.value)}
+                                  placeholder="e.g. India"
+                                  autoComplete="country-name"
                                   required
                                   className="signup-input"
                                 />
@@ -2095,57 +2187,10 @@ export function SignupPage({
                             </>
                           )}
 
-                          {/* =======================================================
-                              Fields Common to All (State, Pincode, Country)
-                              ======================================================= */}
-                          {/* State */}
-                          <div className="signup-field">
-                            <label className="signup-label">State *</label>
-                            <input
-                              type="text"
-                              value={profile.state}
-                              onChange={(e) => updateProfile('state', e.target.value)}
-                              placeholder="e.g. Uttar Pradesh"
-                              autoComplete="address-level1"
-                              required
-                              className="signup-input"
-                            />
-                          </div>
-
-                          {/* Pincode */}
-                          <div className="signup-field">
-                            <label className="signup-label">Pincode *</label>
-                            <input
-                              type="text"
-                              value={profile.pincode}
-                              onChange={(e) =>
-                                updateProfile('pincode', normalizePincodeInput(e.target.value))
-                              }
-                              placeholder="Postal / Pincode"
-                              maxLength={12}
-                              required
-                              className="signup-input"
-                            />
-                          </div>
-
-                          {/* Country */}
-                          <div className={`signup-field ${selectedUserType === 'supplier' ? 'signup-field-full' : ''}`}>
-                            <label className="signup-label">Country *</label>
-                            <input
-                              type="text"
-                              value={profile.country ?? ''}
-                              onChange={(e) => updateProfile('country', e.target.value)}
-                              placeholder="e.g. India"
-                              autoComplete="country-name"
-                              required
-                              className="signup-input"
-                            />
-                          </div>
-
-                          {/* Email Address (Only shown for non-suppliers; for suppliers, shown in verified card above) */}
-                          {selectedUserType !== 'supplier' && (
+                          {/* Email Address (Shown for all on initial signup, and non-suppliers on onboarding) */}
+                          {(selectedUserType !== 'supplier' || !(isOnboarding || mode === 'complete-profile')) && (
                             <div className="signup-field signup-field-full">
-                              <label className="signup-label">
+                              <label className="signup-label" htmlFor="signup-email">
                                 <span>Email Address *</span>
                                 {isOnboarding && (
                                   <span className="signup-verified-badge">
@@ -2154,11 +2199,17 @@ export function SignupPage({
                                 )}
                               </label>
                               <input
+                                id="signup-email"
+                                name="email"
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="you@example.com"
-                                autoComplete="email"
+                                autoComplete="username"
+                                spellCheck={false}
+                                autoCorrect="off"
+                                autoCapitalize="none"
+                                enterKeyHint="next"
                                 required
                                 disabled={isOnboarding}
                                 className="signup-input"
@@ -2167,18 +2218,21 @@ export function SignupPage({
                           )}
 
                           {/* Password (Only for standard email registrations, not Google onboarding) */}
-                          {!isOnboarding && (
+                          {!(isOnboarding || mode === 'complete-profile') && (
                             <div className="signup-field signup-field-full">
-                              <label className="signup-label">
+                              <label className="signup-label" htmlFor="signup-password">
                                 {selectedUserType === 'supplier' ? 'Create Account Password *' : 'Password *'}
                               </label>
                               <div className="signup-input-wrapper">
                                 <input
+                                  id="signup-password"
+                                  name="password"
                                   type={showPassword ? 'text' : 'password'}
                                   value={password}
                                   onChange={(e) => setPassword(e.target.value)}
                                   placeholder="Minimum 6 characters"
                                   autoComplete="new-password"
+                                  enterKeyHint="done"
                                   minLength={6}
                                   required
                                   className="signup-input"
@@ -2188,6 +2242,7 @@ export function SignupPage({
                                   type="button"
                                   className="signup-password-toggle"
                                   onClick={() => setShowPassword(!showPassword)}
+                                  aria-pressed={showPassword}
                                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                                 >
                                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -2201,13 +2256,9 @@ export function SignupPage({
                           {loading ? (
                             <><Loader2 size={16} className="auth-spinner" /> {isOnboarding ? 'Saving Profile...' : 'Creating Account...'}</>
                           ) : isOnboarding ? (
-                            'Complete Registration & Continue'
-                          ) : selectedUserType === 'business' ? (
-                            'Create Wholesale Account'
-                          ) : selectedUserType === 'supplier' ? (
-                            'Submit Application & Create Account'
+                            'Save & Complete Profile'
                           ) : (
-                            'Create Account with Password'
+                            getSignupRoleConfig(selectedUserType).submitLabel
                           )}
                         </button>
 
@@ -2245,6 +2296,8 @@ export function SignupPage({
                         )}
                       </form>
                     </div>
+                  )}
+                    </>
                   )}
                 </div>
 

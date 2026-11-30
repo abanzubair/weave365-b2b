@@ -1,0 +1,52 @@
+/**
+ * @file SignupRoleChipBanner.jsx
+ * @description Minimal, modular role indicator bar for Customer, Business, and Supplier signup flows.
+ */
+import { ArrowLeft } from '../icons.jsx';
+
+export const SIGNUP_ROLE_CONFIG = {
+  customer: {
+    pill: 'Customer',
+    createTitle: 'Create Personal Account',
+    onboardingSubtitle: 'Add your delivery location to complete your profile.',
+    submitLabel: 'Create Account',
+    onboardingBackLabel: 'Change',
+  },
+  business: {
+    pill: 'Business',
+    createTitle: 'Create Wholesale Account',
+    onboardingSubtitle: 'Add your business location and social presence to finish your profile.',
+    submitLabel: 'Create Wholesale Account',
+    onboardingBackLabel: 'Edit Qualification',
+  },
+  supplier: {
+    pill: 'Supplier',
+    createTitle: 'Create Supplier Account',
+    onboardingSubtitle: 'Set your dispatch state, pincode, and location to finalize your supplier profile.',
+    submitLabel: 'Create Supplier Account',
+    onboardingBackLabel: 'Edit Onboarding',
+  },
+};
+
+export function getSignupRoleConfig(userType) {
+  return SIGNUP_ROLE_CONFIG[userType] || SIGNUP_ROLE_CONFIG.customer;
+}
+
+export function SignupRoleChipBanner({ userType, isOnboarding = false, onBack }) {
+  const role = getSignupRoleConfig(userType);
+  const backLabel = isOnboarding ? role.onboardingBackLabel : 'Change';
+
+  return (
+    <div className="signup-role-chip-banner">
+      <span className="signup-role-chip-badge">{role.pill}</span>
+      <button
+        type="button"
+        onClick={onBack}
+        className="signup-role-chip-change-btn"
+      >
+        <ArrowLeft size={13} aria-hidden="true" />
+        <span>{backLabel}</span>
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,198 @@
+/* Progressive Profile Completion Card & Native <progress> Bar */
+
+.profile-completion-card {
+  padding: 20px 0;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-completion-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.profile-completion-heading-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-completion-title {
+  margin: 0;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.profile-completion-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.profile-completion-badge {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #9a6d33;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-completion-card.is-complete .profile-completion-badge {
+  color: #059669;
+}
+
+.profile-completion-bar-wrap {
+  margin-bottom: 12px;
+}
+
+progress.profile-completion-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  --progress-bar-radius: 1e5px;
+  border-radius: var(--progress-bar-radius);
+  background: #e2e8f0;
+}
+
+progress.profile-completion-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.profile-completion-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #b78646 0%, #d4a359 100%);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.35s ease;
+}
+
+progress.profile-completion-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #b78646 0%, #d4a359 100%);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.35s ease;
+}
+
+.profile-completion-card.is-complete progress.profile-completion-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+}
+
+.profile-completion-card.is-complete progress.profile-completion-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+}
+
+.profile-completion-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-completion-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font: inherit;
+  font-size: 0.75rem;
+  color: #0f172a;
+}
+
+button.profile-completion-step {
+  cursor: pointer;
+}
+
+button.profile-completion-step:hover {
+  border-color: #b78646;
+}
+
+.profile-completion-step.done {
+  background: transparent;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+.profile-completion-step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #9a6d33;
+  font-weight: 700;
+}
+
+.profile-completion-step.done .profile-completion-step-icon {
+  color: #059669;
+}
+
+.profile-completion-step-pts {
+  font-weight: 600;
+  color: #9a6d33;
+}
+
+.profile-completion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.profile-completion-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  background: #111827;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.profile-completion-primary-btn:hover {
+  background: #1f2937;
+}
+
+.profile-completion-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.profile-completion-secondary-btn:hover {
+  background: #f8fafc;
+}
+
+.profile-completion-sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}

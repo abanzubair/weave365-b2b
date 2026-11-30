@@ -67,6 +67,8 @@ import { DeveloperDashboard } from '../components/developer/DeveloperDashboard.j
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { applyAsInfluencer, fetchInfluencerStats } from '../utils/influencerHelpers.js';
 import { isProfileComplete } from '../utils/profileHelpers.js';
+import { calculateProfileCompletion } from '../utils/profileCompletion.js';
+import { ProfileCompletionCard } from '../components/ProfileCompletionCard.jsx';
 import { adminEmails, storeConfig } from '../config.js';
 import '../styles/developerDashboard.css';
 import '../styles/accountMinimal.css';
@@ -1008,47 +1010,20 @@ export function Account({
       </div>
       */}
 
-      {/* 2. LOCKED ACCOUNT NOTIFICATION OR INCOMPLETE PROFILE NOTICE */}
-      {accountLocked ? (
-        <div className="account-locked-top-strip" role="alert">
-          <Lock size={14} className="account-locked-top-icon" />
-          <div className="account-locked-top-text">
-            <strong>Account Locked:</strong>
-            <span>Complete your {isVendor ? 'supplier partner' : 'business & reseller'} profile below to unlock all features.</span>
-          </div>
-        </div>
-      ) : (
-        !isProfileComplete(user, buyerProfile) && (
-          <div className="account-profile-incomplete-strip">
-            <div className="incomplete-strip-text">
-              <AlertTriangle size={17} className="incomplete-strip-icon" />
-              <div>
-                <strong>
-                  {isVendor 
-                    ? 'Complete your supplier partner profile' 
-                    : (buyerProfile?.user_type === 'business' || buyerProfile?.business_name
-                        ? 'Complete your wholesale profile' 
-                        : 'Complete your account profile')}
-                </strong>
-                <span>
-                  {isVendor
-                    ? 'Add your contact person, city, and dispatch location to activate supplier verification.'
-                    : (buyerProfile?.user_type === 'business' || buyerProfile?.business_name
-                        ? 'Add your WhatsApp number, city, and pincode to activate wholesale factory pricing.'
-                        : 'Add your WhatsApp number, city, and pincode for seamless order delivery and updates.')}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="account-strip-btn"
-              onClick={() => handleSelectTab('profile')}
-            >
-              Complete Profile →
-            </button>
-          </div>
-        )
-      )}
+      {/* 2. PROGRESSIVE PROFILE COMPLETION OR LOCKED NOTICE */}
+      {(() => {
+        const profileCompletion = calculateProfileCompletion(user, buyerProfile);
+        if (!profileCompletion.isComplete && activeTab !== 'profile') {
+          return (
+            <ProfileCompletionCard
+              completion={profileCompletion}
+              primaryActionLabel="Complete Profile"
+              onPrimaryAction={() => handleSelectTab('profile')}
+            />
+          );
+        }
+        return null;
+      })()}
 
       {/* 3. MINIMAL TAB NAVIGATION */}
       <nav className="account-nav-bar" aria-label="Account Tabs">

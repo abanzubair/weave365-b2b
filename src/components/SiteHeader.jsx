@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { ChevronDown, Search, User, X, Bars3Icon } from './icons.jsx';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
 import { DropdownPortal } from './DropdownPortal.jsx';
+import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { AppLink } from './AppLink.jsx';
 import { CountrySelector } from './CountrySelector.jsx';
 import { storeConfig, getCategorySlug, adminEmails } from '../config.js';
@@ -478,21 +479,39 @@ export function SiteHeader(props) {
         {/* 1. Log In / User Name Dropdown Button */}
         <div className="nav-item-dropdown account-dropdown-container" ref={profileRef}>
           {/* Desktop Auth / User Button */}
-          <button
-            type="button"
-            className={`${activeUser ? 'nav-account-pill-btn' : 'nav-auth-pill-btn'} desktop-only-action`}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (activeUser) {
-                setDropdownOpen(dropdownOpen === 'account' ? null : 'account');
-              } else {
-                if (navigate) navigate('signup');
-                else window.location.href = '/signup';
-              }
-            }}
-          >
-            <span>{userDisplayName}</span>
-          </button>
+          {(() => {
+            const completion = activeUser ? calculateProfileCompletion(activeUser, props.buyerProfile) : null;
+            const pct = completion ? completion.percentage : 100;
+            const isDone = pct >= 100;
+            const ringColor = '#b78646';
+            const pillStyle = activeUser
+              ? {
+                  '--profile-pct': `${pct}%`,
+                  '--profile-ring-color': ringColor,
+                  borderColor: 'transparent',
+                  ...(isDone ? {} : { background: 'transparent', color: '#0f172a' }),
+                }
+              : undefined;
+            return (
+              <button
+                type="button"
+                className={`${activeUser ? 'nav-account-pill-btn' : 'nav-auth-pill-btn'} desktop-only-action`}
+                style={pillStyle}
+                title={activeUser ? `Profile ${pct}% complete` : undefined}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (activeUser) {
+                    setDropdownOpen(dropdownOpen === 'account' ? null : 'account');
+                  } else {
+                    if (navigate) navigate('signup');
+                    else window.location.href = '/signup';
+                  }
+                }}
+              >
+                <span>{userDisplayName}</span>
+              </button>
+            );
+          })()}
 
           {/* Mobile User Icon */}
           <button
@@ -529,28 +548,27 @@ export function SiteHeader(props) {
                   Admin Panel
                 </button>
               )}
-              {isProfileIncomplete ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (navigate) navigate('account');
+                  else window.location.href = '/account';
+                  setDropdownOpen(null);
+                }}
+              >
+                My Account
+              </button>
+              {isProfileIncomplete && (
                 <button
                   type="button"
                   onClick={() => {
-                    if (navigate) navigate('signup', null, null, { mode: 'complete-profile' });
-                    else window.location.href = '/signup?mode=complete-profile';
+                    if (navigate) navigate('account', null, null, { tab: 'profile' });
+                    else window.location.href = '/account?tab=profile';
                     setDropdownOpen(null);
                   }}
                   style={{ color: '#b45309', fontWeight: 600 }}
                 >
-                  Complete Profile
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (navigate) navigate('account');
-                    else window.location.href = '/account';
-                    setDropdownOpen(null);
-                  }}
-                >
-                  My Account
+                  Complete Profile ({calculateProfileCompletion(activeUser, props.buyerProfile).percentage}%)
                 </button>
               )}
               {showCartAndFavorites && (

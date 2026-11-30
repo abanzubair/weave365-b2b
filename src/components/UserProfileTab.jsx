@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { 
   Check, 
   AlertCircle, 
@@ -11,6 +11,8 @@ import {
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { normalizePincodeInput } from '../storefrontShared.jsx';
 import { applyAutoApprovalToBuyerProfile, isAccountLocked, detectAccountCategory } from '../utils/buyerAccess.js';
+import { calculateProfileCompletion } from '../utils/profileCompletion.js';
+import { ProfileCompletionCard } from './ProfileCompletionCard.jsx';
 export { detectAccountCategory };
 import { saveCachedProfile, saveCachedUser } from '../utils/authCache.js';
 import { storeConfig } from '../config.js';
@@ -99,6 +101,10 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [showSupplierConfirm, setShowSupplierConfirm] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState(null); // 'saving' | 'saved' | null
+  const autoSaveTimer = useRef(null);
+  const autoSaveClearTimer = useRef(null);
+  const isSavingRef = useRef(false); // ref-based in-flight guard (avoids stale closure issue)
 
   // WhatsApp quick-action URLs
   const cleanStoreWa = String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '');
@@ -204,7 +210,11 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   }, [buyerProfile, user]);
 
   const handleChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => {
+      const next = { ...prev, [field]: value };
+      triggerAutoSave(next);
+      return next;
+    });
     if (statusMessage) setStatusMessage(null);
   };
 
@@ -219,7 +229,9 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       } else {
         next = [...current, item];
       }
-      return { ...prev, [field]: next };
+      const nextData = { ...prev, [field]: next };
+      triggerAutoSave(nextData);
+      return nextData;
     });
     if (statusMessage) setStatusMessage(null);
   };
@@ -232,71 +244,30 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     formData.pincode.trim().length >= 3
   );
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    if (saving) return;
+  const handleSave = useCallback(async (e, formSnapshot) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (isSavingRef.current) return; // ref guard — never stale, blocks concurrent saves
+    isSavingRef.current = true;
     setStatusMessage(null);
+
+    // Use the passed snapshot (auto-save) or the current formData (manual save)
+    const data = formSnapshot || formData;
 
     const cleanFullName = toTitleCase(
       selectedCategory === 'supplier'
-        ? (formData.contactPerson || formData.fullName)
-        : formData.fullName
+        ? (data.contactPerson || data.fullName)
+        : data.fullName
     );
     const cleanWhatsapp = String(
       selectedCategory === 'supplier'
-        ? (formData.phone || formData.whatsappNumber)
-        : formData.whatsappNumber
+        ? (data.phone || data.whatsappNumber)
+        : data.whatsappNumber
     ).replace(/\D/g, '').slice(0, 15);
-    const cleanPincode = normalizePincodeInput(formData.pincode);
-
-    if (!cleanFullName) {
-      setStatusMessage({ type: 'error', text: 'Please enter your name.' });
-      return;
-    }
-    if (cleanWhatsapp.length < 6 || cleanWhatsapp.length > 15) {
-      setStatusMessage({ type: 'error', text: 'Please enter a valid phone number.' });
-      return;
-    }
-
-    if (selectedCategory === 'reseller') {
-      if (!formData.businessName.trim()) {
-        setStatusMessage({ type: 'error', text: 'Please enter your Business / Store Name.' });
-        return;
-      }
-      if (!formData.socialHandle.trim()) {
-        setStatusMessage({ type: 'error', text: 'Please enter your Instagram or Social Handle.' });
-        return;
-      }
-    }
-
-    if (selectedCategory === 'supplier') {
-      if (!formData.supplierBusinessName.trim() && !formData.businessName.trim()) {
-        setStatusMessage({ type: 'error', text: 'Please enter your Loom / Firm Name.' });
-        return;
-      }
-      if (formData.hasGst === 'Yes' && (!formData.gstin.trim() || formData.gstin.trim().length < 10)) {
-        setStatusMessage({ type: 'error', text: 'Please enter a valid GSTIN number.' });
-        return;
-      }
-    }
-
-    if (!formData.city.trim()) {
-      setStatusMessage({ type: 'error', text: 'Please enter your city.' });
-      return;
-    }
-    if (!formData.state.trim()) {
-      setStatusMessage({ type: 'error', text: 'Please enter your state.' });
-      return;
-    }
-    if (cleanPincode.trim().length < 3) {
-      setStatusMessage({ type: 'error', text: 'Please enter a valid pincode.' });
-      return;
-    }
+    const cleanPincode = normalizePincodeInput(data.pincode);
 
     setSaving(true);
 
-    try {
-      const isVendor = selectedCategory === 'supplier';
+    try {      const isVendor = selectedCategory === 'supplier';
       let buyerSubtype = 'Customer';
       let qualificationData = null;
 
@@ -311,64 +282,64 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           user_type: existingQual.user_type || 'customer',
         };
       } else if (selectedCategory === 'reseller') {
-        const matched = BUSINESS_TYPES.find((b) => b.id === formData.businessType);
+        const matched = BUSINESS_TYPES.find((b) => b.id === data.businessType);
         buyerSubtype = matched?.subtype || 'Reseller';
         qualificationData = {
           ...existingQual,
           user_type: 'business',
-          business_name: formData.businessName.trim(),
-          social_handle: formData.socialHandle.trim(),
-          instagram: formData.socialHandle.trim(),
-          business_type: formData.businessType,
-          business_type_label: matched?.label || formData.businessType,
-          business_experience: formData.businessExperience,
-          monthly_budget: formData.monthlyBudget,
-          sales_channels: formData.salesChannels,
-          purchase_intent: formData.purchaseIntent,
+          business_name: data.businessName.trim(),
+          social_handle: data.socialHandle.trim(),
+          instagram: data.socialHandle.trim(),
+          business_type: data.businessType,
+          business_type_label: matched?.label || data.businessType,
+          business_experience: data.businessExperience,
+          monthly_budget: data.monthlyBudget,
+          sales_channels: data.salesChannels,
+          purchase_intent: data.purchaseIntent,
         };
       } else if (selectedCategory === 'supplier') {
-        buyerSubtype = formData.supplierBusinessType || 'Supplier';
+        buyerSubtype = data.supplierBusinessType || 'Supplier';
         qualificationData = {
           ...existingQual,
           user_type: 'supplier',
           contact_person: cleanFullName,
-          business_name: formData.supplierBusinessName.trim() || formData.businessName.trim(),
-          location_city: formData.city.trim(),
-          has_gst: formData.hasGst,
-          gstin: formData.gstin.trim(),
-          business_email: (formData.businessEmail || user?.email || '').trim(),
+          business_name: data.supplierBusinessName.trim() || data.businessName.trim(),
+          location_city: data.city.trim(),
+          has_gst: data.hasGst,
+          gstin: data.gstin.trim(),
+          business_email: (data.businessEmail || user?.email || '').trim(),
           phone: cleanWhatsapp,
-          instagram: formData.instagram.trim(),
-          ecommerce_website: (formData.ecommerceWebsite || formData.website || '').trim(),
-          business_experience: formData.supplierExperience,
-          wholesale_price_range: formData.wholesalePriceRange,
-          business_type: formData.supplierBusinessType,
-          supplied_products: formData.suppliedProducts,
-          weaving_specialisation: formData.weavingSpecialisation,
-          manufacturing_location: formData.manufacturingLocation,
-          other_city_name: formData.otherCityName.trim(),
-          single_piece_supply: formData.singlePieceSupply,
-          repeat_supply: formData.repeatSupply,
-          has_catalogue: formData.hasCatalogue,
-          catalogue_source: formData.catalogueSource,
+          instagram: data.instagram.trim(),
+          ecommerce_website: (data.ecommerceWebsite || data.website || '').trim(),
+          business_experience: data.supplierExperience,
+          wholesale_price_range: data.wholesalePriceRange,
+          business_type: data.supplierBusinessType,
+          supplied_products: data.suppliedProducts,
+          weaving_specialisation: data.weavingSpecialisation,
+          manufacturing_location: data.manufacturingLocation,
+          other_city_name: data.otherCityName.trim(),
+          single_piece_supply: data.singlePieceSupply,
+          repeat_supply: data.repeatSupply,
+          has_catalogue: data.hasCatalogue,
+          catalogue_source: data.catalogueSource,
         };
       }
 
       const cleanBusinessName = selectedCategory === 'supplier'
-        ? (formData.supplierBusinessName.trim() || formData.businessName.trim())
-        : (selectedCategory === 'reseller' ? formData.businessName.trim() : '');
+        ? (data.supplierBusinessName.trim() || data.businessName.trim())
+        : (selectedCategory === 'reseller' ? data.businessName.trim() : '');
 
       const cleanWebsite = selectedCategory === 'supplier'
-        ? (formData.ecommerceWebsite || formData.website || '').trim()
-        : (formData.website || '').trim();
+        ? (data.ecommerceWebsite || data.website || '').trim()
+        : (data.website || '').trim();
 
       const cleanSocial = selectedCategory === 'supplier'
-        ? formData.instagram.trim()
-        : (formData.socialHandle || '').trim();
+        ? data.instagram.trim()
+        : (data.socialHandle || '').trim();
 
       const resolvedCategories = selectedCategory === 'supplier'
-        ? formData.suppliedProducts
-        : formData.interestedCategories;
+        ? data.suppliedProducts
+        : data.interestedCategories;
 
       qualificationData = {
         ...(qualificationData || {}),
@@ -385,8 +356,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       const updatedBuyerProfile = applyAutoApprovalToBuyerProfile({
         ...(buyerProfile || {}),
         full_name: cleanFullName,
-        whatsapp: `${formData.countryCode} ${cleanWhatsapp}`,
-        whatsapp_country_code: formData.countryCode,
+        whatsapp: `${data.countryCode} ${cleanWhatsapp}`,
+        whatsapp_country_code: data.countryCode,
         whatsapp_number: cleanWhatsapp,
         business_name: cleanBusinessName,
         website: cleanWebsite,
@@ -396,11 +367,11 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         buyer_type: buyerType,
         buyer_subtype: buyerSubtype,
         role: role,
-        buying_behavior: formData.buyingBehavior,
-        city: formData.city.trim(),
-        state: formData.state.trim(),
+        buying_behavior: data.buyingBehavior,
+        city: data.city.trim(),
+        state: data.state.trim(),
         pincode: cleanPincode,
-        country: (formData.country || 'India').trim(),
+        country: (data.country || 'India').trim(),
         interested_categories: resolvedCategories,
         account_locked: false,
         locked_reason: null,
@@ -425,8 +396,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           id: user.id,
           email: user.email || '',
           full_name: cleanFullName,
-          whatsapp: `${formData.countryCode} ${cleanWhatsapp}`,
-          whatsapp_country_code: formData.countryCode,
+          whatsapp: `${data.countryCode} ${cleanWhatsapp}`,
+          whatsapp_country_code: data.countryCode,
           whatsapp_number: cleanWhatsapp,
           business_name: cleanBusinessName,
           website: cleanWebsite,
@@ -436,11 +407,11 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           buyer_type: buyerType,
           buyer_subtype: buyerSubtype,
           role: role,
-          buying_behavior: formData.buyingBehavior,
-          city: formData.city.trim(),
-          state: formData.state.trim(),
+          buying_behavior: data.buyingBehavior,
+          city: data.city.trim(),
+          state: data.state.trim(),
           pincode: cleanPincode,
-          country: (formData.country || 'India').trim(),
+          country: (data.country || 'India').trim(),
           interested_categories: resolvedCategories,
           price_group: updatedBuyerProfile.price_group || 'approved',
           approval_status: updatedBuyerProfile.approval_status || 'approved',
@@ -519,22 +490,55 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         saveCachedUser(updatedUserObj);
       }
 
-      setStatusMessage({
-        type: 'success',
-        text: isLocked
-          ? '✓ Profile details saved successfully! Your account is now fully unlocked.'
-          : 'Profile details saved successfully.',
-      });
+      const savedCompletion = calculateProfileCompletion(user, updatedBuyerProfile);
+      // Only show the full status message for manual saves (when e has preventDefault)
+      if (formSnapshot == null) {
+        setStatusMessage({
+          type: 'success',
+          text: savedCompletion.isComplete
+            ? '✓ Profile 100% complete! All details saved successfully.'
+            : `✓ Profile saved! Your profile is now ${savedCompletion.percentage}% complete — ${savedCompletion.remainingPercentage}% remaining.`,
+        });
+      }
+      setAutoSaveStatus('saved');
+      clearTimeout(autoSaveClearTimer.current);
+      autoSaveClearTimer.current = setTimeout(() => setAutoSaveStatus(null), 2500);
     } catch (err) {
       console.error('Error saving profile:', err);
-      setStatusMessage({
-        type: 'error',
-        text: err?.message || 'Failed to save changes. Please try again.',
-      });
+      setAutoSaveStatus(null);
+      if (formSnapshot == null) {
+        setStatusMessage({
+          type: 'error',
+          text: err?.message || 'Failed to save changes. Please try again.',
+        });
+      }
     } finally {
+      isSavingRef.current = false;
       setSaving(false);
     }
-  };
+  }, [user, buyerProfile, selectedCategory, setUser, setBuyerProfile]);
+
+  // Trigger auto-save 800ms after any field change.
+  // clearTimeout on every keystroke ensures only ONE request fires per burst.
+  const triggerAutoSave = useCallback((latestData) => {
+    clearTimeout(autoSaveTimer.current);
+    // Reset any lingering "Saved" label while user is still typing
+    setAutoSaveStatus(null);
+    autoSaveTimer.current = setTimeout(() => {
+      // Guard: skip if another save is already in-flight
+      if (isSavingRef.current) return;
+      setAutoSaveStatus('saving');
+      handleSave(null, latestData);
+    }, 800);
+  }, [handleSave]);
+
+  // Cancel pending timers when the component unmounts
+  useEffect(() => {
+    return () => {
+      clearTimeout(autoSaveTimer.current);
+      clearTimeout(autoSaveClearTimer.current);
+    };
+  }, []);
 
   return (
     <div className="account-profile-panel">
@@ -658,6 +662,46 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         </div>
       )}
 
+
+      {/* Live Progressive Profile Completion Card */}
+      <ProfileCompletionCard
+        completion={calculateProfileCompletion(user, {
+          ...(buyerProfile || {}),
+          user_type: selectedCategory === 'reseller' ? 'business' : selectedCategory,
+          buyer_type: selectedCategory === 'supplier' ? 'vendor' : selectedCategory === 'reseller' ? 'business' : 'customer',
+          full_name: selectedCategory === 'supplier' ? (formData.contactPerson || formData.fullName) : formData.fullName,
+          business_name: selectedCategory === 'supplier' ? formData.supplierBusinessName : formData.businessName,
+          email: user?.email || formData.businessEmail || buyerProfile?.email || '',
+          whatsapp_number: selectedCategory === 'supplier' ? (formData.phone || formData.whatsappNumber) : formData.whatsappNumber,
+          city: formData.city,
+          state: formData.state,
+          pincode: formData.pincode,
+          country: formData.country,
+          social_handle: selectedCategory === 'supplier' ? formData.instagram : formData.socialHandle,
+          website: selectedCategory === 'supplier' ? formData.ecommerceWebsite : formData.website,
+          interested_categories: formData.interestedCategories,
+          qualification:
+            selectedCategory === 'reseller'
+              ? {
+                  ...(buyerProfile?.qualification || {}),
+                  business_type: formData.businessType,
+                  business_experience: formData.businessExperience,
+                  monthly_budget: formData.monthlyBudget,
+                  sales_channels: formData.salesChannels,
+                  purchase_intent: formData.purchaseIntent,
+                }
+              : selectedCategory === 'supplier'
+                ? {
+                    ...(buyerProfile?.qualification || {}),
+                    business_type: formData.supplierBusinessType,
+                    business_experience: formData.supplierExperience,
+                    wholesale_price_range: formData.wholesalePriceRange,
+                    supplied_products: formData.suppliedProducts,
+                    weaving_specialisation: formData.weavingSpecialisation,
+                  }
+                : buyerProfile?.qualification,
+        })}
+      />
 
       {statusMessage && (
         <div className={`account-profile-alert ${statusMessage.type}`} role="alert">
@@ -883,6 +927,11 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
+              {autoSaveStatus && (
+                <span className="account-autosave-status" aria-live="polite">
+                  {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
+                </span>
+              )}
               <button type="submit" disabled={saving} className="account-save-profile-btn">
                 {saving ? (
                   <>
@@ -1284,6 +1333,11 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
+              {autoSaveStatus && (
+                <span className="account-autosave-status" aria-live="polite">
+                  {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
+                </span>
+              )}
               <button type="submit" disabled={saving} className="account-save-profile-btn">
                 {saving ? (
                   <>
@@ -1794,6 +1848,11 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
+              {autoSaveStatus && (
+                <span className="account-autosave-status" aria-live="polite">
+                  {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
+                </span>
+              )}
               <button type="submit" disabled={saving} className="account-save-profile-btn">
                 {saving ? (
                   <>

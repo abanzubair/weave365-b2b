@@ -274,6 +274,7 @@
 }
 
 .nav-account-pill-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -293,6 +294,22 @@
   white-space: nowrap;
   transition: background-color 0.2s ease, border-color 0.2s ease;
   box-shadow: 0 1px 3px rgba(135, 90, 34, 0.2);
+}
+
+.nav-account-pill-btn::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    var(--profile-ring-color, #b78646) var(--profile-pct, 100%),
+    rgb(15 23 42 / 0.16) 0
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .nav-account-pill-btn:hover {
