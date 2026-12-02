@@ -259,10 +259,10 @@ export function getBuyerAccess(user, buyerProfile) {
   const category = detectAccountCategory(user, profile);
   const isAdmin = user?.role === 'admin' || user?.user_metadata?.role === 'admin' || profile?.role === 'admin';
   const profileDone = isAdmin || isProfileComplete(user, profile);
-  const isDropOff = !isAdmin && (isDropOffAccount(profile, user) || !profileDone);
+  const isDropOff = !isAdmin && isDropOffAccount(profile, user);
   const isCustomer = !isVendor && !isAdmin && category === 'customer';
   const isProfileIncomplete = !isAdmin && (!profileDone || isDropOff);
-  const accountLocked = !isAdmin && (Boolean(isAccountLocked(profile, user)) || isProfileIncomplete);
+  const accountLocked = !isAdmin && Boolean(isAccountLocked(profile, user));
 
   const canDownloadCatalogue = !isAdmin ? (!isProfileIncomplete && !accountLocked && !isCustomer) : true;
   const canShareCatalogue = !isAdmin ? (!isProfileIncomplete && !accountLocked && !isCustomer) : true;
@@ -313,9 +313,10 @@ export function priceNoticeForAccess(buyerAccess) {
 }
 
 /**
- * Checks if a user's account is a drop-off account (incomplete profile registration).
- * Consistent with Buyer Pipeline classification:
- * An account lacking a valid contact phone/WhatsApp (at least 6 digits) or a city.
+ * Checks if a user's account is a drop-off account (missing basic contact registration).
+ * Aligned with the progressive signup flow:
+ * Minimal signups provide phone/WhatsApp and defer city/pincode to progressive completion,
+ * so an account is only a drop-off if it lacks a valid contact phone/WhatsApp (< 6 digits).
  */
 export function isDropOffAccount(profile, user) {
   if (!profile && !user) return false;
@@ -328,9 +329,8 @@ export function isDropOffAccount(profile, user) {
   }
 
   const cleanPhone = String(p.whatsapp_number || p.whatsapp || p.phone || user?.phone || '').replace(/\D/g, '');
-  const city = String(p.city || p.location_city || user?.city || '').trim();
 
-  return cleanPhone.length < 6 || !city;
+  return cleanPhone.length < 6;
 }
 
 /**
@@ -360,12 +360,11 @@ export function isProfileComplete(user, buyerProfile) {
 }
 
 /**
- * Checks if a user's account is locked pending required profile completion.
- * Works dynamically without requiring an 'account_locked' column in the database:
- * 1. Checks explicit lock state stored in the qualification JSONB column (or profile object).
- * 2. If user is a drop-off account (incomplete phone or city), the account is locked.
- * 3. If user is Business/Reseller or Supplier/Vendor, they MUST have completed the respective
- *    qualification/onboarding form; otherwise, the account is locked.
+ * Checks if a user's account is explicitly locked (e.g., by an admin).
+ * Aligned with the non-blocking progressive signup flow:
+ * Newly registered Customer, Business/Reseller, and Supplier/Vendor accounts without an explicit
+ * lock flag are NOT locked and can browse and access /account normally.
+ * Explicit locks (account_locked === true / is_locked === true) are strictly enforced.
  */
 export function isAccountLocked(profile, user) {
   if (!profile && !user) return false;
@@ -374,72 +373,30 @@ export function isAccountLocked(profile, user) {
     ? p.qualification
     : (user?.user_metadata?.buyer_profile?.qualification || user?.user_metadata?.qualification || {});
 
-  // 1. Identify account role
-  const userType = String(p.user_type || user?.user_metadata?.user_type || '').toLowerCase().trim();
-  const role = String(p.role || user?.user_metadata?.role || '').toLowerCase().trim();
-  const buyerType = String(p.buyer_type || '').toLowerCase().trim();
-  const buyerSubtype = String(p.buyer_subtype || '').toLowerCase().trim();
+  const role = String(p.role || user?.user_metadata?.role || user?.role || '').toLowerCase().trim();
 
   // Admin is never locked
   if (role === 'admin' || user?.user_metadata?.role === 'admin' || user?.role === 'admin') {
     return false;
   }
 
-  // Drop-off / incomplete accounts are locked pending profile completion
-  if (isDropOffAccount(p, user)) {
+  // Authoritative explicit lock / unlock on the primary profile & qualification
+  if (qual.account_locked === true || p.account_locked === true || p.is_locked === true) {
     return true;
   }
+  if (qual.account_locked === false || p.account_locked === false || p.is_locked === false) {
+    return false;
+  }
 
-  // Explicit unlock flag takes precedence if set by form completion
-  const isExplicitlyUnlocked =
-    qual.account_locked === false ||
-    p.account_locked === false ||
-    user?.user_metadata?.account_locked === false ||
-    user?.user_metadata?.buyer_profile?.account_locked === false;
-
-  // 2. Explicit lock flag in qualification JSONB or on profile object
+  // Fallback to user_metadata lock flags if primary profile did not specify
+  const metaQual = user?.user_metadata?.buyer_profile?.qualification || user?.user_metadata?.qualification || {};
   if (
-    !isExplicitlyUnlocked && (
-      qual.account_locked === true ||
-      p.account_locked === true ||
-      p.is_locked === true ||
-      user?.user_metadata?.account_locked === true ||
-      user?.user_metadata?.is_locked === true ||
-      user?.user_metadata?.buyer_profile?.account_locked === true
-    )
+    metaQual.account_locked === true ||
+    user?.user_metadata?.account_locked === true ||
+    user?.user_metadata?.is_locked === true ||
+    user?.user_metadata?.buyer_profile?.account_locked === true
   ) {
     return true;
-  }
-
-  const isVendor = userType === 'supplier' || userType === 'vendor' || role === 'vendor' || buyerType === 'vendor' || buyerSubtype.includes('vendor') || buyerSubtype.includes('supplier');
-  const isReseller = userType === 'business' || userType === 'reseller' || role === 'reseller' || buyerType === 'business' || buyerSubtype.includes('reseller');
-
-  // 3. For Business/Reseller: if explicitly unlocked and business name is present, unlock; otherwise verify complete details
-  if (isReseller) {
-    if (isExplicitlyUnlocked && (p.business_name || qual.business_name)) {
-      return false;
-    }
-    if (!isCategoryDetailsComplete(p, 'reseller')) {
-      return true;
-    }
-  }
-
-  // 4. For Supplier Partners: account is locked unless supplier onboarding is complete or vendor_code is assigned / approved
-  if (isVendor) {
-    if (Boolean(p.vendor_code) || p.approval_status === 'approved') {
-      return false;
-    }
-    if (isExplicitlyUnlocked && (p.business_name || qual.business_name)) {
-      return false;
-    }
-    if (!isCategoryDetailsComplete(p, 'supplier')) {
-      return true;
-    }
-  }
-
-  // 5. If explicit unlock was set AND requirements are fulfilled
-  if (isExplicitlyUnlocked) {
-    return false;
   }
 
   return false;

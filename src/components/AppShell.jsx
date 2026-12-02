@@ -6,9 +6,10 @@ import { useStorefront } from '../store/useStorefront.js';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { adminEmails, serviceablePincodes, storeConfig } from '../config.js';
 import { loadSavedState, persistCart, persistFavorites, readLocal, parseCartVariantCode, changeCartColor, upsertCartSelections, resolveItemVariant } from '../utils/cartHelpers.js';
-import { loadProfileForUser, syncProfileFromUser, isProfileComplete } from '../utils/profileHelpers.js';
+import { loadProfileForUser, syncProfileFromUser } from '../utils/profileHelpers.js';
 import { getCachedAuth, clearCachedAuth } from '../utils/authCache.js';
-import { getBuyerAccess, isDropOffAccount } from '../utils/buyerAccess.js';
+import { getBuyerAccess } from '../utils/buyerAccess.js';
+import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { trackSiteTraffic, getStoredAttribution } from '../utils/trafficTracker.js';
 import {
   setStoredReferralCode,
@@ -560,7 +561,7 @@ export function AppShell({ children }) {
   // Track whether user profile still has remaining progressive steps
   const isProfileIncomplete = useMemo(() => {
     if (!user || !isProfileHydrated || isAdmin) return false;
-    return !isProfileComplete(user, buyerProfile) || isDropOffAccount(buyerProfile, user);
+    return !calculateProfileCompletion(user, buyerProfile).isComplete;
   }, [user, isProfileHydrated, isAdmin, buyerProfile]);
 
   const productsById = useMemo(() => {

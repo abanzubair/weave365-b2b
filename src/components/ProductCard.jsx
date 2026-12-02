@@ -33,6 +33,7 @@ import {
   isSareeProduct,
 } from '../storefrontShared.jsx';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
+import { useStorefront } from '../store/useStorefront.js';
 import {
   getOptimizedImageUrl,
   getImageSrcSet,
@@ -40,7 +41,7 @@ import {
 } from '../utils/imageOptimizer.js';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
 import { ResellerWhatsappShare } from './ResellerWhatsappShare.jsx';
-import { isDropOffAccount } from '../utils/buyerAccess.js';
+import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { ResellerShareModal } from './ResellerShareModal.jsx';
 import { EnquiryPopup } from './EnquiryPopup.jsx';
 
@@ -104,15 +105,22 @@ export const ProductCard = memo(function ProductCard({
   const [enquiryState, setEnquiryState] = useState('idle');
   const [popupOpen, setPopupOpen] = useState(false);
   const whatsappUrl = buildSingleProductWhatsappUrl(product, selectedVariant, 1, undefined, undefined, priceAccess, currentCountry, exchangeRates);
+  const { user: storeUser, buyerProfile: storeBuyerProfile } = useStorefront();
   const canResellerShare = priceAccess?.canViewPrices !== false;
   const isCustomer = Boolean(priceAccess?.isCustomer);
-  const isDropOff = Boolean(
-    priceAccess?.isDropOff ||
-    priceAccess?.isProfileIncomplete ||
-    (priceAccess?.isLoggedIn && priceAccess?.isProfileComplete === false) ||
-    (priceAccess?.userId && isDropOffAccount(null, { id: priceAccess.userId, phone: priceAccess.buyerPhone, city: priceAccess.buyerCity }))
-  );
-  const isLocked = Boolean(priceAccess?.accountLocked || priceAccess?.isLocked || isDropOff);
+  const isAdmin = Boolean(priceAccess?.isAdmin);
+  const isProfileIncomplete = useMemo(() => {
+    if (!priceAccess?.isLoggedIn || isAdmin) return false;
+    if (storeUser) {
+      return !calculateProfileCompletion(storeUser, storeBuyerProfile).isComplete;
+    }
+    return Boolean(
+      priceAccess?.isProfileIncomplete ||
+      priceAccess?.isDropOff ||
+      priceAccess?.isProfileComplete === false
+    );
+  }, [priceAccess, isAdmin, storeUser, storeBuyerProfile]);
+  const isLocked = Boolean(priceAccess?.accountLocked || priceAccess?.isLocked);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showResellerWhatsapp, setShowResellerWhatsapp] = useState(false);
   const [showBuyPanel, setShowBuyPanel] = useState(false);
@@ -243,7 +251,13 @@ export const ProductCard = memo(function ProductCard({
       return;
     }
 
-    if (isDropOff || isLocked) {
+    if (isLocked) {
+      handleClose();
+      triggerToast('Account locked: Contact support to download photos');
+      return;
+    }
+
+    if (isProfileIncomplete) {
       handleClose();
       triggerToast('Complete profile to download photos');
       return;
@@ -626,7 +640,11 @@ export const ProductCard = memo(function ProductCard({
                       triggerToast('Only logged in users can share catalogue details');
                       return;
                     }
-                    if (isDropOff || isLocked) {
+                    if (isLocked) {
+                      triggerToast('Account locked: Contact support to share products');
+                      return;
+                    }
+                    if (isProfileIncomplete) {
                       triggerToast('Complete profile to share products');
                       return;
                     }
@@ -642,7 +660,9 @@ export const ProductCard = memo(function ProductCard({
                     <strong>Share on Social Media</strong>
                     {!priceAccess?.isLoggedIn ? (
                       <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                    ) : (isDropOff || isLocked) ? (
+                    ) : isLocked ? (
+                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
+                    ) : isProfileIncomplete ? (
                       <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
                     ) : isCustomer ? (
                       <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
@@ -661,7 +681,10 @@ export const ProductCard = memo(function ProductCard({
                     if (!priceAccess?.isLoggedIn) {
                       handleClose();
                       triggerToast('Only logged in users can download catalogue photos');
-                    } else if (isDropOff || isLocked) {
+                    } else if (isLocked) {
+                      handleClose();
+                      triggerToast('Account locked: Contact support to download photos');
+                    } else if (isProfileIncomplete) {
                       handleClose();
                       triggerToast('Complete profile to download photos');
                     } else if (isCustomer) {
@@ -678,7 +701,9 @@ export const ProductCard = memo(function ProductCard({
                     <strong>{isDownloading ? 'Downloading...' : 'Download Photos'}</strong>
                     {!priceAccess?.isLoggedIn ? (
                       <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                    ) : (isDropOff || isLocked) ? (
+                    ) : isLocked ? (
+                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
+                    ) : isProfileIncomplete ? (
                       <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
                     ) : isCustomer ? (
                       <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
@@ -695,7 +720,11 @@ export const ProductCard = memo(function ProductCard({
                     className="sheet-item"
                     onClick={() => {
                       handleClose();
-                      if (isDropOff || isLocked) {
+                      if (isLocked) {
+                        triggerToast('Account locked: Contact support to access website');
+                        return;
+                      }
+                      if (isProfileIncomplete) {
                         triggerToast('Complete profile to access website');
                         return;
                       }
@@ -705,7 +734,9 @@ export const ProductCard = memo(function ProductCard({
                     <div className="item-icon link"><Store size={20} /></div>
                     <div className="item-copy">
                       <strong>Add to My Website</strong>
-                      {(isDropOff || isLocked) && (
+                      {isLocked ? (
+                        <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
+                      ) : isProfileIncomplete && (
                         <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
                       )}
                     </div>
@@ -817,7 +848,7 @@ export const ProductCard = memo(function ProductCard({
           style={{ zIndex: 9999, cursor: toastMessage.toLowerCase().includes('complete profile') ? 'pointer' : 'default' }}
           onClick={() => {
             if (toastMessage.toLowerCase().includes('complete profile') && navigate) {
-              navigate('signup', null, null, { mode: 'complete-profile' });
+              navigate('account', null, null, { tab: 'profile' });
             }
           }}
         >

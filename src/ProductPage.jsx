@@ -62,7 +62,8 @@ import { ProductCard } from './components/ProductCard.jsx';
 import { ResellerWhatsappShare } from './components/ResellerWhatsappShare.jsx';
 import { SectionTitle } from './components/SectionTitle.jsx';
 import { WhatsappIcon } from './components/WhatsappIcon.jsx';
-import { priceNoticeForAccess, detectAccountCategory, isAccountLocked, isDropOffAccount, isProfileComplete } from './utils/buyerAccess.js';
+import { priceNoticeForAccess, detectAccountCategory, isAccountLocked } from './utils/buyerAccess.js';
+import { calculateProfileCompletion } from './utils/profileCompletion.js';
 import {
   getOptimizedImageUrl,
   getImageSrcSet,
@@ -162,23 +163,24 @@ export function ProductDetail({
   );
   const activeUser = user || (priceAccess?.userId ? { id: priceAccess.userId, phone: priceAccess.buyerPhone, city: priceAccess.buyerCity, user_metadata: { full_name: priceAccess.buyerName || '' } } : null);
   const activeProfile = buyerProfile || user?.user_metadata?.buyer_profile || user?.buyer_profile || null;
-  const isProfileDone = Boolean(
-    priceAccess?.isProfileComplete !== undefined
-      ? priceAccess.isProfileComplete
-      : (activeUser ? isProfileComplete(activeUser, activeProfile) : false)
+  const isAdmin = Boolean(
+    priceAccess?.isAdmin ||
+    activeUser?.role === 'admin' ||
+    activeUser?.user_metadata?.role === 'admin' ||
+    activeProfile?.role === 'admin'
   );
-  const isDropOff = Boolean(
-    priceAccess?.isDropOff ||
-    priceAccess?.isProfileIncomplete ||
-    (priceAccess?.isLoggedIn && !isProfileDone) ||
-    (activeUser && !isProfileDone) ||
-    (activeUser && isDropOffAccount(activeProfile, activeUser))
-  );
+  const isProfileDone = useMemo(() => {
+    if (!activeUser && !priceAccess?.isLoggedIn) return false;
+    if (isAdmin) return true;
+    if (activeUser && user) {
+      return calculateProfileCompletion(activeUser, activeProfile).isComplete;
+    }
+    return Boolean(priceAccess?.isProfileComplete && !priceAccess?.isProfileIncomplete);
+  }, [activeUser, activeProfile, user, priceAccess, isAdmin]);
+  const isProfileIncomplete = Boolean((priceAccess?.isLoggedIn || activeUser) && !isAdmin && !isProfileDone);
   const isLocked = Boolean(
     priceAccess?.accountLocked ||
     priceAccess?.isLocked ||
-    isDropOff ||
-    (activeUser && !isProfileDone) ||
     (activeUser && isAccountLocked(activeProfile, activeUser))
   );
 
@@ -996,12 +998,17 @@ export function ProductDetail({
       return;
     }
     if (isLocked) {
+      setToastMessage('Account locked: Contact support to continue');
+      setTimeout(() => setToastMessage(''), 3500);
+      return;
+    }
+    if (isProfileIncomplete) {
       setToastMessage('Complete profile to use this feature');
       setTimeout(() => setToastMessage(''), 3500);
       return;
     }
     actionFn();
-  }, [priceAccess?.isLoggedIn, isLocked]);
+  }, [priceAccess?.isLoggedIn, isLocked, isProfileIncomplete]);
 
   const totalColors = useMemo(
     () => product.totalColors ?? (product.variants.length > 1 ? product.variants.length : Math.max(1, Math.min(product.images.length, 4))),
@@ -1423,7 +1430,13 @@ export function ProductDetail({
       return;
     }
 
-    if (isDropOff || isLocked) {
+    if (isLocked) {
+      setToastMessage('Account locked: Contact support to download photos');
+      setTimeout(() => setToastMessage(''), 3500);
+      return;
+    }
+
+    if (isProfileIncomplete) {
       setToastMessage('Complete profile to download photos');
       setTimeout(() => setToastMessage(''), 3500);
       return;
@@ -2276,7 +2289,12 @@ export function ProductDetail({
                                 handleRestrictedAction('share catalogue details', () => setWhatsappShareOpen(true));
                                 return;
                               }
-                              if (isDropOff || isLocked) {
+                              if (isLocked) {
+                                setToastMessage('Account locked: Contact support to share products');
+                                setTimeout(() => setToastMessage(''), 3500);
+                                return;
+                              }
+                              if (isProfileIncomplete) {
                                 setToastMessage('Complete profile to share products');
                                 setTimeout(() => setToastMessage(''), 3500);
                                 return;
@@ -2294,7 +2312,9 @@ export function ProductDetail({
                               <strong>Share on Social Media</strong>
                               {!priceAccess?.isLoggedIn ? (
                                 <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                              ) : (isDropOff || isLocked) ? (
+                              ) : isLocked ? (
+                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
+                              ) : isProfileIncomplete ? (
                                 <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
                               ) : isCustomer ? (
                                 <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
@@ -2315,7 +2335,12 @@ export function ProductDetail({
                                 handleRestrictedAction('download catalogue photos', downloadImagesAsZip);
                                 return;
                               }
-                              if (isDropOff || isLocked) {
+                              if (isLocked) {
+                                setToastMessage('Account locked: Contact support to download photos');
+                                setTimeout(() => setToastMessage(''), 3500);
+                                return;
+                              }
+                              if (isProfileIncomplete) {
                                 setToastMessage('Complete profile to download photos');
                                 setTimeout(() => setToastMessage(''), 3500);
                                 return;
@@ -2334,7 +2359,9 @@ export function ProductDetail({
                               <strong>{isDownloading ? 'Downloading...' : 'Download Photos'}</strong>
                               {!priceAccess?.isLoggedIn ? (
                                 <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                              ) : (isDropOff || isLocked) ? (
+                              ) : isLocked ? (
+                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
+                              ) : isProfileIncomplete ? (
                                 <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
                               ) : isCustomer ? (
                                 <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
@@ -2351,7 +2378,12 @@ export function ProductDetail({
                               className="sheet-item"
                               onClick={() => {
                                 handleClosePanel();
-                                if (isDropOff || isLocked) {
+                                if (isLocked) {
+                                  setToastMessage('Account locked: Contact support to access website');
+                                  setTimeout(() => setToastMessage(''), 3500);
+                                  return;
+                                }
+                                if (isProfileIncomplete) {
                                   setToastMessage('Complete profile to access website');
                                   setTimeout(() => setToastMessage(''), 3500);
                                   return;
@@ -2362,7 +2394,9 @@ export function ProductDetail({
                               <div className="item-icon link"><Store size={20} /></div>
                               <div className="item-copy">
                                 <strong>Add to My Website</strong>
-                                {(isDropOff || isLocked) && (
+                                {isLocked ? (
+                                  <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
+                                ) : isProfileIncomplete && (
                                   <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
                                 )}
                               </div>
@@ -3534,7 +3568,7 @@ export function ProductDetail({
         className={`elegant-toast ${toastMessage ? 'show' : ''}`}
         onClick={() => {
           if (toastMessage.toLowerCase().includes('complete profile') && navigate) {
-            navigate('signup', null, null, { mode: 'complete-profile' });
+            navigate('account', null, null, { tab: 'profile' });
           }
         }}
         style={{ cursor: toastMessage.toLowerCase().includes('complete profile') ? 'pointer' : 'default' }}

@@ -47,46 +47,6 @@
   color: #059669;
 }
 
-.profile-completion-bar-wrap {
-  margin-bottom: 12px;
-}
-
-progress.profile-completion-progress {
-  appearance: none;
-  border: 0 solid;
-  overflow: clip;
-  display: block;
-  inline-size: 100%;
-  block-size: 6px;
-  --progress-bar-radius: 1e5px;
-  border-radius: var(--progress-bar-radius);
-  background: #e2e8f0;
-}
-
-progress.profile-completion-progress::-webkit-progress-bar {
-  background: transparent;
-}
-
-progress.profile-completion-progress::-webkit-progress-value {
-  background: linear-gradient(90deg, #b78646 0%, #d4a359 100%);
-  border-radius: var(--progress-bar-radius);
-  transition: inline-size 0.35s ease;
-}
-
-progress.profile-completion-progress::-moz-progress-bar {
-  background: linear-gradient(90deg, #b78646 0%, #d4a359 100%);
-  border-radius: var(--progress-bar-radius);
-  transition: inline-size 0.35s ease;
-}
-
-.profile-completion-card.is-complete progress.profile-completion-progress::-webkit-progress-value {
-  background: linear-gradient(90deg, #059669 0%, #10b981 100%);
-}
-
-.profile-completion-card.is-complete progress.profile-completion-progress::-moz-progress-bar {
-  background: linear-gradient(90deg, #059669 0%, #10b981 100%);
-}
-
 .profile-completion-steps {
   display: flex;
   flex-wrap: wrap;

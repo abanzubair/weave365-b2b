@@ -30,7 +30,7 @@ function extractFields(user, buyerProfile) {
   const fullName = p.full_name || meta.full_name || meta.name || q.contact_person || '';
   const email = user?.email || p.email || meta.email || q.business_email || '';
   const phone = cleanDigits(p.whatsapp_number || p.whatsapp || p.phone || user?.phone || q.phone || '');
-  const businessName = p.business_name || q.business_name || '';
+  const businessName = p.business_name || q.business_name || q.supplierBusinessName || '';
   const city = p.city || p.location_city || q.location_city || '';
   const state = p.state || '';
   const pincode = String(p.pincode || p.postal_code || '').replace(/[^a-zA-Z0-9\s-]/g, '').trim();
@@ -73,7 +73,12 @@ function extractFields(user, buyerProfile) {
  */
 export function calculateProfileCompletion(user, buyerProfile) {
   const detected = detectAccountCategory(user, buyerProfile);
-  const category = detected === 'vendor' ? 'supplier' : detected === 'reseller' ? 'business' : 'customer';
+  const category =
+    detected === 'supplier' || detected === 'vendor'
+      ? 'supplier'
+      : detected === 'reseller'
+        ? 'business'
+        : 'customer';
   const f = extractFields(user, buyerProfile);
   const q = f.q || {};
 

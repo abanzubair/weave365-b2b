@@ -126,7 +126,6 @@ export function SignupPage({
   const [message, setMessage] = useState('');
   const [resendLoading, setResendLoading] = useState(false);
   const [resendStatus, setResendStatus] = useState('');
-  const [justSignedUp, setJustSignedUp] = useState(false);
 
   const profileCompletion = useMemo(
     () => calculateProfileCompletion(user, buyerProfile),
@@ -407,9 +406,9 @@ export function SignupPage({
 
         const cleanName = pending.fullName || toTitleCaseName(googleName || '');
         const cleanWhatsapp = String(pending.whatsapp || '').replace(/\D/g, '').slice(0, 15);
-        const cleanPincode = normalizePincodeInput(pending.pincode);
+        const cleanPincode = normalizePincodeInput(pending.pincode || '');
 
-        if (cleanName && cleanWhatsapp.length >= 6 && cleanWhatsapp.length <= 15 && pending.city && cleanPincode.trim().length >= 3) {
+        if (pending && (pending.user_type || pending.buyerType || cleanName)) {
           const isVendor = pending.buyerType === 'vendor' || pending.buyerSubtype === 'Vendor' || pending.user_type === 'supplier';
           const isBusiness = !isVendor && (
             pending.user_type === 'business' ||
@@ -421,34 +420,35 @@ export function SignupPage({
           const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
           const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
           const role = isVendor ? 'vendor' : (isBusiness ? 'reseller' : 'customer');
-          const buyerSubtype = pending.buyerSubtype || (isVendor ? 'Vendor' : (isBusiness ? 'Reseller' : 'Customer'));
+          const buyerSubtype = pending.buyerSubtype || (isVendor ? 'Supplier' : (isBusiness ? 'Wholesaler' : 'Customer'));
+          const countryCode = pending.countryCode || '+91';
 
-          const newProfile = {
+          const newProfile = applyAutoApprovalToBuyerProfile({
             id: user.id,
             email: user.email,
             full_name: cleanName,
             business_name: pending.businessName || '',
             website: (pending.website || '').trim(),
             social_handle: (pending.socialHandle || pending.social_handle || '').trim(),
-            whatsapp: cleanWhatsapp,
-            whatsapp_country_code: pending.countryCode || '+91',
+            whatsapp: cleanWhatsapp ? `${countryCode} ${cleanWhatsapp}` : '',
+            whatsapp_country_code: countryCode,
             whatsapp_number: cleanWhatsapp,
             user_type: userType,
-            qualification: pending.qualification || null,
+            qualification: pending.qualification || (isBusiness ? { user_type: 'business' } : isVendor ? { user_type: 'supplier' } : null),
             buyer_type: buyerType,
             buyer_subtype: buyerSubtype,
             role: role,
-            city: pending.city,
-            state: pending.state,
+            city: pending.city || '',
+            state: pending.state || '',
             pincode: cleanPincode,
-            country: pending.country || 'India',
-            interested_categories: pending.interestedCategories || ['Saree'],
+            country: pending.country || '',
+            interested_categories: Array.isArray(pending.interestedCategories) ? pending.interestedCategories : [],
             buying_behavior: 'instant',
             approval_status: 'approved',
             price_group: 'approved',
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
-          };
+          });
 
           (async () => {
             setLoading(true);
@@ -847,7 +847,7 @@ export function SignupPage({
         await supabase.auth.signInWithOAuth({
           provider,
           options: {
-            redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/signup?mode=complete-profile` : undefined,
+            redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/` : undefined,
           },
         });
       } catch (err) {
@@ -860,7 +860,7 @@ export function SignupPage({
   }
 
   // ---------------------------------------------------------------------------
-  // GOOGLE REGISTRATION (WITH STRICT BYPASS PREVENTION)
+  // GOOGLE REGISTRATION (MINIMAL SIGNUP -> PROGRESSIVE PROFILE IN /account)
   // ---------------------------------------------------------------------------
   function handleGoogleRegister() {
     if (!selectedUserType) {
@@ -869,84 +869,31 @@ export function SignupPage({
       return;
     }
 
-    if (selectedUserType === 'business') {
-      const bVal = validateBusinessQualification(businessForm);
-      if (!bVal.isValid) {
-        setQualValidationError(bVal.error);
-        setQualErrorField(bVal.field);
-        setSignupStep('business-qualification');
-        return;
-      }
-    } else if (selectedUserType === 'supplier') {
-      const sVal = validateSupplierQualification(supplierForm);
-      if (!sVal.isValid) {
-        setQualValidationError(sVal.error);
-        setQualErrorField(sVal.field);
-        setSignupStep('supplier-qualification');
-        return;
-      }
-    }
-
     const cleanName = toTitleCaseName(profile.fullName);
     const cleanWhatsapp = String(profile.whatsapp || '').replace(/\D/g, '').slice(0, 15);
-    const cleanPincode = normalizePincodeInput(profile.pincode);
-
-    if (
-      !cleanName ||
-      !profile.city.trim() ||
-      !profile.state.trim() ||
-      cleanWhatsapp.length < 6 ||
-      cleanWhatsapp.length > 15 ||
-      cleanPincode.trim().length < 3
-    ) {
-      setMessage(
-        'Please enter your Full Name, valid WhatsApp / phone number, City, State, Country, and Postal / Pincode above to continue with Google.'
-      );
-      return;
-    }
-
+    const cleanBusinessName = (profile.businessName || '').trim();
     const isVendor = selectedUserType === 'supplier';
-    const buyerSubtype = selectedUserType === 'business'
-      ? (BUSINESS_TYPES.find((b) => b.id === businessForm.business_type)?.subtype || 'Wholesaler')
-      : selectedUserType === 'supplier'
-        ? (supplierForm.business_type || 'Supplier')
-        : 'Customer';
-
-    const qualificationData = selectedUserType === 'business'
-      ? {
-          ...businessForm,
-          user_type: 'business',
-          business_type_label: BUSINESS_TYPES.find((b) => b.id === businessForm.business_type)?.label || 'Wholesaler',
-        }
-      : selectedUserType === 'supplier'
-        ? {
-            ...supplierForm,
-            user_type: 'supplier',
-          }
-        : null;
-
     const isBusiness = selectedUserType === 'business';
     const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
     const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
     const role = isVendor ? 'vendor' : (isBusiness ? 'reseller' : 'customer');
+    const buyerSubtype = isVendor ? 'Supplier' : (isBusiness ? 'Wholesaler' : 'Customer');
+    const qualificationData = isBusiness
+      ? { user_type: 'business' }
+      : isVendor
+        ? { user_type: 'supplier' }
+        : null;
 
     const pendingProfile = {
       fullName: cleanName,
       whatsapp: cleanWhatsapp,
       countryCode: profile.countryCode || '+91',
-      businessName: profile.businessName || '',
-      website: (profile.website || '').trim(),
-      socialHandle: (profile.socialHandle || '').trim(),
+      businessName: cleanBusinessName,
       user_type: userType,
       qualification: qualificationData,
       buyerType: buyerType,
       buyerSubtype: buyerSubtype,
       role: role,
-      city: profile.city.trim(),
-      state: profile.state.trim(),
-      pincode: cleanPincode,
-      country: (profile.country || 'India').trim(),
-      interestedCategories: isVendor ? (supplierForm.supplied_products || ['Saree']) : (profile.interestedCategories || ['Saree']),
     };
 
     try {
@@ -1214,8 +1161,8 @@ export function SignupPage({
       }
 
       const redirectUrl = typeof window !== 'undefined'
-        ? `${window.location.origin}/signup?mode=complete-profile`
-        : 'https://www.weave365.com/signup?mode=complete-profile';
+        ? `${window.location.origin}/account?tab=profile`
+        : 'https://www.weave365.com/account?tab=profile';
 
       const authEmail = String(email || '').trim();
 
@@ -1252,6 +1199,12 @@ export function SignupPage({
             sessionStorage.removeItem('weave365_signup_flow');
           } catch {}
 
+          if (!result.data.session) {
+            setMessage(isVendorRegister ? 'seller-registered' : 'verification-email-sent');
+            setLoading(false);
+            return;
+          }
+
           if (result.data.user && setUser) {
             setUser(result.data.user);
           }
@@ -1259,12 +1212,6 @@ export function SignupPage({
             setBuyerProfile(registeredProfile);
           }
           await syncProfileFromUser(result.data.user);
-
-          if (!result.data.session) {
-            setMessage(isVendorRegister ? 'seller-registered' : 'verification-email-sent');
-            setLoading(false);
-            return;
-          }
 
           setLoading(false);
           navigate('home');
@@ -1331,6 +1278,14 @@ export function SignupPage({
                   We sent a verification link to <span className="seller-verify-email">{supplierForm.business_email || email}</span>. Click the link to confirm your email and activate your seller account.
                 </p>
 
+                <div style={{ textAlign: 'left', margin: '16px 0' }}>
+                  <ProfileCompletionCard
+                    completion={calculateProfileCompletion(null, buildBuyerProfile({ isQuickRegister: true }))}
+                    compact
+                    subtitleOverride="Verify your email, then complete the remaining supplier details in your account."
+                  />
+                </div>
+
                 <div className="seller-verify-actions">
                   <button
                     type="button"
@@ -1387,6 +1342,13 @@ export function SignupPage({
                   We sent a verification link to <strong style={{ color: '#0f172a' }}>{email}</strong>.
                   Please confirm your email address to activate your account and unlock factory wholesale pricing.
                 </p>
+                <div style={{ textAlign: 'left', margin: '16px 0 20px' }}>
+                  <ProfileCompletionCard
+                    completion={calculateProfileCompletion(null, buildBuyerProfile({ isQuickRegister: true }))}
+                    compact
+                    subtitleOverride="Once you verify your email, complete the remaining steps in your profile to unlock all features."
+                  />
+                </div>
                 <button
                   type="button"
                   className="signup-submit-btn"
@@ -1685,7 +1647,7 @@ export function SignupPage({
                         type="button"
                         onClick={() => {
                           setMode('register');
-                          setSignupStep(selectedUserType ? (selectedUserType === 'customer' ? 'account-form' : `${selectedUserType}-qualification`) : 'select-type');
+                          setSignupStep(selectedUserType ? 'account-form' : 'select-type');
                           setMessage('');
                         }}
                       >
@@ -1755,36 +1717,6 @@ export function SignupPage({
                  ================================================================= */
               <div className="signup-form-view-wrapper">
                 <div className="signup-form-centered-body">
-                  {(isOnboarding || mode === 'complete-profile') && user && justSignedUp ? (
-                    <div className="signup-post-register-progress">
-                      <div className="signup-form-header" style={{ marginBottom: '16px' }}>
-                        <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#ecfdf5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-                          <Check size={24} />
-                        </div>
-                        <h2 className="signup-form-title">Welcome to Weave 365!</h2>
-                        <p className="signup-form-subtitle">
-                          Your account has been created. Complete your profile below to unlock the full Weave 365 experience.
-                        </p>
-                      </div>
-                      <ProfileCompletionCard
-                        completion={profileCompletion}
-                        primaryActionLabel="Complete Your Profile"
-                        onPrimaryAction={() => {
-                          setJustSignedUp(false);
-                          if (selectedUserType === 'business') {
-                            setSignupStep('business-qualification');
-                          } else if (selectedUserType === 'supplier') {
-                            setSignupStep('supplier-qualification');
-                          } else {
-                            setSignupStep('account-form');
-                          }
-                        }}
-                        secondaryActionLabel="Skip for now & Explore"
-                        onSecondaryAction={() => navigate(isVendorProfile(buyerProfile) ? 'account' : 'home')}
-                      />
-                    </div>
-                  ) : (
-                    <>
                   {(isOnboarding || mode === 'complete-profile') && user && (
                     <ProfileCompletionCard
                       completion={profileCompletion}
@@ -1829,101 +1761,6 @@ export function SignupPage({
                       validationError={qualValidationError}
                       errorField={qualErrorField}
                     />
-                  ) : message === 'verification-email-sent' ? (
-                    /* Email Verification Sent Card */
-                    <div style={{ padding: '36px 24px', textAlign: 'center', background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
-                      <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#ecfdf5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                        <Mail size={28} />
-                      </div>
-                      <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>Check Your Email</h3>
-                      <p style={{ fontSize: '14.5px', color: '#64748b', lineHeight: 1.6, maxWidth: '380px', margin: '0 auto 20px' }}>
-                        We have sent an activation link to <strong>{email}</strong>. Please check your inbox (and spam folder) and verify your email to activate your account.
-                      </p>
-                      <div style={{ textAlign: 'left', marginBottom: '20px' }}>
-                        <ProfileCompletionCard
-                          completion={calculateProfileCompletion(null, buildBuyerProfile({ isQuickRegister: true }))}
-                          compact
-                          subtitleOverride="Once you verify your email, complete the remaining steps in your profile to unlock all features."
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode('login');
-                          setMessage('');
-                          setSignupStep('select-type');
-                        }}
-                        className="signup-submit-btn"
-                        style={{ maxWidth: '240px', margin: '0 auto' }}
-                      >
-                        Go to Sign In
-                      </button>
-                    </div>
-                  ) : message === 'seller-registered' ? (
-                    /* Supplier Registration Email Verification Sent Card */
-                    <div className="seller-verify-card">
-                      <div className="seller-verify-icon-wrap">
-                        <Mail size={22} strokeWidth={1.8} />
-                      </div>
-                      <h2 className="seller-verify-title">Check your email</h2>
-                      <p className="seller-verify-desc">
-                        We sent a verification link to <span className="seller-verify-email">{email || supplierForm.business_email}</span>. Click the link to confirm your email and activate your seller account.
-                      </p>
-
-                      <div style={{ textAlign: 'left', margin: '16px 0' }}>
-                        <ProfileCompletionCard
-                          completion={calculateProfileCompletion(null, buildBuyerProfile({ isQuickRegister: true }))}
-                          compact
-                          subtitleOverride="Verify your email, then complete the remaining supplier details in your account."
-                        />
-                      </div>
-
-                      <div className="seller-verify-actions">
-                        <button
-                          type="button"
-                          className="seller-verify-primary-btn"
-                          onClick={() => {
-                            setMode('login');
-                            setMessage('');
-                            setSignupStep('select-type');
-                          }}
-                        >
-                          Back to Sign In
-                        </button>
-
-                        <div className="seller-verify-resend-wrap">
-                          <span>Didn't receive the email?</span>
-                          <button
-                            type="button"
-                            onClick={() => handleResendVerification(supplierForm.business_email || email)}
-                            disabled={resendLoading}
-                            className="seller-verify-text-link"
-                          >
-                            {resendLoading ? 'Sending...' : 'Resend link'}
-                          </button>
-                        </div>
-
-                        {resendStatus && (
-                          <span className={`seller-verify-status-msg ${resendStatus.includes('resent') ? 'success' : 'error'}`}>
-                            {resendStatus}
-                          </span>
-                        )}
-                      </div>
-
-                      {sellerWaUrl && (
-                        <div className="seller-verify-support">
-                          <span>Need help?</span>
-                          <a
-                            href={sellerWaUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="seller-verify-wa-link"
-                          >
-                            Contact support
-                          </a>
-                        </div>
-                      )}
-                    </div>
                   ) : (
                     /* STEP 2: Standard Account Creation Form (Old Business Type field removed) */
                     <div className="signup-account-form-view">
@@ -2296,8 +2133,6 @@ export function SignupPage({
                         )}
                       </form>
                     </div>
-                  )}
-                    </>
                   )}
                 </div>
 

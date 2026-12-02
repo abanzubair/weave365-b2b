@@ -6,21 +6,29 @@ import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 // Measures the profile pill's center X in the DOM and returns
 // the arrow's `right` offset (from popup's right edge) so it
 // points exactly at the pill, regardless of screen size.
-function useArrowRight() {
-  const [arrowRight, setArrowRight] = useState(160);
+function useArrowRight(deps) {
+  const [arrowRight, setArrowRight] = useState(null);
 
   useEffect(() => {
     function calculate() {
-      // Try to find the profile pill by its known class; fall back to a generic selector
-      const pill =
-        document.querySelector('.nav-account-pill-btn') ||
-        document.querySelector('[data-profile-pill]') ||
-        document.querySelector('button[aria-label*="profile"], button[aria-label*="account"]');
+      const desktopPill = document.querySelector('.nav-account-pill-btn');
+      const desktopRect = desktopPill?.getBoundingClientRect();
+      const mobileTrigger = document.querySelector('.mobile-user-trigger');
+      const mobileRect = mobileTrigger?.getBoundingClientRect();
 
-      if (!pill) return; // keep default
+      const targetRect =
+        desktopRect && desktopRect.width > 0
+          ? desktopRect
+          : mobileRect && mobileRect.width > 0
+            ? mobileRect
+            : null;
 
-      const pillRect = pill.getBoundingClientRect();
-      const pillCenterX = pillRect.left + pillRect.width / 2;
+      if (!targetRect) {
+        setArrowRight(null);
+        return;
+      }
+
+      const pillCenterX = targetRect.left + targetRect.width / 2;
 
       // Popup is pinned right: 20px, so its right edge is at:
       const popupRightX = window.innerWidth - 20;
@@ -33,33 +41,76 @@ function useArrowRight() {
     }
 
     // Run after paint so the nav has laid out
-    requestAnimationFrame(calculate);
+    const rafId = requestAnimationFrame(calculate);
     window.addEventListener('resize', calculate);
-    return () => window.removeEventListener('resize', calculate);
-  }, []);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', calculate);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 
   return arrowRight;
 }
 
-export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate }) {
-  const [dismissed, setDismissed] = useState(false);
-  const arrowRight = useArrowRight();
+function getDismissedStorageKey(userId) {
+  return userId ? `profile_popup_dismissed_${userId}` : null;
+}
 
+function readDismissedState(userId) {
+  const key = getDismissedStorageKey(userId);
+  if (!key || typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate }) {
+  const [dismissed, setDismissed] = useState(() => readDismissedState(user?.id));
   const completion = user ? calculateProfileCompletion(user, buyerProfile) : null;
+  const arrowRight = useArrowRight([user?.id, pathname, dismissed, completion?.isComplete]);
+
+  useEffect(() => {
+    setDismissed(readDismissedState(user?.id));
+  }, [user?.id]);
+
   const isAuthOrAccountPage =
     pathname?.startsWith('/signup') ||
     pathname?.startsWith('/login') ||
     pathname?.startsWith('/register') ||
     pathname?.startsWith('/account');
 
-  if (!user || !completion || completion.isComplete || isAuthOrAccountPage || dismissed) {
-    return null;
-  }
+  const isVisible = Boolean(user && completion && !completion.isComplete && !isAuthOrAccountPage && !dismissed);
 
   const handleDismiss = (e) => {
     e?.stopPropagation();
     setDismissed(true);
+    const key = getDismissedStorageKey(user?.id);
+    if (key && typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(key, '1');
+      } catch {
+        // Ignore storage errors
+      }
+    }
   };
+
+  useEffect(() => {
+    if (!isVisible) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleDismiss();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isVisible, user?.id]);
+
+  if (!isVisible) {
+    return null;
+  }
 
   const handleComplete = () => {
     handleDismiss();
@@ -70,11 +121,31 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
     }
   };
 
-  // Contextual copy based on how close the user is to completion
+  // Contextual copy based on account category and how close the user is to completion
   const { headline, sub } = (() => {
     const pct = completion.percentage;
     const next = completion.nextStep;
     const nextLabel = next?.label || 'your next step';
+
+    if (completion.category === 'customer') {
+      if (pct <= 40) return {
+        headline: 'Personalize your shopping profile',
+        sub: `Start with ${nextLabel} — takes under 2 minutes.`,
+      };
+      if (pct <= 65) return {
+        headline: `${completion.remainingPercentage}% away from a complete profile`,
+        sub: `Add ${nextLabel} for faster checkout & tailored recommendations.`,
+      };
+      if (pct <= 85) return {
+        headline: 'Almost there — finish strong',
+        sub: `Just ${nextLabel} left to complete your profile.`,
+      };
+      return {
+        headline: 'One last step remaining',
+        sub: `Add ${nextLabel} to finish setting up your account.`,
+      };
+    }
+
     if (pct <= 40) return {
       headline: 'Unlock your trade profile',
       sub: `Start with ${nextLabel} — takes under 2 minutes.`,
@@ -97,7 +168,6 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
     <aside
       role="dialog"
       aria-label="Complete your profile"
-      onClick={handleComplete}
       style={{
         position: 'fixed',
         top: '76px',
@@ -110,24 +180,25 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
         padding: '14px 16px',
         boxShadow: '0 12px 32px rgb(15 23 42 / 0.12)',
         fontFamily: 'var(--font-body, system-ui, sans-serif)',
-        cursor: 'pointer',
       }}
     >
       {/* Speech-bubble pointer arrow pointing up to the profile pill */}
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '-7px',
-          right: `${arrowRight}px`,
-          width: '12px',
-          height: '12px',
-          background: '#ffffff',
-          borderTop: '1px solid #e7dfd1',
-          borderLeft: '1px solid #e7dfd1',
-          transform: 'rotate(45deg)',
-        }}
-      />
+      {arrowRight !== null && (
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: '-7px',
+            right: `${arrowRight}px`,
+            width: '12px',
+            height: '12px',
+            background: '#ffffff',
+            borderTop: '1px solid #e7dfd1',
+            borderLeft: '1px solid #e7dfd1',
+            transform: 'rotate(45deg)',
+          }}
+        />
+      )}
 
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -153,6 +224,25 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
           <p style={{ margin: '5px 0 0', fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}>
             {sub}
           </p>
+
+          <button
+            type="button"
+            onClick={handleComplete}
+            style={{
+              marginTop: '10px',
+              padding: '7px 12px',
+              borderRadius: '8px',
+              border: 'none',
+              background: '#0f172a',
+              color: '#ffffff',
+              fontFamily: 'inherit',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Complete profile
+          </button>
         </div>
 
         <button

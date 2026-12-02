@@ -46,12 +46,41 @@ function toTitleCase(str) {
 }
 
 
+function validateFormFormats(data, category) {
+  const errors = {};
+  const cleanPhoneField = category === 'supplier' ? 'phone' : 'whatsappNumber';
+  const rawDigits = String(data[cleanPhoneField] || '').replace(/\D/g, '').slice(0, 15);
+  if (rawDigits.length > 0 && (rawDigits.length < 6 || rawDigits.length > 15)) {
+    errors[cleanPhoneField] = 'Enter a valid 6–15 digit number.';
+  }
+
+  const cleanPin = normalizePincodeInput(data.pincode);
+  if (cleanPin.length > 0 && cleanPin.length < 3) {
+    errors.pincode = 'Pincode must be at least 3 characters.';
+  }
+
+  if (category === 'supplier') {
+    const emailVal = String(data.businessEmail || '').trim();
+    if (emailVal.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      errors.businessEmail = 'Enter a valid email address.';
+    }
+    if (data.hasGst === 'Yes') {
+      const cleanGstin = String(data.gstin || '').trim().toUpperCase();
+      if (cleanGstin.length > 0 && !/^[A-Z0-9]{10,18}$/.test(cleanGstin)) {
+        errors.gstin = 'Enter a valid GSTIN (10–18 alphanumeric characters).';
+      }
+    }
+  }
+
+  return errors;
+}
+
 export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser }) {
   const currentCategory = useMemo(() => detectAccountCategory(user, buyerProfile), [user, buyerProfile]);
   const selectedCategory = currentCategory;
   const isLocked = isAccountLocked(buyerProfile, user);
 
-  const [formData, setFormData] = useState({
+  const initialFormState = {
     // Contact
     fullName: '',
     countryCode: '+91',
@@ -63,48 +92,56 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     country: 'India',
 
     // Customer
-    interestedCategories: ['Saree'],
+    interestedCategories: [],
 
     // Business / Reseller
     businessName: '',
-    businessType: 'boutique',
+    businessType: '',
     website: '',
     socialHandle: '',
-    businessExperience: '1_to_3_years',
-    monthlyBudget: '50k_to_1lakh',
-    salesChannels: ['physical_store'],
-    purchaseIntent: 'within_7_days',
-    buyingBehavior: 'instant',
+    businessExperience: '',
+    monthlyBudget: '',
+    salesChannels: [],
+    purchaseIntent: '',
+    buyingBehavior: '',
 
     // Supplier
     contactPerson: '',
     supplierBusinessName: '',
     businessEmail: '',
     phone: '',
-    hasGst: 'No',
+    hasGst: '',
     gstin: '',
-    supplierBusinessType: 'Weaver',
-    supplierExperience: '3 - 5 years',
-    wholesalePriceRange: '₹2,000 - ₹2,999',
+    supplierBusinessType: '',
+    supplierExperience: '',
+    wholesalePriceRange: '',
     instagram: '',
     ecommerceWebsite: '',
-    suppliedProducts: ['Sarees'],
-    weavingSpecialisation: ['Handloom'],
-    manufacturingLocation: 'Varanasi',
+    suppliedProducts: [],
+    weavingSpecialisation: [],
+    manufacturingLocation: '',
     otherCityName: '',
-    singlePieceSupply: 'Yes',
-    repeatSupply: 'Yes',
-    hasCatalogue: 'Yes',
-    catalogueSource: 'We create our own catalogue',
-  });
+    singlePieceSupply: '',
+    repeatSupply: '',
+    hasCatalogue: '',
+    catalogueSource: '',
+  };
+
+  const [formData, setFormData] = useState(initialFormState);
+  const formDataRef = useRef(initialFormState);
 
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [showSupplierConfirm, setShowSupplierConfirm] = useState(false);
-  const [autoSaveStatus, setAutoSaveStatus] = useState(null); // 'saving' | 'saved' | null
+  const [autoSaveStatus, setAutoSaveStatus] = useState(null); // 'saving' | 'saved' | 'error' | null
   const autoSaveTimer = useRef(null);
   const autoSaveClearTimer = useRef(null);
   const isSavingRef = useRef(false); // ref-based in-flight guard (avoids stale closure issue)
+  const pendingSnapshotRef = useRef(null);
+  const hydratedUserIdRef = useRef(undefined);
+  const skipNextHydrationRef = useRef(false);
+  const lastLocalSaveAtRef = useRef(0);
 
   // WhatsApp quick-action URLs
   const cleanStoreWa = String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '');
@@ -118,12 +155,27 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
 
   const supplierWaMsg = `Hi Weave365, I would like to sell my products on Weave 365 as a Supplier.\nName: ${activeName || 'N/A'}\nEmail: ${activeEmail || 'N/A'}\nPhone: ${activePhone || 'N/A'}`;
   const supplierWaUrl = `https://wa.me/${fullWaPhone}?text=${encodeURIComponent(supplierWaMsg)}`;
-  const sellerWaUrl = supplierWaUrl;
 
   const supportWaMsg = `Hi Weave365, I have an inquiry regarding my account.\nName: ${activeName || 'N/A'}\nEmail: ${activeEmail || 'N/A'}\nPhone: ${activePhone || 'N/A'}`;
   const supportWaUrl = `https://wa.me/${fullWaPhone}?text=${encodeURIComponent(supportWaMsg)}`;
 
   useEffect(() => {
+    const incomingUserId = user?.id ?? null;
+    const userChanged = hydratedUserIdRef.current !== incomingUserId;
+
+    if (!userChanged) {
+      if (skipNextHydrationRef.current) {
+        skipNextHydrationRef.current = false;
+        return;
+      }
+      if (Date.now() - lastLocalSaveAtRef.current < 1500) {
+        return;
+      }
+    }
+
+    hydratedUserIdRef.current = incomingUserId;
+    skipNextHydrationRef.current = false;
+
     const p = buyerProfile || user?.user_metadata?.buyer_profile || {};
     const q = p.qualification || user?.user_metadata?.qualification || user?.user_metadata?.buyer_profile?.qualification || {};
 
@@ -147,21 +199,20 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       const matched = BUSINESS_TYPES.find((b) => b.id === lowerSub || b.subtype.toLowerCase() === lowerSub);
       if (matched) resolvedBusinessType = matched.id;
     }
-    if (!resolvedBusinessType) resolvedBusinessType = 'boutique';
 
     const resolvedSalesChannels = Array.isArray(q.sales_channels) && q.sales_channels.length > 0
       ? q.sales_channels
-      : ['physical_store'];
+      : [];
 
     const resolvedSuppliedProducts = Array.isArray(q.supplied_products) && q.supplied_products.length > 0
       ? q.supplied_products
-      : (Array.isArray(p.interested_categories) && p.interested_categories.length > 0 ? p.interested_categories : ['Sarees']);
+      : (Array.isArray(p.interested_categories) && p.interested_categories.length > 0 ? p.interested_categories : []);
 
     const resolvedWeaving = Array.isArray(q.weaving_specialisation) && q.weaving_specialisation.length > 0
       ? q.weaving_specialisation
-      : ['Handloom'];
+      : [];
 
-    setFormData({
+    const hydrated = {
       fullName: p.full_name || user?.user_metadata?.full_name || user?.user_metadata?.name || q.contact_person || '',
       countryCode: p.whatsapp_country_code || '+91',
       whatsappNumber: cleanWhatsapp,
@@ -173,107 +224,100 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       // Customer
       interestedCategories: Array.isArray(p.interested_categories) && p.interested_categories.length > 0
         ? p.interested_categories
-        : ['Saree'],
+        : [],
 
       // Business / Reseller
       businessName: p.business_name || q.business_name || '',
       businessType: resolvedBusinessType,
       website: p.website || q.ecommerce_website || '',
       socialHandle: p.social_handle || p.socialHandle || q.instagram || '',
-      businessExperience: q.business_experience || '1_to_3_years',
-      monthlyBudget: q.monthly_budget || '50k_to_1lakh',
+      businessExperience: q.business_experience || q.experience || '',
+      monthlyBudget: q.monthly_budget || '',
       salesChannels: resolvedSalesChannels,
-      purchaseIntent: q.purchase_intent || 'within_7_days',
-      buyingBehavior: p.buying_behavior || 'instant',
+      purchaseIntent: q.purchase_intent || '',
+      buyingBehavior: p.buying_behavior || '',
 
       // Supplier
       contactPerson: q.contact_person || p.full_name || user?.user_metadata?.full_name || '',
       supplierBusinessName: q.business_name || p.business_name || '',
       businessEmail: q.business_email || user?.email || '',
       phone: q.phone || cleanWhatsapp,
-      hasGst: q.has_gst || (q.gstin ? 'Yes' : 'No'),
+      hasGst: q.has_gst || (q.gstin ? 'Yes' : ''),
       gstin: q.gstin || '',
-      supplierBusinessType: q.business_type || 'Weaver',
-      supplierExperience: q.business_experience || '3 - 5 years',
-      wholesalePriceRange: q.wholesale_price_range || '₹2,000 - ₹2,999',
+      supplierBusinessType: q.business_type || '',
+      supplierExperience: q.business_experience || q.experience || '',
+      wholesalePriceRange: q.wholesale_price_range || '',
       instagram: q.instagram || p.social_handle || '',
       ecommerceWebsite: q.ecommerce_website || p.website || '',
       suppliedProducts: resolvedSuppliedProducts,
       weavingSpecialisation: resolvedWeaving,
-      manufacturingLocation: q.manufacturing_location || 'Varanasi',
+      manufacturingLocation: q.manufacturing_location || '',
       otherCityName: q.other_city_name || '',
-      singlePieceSupply: q.single_piece_supply || 'Yes',
-      repeatSupply: q.repeat_supply || 'Yes',
-      hasCatalogue: q.has_catalogue || 'Yes',
-      catalogueSource: q.catalogue_source || 'We create our own catalogue',
-    });
+      singlePieceSupply: q.single_piece_supply || '',
+      repeatSupply: q.repeat_supply || '',
+      hasCatalogue: q.has_catalogue || '',
+      catalogueSource: q.catalogue_source || '',
+    };
+
+    formDataRef.current = hydrated;
+    setFormData(hydrated);
   }, [buyerProfile, user]);
-
-  const handleChange = (field, value) => {
-    setFormData((prev) => {
-      const next = { ...prev, [field]: value };
-      triggerAutoSave(next);
-      return next;
-    });
-    if (statusMessage) setStatusMessage(null);
-  };
-
-  const handleCheckboxToggle = (field, item) => {
-    setFormData((prev) => {
-      const current = Array.isArray(prev[field]) ? [...prev[field]] : [];
-      const exists = current.includes(item);
-      let next;
-      if (exists) {
-        if (current.length === 1) return prev;
-        next = current.filter((x) => x !== item);
-      } else {
-        next = [...current, item];
-      }
-      const nextData = { ...prev, [field]: next };
-      triggerAutoSave(nextData);
-      return nextData;
-    });
-    if (statusMessage) setStatusMessage(null);
-  };
-
-  const isComplete = Boolean(
-    (formData.fullName.trim() || formData.contactPerson.trim()) &&
-    (formData.whatsappNumber.length >= 6 || formData.phone.length >= 6) &&
-    formData.city.trim() &&
-    formData.state.trim() &&
-    formData.pincode.trim().length >= 3
-  );
 
   const handleSave = useCallback(async (e, formSnapshot) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
-    if (isSavingRef.current) return; // ref guard — never stale, blocks concurrent saves
+    const data = formSnapshot || formDataRef.current;
+
+    if (isSavingRef.current) {
+      pendingSnapshotRef.current = data;
+      return;
+    }
+
     isSavingRef.current = true;
     setStatusMessage(null);
+    setSaving(true);
 
-    // Use the passed snapshot (auto-save) or the current formData (manual save)
-    const data = formSnapshot || formData;
+    const validationErrors = validateFormFormats(data, selectedCategory);
+    setFieldErrors(validationErrors);
+
+    const existingQual = (typeof buyerProfile?.qualification === 'object' && buyerProfile?.qualification)
+      ? buyerProfile.qualification
+      : (typeof user?.user_metadata?.qualification === 'object' && user?.user_metadata?.qualification ? user.user_metadata.qualification : {});
+
+    // Preserve previous valid values for any field that has a format error (never persist malformed values)
+    const rawPhoneDigits = String(
+      selectedCategory === 'supplier'
+        ? (data.phone || data.whatsappNumber)
+        : data.whatsappNumber
+    ).replace(/\D/g, '').slice(0, 15);
+    const hasPhoneError = Boolean(validationErrors.whatsappNumber || validationErrors.phone);
+    const prevPhoneDigits = String(
+      buyerProfile?.whatsapp_number || buyerProfile?.whatsapp || existingQual.phone || ''
+    ).replace(/\D/g, '').slice(0, 15);
+    const cleanWhatsapp = hasPhoneError ? prevPhoneDigits : rawPhoneDigits;
+
+    const rawPincode = normalizePincodeInput(data.pincode);
+    const cleanPincode = validationErrors.pincode
+      ? normalizePincodeInput(buyerProfile?.pincode || '')
+      : rawPincode;
+
+    const cleanGstin = validationErrors.gstin
+      ? String(existingQual.gstin || '').trim().toUpperCase()
+      : String(data.gstin || '').trim().toUpperCase();
+
+    const cleanBusinessEmail = validationErrors.businessEmail
+      ? String(existingQual.business_email || user?.email || '').trim()
+      : String(data.businessEmail || user?.email || '').trim();
 
     const cleanFullName = toTitleCase(
       selectedCategory === 'supplier'
         ? (data.contactPerson || data.fullName)
         : data.fullName
     );
-    const cleanWhatsapp = String(
-      selectedCategory === 'supplier'
-        ? (data.phone || data.whatsappNumber)
-        : data.whatsappNumber
-    ).replace(/\D/g, '').slice(0, 15);
-    const cleanPincode = normalizePincodeInput(data.pincode);
 
-    setSaving(true);
-
-    try {      const isVendor = selectedCategory === 'supplier';
+    try {
+      const isVendor = selectedCategory === 'supplier';
       let buyerSubtype = 'Customer';
       let qualificationData = null;
-
-      const existingQual = (typeof buyerProfile?.qualification === 'object' && buyerProfile?.qualification)
-        ? buyerProfile.qualification
-        : (typeof user?.user_metadata?.qualification === 'object' && user?.user_metadata?.qualification ? user.user_metadata.qualification : {});
 
       if (selectedCategory === 'customer') {
         buyerSubtype = buyerProfile?.buyer_subtype || 'Customer';
@@ -283,7 +327,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         };
       } else if (selectedCategory === 'reseller') {
         const matched = BUSINESS_TYPES.find((b) => b.id === data.businessType);
-        buyerSubtype = matched?.subtype || 'Reseller';
+        buyerSubtype = matched?.subtype || buyerProfile?.buyer_subtype || 'Reseller';
         qualificationData = {
           ...existingQual,
           user_type: 'business',
@@ -298,7 +342,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           purchase_intent: data.purchaseIntent,
         };
       } else if (selectedCategory === 'supplier') {
-        buyerSubtype = data.supplierBusinessType || 'Supplier';
+        buyerSubtype = data.supplierBusinessType || buyerProfile?.buyer_subtype || 'Supplier';
         qualificationData = {
           ...existingQual,
           user_type: 'supplier',
@@ -306,8 +350,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           business_name: data.supplierBusinessName.trim() || data.businessName.trim(),
           location_city: data.city.trim(),
           has_gst: data.hasGst,
-          gstin: data.gstin.trim(),
-          business_email: (data.businessEmail || user?.email || '').trim(),
+          gstin: cleanGstin,
+          business_email: cleanBusinessEmail,
           phone: cleanWhatsapp,
           instagram: data.instagram.trim(),
           ecommerce_website: (data.ecommerceWebsite || data.website || '').trim(),
@@ -341,22 +385,17 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         ? data.suppliedProducts
         : data.interestedCategories;
 
-      qualificationData = {
-        ...(qualificationData || {}),
-        form_completed: true,
-        account_locked: false,
-        locked_reason: null,
-      };
-
       const isBusiness = selectedCategory === 'reseller';
       const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
       const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
-      const role = isVendor ? (buyerProfile?.role === 'admin' ? 'admin' : 'vendor') : (isBusiness ? (buyerProfile?.role === 'admin' ? 'admin' : 'reseller') : (buyerProfile?.role === 'admin' ? 'admin' : 'customer'));
+      const role = isVendor
+        ? (buyerProfile?.role === 'admin' ? 'admin' : 'vendor')
+        : (isBusiness ? (buyerProfile?.role === 'admin' ? 'admin' : 'reseller') : (buyerProfile?.role === 'admin' ? 'admin' : 'customer'));
 
-      const updatedBuyerProfile = applyAutoApprovalToBuyerProfile({
+      const candidateProfile = {
         ...(buyerProfile || {}),
         full_name: cleanFullName,
-        whatsapp: `${data.countryCode} ${cleanWhatsapp}`,
+        whatsapp: cleanWhatsapp ? `${data.countryCode} ${cleanWhatsapp}` : '',
         whatsapp_country_code: data.countryCode,
         whatsapp_number: cleanWhatsapp,
         business_name: cleanBusinessName,
@@ -373,10 +412,29 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         pincode: cleanPincode,
         country: (data.country || 'India').trim(),
         interested_categories: resolvedCategories,
-        account_locked: false,
-        locked_reason: null,
         updated_at: new Date().toISOString(),
-      });
+      };
+
+      const completionCheck = calculateProfileCompletion(user, candidateProfile);
+      const isProfileFullyComplete = completionCheck.isComplete && Object.keys(validationErrors).length === 0;
+
+      const shouldUnlockAndApprove = isProfileFullyComplete && !isLocked;
+
+      qualificationData = {
+        ...(qualificationData || {}),
+        form_completed: isProfileFullyComplete,
+        ...(shouldUnlockAndApprove ? { account_locked: false, locked_reason: null } : {}),
+      };
+
+      const profileWithQual = {
+        ...candidateProfile,
+        qualification: qualificationData,
+        ...(shouldUnlockAndApprove ? { account_locked: false, locked_reason: null } : {}),
+      };
+
+      const updatedBuyerProfile = shouldUnlockAndApprove
+        ? applyAutoApprovalToBuyerProfile(profileWithQual)
+        : profileWithQual;
 
       if (isSupabaseConfigured && user?.id) {
         const { data: updatedAuth, error: authError } = await supabase.auth.updateUser({
@@ -396,7 +454,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           id: user.id,
           email: user.email || '',
           full_name: cleanFullName,
-          whatsapp: `${data.countryCode} ${cleanWhatsapp}`,
+          whatsapp: cleanWhatsapp ? `${data.countryCode} ${cleanWhatsapp}` : '',
           whatsapp_country_code: data.countryCode,
           whatsapp_number: cleanWhatsapp,
           business_name: cleanBusinessName,
@@ -467,11 +525,15 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         }
 
         if (setUser && updatedAuth?.user) {
+          skipNextHydrationRef.current = true;
+          lastLocalSaveAtRef.current = Date.now();
           setUser(updatedAuth.user);
         }
       }
 
       if (setBuyerProfile) {
+        skipNextHydrationRef.current = true;
+        lastLocalSaveAtRef.current = Date.now();
         setBuyerProfile(updatedBuyerProfile);
       }
 
@@ -491,22 +553,31 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       }
 
       const savedCompletion = calculateProfileCompletion(user, updatedBuyerProfile);
-      // Only show the full status message for manual saves (when e has preventDefault)
+      // Only show the full status message for manual saves (when formSnapshot == null)
       if (formSnapshot == null) {
-        setStatusMessage({
-          type: 'success',
-          text: savedCompletion.isComplete
-            ? '✓ Profile 100% complete! All details saved successfully.'
-            : `✓ Profile saved! Your profile is now ${savedCompletion.percentage}% complete — ${savedCompletion.remainingPercentage}% remaining.`,
-        });
+        if (Object.keys(validationErrors).length > 0) {
+          setStatusMessage({
+            type: 'error',
+            text: 'Some fields have invalid formats and were not saved. Please check the highlighted fields.',
+          });
+        } else {
+          setStatusMessage({
+            type: 'success',
+            text: savedCompletion.isComplete
+              ? '✓ Profile 100% complete! All details saved successfully.'
+              : `✓ Profile saved! Your profile is now ${savedCompletion.percentage}% complete — ${savedCompletion.remainingPercentage}% remaining.`,
+          });
+        }
       }
       setAutoSaveStatus('saved');
       clearTimeout(autoSaveClearTimer.current);
       autoSaveClearTimer.current = setTimeout(() => setAutoSaveStatus(null), 2500);
     } catch (err) {
       console.error('Error saving profile:', err);
-      setAutoSaveStatus(null);
-      if (formSnapshot == null) {
+      if (formSnapshot != null) {
+        setAutoSaveStatus('error');
+      } else {
+        setAutoSaveStatus(null);
         setStatusMessage({
           type: 'error',
           text: err?.message || 'Failed to save changes. Please try again.',
@@ -515,8 +586,14 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     } finally {
       isSavingRef.current = false;
       setSaving(false);
+      if (pendingSnapshotRef.current) {
+        const queued = pendingSnapshotRef.current;
+        pendingSnapshotRef.current = null;
+        setAutoSaveStatus('saving');
+        handleSave(null, queued);
+      }
     }
-  }, [user, buyerProfile, selectedCategory, setUser, setBuyerProfile]);
+  }, [user, buyerProfile, selectedCategory, isLocked, setUser, setBuyerProfile]);
 
   // Trigger auto-save 800ms after any field change.
   // clearTimeout on every keystroke ensures only ONE request fires per burst.
@@ -525,12 +602,40 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     // Reset any lingering "Saved" label while user is still typing
     setAutoSaveStatus(null);
     autoSaveTimer.current = setTimeout(() => {
-      // Guard: skip if another save is already in-flight
-      if (isSavingRef.current) return;
+      if (isSavingRef.current) {
+        pendingSnapshotRef.current = latestData;
+        return;
+      }
       setAutoSaveStatus('saving');
       handleSave(null, latestData);
     }, 800);
   }, [handleSave]);
+
+  const handleChange = (field, value) => {
+    const next = { ...formDataRef.current, [field]: value };
+    formDataRef.current = next;
+    setFormData(next);
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[field];
+        return updated;
+      });
+    }
+    triggerAutoSave(next);
+    if (statusMessage) setStatusMessage(null);
+  };
+
+  const handleCheckboxToggle = (field, item) => {
+    const current = Array.isArray(formDataRef.current[field]) ? [...formDataRef.current[field]] : [];
+    const exists = current.includes(item);
+    const nextList = exists ? current.filter((x) => x !== item) : [...current, item];
+    const next = { ...formDataRef.current, [field]: nextList };
+    formDataRef.current = next;
+    setFormData(next);
+    triggerAutoSave(next);
+    if (statusMessage) setStatusMessage(null);
+  };
 
   // Cancel pending timers when the component unmounts
   useEffect(() => {
@@ -539,6 +644,52 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       clearTimeout(autoSaveClearTimer.current);
     };
   }, []);
+
+  const renderFieldError = (field) => {
+    if (!fieldErrors[field]) return null;
+    return (
+      <span
+        className="account-field-error"
+        style={{ display: 'block', marginTop: '4px', fontSize: '0.75rem', color: '#dc2626' }}
+        role="alert"
+      >
+        {fieldErrors[field]}
+      </span>
+    );
+  };
+
+  const renderAutoSaveStatus = () => {
+    if (!autoSaveStatus) return null;
+    if (autoSaveStatus === 'error') {
+      return (
+        <button
+          type="button"
+          className="account-autosave-status account-autosave-error"
+          style={{
+            pointerEvents: 'auto',
+            color: '#dc2626',
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            textDecoration: 'underline',
+            fontStyle: 'normal',
+          }}
+          onClick={() => {
+            setAutoSaveStatus('saving');
+            handleSave(null, formDataRef.current);
+          }}
+        >
+          Save failed — retry
+        </button>
+      );
+    }
+    return (
+      <span className="account-autosave-status" aria-live="polite">
+        {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
+      </span>
+    );
+  };
 
   return (
     <div className="account-profile-panel">
@@ -740,7 +891,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.fullName}
                     onChange={(e) => handleChange('fullName', e.target.value)}
                     placeholder="Enter full name"
-                    required
                   />
                 </div>
 
@@ -787,9 +937,9 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       onChange={(e) => handleChange('whatsappNumber', e.target.value.replace(/\D/g, '').slice(0, 15))}
                       placeholder="Phone number"
                       maxLength={15}
-                      required
                     />
                   </div>
+                  {renderFieldError('whatsappNumber')}
                 </div>
               </div>
             </div>
@@ -816,7 +966,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.city}
                     onChange={(e) => handleChange('city', e.target.value)}
                     placeholder="e.g. Mumbai"
-                    required
                   />
                 </div>
 
@@ -832,7 +981,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.state}
                     onChange={(e) => handleChange('state', e.target.value)}
                     placeholder="e.g. Maharashtra"
-                    required
                   />
                 </div>
 
@@ -849,8 +997,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
                     placeholder="Pincode"
                     maxLength={12}
-                    required
                   />
+                  {renderFieldError('pincode')}
                 </div>
 
                 <div className="account-form-field">
@@ -865,7 +1013,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.country ?? ''}
                     onChange={(e) => handleChange('country', e.target.value)}
                     placeholder="Country"
-                    required
                   />
                 </div>
               </div>
@@ -927,11 +1074,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
-              {autoSaveStatus && (
-                <span className="account-autosave-status" aria-live="polite">
-                  {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
-                </span>
-              )}
+              {renderAutoSaveStatus()}
               <button type="submit" disabled={saving} className="account-save-profile-btn">
                 {saving ? (
                   <>
@@ -976,7 +1119,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.fullName}
                     onChange={(e) => handleChange('fullName', e.target.value)}
                     placeholder="Enter name"
-                    required
                   />
                 </div>
 
@@ -1023,9 +1165,9 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       onChange={(e) => handleChange('whatsappNumber', e.target.value.replace(/\D/g, '').slice(0, 15))}
                       placeholder="Phone number"
                       maxLength={15}
-                      required
                     />
                   </div>
+                  {renderFieldError('whatsappNumber')}
                 </div>
               </div>
             </div>
@@ -1052,7 +1194,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.businessName}
                     onChange={(e) => handleChange('businessName', e.target.value)}
                     placeholder="e.g. Royal Sarees Boutique"
-                    required
                   />
                 </div>
 
@@ -1068,6 +1209,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.businessType}
                       onChange={(e) => handleChange('businessType', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {BUSINESS_TYPES.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.label}
@@ -1104,7 +1246,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.socialHandle}
                     onChange={(e) => handleChange('socialHandle', e.target.value)}
                     placeholder="@yourboutique"
-                    required
                   />
                 </div>
               </div>
@@ -1131,6 +1272,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.businessExperience}
                       onChange={(e) => handleChange('businessExperience', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {BUSINESS_EXPERIENCE_OPTIONS.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.label}
@@ -1152,6 +1294,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.monthlyBudget}
                       onChange={(e) => handleChange('monthlyBudget', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {BUSINESS_BUDGET_OPTIONS.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.label}
@@ -1173,6 +1316,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.purchaseIntent}
                       onChange={(e) => handleChange('purchaseIntent', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {BUSINESS_PURCHASE_INTENT_OPTIONS.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.label}
@@ -1194,6 +1338,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.buyingBehavior}
                       onChange={(e) => handleChange('buyingBehavior', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       <option value="instant">Ready Stock &amp; Instant Dispatch</option>
                       <option value="bulk">Bulk Wholesale / Full Sets</option>
                       <option value="custom">Custom Weaving &amp; Production</option>
@@ -1248,7 +1393,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.city}
                     onChange={(e) => handleChange('city', e.target.value)}
                     placeholder="City"
-                    required
                   />
                 </div>
 
@@ -1264,7 +1408,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.state}
                     onChange={(e) => handleChange('state', e.target.value)}
                     placeholder="State"
-                    required
                   />
                 </div>
 
@@ -1281,8 +1424,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
                     placeholder="Pincode"
                     maxLength={12}
-                    required
                   />
+                  {renderFieldError('pincode')}
                 </div>
 
                 <div className="account-form-field">
@@ -1297,7 +1440,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.country ?? ''}
                     onChange={(e) => handleChange('country', e.target.value)}
                     placeholder="Country"
-                    required
                   />
                 </div>
               </div>
@@ -1333,11 +1475,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
-              {autoSaveStatus && (
-                <span className="account-autosave-status" aria-live="polite">
-                  {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
-                </span>
-              )}
+              {renderAutoSaveStatus()}
               <button type="submit" disabled={saving} className="account-save-profile-btn">
                 {saving ? (
                   <>
@@ -1382,7 +1520,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.contactPerson}
                     onChange={(e) => handleChange('contactPerson', e.target.value)}
                     placeholder="Contact person"
-                    required
                   />
                 </div>
 
@@ -1398,7 +1535,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.supplierBusinessName}
                     onChange={(e) => handleChange('supplierBusinessName', e.target.value)}
                     placeholder="e.g. Heritage Silk Mills"
-                    required
                   />
                 </div>
 
@@ -1414,6 +1550,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     onChange={(e) => handleChange('businessEmail', e.target.value)}
                     placeholder="Email address"
                   />
+                  {renderFieldError('businessEmail')}
                 </div>
 
                 <div className="account-form-field">
@@ -1445,9 +1582,9 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       onChange={(e) => handleChange('phone', e.target.value.replace(/\D/g, '').slice(0, 15))}
                       placeholder="Phone number"
                       maxLength={15}
-                      required
                     />
                   </div>
+                  {renderFieldError('phone')}
                 </div>
               </div>
             </div>
@@ -1495,6 +1632,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       placeholder="09AAAAA0000A1Z5"
                       maxLength={18}
                     />
+                    {renderFieldError('gstin')}
                   </div>
                 )}
 
@@ -1509,6 +1647,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.supplierBusinessType}
                       onChange={(e) => handleChange('supplierBusinessType', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {SUPPLIER_BUSINESS_TYPES.map((type) => (
                         <option key={type} value={type}>
                           {type}
@@ -1530,6 +1669,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.supplierExperience}
                       onChange={(e) => handleChange('supplierExperience', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {SUPPLIER_EXPERIENCE_OPTIONS.map((exp) => (
                         <option key={exp} value={exp}>
                           {exp}
@@ -1551,6 +1691,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.wholesalePriceRange}
                       onChange={(e) => handleChange('wholesalePriceRange', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {SUPPLIER_PRICE_RANGES.map((range) => (
                         <option key={range} value={range}>
                           {range}
@@ -1754,6 +1895,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.catalogueSource}
                       onChange={(e) => handleChange('catalogueSource', e.target.value)}
                     >
+                      <option value="">Select...</option>
                       {SUPPLIER_CATALOGUE_SOURCES.map((source) => (
                         <option key={source} value={source}>
                           {source}
@@ -1788,7 +1930,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.city}
                     onChange={(e) => handleChange('city', e.target.value)}
                     placeholder="City"
-                    required
                   />
                 </div>
 
@@ -1804,7 +1945,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.state}
                     onChange={(e) => handleChange('state', e.target.value)}
                     placeholder="State"
-                    required
                   />
                 </div>
 
@@ -1821,8 +1961,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
                     placeholder="Pincode"
                     maxLength={12}
-                    required
                   />
+                  {renderFieldError('pincode')}
                 </div>
 
                 <div className="account-form-field">
@@ -1837,7 +1977,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.country ?? ''}
                     onChange={(e) => handleChange('country', e.target.value)}
                     placeholder="Country"
-                    required
                   />
                 </div>
               </div>
@@ -1848,11 +1987,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
-              {autoSaveStatus && (
-                <span className="account-autosave-status" aria-live="polite">
-                  {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
-                </span>
-              )}
+              {renderAutoSaveStatus()}
               <button type="submit" disabled={saving} className="account-save-profile-btn">
                 {saving ? (
                   <>

@@ -307,9 +307,15 @@
     rgb(15 23 42 / 0.16) 0
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+
+.nav-account-pill-btn.is-incomplete {
+  background: transparent;
+  color: #0f172a;
 }
 
 .nav-account-pill-btn:hover {

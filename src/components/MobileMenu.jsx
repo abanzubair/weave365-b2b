@@ -164,7 +164,7 @@ export function MobileMenu(props) {
     ] : []),
     ...(user ? [
       isProfileIncomplete
-        ? { icon: <User size={18} style={{ color: '#b45309' }} />, label: 'Complete Profile', action: () => { navigate('signup', null, null, { mode: 'complete-profile' }); onClose(); } }
+        ? { icon: <User size={18} style={{ color: '#b45309' }} />, label: 'Complete Profile', action: () => { navigate('account', null, null, { tab: 'profile' }); onClose(); } }
         : { icon: <User size={18} />, label: 'Account Details', action: () => { navigate('account'); onClose(); } },
       { icon: <LogOut size={18} />, label: isProfileIncomplete ? 'Logout & Browse as Guest' : 'Logout', action: () => { onSignOut?.(); onClose(); } },
     ] : [

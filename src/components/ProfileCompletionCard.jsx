@@ -1,11 +1,10 @@
 'use client';
 import { useId } from 'react';
-import { Check, ArrowRight, Sparkles } from './icons.jsx';
+import { Check, ArrowRight } from './icons.jsx';
 import '../styles/profileCompletion.css';
 
 /**
  * Progressive profile completion progress card.
- * Uses native <progress> for accessibility and live updates as the user completes steps.
  */
 export function ProfileCompletionCard({
   completion,

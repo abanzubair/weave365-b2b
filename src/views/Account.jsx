@@ -66,7 +66,6 @@ import { SellerProductUpload } from '../components/SellerProductUpload.jsx';
 import { DeveloperDashboard } from '../components/developer/DeveloperDashboard.jsx';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { applyAsInfluencer, fetchInfluencerStats } from '../utils/influencerHelpers.js';
-import { isProfileComplete } from '../utils/profileHelpers.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { ProfileCompletionCard } from '../components/ProfileCompletionCard.jsx';
 import { adminEmails, storeConfig } from '../config.js';
@@ -271,6 +270,7 @@ export function Account({
   const accountLocked = isAccountLocked(buyerProfile, user);
 
   const isCustomer = !isAdmin && !isVendor && (priceAccess?.isCustomer ?? (detectAccountCategory(user, buyerProfile) === 'customer'));
+  const profileCompletion = useMemo(() => calculateProfileCompletion(user, buyerProfile), [user, buyerProfile]);
 
   // Quick WhatsApp upgrade link for customer accounts wishing to switch to a business account
   const cleanStoreWa = String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '');
@@ -1011,19 +1011,13 @@ export function Account({
       */}
 
       {/* 2. PROGRESSIVE PROFILE COMPLETION OR LOCKED NOTICE */}
-      {(() => {
-        const profileCompletion = calculateProfileCompletion(user, buyerProfile);
-        if (!profileCompletion.isComplete && activeTab !== 'profile') {
-          return (
-            <ProfileCompletionCard
-              completion={profileCompletion}
-              primaryActionLabel="Complete Profile"
-              onPrimaryAction={() => handleSelectTab('profile')}
-            />
-          );
-        }
-        return null;
-      })()}
+      {!accountLocked && !profileCompletion.isComplete && activeTab !== 'profile' && (
+        <ProfileCompletionCard
+          completion={profileCompletion}
+          primaryActionLabel="Complete Profile"
+          onPrimaryAction={() => handleSelectTab('profile')}
+        />
+      )}
 
       {/* 3. MINIMAL TAB NAVIGATION */}
       <nav className="account-nav-bar" aria-label="Account Tabs">
@@ -1034,7 +1028,7 @@ export function Account({
               className={`account-nav-item ${activeTab === 'vendor-stock' ? 'active' : ''} ${accountLocked ? 'locked' : ''}`}
               onClick={() => !accountLocked && handleSelectTab('vendor-stock')}
               disabled={accountLocked}
-              title={accountLocked ? 'Account locked: Complete profile to unlock' : undefined}
+              title={accountLocked ? 'Account locked: Contact support to unlock' : undefined}
             >
               {accountLocked ? <Lock size={15} /> : <Boxes size={16} />}
               <span>Stock Inventory</span>
@@ -1044,7 +1038,7 @@ export function Account({
               className={`account-nav-item ${activeTab === 'vendor-upload' ? 'active' : ''} ${accountLocked ? 'locked' : ''}`}
               onClick={() => !accountLocked && handleSelectTab('vendor-upload')}
               disabled={accountLocked}
-              title={accountLocked ? 'Account locked: Complete profile to unlock' : undefined}
+              title={accountLocked ? 'Account locked: Contact support to unlock' : undefined}
             >
               {accountLocked ? <Lock size={15} /> : <Upload size={16} />}
               <span>Upload Design</span>
@@ -1064,7 +1058,7 @@ export function Account({
           className={`account-nav-item ${activeTab === 'orders' ? 'active' : ''} ${accountLocked ? 'locked' : ''}`}
           onClick={() => !accountLocked && handleSelectTab('orders')}
           disabled={accountLocked}
-          title={accountLocked ? 'Account locked: Complete profile to unlock' : undefined}
+          title={accountLocked ? 'Account locked: Contact support to unlock' : undefined}
         >
           {accountLocked ? <Lock size={15} /> : <ClipboardList size={16} />}
           <span>Orders</span>
@@ -1075,7 +1069,7 @@ export function Account({
           className={`account-nav-item ${activeTab === 'addresses' ? 'active' : ''} ${accountLocked ? 'locked' : ''}`}
           onClick={() => !accountLocked && handleSelectTab('addresses')}
           disabled={accountLocked}
-          title={accountLocked ? 'Account locked: Complete profile to unlock' : undefined}
+          title={accountLocked ? 'Account locked: Contact support to unlock' : undefined}
         >
           {accountLocked ? <Lock size={15} /> : <MapPin size={16} />}
           <span>Addresses</span>
@@ -1095,7 +1089,7 @@ export function Account({
             className={`account-nav-item ${activeTab === 'influencer' ? 'active' : ''} ${accountLocked ? 'locked' : ''}`}
             onClick={() => !accountLocked && handleSelectTab('influencer')}
             disabled={accountLocked}
-            title={accountLocked ? 'Account locked: Complete profile to unlock' : undefined}
+            title={accountLocked ? 'Account locked: Contact support to unlock' : undefined}
           >
             {accountLocked ? <Lock size={15} /> : <UserRound size={16} />}
             <span>Affiliates</span>
@@ -1107,7 +1101,7 @@ export function Account({
             className={`account-nav-item ${activeTab === 'developer' ? 'active' : ''} ${accountLocked ? 'locked' : ''}`}
             onClick={() => !accountLocked && handleSelectTab('developer')}
             disabled={accountLocked}
-            title={accountLocked ? 'Account locked: Complete profile to unlock' : undefined}
+            title={accountLocked ? 'Account locked: Contact support to unlock' : undefined}
           >
             {accountLocked ? <Lock size={15} /> : <Code2 size={16} />}
             <span>Developer API</span>
@@ -2715,6 +2709,40 @@ export function Account({
                     <ExternalLink size={12} />
                   </a>
                 </div>
+              </div>
+            ) : !isAdmin && !profileCompletion.isComplete ? (
+              <div className="account-empty-state" style={{ padding: '56px 20px', maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
+                <div style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '50%',
+                  background: 'rgba(183, 134, 70, 0.08)',
+                  border: '1px solid rgba(183, 134, 70, 0.22)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--gold-dark, #805d31)',
+                  margin: '0 auto 12px'
+                }}>
+                  <Lock size={22} strokeWidth={1.8} />
+                </div>
+                <h3 className="account-empty-title" style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--ink, #1a1a1a)', margin: '0 0 8px' }}>
+                  Complete Profile to Unlock Developer API
+                </h3>
+                <p className="account-empty-desc" style={{ fontSize: '0.875rem', color: '#6b7280', margin: '0 0 20px', lineHeight: '1.6' }}>
+                  Finish your business profile ({profileCompletion.percentage}% complete) to generate API keys and access bulk catalogue endpoints.
+                </p>
+                <button
+                  type="button"
+                  className="primary-button"
+                  style={{ padding: '10px 24px', fontSize: '0.875rem', borderRadius: '8px', fontWeight: 600 }}
+                  onClick={() => {
+                    if (navigate) navigate('account', null, null, { tab: 'profile' });
+                    else handleSelectTab('profile');
+                  }}
+                >
+                  Complete Profile ({profileCompletion.percentage}%)
+                </button>
               </div>
             ) : (
               <DeveloperDashboard user={user} buyerProfile={buyerProfile} setBuyerProfile={setBuyerProfile} navigate={navigate} />

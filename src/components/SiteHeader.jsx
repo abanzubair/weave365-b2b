@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { ChevronDown, Search, User, X, Bars3Icon } from './icons.jsx';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
 import { DropdownPortal } from './DropdownPortal.jsx';
@@ -129,7 +129,13 @@ export function SiteHeader(props) {
     activeUser?.user_metadata?.role === 'admin' ||
     activeBuyerProfile?.role === 'admin'
   );
-  const isProfileIncomplete = Boolean(props.isProfileIncomplete);
+  const profileCompletion = useMemo(
+    () => (activeUser ? calculateProfileCompletion(activeUser, activeBuyerProfile) : null),
+    [activeUser, activeBuyerProfile]
+  );
+  const isProfileIncomplete = props.isProfileIncomplete !== undefined
+    ? Boolean(props.isProfileIncomplete)
+    : Boolean(activeUser && !isAdmin && !profileCompletion?.isComplete);
   const favoritesCount = props.favoritesCount ?? store.favorites.length;
   const handleSignOut = props.handleSignOut;
   const setCartOpen = props.setCartOpen ?? store.setCartOpen;
@@ -480,8 +486,7 @@ export function SiteHeader(props) {
         <div className="nav-item-dropdown account-dropdown-container" ref={profileRef}>
           {/* Desktop Auth / User Button */}
           {(() => {
-            const completion = activeUser ? calculateProfileCompletion(activeUser, props.buyerProfile) : null;
-            const pct = completion ? completion.percentage : 100;
+            const pct = profileCompletion ? profileCompletion.percentage : 100;
             const isDone = pct >= 100;
             const ringColor = '#b78646';
             const pillStyle = activeUser
@@ -489,13 +494,12 @@ export function SiteHeader(props) {
                   '--profile-pct': `${pct}%`,
                   '--profile-ring-color': ringColor,
                   borderColor: 'transparent',
-                  ...(isDone ? {} : { background: 'transparent', color: '#0f172a' }),
                 }
               : undefined;
             return (
               <button
                 type="button"
-                className={`${activeUser ? 'nav-account-pill-btn' : 'nav-auth-pill-btn'} desktop-only-action`}
+                className={`${activeUser ? `nav-account-pill-btn${!isDone ? ' is-incomplete' : ''}` : 'nav-auth-pill-btn'} desktop-only-action`}
                 style={pillStyle}
                 title={activeUser ? `Profile ${pct}% complete` : undefined}
                 onClick={(e) => {
@@ -568,7 +572,7 @@ export function SiteHeader(props) {
                   }}
                   style={{ color: '#b45309', fontWeight: 600 }}
                 >
-                  Complete Profile ({calculateProfileCompletion(activeUser, props.buyerProfile).percentage}%)
+                  Complete Profile ({profileCompletion?.percentage ?? 0}%)
                 </button>
               )}
               {showCartAndFavorites && (
