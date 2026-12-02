@@ -1349,7 +1349,7 @@ export function DeveloperDashboard({
     if (!user?.id) return;
 
     const cleanGstin = reqGstin.trim().toUpperCase();
-    if (!/^[A-Z0-9]{15}$/.test(cleanGstin)) {
+    if (cleanGstin && !/^[A-Z0-9]{15}$/.test(cleanGstin)) {
       alert('Please enter a valid 15-character alphanumeric GSTIN.');
       return;
     }
@@ -1369,7 +1369,7 @@ export function DeveloperDashboard({
     setSubmittingRequest(true);
     try {
       const requestDetails = {
-        gstin: cleanGstin,
+        ...(cleanGstin ? { gstin: cleanGstin } : {}),
         websiteUrl: reqWebsite.trim(),
         platform: reqPlatform,
         apiUseCases: reqUseCases,
@@ -1949,17 +1949,16 @@ export function DeveloperDashboard({
           </div>
 
           <form onSubmit={handleSubmitApiAccessRequest} className="dev-api-form">
-            {/* GSTIN * */}
+            {/* GSTIN (Optional) */}
             <div className="dev-form-group">
               <label className="dev-group-label" htmlFor="dev-req-gstin">
                 <span>GSTIN</span>
-                <span className="dev-required">*</span>
+                <span className="dev-group-optional">(Optional)</span>
               </label>
               <input
                 id="dev-req-gstin"
                 name="gstin"
                 type="text"
-                required
                 autoCorrect="off"
                 autoCapitalize="characters"
                 spellCheck={false}

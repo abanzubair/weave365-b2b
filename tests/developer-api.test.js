@@ -2159,6 +2159,150 @@ describe('Weave365 B2B Developer API Verification', () => {
       assert.equal(revealedJson.success, true);
       assert.match(revealedJson.rawKey, /^w365_live_[a-f0-9]{48}$/);
     });
+
+    it('allows submitting API access request without GSTIN and proceeds past form completion check', async () => {
+      const dbKeys = [];
+      const dbProfiles = {
+        'user-no-gst': {
+          id: 'user-no-gst',
+          email: 'nogst@example.com',
+          full_name: 'No GST Merchant',
+          business_name: 'Boutique No GST',
+          role: 'buyer',
+          qualification: {},
+        },
+      };
+
+      const sessionSupabase = {
+        auth: {
+          getUser: async (token) => (
+            token === 'valid-no-gst-token'
+              ? { data: { user: { id: 'user-no-gst', email: 'nogst@example.com', user_metadata: {} } }, error: null }
+              : { data: { user: null }, error: new Error('Invalid token') }
+          ),
+        },
+        from: (table) => {
+          if (table === 'profiles') {
+            return {
+              select: () => ({
+                eq: (col, id) => ({
+                  maybeSingle: async () => ({ data: dbProfiles[id] || null, error: null }),
+                }),
+              }),
+              update: (patch) => ({
+                eq: async (col, id) => {
+                  dbProfiles[id] = { ...(dbProfiles[id] || {}), ...patch };
+                  return { data: dbProfiles[id], error: null };
+                },
+              }),
+            };
+          }
+          if (table === 'admin_notes') {
+            return {
+              insert: async () => ({ data: null, error: null }),
+              select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) }),
+            };
+          }
+          if (table === 'api_keys') {
+            const makeFilter = (filters = {}) => {
+              const chain = {
+                eq: (col, val) => makeFilter({ ...filters, [col]: val }),
+                order: () => chain,
+                maybeSingle: async () => {
+                  const found = dbKeys.find((k) =>
+                    Object.entries(filters).every(([c, v]) => k[c] === v)
+                  ) || null;
+                  return { data: found, error: null };
+                },
+                select: () => chain,
+                single: async () => {
+                  const found = dbKeys.find((k) =>
+                    Object.entries(filters).every(([c, v]) => k[c] === v)
+                  ) || null;
+                  return { data: found, error: null };
+                },
+              };
+              return chain;
+            };
+            return {
+              select: () => makeFilter(),
+              insert: (rows) => ({
+                select: () => ({
+                  single: async () => {
+                    const row = {
+                      id: '22222222-3333-4444-5555-666666666666',
+                      created_at: new Date().toISOString(),
+                      ...rows[0],
+                    };
+                    dbKeys.push(row);
+                    return { data: row, error: null };
+                  },
+                }),
+              }),
+              update: (patch) => ({
+                eq: (col, val) => {
+                  const idx = dbKeys.findIndex((k) => k[col] === val);
+                  if (idx >= 0) dbKeys[idx] = { ...dbKeys[idx], ...patch };
+                  const chain = {
+                    then: (resolve) => resolve({ data: dbKeys[idx] || null, error: null }),
+                    select: () => ({
+                      single: async () => ({ data: dbKeys[idx] || null, error: null }),
+                    }),
+                  };
+                  return chain;
+                },
+              }),
+            };
+          }
+          return {
+            select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }),
+          };
+        },
+      };
+
+      _setSupabaseClientForTesting(sessionSupabase);
+
+      const okWithoutGst = await handleDeveloperApiPost(
+        new Request('https://www.weave365.com/api/developer/request-access', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            authorization: 'Bearer valid-no-gst-token',
+          },
+          body: JSON.stringify({
+            gstin: '',
+            websiteUrl: 'https://nogstboutique.com',
+            platform: 'Shopify',
+            apiUseCases: ['Catalog & Images'],
+          }),
+        }),
+        ['developer', 'request-access']
+      );
+      assert.equal(okWithoutGst.status, 200);
+      const okJson = await okWithoutGst.json();
+      assert.equal(okJson.success, true);
+      assert.equal(okJson.keyRecord.gst_number, '');
+      assert.equal(okJson.keyRecord.subscription_status, 'pending_payment');
+      assert.equal(dbProfiles['user-no-gst'].qualification.api_access_request.gstin, undefined);
+
+      // Should not fail with FORM_INCOMPLETE when initiating subscription without GSTIN
+      const subRes = await handleDeveloperApiPost(
+        new Request('https://www.weave365.com/api/developer/subscribe', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            authorization: 'Bearer valid-no-gst-token',
+          },
+          body: JSON.stringify({
+            keyId: okJson.keyRecord.id,
+            plan: 'growth',
+          }),
+        }),
+        ['developer', 'subscribe']
+      );
+      const subJson = await subRes.json();
+      assert.notEqual(subJson.code, 'FORM_INCOMPLETE');
+    });
   });
 
   describe('13. International Dropship Orders, Shipping Calculation & Strict INR Gateway Billing', () => {

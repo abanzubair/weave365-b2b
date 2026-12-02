@@ -3391,7 +3391,7 @@ export async function handleRequestDeveloperAccess(request, supabase) {
   const apiUseCases = [...new Set(rawUseCases.map(v => String(v || '').trim()).filter(v => ALLOWED_API_USE_CASES.includes(v)))];
   const goals = String(body?.goals || '').trim().slice(0, 1000);
 
-  if (!/^[A-Z0-9]{15}$/.test(gstin)) {
+  if (gstin && !/^[A-Z0-9]{15}$/.test(gstin)) {
     return Response.json({
       success: false,
       code: 'INVALID_GSTIN',
@@ -3435,7 +3435,7 @@ export async function handleRequestDeveloperAccess(request, supabase) {
   const nowIso = new Date().toISOString();
 
   const requestDetails = {
-    gstin,
+    ...(gstin ? { gstin } : {}),
     websiteUrl: normalizedUrl,
     platform,
     apiUseCases,
@@ -3697,7 +3697,6 @@ export async function handleCreateSubscriptionOrder(request, supabase) {
   }
 
   const hasCompletedForm = Boolean(
-    String(keyRecord.gst_number || '').trim() &&
     String(keyRecord.client_website || '').trim()
   );
   if (!callerIsAdmin && !hasCompletedForm && keyRecord.subscription_status !== 'active' && !keyRecord.is_active) {
@@ -3937,7 +3936,6 @@ export async function handleVerifySubscription(request, supabase) {
   }
 
   const hasCompletedForm = Boolean(
-    String(keyRecord.gst_number || '').trim() &&
     String(keyRecord.client_website || '').trim()
   );
   if (!callerIsAdmin && !hasCompletedForm && keyRecord.subscription_status !== 'active' && !keyRecord.is_active) {
