@@ -45,6 +45,14 @@ function toTitleCase(str) {
     .join(' ');
 }
 
+function valuesEqual(a, b) {
+  if (a === b) return true;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, idx) => item === b[idx]);
+  }
+  return false;
+}
+
 
 function validateFormFormats(data, category) {
   const errors = {};
@@ -142,6 +150,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   const hydratedUserIdRef = useRef(undefined);
   const skipNextHydrationRef = useRef(false);
   const lastLocalSaveAtRef = useRef(0);
+  const dirtyFieldsRef = useRef(new Set());
 
   // WhatsApp quick-action URLs
   const cleanStoreWa = String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '');
@@ -163,12 +172,26 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     const incomingUserId = user?.id ?? null;
     const userChanged = hydratedUserIdRef.current !== incomingUserId;
 
-    if (!userChanged) {
+    if (userChanged) {
+      dirtyFieldsRef.current.clear();
+      setFieldErrors({});
+      pendingSnapshotRef.current = null;
+      if (autoSaveTimer.current) {
+        clearTimeout(autoSaveTimer.current);
+        autoSaveTimer.current = null;
+      }
+      setAutoSaveStatus(null);
+    } else {
       if (skipNextHydrationRef.current) {
         skipNextHydrationRef.current = false;
         return;
       }
-      if (Date.now() - lastLocalSaveAtRef.current < 1500) {
+      if (
+        isSavingRef.current ||
+        pendingSnapshotRef.current ||
+        autoSaveTimer.current ||
+        Date.now() - lastLocalSaveAtRef.current < 1500
+      ) {
         return;
       }
     }
@@ -259,6 +282,18 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       catalogueSource: q.catalogue_source || '',
     };
 
+    if (!userChanged && dirtyFieldsRef.current.size > 0) {
+      const merged = { ...hydrated };
+      dirtyFieldsRef.current.forEach((field) => {
+        if (Object.prototype.hasOwnProperty.call(formDataRef.current, field)) {
+          merged[field] = formDataRef.current[field];
+        }
+      });
+      formDataRef.current = merged;
+      setFormData(merged);
+      return;
+    }
+
     formDataRef.current = hydrated;
     setFormData(hydrated);
   }, [buyerProfile, user]);
@@ -266,6 +301,12 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   const handleSave = useCallback(async (e, formSnapshot) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const data = formSnapshot || formDataRef.current;
+    const isAutoSave = formSnapshot != null;
+
+    if (!isAutoSave && autoSaveTimer.current) {
+      clearTimeout(autoSaveTimer.current);
+      autoSaveTimer.current = null;
+    }
 
     if (isSavingRef.current) {
       pendingSnapshotRef.current = data;
@@ -273,11 +314,21 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     }
 
     isSavingRef.current = true;
+    const validationErrors = validateFormFormats(data, selectedCategory);
+    if (!isAutoSave) {
+      setFieldErrors(validationErrors);
+    } else if (Object.keys(validationErrors).length > 0) {
+      const hasValidDirtyField = Array.from(dirtyFieldsRef.current).some((f) => !validationErrors[f]);
+      if (!hasValidDirtyField) {
+        isSavingRef.current = false;
+        setSaving(false);
+        setAutoSaveStatus(null);
+        return;
+      }
+    }
+
     setStatusMessage(null);
     setSaving(true);
-
-    const validationErrors = validateFormFormats(data, selectedCategory);
-    setFieldErrors(validationErrors);
 
     const existingQual = (typeof buyerProfile?.qualification === 'object' && buyerProfile?.qualification)
       ? buyerProfile.qualification
@@ -437,6 +488,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         : profileWithQual;
 
       if (isSupabaseConfigured && user?.id) {
+        skipNextHydrationRef.current = true;
+        lastLocalSaveAtRef.current = Date.now();
         const { data: updatedAuth, error: authError } = await supabase.auth.updateUser({
           data: {
             buyer_profile: updatedBuyerProfile,
@@ -552,6 +605,12 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         saveCachedUser(updatedUserObj);
       }
 
+      dirtyFieldsRef.current.forEach((field) => {
+        if (!validationErrors[field] && valuesEqual(formDataRef.current[field], data[field])) {
+          dirtyFieldsRef.current.delete(field);
+        }
+      });
+
       const savedCompletion = calculateProfileCompletion(user, updatedBuyerProfile);
       // Only show the full status message for manual saves (when formSnapshot == null)
       if (formSnapshot == null) {
@@ -598,10 +657,14 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   // Trigger auto-save 800ms after any field change.
   // clearTimeout on every keystroke ensures only ONE request fires per burst.
   const triggerAutoSave = useCallback((latestData) => {
-    clearTimeout(autoSaveTimer.current);
+    if (autoSaveTimer.current) {
+      clearTimeout(autoSaveTimer.current);
+      autoSaveTimer.current = null;
+    }
     // Reset any lingering "Saved" label while user is still typing
     setAutoSaveStatus(null);
     autoSaveTimer.current = setTimeout(() => {
+      autoSaveTimer.current = null;
       if (isSavingRef.current) {
         pendingSnapshotRef.current = latestData;
         return;
@@ -611,14 +674,33 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     }, 800);
   }, [handleSave]);
 
+  const handleFieldBlur = useCallback((field) => {
+    const allErrors = validateFormFormats(formDataRef.current, selectedCategory);
+    const errMsg = allErrors[field] || null;
+    setFieldErrors((prev) => {
+      if (errMsg) {
+        if (prev[field] === errMsg) return prev;
+        return { ...prev, [field]: errMsg };
+      }
+      if (!prev[field]) return prev;
+      const updated = { ...prev };
+      delete updated[field];
+      return updated;
+    });
+  }, [selectedCategory]);
+
   const handleChange = (field, value) => {
+    dirtyFieldsRef.current.add(field);
     const next = { ...formDataRef.current, [field]: value };
     formDataRef.current = next;
     setFormData(next);
-    if (fieldErrors[field]) {
+    if (fieldErrors[field] || (field === 'hasGst' && value !== 'Yes' && fieldErrors.gstin)) {
       setFieldErrors((prev) => {
         const updated = { ...prev };
         delete updated[field];
+        if (field === 'hasGst' && value !== 'Yes') {
+          delete updated.gstin;
+        }
         return updated;
       });
     }
@@ -627,6 +709,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   };
 
   const handleCheckboxToggle = (field, item) => {
+    dirtyFieldsRef.current.add(field);
     const current = Array.isArray(formDataRef.current[field]) ? [...formDataRef.current[field]] : [];
     const exists = current.includes(item);
     const nextList = exists ? current.filter((x) => x !== item) : [...current, item];
@@ -641,7 +724,9 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   useEffect(() => {
     return () => {
       clearTimeout(autoSaveTimer.current);
+      autoSaveTimer.current = null;
       clearTimeout(autoSaveClearTimer.current);
+      autoSaveClearTimer.current = null;
     };
   }, []);
 
@@ -935,6 +1020,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       className="account-form-input"
                       value={formData.whatsappNumber}
                       onChange={(e) => handleChange('whatsappNumber', e.target.value.replace(/\D/g, '').slice(0, 15))}
+                      onBlur={() => handleFieldBlur('whatsappNumber')}
                       placeholder="Phone number"
                       maxLength={15}
                     />
@@ -995,6 +1081,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     className="account-form-input"
                     value={formData.pincode}
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
+                    onBlur={() => handleFieldBlur('pincode')}
                     placeholder="Pincode"
                     maxLength={12}
                   />
@@ -1163,6 +1250,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       className="account-form-input"
                       value={formData.whatsappNumber}
                       onChange={(e) => handleChange('whatsappNumber', e.target.value.replace(/\D/g, '').slice(0, 15))}
+                      onBlur={() => handleFieldBlur('whatsappNumber')}
                       placeholder="Phone number"
                       maxLength={15}
                     />
@@ -1422,6 +1510,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     className="account-form-input"
                     value={formData.pincode}
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
+                    onBlur={() => handleFieldBlur('pincode')}
                     placeholder="Pincode"
                     maxLength={12}
                   />
@@ -1548,6 +1637,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     className="account-form-input readonly"
                     value={formData.businessEmail || user?.email || ''}
                     onChange={(e) => handleChange('businessEmail', e.target.value)}
+                    onBlur={() => handleFieldBlur('businessEmail')}
                     placeholder="Email address"
                   />
                   {renderFieldError('businessEmail')}
@@ -1580,6 +1670,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       className="account-form-input"
                       value={formData.phone}
                       onChange={(e) => handleChange('phone', e.target.value.replace(/\D/g, '').slice(0, 15))}
+                      onBlur={() => handleFieldBlur('phone')}
                       placeholder="Phone number"
                       maxLength={15}
                     />
@@ -1629,6 +1720,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       className="account-form-input"
                       value={formData.gstin}
                       onChange={(e) => handleChange('gstin', e.target.value.toUpperCase())}
+                      onBlur={() => handleFieldBlur('gstin')}
                       placeholder="09AAAAA0000A1Z5"
                       maxLength={18}
                     />
@@ -1959,6 +2051,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     className="account-form-input"
                     value={formData.pincode}
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
+                    onBlur={() => handleFieldBlur('pincode')}
                     placeholder="Pincode"
                     maxLength={12}
                   />
