@@ -5,8 +5,7 @@ import {
   Loader2, 
   Lock, 
   Save, 
-  ChevronDown, 
-  ArrowRight
+  ChevronDown
 } from './icons.jsx';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { normalizePincodeInput } from '../storefrontShared.jsx';
@@ -83,7 +82,14 @@ function validateFormFormats(data, category) {
   return errors;
 }
 
-export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser }) {
+export function UserProfileTab({
+  user,
+  buyerProfile,
+  setBuyerProfile,
+  setUser,
+  onDirtyChange,
+  registerActions,
+}) {
   const currentCategory = useMemo(() => detectAccountCategory(user, buyerProfile), [user, buyerProfile]);
   const selectedCategory = currentCategory;
   const isLocked = isAccountLocked(buyerProfile, user);
@@ -136,21 +142,43 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   };
 
   const [formData, setFormData] = useState(initialFormState);
+  const [savedSnapshot, setSavedSnapshot] = useState(initialFormState);
   const formDataRef = useRef(initialFormState);
 
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [showSupplierConfirm, setShowSupplierConfirm] = useState(false);
-  const [autoSaveStatus, setAutoSaveStatus] = useState(null); // 'saving' | 'saved' | 'error' | null
-  const autoSaveTimer = useRef(null);
-  const autoSaveClearTimer = useRef(null);
-  const isSavingRef = useRef(false); // ref-based in-flight guard (avoids stale closure issue)
-  const pendingSnapshotRef = useRef(null);
+  const isSavingRef = useRef(false);
   const hydratedUserIdRef = useRef(undefined);
-  const skipNextHydrationRef = useRef(false);
   const lastLocalSaveAtRef = useRef(0);
-  const dirtyFieldsRef = useRef(new Set());
+
+  const isDirty = useMemo(() => {
+    return Object.keys(initialFormState).some((k) => !valuesEqual(formData[k], savedSnapshot[k]));
+  }, [formData, savedSnapshot]);
+
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = isDirty;
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
+
+  useEffect(() => {
+    return () => {
+      onDirtyChange?.(false);
+    };
+  }, [onDirtyChange]);
+
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
 
   // WhatsApp quick-action URLs
   const cleanStoreWa = String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '');
@@ -173,31 +201,17 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     const userChanged = hydratedUserIdRef.current !== incomingUserId;
 
     if (userChanged) {
-      dirtyFieldsRef.current.clear();
       setFieldErrors({});
-      pendingSnapshotRef.current = null;
-      if (autoSaveTimer.current) {
-        clearTimeout(autoSaveTimer.current);
-        autoSaveTimer.current = null;
-      }
-      setAutoSaveStatus(null);
-    } else {
-      if (skipNextHydrationRef.current) {
-        skipNextHydrationRef.current = false;
-        return;
-      }
-      if (
-        isSavingRef.current ||
-        pendingSnapshotRef.current ||
-        autoSaveTimer.current ||
-        Date.now() - lastLocalSaveAtRef.current < 1500
-      ) {
-        return;
-      }
+      setStatusMessage(null);
+    } else if (
+      isDirtyRef.current ||
+      isSavingRef.current ||
+      Date.now() - lastLocalSaveAtRef.current < 1500
+    ) {
+      return;
     }
 
     hydratedUserIdRef.current = incomingUserId;
-    skipNextHydrationRef.current = false;
 
     const p = buyerProfile || user?.user_metadata?.buyer_profile || {};
     const q = p.qualification || user?.user_metadata?.qualification || user?.user_metadata?.buyer_profile?.qualification || {};
@@ -282,51 +296,66 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       catalogueSource: q.catalogue_source || '',
     };
 
-    if (!userChanged && dirtyFieldsRef.current.size > 0) {
-      const merged = { ...hydrated };
-      dirtyFieldsRef.current.forEach((field) => {
-        if (Object.prototype.hasOwnProperty.call(formDataRef.current, field)) {
-          merged[field] = formDataRef.current[field];
-        }
-      });
-      formDataRef.current = merged;
-      setFormData(merged);
-      return;
-    }
-
     formDataRef.current = hydrated;
     setFormData(hydrated);
+    setSavedSnapshot(hydrated);
   }, [buyerProfile, user]);
 
-  const handleSave = useCallback(async (e, formSnapshot) => {
-    if (e && typeof e.preventDefault === 'function') e.preventDefault();
-    const data = formSnapshot || formDataRef.current;
-    const isAutoSave = formSnapshot != null;
-
-    if (!isAutoSave && autoSaveTimer.current) {
-      clearTimeout(autoSaveTimer.current);
-      autoSaveTimer.current = null;
+  const focusFirstInvalidField = useCallback((errors) => {
+    if (typeof document === 'undefined' || !errors) return;
+    const idMap =
+      selectedCategory === 'supplier'
+        ? {
+            businessEmail: 'supp-email',
+            phone: 'supp-phone',
+            gstin: 'supp-gstin',
+            pincode: 'supp-pincode',
+          }
+        : selectedCategory === 'reseller'
+          ? {
+              whatsappNumber: 'biz-whatsapp',
+              pincode: 'biz-pincode',
+            }
+          : {
+              whatsappNumber: 'cust-whatsapp',
+              pincode: 'cust-pincode',
+            };
+    const orderedFields = ['businessEmail', 'whatsappNumber', 'phone', 'gstin', 'pincode'];
+    const firstField = orderedFields.find((f) => errors[f] && idMap[f]);
+    if (!firstField) return;
+    const el = document.getElementById(idMap[firstField]);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus({ preventScroll: true });
     }
+  }, [selectedCategory]);
 
-    if (isSavingRef.current) {
-      pendingSnapshotRef.current = data;
-      return;
+  const handleDiscard = useCallback(() => {
+    if (isSavingRef.current) return;
+    formDataRef.current = savedSnapshot;
+    setFormData(savedSnapshot);
+    setFieldErrors({});
+    setStatusMessage(null);
+  }, [savedSnapshot]);
+
+  const handleSave = useCallback(async (e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (isSavingRef.current) return false;
+
+    const data = formDataRef.current;
+    const validationErrors = validateFormFormats(data, selectedCategory);
+    setFieldErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Please fix the highlighted fields before saving.',
+      });
+      focusFirstInvalidField(validationErrors);
+      return false;
     }
 
     isSavingRef.current = true;
-    const validationErrors = validateFormFormats(data, selectedCategory);
-    if (!isAutoSave) {
-      setFieldErrors(validationErrors);
-    } else if (Object.keys(validationErrors).length > 0) {
-      const hasValidDirtyField = Array.from(dirtyFieldsRef.current).some((f) => !validationErrors[f]);
-      if (!hasValidDirtyField) {
-        isSavingRef.current = false;
-        setSaving(false);
-        setAutoSaveStatus(null);
-        return;
-      }
-    }
-
     setStatusMessage(null);
     setSaving(true);
 
@@ -334,30 +363,14 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
       ? buyerProfile.qualification
       : (typeof user?.user_metadata?.qualification === 'object' && user?.user_metadata?.qualification ? user.user_metadata.qualification : {});
 
-    // Preserve previous valid values for any field that has a format error (never persist malformed values)
-    const rawPhoneDigits = String(
+    const cleanWhatsapp = String(
       selectedCategory === 'supplier'
         ? (data.phone || data.whatsappNumber)
         : data.whatsappNumber
     ).replace(/\D/g, '').slice(0, 15);
-    const hasPhoneError = Boolean(validationErrors.whatsappNumber || validationErrors.phone);
-    const prevPhoneDigits = String(
-      buyerProfile?.whatsapp_number || buyerProfile?.whatsapp || existingQual.phone || ''
-    ).replace(/\D/g, '').slice(0, 15);
-    const cleanWhatsapp = hasPhoneError ? prevPhoneDigits : rawPhoneDigits;
-
-    const rawPincode = normalizePincodeInput(data.pincode);
-    const cleanPincode = validationErrors.pincode
-      ? normalizePincodeInput(buyerProfile?.pincode || '')
-      : rawPincode;
-
-    const cleanGstin = validationErrors.gstin
-      ? String(existingQual.gstin || '').trim().toUpperCase()
-      : String(data.gstin || '').trim().toUpperCase();
-
-    const cleanBusinessEmail = validationErrors.businessEmail
-      ? String(existingQual.business_email || user?.email || '').trim()
-      : String(data.businessEmail || user?.email || '').trim();
+    const cleanPincode = normalizePincodeInput(data.pincode);
+    const cleanGstin = String(data.gstin || '').trim().toUpperCase();
+    const cleanBusinessEmail = String(data.businessEmail || user?.email || '').trim();
 
     const cleanFullName = toTitleCase(
       selectedCategory === 'supplier'
@@ -488,7 +501,6 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         : profileWithQual;
 
       if (isSupabaseConfigured && user?.id) {
-        skipNextHydrationRef.current = true;
         lastLocalSaveAtRef.current = Date.now();
         const { data: updatedAuth, error: authError } = await supabase.auth.updateUser({
           data: {
@@ -578,14 +590,12 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         }
 
         if (setUser && updatedAuth?.user) {
-          skipNextHydrationRef.current = true;
           lastLocalSaveAtRef.current = Date.now();
           setUser(updatedAuth.user);
         }
       }
 
       if (setBuyerProfile) {
-        skipNextHydrationRef.current = true;
         lastLocalSaveAtRef.current = Date.now();
         setBuyerProfile(updatedBuyerProfile);
       }
@@ -605,74 +615,35 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
         saveCachedUser(updatedUserObj);
       }
 
-      dirtyFieldsRef.current.forEach((field) => {
-        if (!validationErrors[field] && valuesEqual(formDataRef.current[field], data[field])) {
-          dirtyFieldsRef.current.delete(field);
-        }
-      });
+      setSavedSnapshot(data);
 
       const savedCompletion = calculateProfileCompletion(user, updatedBuyerProfile);
-      // Only show the full status message for manual saves (when formSnapshot == null)
-      if (formSnapshot == null) {
-        if (Object.keys(validationErrors).length > 0) {
-          setStatusMessage({
-            type: 'error',
-            text: 'Some fields have invalid formats and were not saved. Please check the highlighted fields.',
-          });
-        } else {
-          setStatusMessage({
-            type: 'success',
-            text: savedCompletion.isComplete
-              ? '✓ Profile 100% complete! All details saved successfully.'
-              : `✓ Profile saved! Your profile is now ${savedCompletion.percentage}% complete — ${savedCompletion.remainingPercentage}% remaining.`,
-          });
-        }
-      }
-      setAutoSaveStatus('saved');
-      clearTimeout(autoSaveClearTimer.current);
-      autoSaveClearTimer.current = setTimeout(() => setAutoSaveStatus(null), 2500);
+      setStatusMessage({
+        type: 'success',
+        text: savedCompletion.isComplete
+          ? '✓ Profile 100% complete! All details saved successfully.'
+          : `✓ Profile saved! Your profile is now ${savedCompletion.percentage}% complete — ${savedCompletion.remainingPercentage}% remaining.`,
+      });
+      return true;
     } catch (err) {
       console.error('Error saving profile:', err);
-      if (formSnapshot != null) {
-        setAutoSaveStatus('error');
-      } else {
-        setAutoSaveStatus(null);
-        setStatusMessage({
-          type: 'error',
-          text: err?.message || 'Failed to save changes. Please try again.',
-        });
-      }
+      setStatusMessage({
+        type: 'error',
+        text: err?.message || 'Failed to save changes. Please try again.',
+      });
+      return false;
     } finally {
       isSavingRef.current = false;
       setSaving(false);
-      if (pendingSnapshotRef.current) {
-        const queued = pendingSnapshotRef.current;
-        pendingSnapshotRef.current = null;
-        setAutoSaveStatus('saving');
-        handleSave(null, queued);
-      }
     }
-  }, [user, buyerProfile, selectedCategory, isLocked, setUser, setBuyerProfile]);
+  }, [user, buyerProfile, selectedCategory, isLocked, setUser, setBuyerProfile, focusFirstInvalidField]);
 
-  // Trigger auto-save 800ms after any field change.
-  // clearTimeout on every keystroke ensures only ONE request fires per burst.
-  const triggerAutoSave = useCallback((latestData) => {
-    if (autoSaveTimer.current) {
-      clearTimeout(autoSaveTimer.current);
-      autoSaveTimer.current = null;
-    }
-    // Reset any lingering "Saved" label while user is still typing
-    setAutoSaveStatus(null);
-    autoSaveTimer.current = setTimeout(() => {
-      autoSaveTimer.current = null;
-      if (isSavingRef.current) {
-        pendingSnapshotRef.current = latestData;
-        return;
-      }
-      setAutoSaveStatus('saving');
-      handleSave(null, latestData);
-    }, 800);
-  }, [handleSave]);
+  useEffect(() => {
+    registerActions?.({
+      save: () => handleSave(),
+      discard: handleDiscard,
+    });
+  }, [registerActions, handleSave, handleDiscard]);
 
   const handleFieldBlur = useCallback((field) => {
     const allErrors = validateFormFormats(formDataRef.current, selectedCategory);
@@ -690,50 +661,40 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
   }, [selectedCategory]);
 
   const handleChange = (field, value) => {
-    dirtyFieldsRef.current.add(field);
     const next = { ...formDataRef.current, [field]: value };
     formDataRef.current = next;
     setFormData(next);
     if (fieldErrors[field] || (field === 'hasGst' && value !== 'Yes' && fieldErrors.gstin)) {
+      const nextErrors = validateFormFormats(next, selectedCategory);
       setFieldErrors((prev) => {
         const updated = { ...prev };
-        delete updated[field];
+        if (prev[field] && !nextErrors[field]) {
+          delete updated[field];
+        }
         if (field === 'hasGst' && value !== 'Yes') {
           delete updated.gstin;
         }
         return updated;
       });
     }
-    triggerAutoSave(next);
     if (statusMessage) setStatusMessage(null);
   };
 
   const handleCheckboxToggle = (field, item) => {
-    dirtyFieldsRef.current.add(field);
     const current = Array.isArray(formDataRef.current[field]) ? [...formDataRef.current[field]] : [];
     const exists = current.includes(item);
     const nextList = exists ? current.filter((x) => x !== item) : [...current, item];
     const next = { ...formDataRef.current, [field]: nextList };
     formDataRef.current = next;
     setFormData(next);
-    triggerAutoSave(next);
     if (statusMessage) setStatusMessage(null);
   };
-
-  // Cancel pending timers when the component unmounts
-  useEffect(() => {
-    return () => {
-      clearTimeout(autoSaveTimer.current);
-      autoSaveTimer.current = null;
-      clearTimeout(autoSaveClearTimer.current);
-      autoSaveClearTimer.current = null;
-    };
-  }, []);
 
   const renderFieldError = (field) => {
     if (!fieldErrors[field]) return null;
     return (
       <span
+        id={`error-${field}`}
         className="account-field-error"
         style={{ display: 'block', marginTop: '4px', fontSize: '0.75rem', color: '#dc2626' }}
         role="alert"
@@ -743,41 +704,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
     );
   };
 
-  const renderAutoSaveStatus = () => {
-    if (!autoSaveStatus) return null;
-    if (autoSaveStatus === 'error') {
-      return (
-        <button
-          type="button"
-          className="account-autosave-status account-autosave-error"
-          style={{
-            pointerEvents: 'auto',
-            color: '#dc2626',
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            cursor: 'pointer',
-            textDecoration: 'underline',
-            fontStyle: 'normal',
-          }}
-          onClick={() => {
-            setAutoSaveStatus('saving');
-            handleSave(null, formDataRef.current);
-          }}
-        >
-          Save failed — retry
-        </button>
-      );
-    }
-    return (
-      <span className="account-autosave-status" aria-live="polite">
-        {autoSaveStatus === 'saving' ? 'Saving…' : '✓ Saved'}
-      </span>
-    );
-  };
-
   return (
-    <div className="account-profile-panel">
+    <div className={`account-profile-panel ${isDirty ? 'has-unsaved-bar' : ''}`}>
       {/* 1. Account Role Strip */}
       <div className="account-role-strip">
         <div className="account-role-left">
@@ -1021,6 +949,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.whatsappNumber}
                       onChange={(e) => handleChange('whatsappNumber', e.target.value.replace(/\D/g, '').slice(0, 15))}
                       onBlur={() => handleFieldBlur('whatsappNumber')}
+                      aria-invalid={Boolean(fieldErrors.whatsappNumber)}
+                      aria-describedby={fieldErrors.whatsappNumber ? 'error-whatsappNumber' : undefined}
                       placeholder="Phone number"
                       maxLength={15}
                     />
@@ -1082,6 +1012,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.pincode}
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
                     onBlur={() => handleFieldBlur('pincode')}
+                    aria-invalid={Boolean(fieldErrors.pincode)}
+                    aria-describedby={fieldErrors.pincode ? 'error-pincode' : undefined}
                     placeholder="Pincode"
                     maxLength={12}
                   />
@@ -1161,8 +1093,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
-              {renderAutoSaveStatus()}
-              <button type="submit" disabled={saving} className="account-save-profile-btn">
+              <button type="submit" disabled={!isDirty || saving} className="account-save-profile-btn">
                 {saving ? (
                   <>
                     <Loader2 size={15} className="spinner" />
@@ -1251,6 +1182,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.whatsappNumber}
                       onChange={(e) => handleChange('whatsappNumber', e.target.value.replace(/\D/g, '').slice(0, 15))}
                       onBlur={() => handleFieldBlur('whatsappNumber')}
+                      aria-invalid={Boolean(fieldErrors.whatsappNumber)}
+                      aria-describedby={fieldErrors.whatsappNumber ? 'error-whatsappNumber' : undefined}
                       placeholder="Phone number"
                       maxLength={15}
                     />
@@ -1511,6 +1444,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.pincode}
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
                     onBlur={() => handleFieldBlur('pincode')}
+                    aria-invalid={Boolean(fieldErrors.pincode)}
+                    aria-describedby={fieldErrors.pincode ? 'error-pincode' : undefined}
                     placeholder="Pincode"
                     maxLength={12}
                   />
@@ -1564,8 +1499,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
-              {renderAutoSaveStatus()}
-              <button type="submit" disabled={saving} className="account-save-profile-btn">
+              <button type="submit" disabled={!isDirty || saving} className="account-save-profile-btn">
                 {saving ? (
                   <>
                     <Loader2 size={15} className="spinner" />
@@ -1638,6 +1572,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.businessEmail || user?.email || ''}
                     onChange={(e) => handleChange('businessEmail', e.target.value)}
                     onBlur={() => handleFieldBlur('businessEmail')}
+                    aria-invalid={Boolean(fieldErrors.businessEmail)}
+                    aria-describedby={fieldErrors.businessEmail ? 'error-businessEmail' : undefined}
                     placeholder="Email address"
                   />
                   {renderFieldError('businessEmail')}
@@ -1671,6 +1607,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.phone}
                       onChange={(e) => handleChange('phone', e.target.value.replace(/\D/g, '').slice(0, 15))}
                       onBlur={() => handleFieldBlur('phone')}
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={fieldErrors.phone ? 'error-phone' : undefined}
                       placeholder="Phone number"
                       maxLength={15}
                     />
@@ -1721,6 +1659,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                       value={formData.gstin}
                       onChange={(e) => handleChange('gstin', e.target.value.toUpperCase())}
                       onBlur={() => handleFieldBlur('gstin')}
+                      aria-invalid={Boolean(fieldErrors.gstin)}
+                      aria-describedby={fieldErrors.gstin ? 'error-gstin' : undefined}
                       placeholder="09AAAAA0000A1Z5"
                       maxLength={18}
                     />
@@ -2052,6 +1992,8 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
                     value={formData.pincode}
                     onChange={(e) => handleChange('pincode', normalizePincodeInput(e.target.value))}
                     onBlur={() => handleFieldBlur('pincode')}
+                    aria-invalid={Boolean(fieldErrors.pincode)}
+                    aria-describedby={fieldErrors.pincode ? 'error-pincode' : undefined}
                     placeholder="Pincode"
                     maxLength={12}
                   />
@@ -2080,8 +2022,7 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
           <div className="account-profile-actions">
             <div className="account-profile-actions-meta" />
             <div className="account-profile-actions-body">
-              {renderAutoSaveStatus()}
-              <button type="submit" disabled={saving} className="account-save-profile-btn">
+              <button type="submit" disabled={!isDirty || saving} className="account-save-profile-btn">
                 {saving ? (
                   <>
                     <Loader2 size={15} className="spinner" />
@@ -2097,6 +2038,47 @@ export function UserProfileTab({ user, buyerProfile, setBuyerProfile, setUser })
             </div>
           </div>
         </form>
+      )}
+
+      {isDirty && (
+        <div
+          className="account-unsaved-bar"
+          role="region"
+          aria-label="Unsaved changes"
+        >
+          <div className="account-unsaved-bar-copy">
+            <span className="account-unsaved-dot" aria-hidden="true" />
+            <span>You have unsaved changes</span>
+          </div>
+          <div className="account-unsaved-bar-actions">
+            <button
+              type="button"
+              className="account-unsaved-discard-btn"
+              onClick={handleDiscard}
+              disabled={saving}
+            >
+              Discard
+            </button>
+            <button
+              type="button"
+              className="account-unsaved-save-btn"
+              onClick={() => handleSave()}
+              disabled={saving}
+            >
+              {saving ? (
+                <>
+                  <Loader2 size={15} className="spinner" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <>
+                  <Save size={15} />
+                  <span>Save Changes</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

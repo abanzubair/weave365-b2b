@@ -307,11 +307,65 @@ export function Account({
     if (accountLocked) return 'profile';
     return resolveDefaultTab();
   });
+  const [profileDirty, setProfileDirty] = useState(false);
+  const [pendingTab, setPendingTab] = useState(null);
+  const [leavingSaving, setLeavingSaving] = useState(false);
+  const profileActionsRef = useRef(null);
+  const unsavedDialogRef = useRef(null);
+
+  const handleRegisterProfileActions = useCallback((actions) => {
+    profileActionsRef.current = actions;
+  }, []);
 
   const handleSelectTab = useCallback((tabName) => {
+    if (activeTab === 'profile' && tabName !== 'profile' && profileDirty) {
+      setPendingTab(tabName);
+      return;
+    }
     userSwitchedTabRef.current = true;
     setActiveTab(tabName);
-  }, []);
+  }, [activeTab, profileDirty]);
+
+  useEffect(() => {
+    const dialog = unsavedDialogRef.current;
+    if (!dialog) return;
+    if (pendingTab) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [pendingTab]);
+
+  const handleDiscardAndLeave = useCallback(() => {
+    if (!pendingTab || leavingSaving) return;
+    const nextTab = pendingTab;
+    profileActionsRef.current?.discard?.();
+    setProfileDirty(false);
+    setPendingTab(null);
+    userSwitchedTabRef.current = true;
+    setActiveTab(nextTab);
+  }, [pendingTab, leavingSaving]);
+
+  const handleSaveAndLeave = useCallback(async () => {
+    if (!pendingTab || leavingSaving) return;
+    const nextTab = pendingTab;
+    setLeavingSaving(true);
+    try {
+      const saved = await profileActionsRef.current?.save?.();
+      if (saved) {
+        setProfileDirty(false);
+        setPendingTab(null);
+        userSwitchedTabRef.current = true;
+        setActiveTab(nextTab);
+      } else {
+        setPendingTab(null);
+      }
+    } finally {
+      setLeavingSaving(false);
+    }
+  }, [pendingTab, leavingSaving]);
 
   const [orderSubTab, setOrderSubTab] = useState('history');
   const [historyFilter, setHistoryFilter] = useState('all'); // 'all' | 'dropship' | 'direct'
@@ -1127,11 +1181,13 @@ export function Account({
         {/* PROFILE TAB */}
         {activeTab === 'profile' && (
           <div className="account-panel-minimal panel-transparent">
-            <UserProfileTab 
-              user={user} 
-              buyerProfile={buyerProfile} 
-              setBuyerProfile={setBuyerProfile} 
-              setUser={setUser} 
+            <UserProfileTab
+              user={user}
+              buyerProfile={buyerProfile}
+              setBuyerProfile={setBuyerProfile}
+              setUser={setUser}
+              onDirtyChange={setProfileDirty}
+              registerActions={handleRegisterProfileActions}
             />
           </div>
         )}
@@ -2750,6 +2806,55 @@ export function Account({
           </div>
         )}
       </div>
+
+      <dialog
+        ref={unsavedDialogRef}
+        className="account-unsaved-dialog"
+        aria-labelledby="account-unsaved-dialog-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          if (!leavingSaving) setPendingTab(null);
+        }}
+      >
+        <div className="account-unsaved-dialog-inner">
+          <div className="account-unsaved-dialog-icon" aria-hidden="true">
+            <AlertTriangle size={20} />
+          </div>
+          <h2 id="account-unsaved-dialog-title" className="account-unsaved-dialog-title">
+            You have unsaved changes
+          </h2>
+          <p className="account-unsaved-dialog-desc">
+            Your profile changes have not been saved yet. Save them before switching tabs or discard your edits.
+          </p>
+          <div className="account-unsaved-dialog-actions">
+            <button
+              type="button"
+              className="account-unsaved-dialog-btn stay"
+              autoFocus
+              disabled={leavingSaving}
+              onClick={() => setPendingTab(null)}
+            >
+              Stay
+            </button>
+            <button
+              type="button"
+              className="account-unsaved-dialog-btn discard"
+              disabled={leavingSaving}
+              onClick={handleDiscardAndLeave}
+            >
+              Discard &amp; Leave
+            </button>
+            <button
+              type="button"
+              className="account-unsaved-dialog-btn save"
+              disabled={leavingSaving}
+              onClick={handleSaveAndLeave}
+            >
+              {leavingSaving ? 'Saving...' : 'Save & Leave'}
+            </button>
+          </div>
+        </div>
+      </dialog>
     </section>
   );
 }
