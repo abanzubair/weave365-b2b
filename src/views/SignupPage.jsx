@@ -43,6 +43,7 @@ import {
   validateSupplierQualification,
   COUNTRY_DIAL_CODES,
 } from '../components/signup/signupConstants.js';
+import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 
 const countryCodes = COUNTRY_DIAL_CODES;
 
@@ -150,13 +151,16 @@ export function SignupPage({
       if (lower === 'partner' || lower === 'vendor' || lower === 'seller' || lower === 'supplier') {
         return 'supplier';
       }
+      if (lower === 'affiliate' || lower === 'influencer' || lower === 'promoter') {
+        return 'affiliate';
+      }
       if (lower === 'customer' || lower === 'buyer' || lower === 'user') {
         return 'customer';
       }
       return 'business';
     }
     return null;
-  }); // 'business' | 'customer' | 'supplier' | null
+  }); // 'business' | 'customer' | 'supplier' | 'affiliate' | null
 
   const [signupStep, setSignupStep] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -211,6 +215,7 @@ export function SignupPage({
 
   const [qualValidationError, setQualValidationError] = useState('');
   const [qualErrorField, setQualErrorField] = useState('');
+  const [affiliateCustomCountry, setAffiliateCustomCountry] = useState(false);
 
   // Standard Account Profile fields
   const [profile, setProfile] = useState(() => {
@@ -266,6 +271,7 @@ export function SignupPage({
             city: profile.city,
             state: profile.state,
             pincode: profile.pincode,
+            country: profile.country,
           },
         })
       );
@@ -280,6 +286,10 @@ export function SignupPage({
         setSelectedUserType('supplier');
         setSignupStep('account-form');
         setProfile((prev) => ({ ...prev, buyerType: 'vendor', buyerSubtype: 'Supplier' }));
+      } else if (lower === 'affiliate' || lower === 'influencer' || lower === 'promoter') {
+        setSelectedUserType('affiliate');
+        setSignupStep('account-form');
+        setProfile((prev) => ({ ...prev, buyerType: 'customer', buyerSubtype: 'Affiliate' }));
       } else if (lower === 'customer' || lower === 'buyer' || lower === 'user') {
         setSelectedUserType('customer');
         setSignupStep('account-form');
@@ -410,17 +420,18 @@ export function SignupPage({
 
         if (pending && (pending.user_type || pending.buyerType || cleanName)) {
           const isVendor = pending.buyerType === 'vendor' || pending.buyerSubtype === 'Vendor' || pending.user_type === 'supplier';
-          const isBusiness = !isVendor && (
+          const isAffiliate = !isVendor && (pending.user_type === 'affiliate' || pending.buyerSubtype === 'Affiliate' || pending.qualification?.user_type === 'affiliate');
+          const isBusiness = !isVendor && !isAffiliate && (
             pending.user_type === 'business' ||
             pending.buyerType === 'business' ||
             pending.buyerType === 'reseller' ||
             (pending.buyerSubtype && pending.buyerSubtype !== 'Customer') ||
             Boolean(pending.businessName)
           );
-          const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
+          const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
           const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
           const role = isVendor ? 'vendor' : (isBusiness ? 'reseller' : 'customer');
-          const buyerSubtype = pending.buyerSubtype || (isVendor ? 'Supplier' : (isBusiness ? 'Wholesaler' : 'Customer'));
+          const buyerSubtype = pending.buyerSubtype || (isVendor ? 'Supplier' : (isBusiness ? 'Wholesaler' : (isAffiliate ? 'Affiliate' : 'Customer')));
           const countryCode = pending.countryCode || '+91';
 
           const newProfile = applyAutoApprovalToBuyerProfile({
@@ -434,14 +445,14 @@ export function SignupPage({
             whatsapp_country_code: countryCode,
             whatsapp_number: cleanWhatsapp,
             user_type: userType,
-            qualification: pending.qualification || (isBusiness ? { user_type: 'business' } : isVendor ? { user_type: 'supplier' } : null),
+            qualification: pending.qualification || (isBusiness ? { user_type: 'business' } : isVendor ? { user_type: 'supplier' } : isAffiliate ? { user_type: 'affiliate' } : null),
             buyer_type: buyerType,
             buyer_subtype: buyerSubtype,
             role: role,
             city: pending.city || '',
             state: pending.state || '',
             pincode: cleanPincode,
-            country: pending.country || '',
+            country: pending.country || (isAffiliate ? 'India' : ''),
             interested_categories: Array.isArray(pending.interestedCategories) ? pending.interestedCategories : [],
             buying_behavior: 'instant',
             approval_status: 'approved',
@@ -475,7 +486,11 @@ export function SignupPage({
             if (setBuyerProfile) setBuyerProfile(newProfile);
             setLoading(false);
             if (navigate) {
-              navigate(isVendor ? 'account' : 'home');
+              if (isAffiliate) {
+                navigate('account', 'influencer');
+              } else {
+                navigate(isVendor ? 'account' : 'home');
+              }
             }
           })();
           return;
@@ -565,6 +580,13 @@ export function SignupPage({
         buyerSubtype: 'Supplier',
       }));
       setSignupStep(isOnboarding || mode === 'complete-profile' ? 'supplier-qualification' : 'account-form');
+    } else if (typeId === 'affiliate') {
+      setProfile((prev) => ({
+        ...prev,
+        buyerType: 'customer',
+        buyerSubtype: 'Affiliate',
+      }));
+      setSignupStep('account-form');
     }
   }
 
@@ -649,6 +671,7 @@ export function SignupPage({
   // ---------------------------------------------------------------------------
   function buildBuyerProfile({ isQuickRegister = false } = {}) {
     const isVendor = selectedUserType === 'supplier';
+    const isAffiliate = selectedUserType === 'affiliate';
     const useSupplierForm = isVendor && !isQuickRegister;
     const cleanName = toTitleCaseName(
       useSupplierForm ? (supplierForm.contact_person || profile.fullName) : profile.fullName
@@ -675,6 +698,8 @@ export function SignupPage({
       buyerSubtype = isQuickRegister ? 'Wholesaler' : (matched?.subtype || profile.buyerSubtype || 'Wholesaler');
     } else if (selectedUserType === 'supplier') {
       buyerSubtype = isQuickRegister ? 'Supplier' : (supplierForm.business_type || 'Supplier');
+    } else if (isAffiliate) {
+      buyerSubtype = 'Affiliate';
     } else {
       buyerSubtype = 'Customer';
     }
@@ -684,7 +709,9 @@ export function SignupPage({
           ? { user_type: 'business' }
           : selectedUserType === 'supplier'
             ? { user_type: 'supplier' }
-            : null)
+            : isAffiliate
+              ? { user_type: 'affiliate' }
+              : null)
       : selectedUserType === 'business'
         ? {
             ...businessForm,
@@ -698,15 +725,18 @@ export function SignupPage({
               ...supplierForm,
               user_type: 'supplier',
             }
-          : null;
+          : isAffiliate
+            ? { user_type: 'affiliate' }
+            : null;
 
     const isBusiness = selectedUserType === 'business';
-    const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
+    const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
     const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
     const role = isVendor ? 'vendor' : (isBusiness ? 'reseller' : 'customer');
     const resolvedCountryCode = useSupplierForm
       ? (supplierForm.phone_country_code || profile.countryCode || '+91')
       : (profile.countryCode || '+91');
+    const resolvedCountry = (profile.country || 'India').trim();
 
     return applyAutoApprovalToBuyerProfile({
       full_name: cleanName,
@@ -725,7 +755,7 @@ export function SignupPage({
       city: cleanCity,
       state: isQuickRegister ? '' : (profile.state?.trim() || ''),
       pincode: isQuickRegister ? '' : normalizePincodeInput(profile.pincode),
-      country: isQuickRegister ? '' : (profile.country || 'India').trim(),
+      country: isQuickRegister && !isAffiliate ? '' : resolvedCountry,
       interested_categories: isQuickRegister
         ? []
         : isVendor
@@ -874,20 +904,24 @@ export function SignupPage({
     const cleanBusinessName = (profile.businessName || '').trim();
     const isVendor = selectedUserType === 'supplier';
     const isBusiness = selectedUserType === 'business';
-    const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
+    const isAffiliate = selectedUserType === 'affiliate';
+    const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
     const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
     const role = isVendor ? 'vendor' : (isBusiness ? 'reseller' : 'customer');
-    const buyerSubtype = isVendor ? 'Supplier' : (isBusiness ? 'Wholesaler' : 'Customer');
+    const buyerSubtype = isVendor ? 'Supplier' : (isBusiness ? 'Wholesaler' : (isAffiliate ? 'Affiliate' : 'Customer'));
     const qualificationData = isBusiness
       ? { user_type: 'business' }
       : isVendor
         ? { user_type: 'supplier' }
-        : null;
+        : isAffiliate
+          ? { user_type: 'affiliate' }
+          : null;
 
     const pendingProfile = {
       fullName: cleanName,
       whatsapp: cleanWhatsapp,
       countryCode: profile.countryCode || '+91',
+      country: profile.country || 'India',
       businessName: cleanBusinessName,
       user_type: userType,
       qualification: qualificationData,
@@ -1075,7 +1109,11 @@ export function SignupPage({
 
         setMessage('Profile completed successfully! Redirecting...');
         setTimeout(() => {
-          navigate(newProfile.buyer_type === 'vendor' ? 'account' : 'home');
+          if (selectedUserType === 'affiliate') {
+            navigate('account', 'influencer');
+          } else {
+            navigate(newProfile.buyer_type === 'vendor' ? 'account' : 'home');
+          }
         }, 700);
         return;
       }
@@ -1091,6 +1129,7 @@ export function SignupPage({
         const cleanName = toTitleCaseName(profile.fullName);
         const cleanWhatsapp = String(profile.whatsapp || '').replace(/\D/g, '').slice(0, 15);
         const cleanBusinessName = (profile.businessName || '').trim();
+        const cleanCountry = (profile.country || '').trim();
         const cleanEmail = String(email || '').trim();
 
         if (!cleanName) {
@@ -1109,6 +1148,12 @@ export function SignupPage({
               ? 'Please enter your Firm / Business Name.'
               : 'Please enter your Business / Store Name.'
           );
+          setLoading(false);
+          return;
+        }
+
+        if (selectedUserType === 'affiliate' && !cleanCountry) {
+          setMessage('Please select or enter your country.');
           setLoading(false);
           return;
         }
@@ -1148,11 +1193,13 @@ export function SignupPage({
           fullName: cleanName,
           businessName: cleanBusinessName,
           whatsapp: cleanWhatsapp,
+          ...(cleanCountry ? { country: cleanCountry } : {}),
         }));
       }
 
       const registeredProfile = mode === 'register' ? buildBuyerProfile({ isQuickRegister: true }) : {};
       const isVendorRegister = selectedUserType === 'supplier' || registeredProfile.buyer_type === 'vendor' || registeredProfile.role === 'vendor';
+      const isAffiliateRegister = selectedUserType === 'affiliate' || registeredProfile.user_type === 'affiliate';
 
       if (!isSupabaseConfigured) {
         setMessage('Authentication service is temporarily unavailable. Please try again later.');
@@ -1160,9 +1207,10 @@ export function SignupPage({
         return;
       }
 
+      const redirectPath = isAffiliateRegister ? '/account?tab=influencer' : '/account?tab=profile';
       const redirectUrl = typeof window !== 'undefined'
-        ? `${window.location.origin}/account?tab=profile`
-        : 'https://www.weave365.com/account?tab=profile';
+        ? `${window.location.origin}${redirectPath}`
+        : `https://www.weave365.com${redirectPath}`;
 
       const authEmail = String(email || '').trim();
 
@@ -1214,7 +1262,11 @@ export function SignupPage({
           await syncProfileFromUser(result.data.user);
 
           setLoading(false);
-          navigate('home');
+          if (isAffiliateRegister) {
+            navigate('account', 'influencer');
+          } else {
+            navigate('home');
+          }
         } else {
           const loggedUser = result.data.user;
           if (setUser) setUser(loggedUser);
@@ -1225,9 +1277,15 @@ export function SignupPage({
           }
           const activeProf = profileData.profile || loggedUser.user_metadata?.buyer_profile;
           const userIsLocked = isAccountLocked(activeProf, loggedUser);
+          const isAffiliateLogin =
+            activeProf?.user_type === 'affiliate' ||
+            activeProf?.qualification?.user_type === 'affiliate' ||
+            String(activeProf?.buyer_subtype || '').toLowerCase().trim() === 'affiliate';
 
           if (userIsLocked) {
             navigate('account');
+          } else if (isAffiliateLogin) {
+            navigate('account', 'influencer');
           } else {
             navigate('home');
           }
@@ -1339,14 +1397,20 @@ export function SignupPage({
                 </div>
                 <h2 className="signup-status-title">Check your inbox</h2>
                 <p className="signup-status-desc">
-                  We sent a verification link to <strong style={{ color: '#0f172a' }}>{email}</strong>.
-                  Please confirm your email address to activate your account and unlock factory wholesale pricing.
+                  We sent a verification link to <strong style={{ color: '#0f172a' }}>{email}</strong>.{' '}
+                  {selectedUserType === 'affiliate'
+                    ? 'Please confirm your email address to activate your account and complete your affiliate application to unlock your referral code and link.'
+                    : 'Please confirm your email address to activate your account and unlock factory wholesale pricing.'}
                 </p>
                 <div style={{ textAlign: 'left', margin: '16px 0 20px' }}>
                   <ProfileCompletionCard
                     completion={calculateProfileCompletion(null, buildBuyerProfile({ isQuickRegister: true }))}
                     compact
-                    subtitleOverride="Once you verify your email, complete the remaining steps in your profile to unlock all features."
+                    subtitleOverride={
+                      selectedUserType === 'affiliate'
+                        ? 'Once you verify your email, go to Account → Affiliates to submit your 4-step affiliate application.'
+                        : 'Once you verify your email, complete the remaining steps in your profile to unlock all features.'
+                    }
                   />
                 </div>
                 <button
@@ -1909,6 +1973,58 @@ export function SignupPage({
                                 </>
                               )}
 
+                              {/* Country (For Affiliate initial signup) */}
+                              {selectedUserType === 'affiliate' && !(isOnboarding || mode === 'complete-profile') && (
+                                <div className="signup-field signup-field-full">
+                                  <label className="signup-label" htmlFor="signup-affiliate-country">
+                                    <span>Country *</span>
+                                  </label>
+                                  <select
+                                    id="signup-affiliate-country"
+                                    name="country"
+                                    value={
+                                      affiliateCustomCountry || (profile.country && !ALL_EXISTING_COUNTRIES.some((c) => c.name === profile.country))
+                                        ? 'Other'
+                                        : (profile.country || 'India')
+                                    }
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      if (val === 'Other') {
+                                        setAffiliateCustomCountry(true);
+                                        updateProfile('country', '');
+                                      } else {
+                                        setAffiliateCustomCountry(false);
+                                        updateProfile('country', val);
+                                      }
+                                    }}
+                                    autoComplete="country-name"
+                                    required
+                                    className="signup-select"
+                                  >
+                                    {ALL_EXISTING_COUNTRIES.map((c) => (
+                                      <option key={c.code} value={c.name}>
+                                        {c.name}
+                                      </option>
+                                    ))}
+                                    <option value="Other">Other</option>
+                                  </select>
+                                  {(affiliateCustomCountry || (profile.country && !ALL_EXISTING_COUNTRIES.some((c) => c.name === profile.country))) && (
+                                    <input
+                                      type="text"
+                                      name="customCountry"
+                                      aria-label="Specify your country"
+                                      value={profile.country}
+                                      onChange={(e) => updateProfile('country', e.target.value)}
+                                      placeholder="Enter your country name"
+                                      autoComplete="country-name"
+                                      required
+                                      className="signup-input"
+                                      style={{ marginTop: '8px' }}
+                                    />
+                                  )}
+                                </div>
+                              )}
+
                               {/* Mobile / WhatsApp Number */}
                               <div className="signup-field signup-field-full">
                                 <label className="signup-label" htmlFor="signup-phone">Mobile / WhatsApp Number *</label>
@@ -2098,6 +2214,25 @@ export function SignupPage({
                             getSignupRoleConfig(selectedUserType).submitLabel
                           )}
                         </button>
+
+                        {selectedUserType === 'affiliate' && !(isOnboarding || mode === 'complete-profile') && (
+                          <p
+                            style={{
+                              margin: '8px 0 0',
+                              fontSize: '0.8125rem',
+                              lineHeight: 1.5,
+                              color: '#475569',
+                              textAlign: 'center',
+                              background: '#f8fafc',
+                              border: '1px solid #e2e8f0',
+                              borderRadius: '10px',
+                              padding: '10px 12px',
+                            }}
+                          >
+                            Next step: After creating your account, complete the 4-step Affiliate Application in{' '}
+                            <strong>Account → Affiliates</strong> to unlock your referral code and partner links.
+                          </p>
+                        )}
 
                         {!isOnboarding && (
                           <>

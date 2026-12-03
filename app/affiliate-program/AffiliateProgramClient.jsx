@@ -12,7 +12,7 @@ export default function AffiliateProgramClient() {
     <AffiliateProgramPage
       user={user}
       navigate={navigate}
-      openAuth={() => navigate('signup', null, null, { type: 'reseller' })}
+      openAuth={() => navigate('signup', null, null, { mode: 'register', type: 'affiliate' })}
     />
   );
 }

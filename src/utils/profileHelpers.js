@@ -32,9 +32,17 @@ export function profileRowFromUser(user) {
     user?.user_metadata?.role === 'vendor'
   );
 
+  const isAffiliate =
+    !isVendor &&
+    (buyerProfile.user_type === 'affiliate' ||
+      user?.user_metadata?.user_type === 'affiliate' ||
+      String(buyerProfile.buyer_subtype || '').toLowerCase().trim() === 'affiliate' ||
+      buyerProfile.qualification?.user_type === 'affiliate' ||
+      user?.user_metadata?.qualification?.user_type === 'affiliate');
+
   const isExplicitCustomer =
     !isVendor &&
-    (buyerProfile.user_type === 'customer' || buyerProfile.role === 'customer' || buyerProfile.buyer_type === 'customer' || buyerProfile.buyer_subtype === 'Customer') &&
+    (isAffiliate || buyerProfile.user_type === 'customer' || buyerProfile.role === 'customer' || buyerProfile.buyer_type === 'customer' || buyerProfile.buyer_subtype === 'Customer') &&
     buyerProfile.user_type !== 'business' &&
     buyerProfile.role !== 'reseller' &&
     buyerProfile.buyer_type !== 'business' &&
@@ -48,17 +56,17 @@ export function profileRowFromUser(user) {
     buyerProfile.buyer_type === 'wholesale' ||
     buyerProfile.role === 'reseller' ||
     buyerProfile.role === 'business' ||
-    (buyerProfile.buyer_subtype && !['customer', 'user', ''].includes(String(buyerProfile.buyer_subtype).toLowerCase().trim()) && !['vendor', 'weaver', 'cluster', 'supplier'].includes(String(buyerProfile.buyer_subtype).toLowerCase().trim())) ||
+    (buyerProfile.buyer_subtype && !['customer', 'user', 'affiliate', ''].includes(String(buyerProfile.buyer_subtype).toLowerCase().trim()) && !['vendor', 'weaver', 'cluster', 'supplier'].includes(String(buyerProfile.buyer_subtype).toLowerCase().trim())) ||
     Boolean(buyerProfile.business_name?.trim())
   );
 
   const storedAttr = getStoredAttribution();
   const acquisition = buyerProfile.acquisition || user?.user_metadata?.acquisition || storedAttr || null;
 
-  const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
+  const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
   const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
   const role = isVendor ? 'vendor' : (isBusiness ? (buyerProfile.role === 'admin' ? 'admin' : (buyerProfile.role || 'reseller')) : (buyerProfile.role === 'admin' ? 'admin' : 'customer'));
-  const buyerSubtype = buyerProfile.buyer_subtype || (isVendor ? 'Vendor' : (isBusiness ? 'Reseller' : 'Customer'));
+  const buyerSubtype = buyerProfile.buyer_subtype || (isVendor ? 'Vendor' : (isBusiness ? 'Reseller' : (isAffiliate ? 'Affiliate' : 'Customer')));
 
   return applyAutoApprovalToBuyerProfile({
     id: user.id,

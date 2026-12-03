@@ -66,6 +66,7 @@ import { SellerProductUpload } from '../components/SellerProductUpload.jsx';
 import { DeveloperDashboard } from '../components/developer/DeveloperDashboard.jsx';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { applyAsInfluencer, fetchInfluencerStats } from '../utils/influencerHelpers.js';
+import { AffiliateApplicationForm } from '../components/affiliate/AffiliateApplicationForm.jsx';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { ProfileCompletionCard } from '../components/ProfileCompletionCard.jsx';
 import { adminEmails, storeConfig } from '../config.js';
@@ -492,12 +493,6 @@ export function Account({
   };
 
   // Application Form State
-  const [infFormCode, setInfFormCode] = useState('');
-  const [infFormPayoutMethod, setInfFormPayoutMethod] = useState('upi');
-  const [infFormUpiId, setInfFormUpiId] = useState('');
-  const [infFormBankName, setInfFormBankName] = useState('');
-  const [infFormAccountNo, setInfFormAccountNo] = useState('');
-  const [infFormIfsc, setInfFormIfsc] = useState('');
   const [infFormSubmitting, setInfFormSubmitting] = useState(false);
   const [infFormError, setInfFormError] = useState('');
 
@@ -511,14 +506,6 @@ export function Account({
         clicks: stats.clicks,
         referrals: stats.referrals
       });
-      // prefill referral code form with full name slug if empty
-      if (!stats.profile && !infFormCode) {
-        const name = buyerProfile?.full_name || buyerProfile?.business_name || '';
-        if (name) {
-          const slug = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '');
-          setInfFormCode(slug.toUpperCase().slice(0, 10));
-        }
-      }
     } catch (err) {
       console.error('Error loading influencer data:', err);
     } finally {
@@ -526,29 +513,47 @@ export function Account({
     }
   };
 
-  const handleApplyInfluencer = async (e) => {
-    e.preventDefault();
-    if (!user?.id) return;
-    if (!infFormCode || infFormCode.length < 3) {
+  const handleApplyInfluencer = async ({ referralCode, paymentDetails, applicationDetails }) => {
+    if (!user?.id) return false;
+    if (!referralCode || referralCode.length < 3) {
       setInfFormError('Referral code must be at least 3 characters.');
-      return;
+      return false;
     }
     setInfFormSubmitting(true);
     setInfFormError('');
     try {
-      const paymentDetails = infFormPayoutMethod === 'upi' 
-        ? { payout_method: 'upi', upi_id: infFormUpiId }
-        : { payout_method: 'bank', bank_name: infFormBankName, account_number: infFormAccountNo, ifsc: infFormIfsc };
-
-      const { data, error: applyErr } = await applyAsInfluencer(user.id, infFormCode, paymentDetails);
+      const { error: applyErr } = await applyAsInfluencer(
+        user.id,
+        referralCode,
+        paymentDetails,
+        applicationDetails
+      );
       if (applyErr) {
         setInfFormError(applyErr.message || 'Failed to submit application.');
-      } else {
-        await fetchInfluencerData();
+        return false;
       }
+
+      // Sync updated personal info (full_name / country) back to profile if missing or updated
+      const personal = applicationDetails?.personal_info;
+      if (isSupabaseConfigured && personal && (personal.full_name || personal.country)) {
+        const profilePatch = {};
+        if (personal.full_name && !buyerProfile?.full_name) {
+          profilePatch.full_name = personal.full_name;
+        }
+        if (personal.country && !buyerProfile?.country) {
+          profilePatch.country = personal.country;
+        }
+        if (Object.keys(profilePatch).length > 0) {
+          await supabase.from('profiles').update(profilePatch).eq('id', user.id).catch(() => {});
+        }
+      }
+
+      await fetchInfluencerData();
+      return true;
     } catch (err) {
       console.error('Apply influencer error:', err);
       setInfFormError(err.message || 'Error occurred while applying.');
+      return false;
     } finally {
       setInfFormSubmitting(false);
     }
@@ -1065,7 +1070,7 @@ export function Account({
       */}
 
       {/* 2. PROGRESSIVE PROFILE COMPLETION OR LOCKED NOTICE */}
-      {!accountLocked && !profileCompletion.isComplete && activeTab !== 'profile' && (
+      {!accountLocked && !profileCompletion.isComplete && activeTab !== 'profile' && !(activeTab === 'influencer' && !influencerProfile) && (
         <ProfileCompletionCard
           completion={profileCompletion}
           primaryActionLabel="Complete Profile"
@@ -2272,208 +2277,13 @@ export function Account({
                 <p>Loading partner dashboard...</p>
               </div>
             ) : !influencerProfile ? (
-              /* Application Form */
-              <div style={{ maxWidth: '580px', margin: '1rem auto' }}>
-                <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)', marginBottom: '6px', textAlign: 'center' }}>
-                  Join the B2B Affiliate Partner Program
-                </h2>
-                <p style={{ fontSize: '13.5px', color: '#4b5563', marginBottom: '16px', lineHeight: '1.55', textAlign: 'center' }}>
-                  Refer boutiques, retail stores, wholesalers &amp; export buyers directly to Varanasi looms and earn <strong>2%–10% tiered commissions</strong> (starting at <strong>5.0%</strong> for online catalog referrals).
-                </p>
-
-                <div style={{ background: '#ffffff', border: '1px solid var(--line)', borderRadius: '8px', padding: '14px 16px', marginBottom: '16px', display: 'grid', gap: '8px' }}>
-                  <div style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--ink)' }}>
-                    B2B Tiered Commission Structure
-                  </div>
-                  <div style={{ display: 'grid', gap: '6px', fontSize: '12.5px', color: '#374151', lineHeight: '1.45' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px dashed var(--line)', paddingBottom: '5px' }}>
-                      <span><strong>Tier 1</strong> · Reseller &amp; Small Boutique Starter (Catalog checkouts)</span>
-                      <strong style={{ color: 'var(--gold-dark)', whiteSpace: 'nowrap' }}>5% – 7% (5% start)</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px dashed var(--line)', paddingBottom: '5px' }}>
-                      <span><strong>Tier 2</strong> · Wholesale &amp; Retail Store Bulk (₹50k – ₹3L)</span>
-                      <strong style={{ color: 'var(--gold-dark)', whiteSpace: 'nowrap' }}>3% – 5%</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px dashed var(--line)', paddingBottom: '5px' }}>
-                      <span><strong>Tier 3</strong> · Export, Private Label &amp; Custom Weaving POs (₹3L+)</span>
-                      <strong style={{ color: 'var(--gold-dark)', whiteSpace: 'nowrap' }}>2% – 3%</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                      <span><strong>High-Volume Bonus</strong> · Verified monthly GMV &gt; ₹5,00,000</span>
-                      <strong style={{ color: '#2e7d32', whiteSpace: 'nowrap' }}>+1% – 2% (10% cap)</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <form onSubmit={handleApplyInfluencer} aria-label="Affiliate partner application" style={{ display: 'grid', gap: '16px' }}>
-                  <div style={{ background: '#fdfaf5', border: '1px solid #fef3c7', borderRadius: '8px', padding: '12px 14px', fontSize: '12px', color: '#78350f', display: 'flex', gap: '8px', alignItems: 'flex-start', lineHeight: '1.5' }}>
-                    <AlertTriangle size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
-                    <div style={{ display: 'grid', gap: '4px' }}>
-                      <div>
-                        <strong>Commission &amp; Tracking Terms:</strong> Calculated on net product value after discounts/coupons, excluding GST, shipping, insurance, and customs. 30-day referral attribution; applications reviewed in 24–48 business hours.
-                      </div>
-                      <div>
-                        <strong>Approval &amp; Monthly Settlement:</strong> Referrals move from Pending to Approved after buyer payment verification, delivery, and the 7-day post-delivery inspection &amp; defect-claim window. Manual monthly payouts run between the 1st–7th of the following month (₹2,000 minimum threshold) via UPI/NEFT/IMPS/RTGS (India) or SWIFT/Wise (export) with PAN/bank &amp; TDS 194H / GST compliance.
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="aff-referral-code" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
-                      Desired Referral Code *
-                    </label>
-                    <input
-                      id="aff-referral-code"
-                      name="referral_code"
-                      type="text"
-                      placeholder="e.g. VARANASI5"
-                      value={infFormCode}
-                      onChange={e => setInfFormCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-                      autoCorrect="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      minLength={3}
-                      required
-                      aria-describedby="aff-code-help"
-                      style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13.5px', outline: 'none' }}
-                    />
-                    <span id="aff-code-help" style={{ display: 'block', fontSize: '11.5px', color: '#6b7280', marginTop: '4px' }}>
-                      Minimum 3 alphanumeric characters (uppercase letters &amp; numbers).
-                    </span>
-                  </div>
-
-                  <div>
-                    <span id="aff-payout-method-label" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-                      Payout Method *
-                    </span>
-                    <div role="group" aria-labelledby="aff-payout-method-label" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                      <button
-                        type="button"
-                        aria-pressed={infFormPayoutMethod === 'upi'}
-                        onClick={() => setInfFormPayoutMethod('upi')}
-                        style={{
-                          padding: '10px',
-                          borderRadius: '6px',
-                          border: infFormPayoutMethod === 'upi' ? '2px solid var(--gold-dark)' : '1px solid var(--line)',
-                          background: infFormPayoutMethod === 'upi' ? 'rgba(183,134,70,0.06)' : '#ffffff',
-                          cursor: 'pointer',
-                          fontWeight: 700,
-                          fontSize: '13px',
-                          color: infFormPayoutMethod === 'upi' ? 'var(--gold-dark)' : 'var(--ink)'
-                        }}
-                      >
-                        UPI ID (India)
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-pressed={infFormPayoutMethod === 'bank'}
-                        onClick={() => setInfFormPayoutMethod('bank')}
-                        style={{
-                          padding: '10px',
-                          borderRadius: '6px',
-                          border: infFormPayoutMethod === 'bank' ? '2px solid var(--gold-dark)' : '1px solid var(--line)',
-                          background: infFormPayoutMethod === 'bank' ? 'rgba(183,134,70,0.06)' : '#ffffff',
-                          cursor: 'pointer',
-                          fontWeight: 700,
-                          fontSize: '13px',
-                          color: infFormPayoutMethod === 'bank' ? 'var(--gold-dark)' : 'var(--ink)'
-                        }}
-                      >
-                        Bank / SWIFT / Wise
-                      </button>
-                    </div>
-                  </div>
-
-                  {infFormPayoutMethod === 'upi' ? (
-                    <div>
-                      <label htmlFor="aff-upi-id" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
-                        UPI ID *
-                      </label>
-                      <input
-                        id="aff-upi-id"
-                        name="upi_id"
-                        type="text"
-                        placeholder="yourname@bank"
-                        value={infFormUpiId}
-                        onChange={e => setInfFormUpiId(e.target.value)}
-                        autoCorrect="off"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        required
-                        style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
-                      />
-                    </div>
-                  ) : (
-                    <div style={{ display: 'grid', gap: '10px' }}>
-                      <div>
-                        <label htmlFor="aff-bank-name" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                          Bank / Wise Institution Name *
-                        </label>
-                        <input
-                          id="aff-bank-name"
-                          name="bank_name"
-                          type="text"
-                          placeholder="Bank Name (e.g. HDFC Bank or Wise)"
-                          value={infFormBankName}
-                          onChange={e => setInfFormBankName(e.target.value)}
-                          required
-                          style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="aff-account-no" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                          Account Number / IBAN *
-                        </label>
-                        <input
-                          id="aff-account-no"
-                          name="account_number"
-                          type="text"
-                          placeholder="Bank Account Number / IBAN"
-                          value={infFormAccountNo}
-                          onChange={e => setInfFormAccountNo(e.target.value)}
-                          autoCorrect="off"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          required
-                          style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="aff-ifsc-swift" style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                          IFSC / SWIFT Code *
-                        </label>
-                        <input
-                          id="aff-ifsc-swift"
-                          name="ifsc_or_swift"
-                          type="text"
-                          placeholder="11-digit IFSC (India) or SWIFT/BIC (Export)"
-                          value={infFormIfsc}
-                          onChange={e => setInfFormIfsc(e.target.value.toUpperCase())}
-                          autoCorrect="off"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          required
-                          style={{ width: '100%', padding: '9px 12px', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {infFormError && (
-                    <p role="alert" style={{ color: '#dc2626', fontSize: '12px', fontWeight: 600, textAlign: 'center' }}>{infFormError}</p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="primary-button"
-                    disabled={infFormSubmitting}
-                    style={{ width: '100%', padding: '10px', marginTop: '4px' }}
-                  >
-                    {infFormSubmitting ? 'Submitting…' : 'Submit Affiliate Application'}
-                  </button>
-                </form>
-              </div>
+              <AffiliateApplicationForm
+                user={user}
+                buyerProfile={buyerProfile}
+                submitting={infFormSubmitting}
+                serverError={infFormError}
+                onSubmit={handleApplyInfluencer}
+              />
             ) : !influencerProfile.is_approved ? (
               <div style={{ maxWidth: '500px', margin: '1rem auto', padding: '24px', border: '1px solid #fed7aa', borderRadius: '10px', background: '#fffdf7', textAlign: 'center' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#9a3412', marginBottom: '6px' }}>Application Under Review (24–48 Business Hours)</h3>

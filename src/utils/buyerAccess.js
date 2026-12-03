@@ -20,8 +20,8 @@ export function isVendorProfile(profile) {
   const type = String(profile.buyer_type || '').toLowerCase().trim();
   const subtype = String(profile.buyer_subtype || '').toLowerCase().trim();
 
-  // Admin users are not vendor partners
-  if (role === 'admin' || userType === 'admin') {
+  // Admin and affiliate users are not vendor partners
+  if (role === 'admin' || userType === 'admin' || userType === 'affiliate' || subtype === 'affiliate') {
     return false;
   }
 
@@ -115,9 +115,14 @@ export function isVaranasiPincode(value) {
 export function applyAutoApprovalToBuyerProfile(profile) {
   if (!profile) return profile;
   const isVendor = isVendorProfile(profile) || profile.user_type === 'supplier' || profile.role === 'vendor' || profile.buyer_type === 'vendor';
+  const isAffiliate =
+    !isVendor &&
+    (profile.user_type === 'affiliate' ||
+      String(profile.buyer_subtype || '').toLowerCase().trim() === 'affiliate' ||
+      profile.qualification?.user_type === 'affiliate');
   const isExplicitCustomer =
     !isVendor &&
-    (profile.user_type === 'customer' || profile.role === 'customer' || profile.buyer_type === 'customer' || profile.buyer_subtype === 'Customer') &&
+    (isAffiliate || profile.user_type === 'customer' || profile.role === 'customer' || profile.buyer_type === 'customer' || profile.buyer_subtype === 'Customer') &&
     profile.user_type !== 'business' &&
     profile.role !== 'reseller' &&
     profile.buyer_type !== 'business' &&
@@ -130,7 +135,7 @@ export function applyAutoApprovalToBuyerProfile(profile) {
     profile.buyer_type === 'wholesale' ||
     profile.role === 'reseller' ||
     profile.role === 'business' ||
-    (profile.buyer_subtype && !['customer', 'user', ''].includes(String(profile.buyer_subtype).toLowerCase().trim()) && !['vendor', 'weaver', 'cluster', 'supplier'].includes(String(profile.buyer_subtype).toLowerCase().trim())) ||
+    (profile.buyer_subtype && !['customer', 'user', 'affiliate', ''].includes(String(profile.buyer_subtype).toLowerCase().trim()) && !['vendor', 'weaver', 'cluster', 'supplier'].includes(String(profile.buyer_subtype).toLowerCase().trim())) ||
     Boolean(profile.business_name?.trim())
   );
 
@@ -138,7 +143,7 @@ export function applyAutoApprovalToBuyerProfile(profile) {
   const role = profile?.role === 'admin'
     ? 'admin'
     : (isVendor ? (profile?.role === 'supplier' ? 'supplier' : 'vendor') : (isBusiness ? 'reseller' : 'customer'));
-  const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
+  const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
 
   return {
     ...profile,
@@ -160,6 +165,16 @@ export function detectAccountCategory(user, buyerProfile) {
   // 1. Check genuine verified vendor first
   if (isVendorProfile(p) || userType === 'supplier' || userType === 'vendor' || buyerType === 'vendor' || role === 'vendor' || role === 'supplier') {
     return 'supplier';
+  }
+
+  // Affiliate accounts use standard customer storefront permissions (not wholesale business)
+  if (
+    userType === 'affiliate' ||
+    buyerSubtype === 'affiliate' ||
+    p.qualification?.user_type === 'affiliate' ||
+    user?.user_metadata?.qualification?.user_type === 'affiliate'
+  ) {
+    return 'customer';
   }
 
   // Explicit customer check: if explicitly marked customer and not marked business/reseller/supplier

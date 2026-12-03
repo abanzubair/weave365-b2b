@@ -2043,7 +2043,7 @@ export function ChatConciergeWidget() {
                   }
                 >
                   <MessageCircle size={17} className="wc-ai-cta-icon" aria-hidden="true" />
-                  <span>Ask AI</span>
+                  <span>Ask Me</span>
                 </button>
                 <a
                   href={primaryWaUrl}

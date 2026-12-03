@@ -48,13 +48,14 @@ export async function validateReferralCode(code) {
 }
 
 /**
- * Submits a new influencer application.
+ * Submits a new influencer / affiliate application.
  * @param {string} userId - The user ID applying.
  * @param {string} referralCode - Desired referral code.
  * @param {Object} paymentDetails - Bank or UPI payment payout details.
+ * @param {Object|null} [applicationDetails] - Multi-step affiliate questionnaire details.
  * @returns {Promise<{data: Object|null, error: Object|null}>}
  */
-export async function applyAsInfluencer(userId, referralCode, paymentDetails) {
+export async function applyAsInfluencer(userId, referralCode, paymentDetails, applicationDetails = null) {
   if (!userId) {
     return { data: null, error: { message: 'User not authenticated' } };
   }
@@ -78,17 +79,46 @@ export async function applyAsInfluencer(userId, referralCode, paymentDetails) {
       return { data: null, error: { message: `Referral code "${codeClean}" is already taken. Please choose another.` } };
     }
 
-    const { data, error } = await supabase
+    const basePayload = {
+      id: userId,
+      referral_code: codeClean,
+      payment_details: paymentDetails,
+      is_approved: false, // requires admin moderation
+      commission_percentage: 5.0, // default Tier 1 starter rate
+    };
+
+    const insertPayload = applicationDetails
+      ? { ...basePayload, application_details: applicationDetails }
+      : basePayload;
+
+    let { data, error } = await supabase
       .from('influencer_profiles')
-      .insert({
-        id: userId,
-        referral_code: codeClean,
-        payment_details: paymentDetails,
-        is_approved: false, // requires admin moderation
-        commission_percentage: 5.0, // default Tier 1 starter rate
-      })
+      .insert(insertPayload)
       .select()
       .single();
+
+    // Graceful fallback if application_details column is not yet migrated in Supabase
+    if (
+      error &&
+      applicationDetails &&
+      (error.code === 'PGRST204' ||
+        error.message?.includes('application_details') ||
+        error.message?.includes('schema cache'))
+    ) {
+      const fallbackResult = await supabase
+        .from('influencer_profiles')
+        .insert({
+          ...basePayload,
+          payment_details: {
+            ...(paymentDetails || {}),
+            application_details: applicationDetails,
+          },
+        })
+        .select()
+        .single();
+      data = fallbackResult.data;
+      error = fallbackResult.error;
+    }
 
     return { data, error };
   } catch (err) {

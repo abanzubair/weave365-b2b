@@ -103,6 +103,12 @@ export const USER_TYPES = [
     badge: 'Wholesale & Bulk Buying',
   },
   {
+    id: 'affiliate',
+    title: 'Affiliate',
+    description: 'I want to promote Weave 365 and earn commissions',
+    badge: 'Affiliate Partner',
+  },
+  {
     id: 'customer',
     title: 'Customer',
     description: 'I’m buying for personal use',

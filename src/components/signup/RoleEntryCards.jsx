@@ -3,7 +3,7 @@
  * @description Entry selection screen: "Which best describes you?" with 3 options:
  * Business, Customer, and Supplier.
  */
-import { Store, ShoppingBag, Sparkles, ArrowRight } from '../icons.jsx';
+import { Store, ShoppingBag, Sparkles, Share2, ArrowRight } from '../icons.jsx';
 import { USER_TYPES } from './signupConstants.js';
 
 export function RoleEntryCards({
@@ -22,6 +22,8 @@ export function RoleEntryCards({
         return <ShoppingBag size={22} />;
       case 'supplier':
         return <Sparkles size={22} />;
+      case 'affiliate':
+        return <Share2 size={22} />;
       default:
         return <Store size={22} />;
     }

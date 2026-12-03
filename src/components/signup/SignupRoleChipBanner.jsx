@@ -26,6 +26,13 @@ export const SIGNUP_ROLE_CONFIG = {
     submitLabel: 'Create Supplier Account',
     onboardingBackLabel: 'Edit Onboarding',
   },
+  affiliate: {
+    pill: 'Affiliate',
+    createTitle: 'Create Affiliate Account',
+    onboardingSubtitle: 'Confirm your details to continue to your Affiliate Partner Application.',
+    submitLabel: 'Create Affiliate Account',
+    onboardingBackLabel: 'Change',
+  },
 };
 
 export function getSignupRoleConfig(userType) {

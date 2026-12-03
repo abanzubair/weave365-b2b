@@ -254,15 +254,15 @@ begin
     or (new.vendor_code is not null and trim(new.vendor_code) <> '')
   ) and not (
     new.role in ('reseller', 'business')
-    or new.user_type = 'business'
+    or new.user_type in ('business', 'affiliate')
     or new.buyer_type in ('business', 'reseller', 'wholesale')
   );
 
-  is_business := not is_vendor and (
+  is_business := not is_vendor and new.user_type is distinct from 'affiliate' and (
     new.user_type = 'business' or
     new.buyer_type in ('business', 'reseller', 'wholesale') or
     new.role in ('reseller', 'business') or
-    (new.buyer_subtype is not null and trim(new.buyer_subtype) not in ('Customer', 'customer', 'User', 'user', '')) or
+    (new.buyer_subtype is not null and trim(new.buyer_subtype) not in ('Customer', 'customer', 'User', 'user', 'Affiliate', 'affiliate', '')) or
     (new.business_name is not null and trim(new.business_name) <> '')
   );
 
@@ -281,6 +281,13 @@ begin
     if new.buyer_subtype is null or trim(new.buyer_subtype) in ('', 'Customer', 'customer') then
       new.buyer_subtype := 'Reseller';
     end if;
+  elsif new.user_type = 'affiliate' or lower(trim(coalesce(new.buyer_subtype, ''))) = 'affiliate' then
+    new.buyer_type := 'customer';
+    new.user_type := 'affiliate';
+    if tg_op = 'INSERT' or public.is_admin() then
+      new.role := case when new.role = 'admin' then 'admin' else 'customer' end;
+    end if;
+    new.buyer_subtype := 'Affiliate';
   else
     new.buyer_type := 'customer';
     new.user_type := 'customer';
@@ -2331,10 +2338,13 @@ create table if not exists public.influencer_profiles (
   referral_code text unique not null,
   commission_percentage numeric not null default 5.0 check (commission_percentage >= 0 and commission_percentage <= 100),
   payment_details jsonb default '{}'::jsonb,
+  application_details jsonb default '{}'::jsonb,
   is_approved boolean default false,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
+
+alter table public.influencer_profiles add column if not exists application_details jsonb default '{}'::jsonb;
 
 -- 2. Influencer Landing Click Logs
 create table if not exists public.influencer_clicks (

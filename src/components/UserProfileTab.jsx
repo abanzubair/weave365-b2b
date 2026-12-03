@@ -92,6 +92,13 @@ export function UserProfileTab({
 }) {
   const currentCategory = useMemo(() => detectAccountCategory(user, buyerProfile), [user, buyerProfile]);
   const selectedCategory = currentCategory;
+  const isAffiliateAccount = Boolean(
+    buyerProfile?.user_type === 'affiliate' ||
+    buyerProfile?.qualification?.user_type === 'affiliate' ||
+    String(buyerProfile?.buyer_subtype || '').toLowerCase().trim() === 'affiliate' ||
+    user?.user_metadata?.user_type === 'affiliate' ||
+    user?.user_metadata?.qualification?.user_type === 'affiliate'
+  );
   const isLocked = isAccountLocked(buyerProfile, user);
 
   const initialFormState = {
@@ -384,10 +391,10 @@ export function UserProfileTab({
       let qualificationData = null;
 
       if (selectedCategory === 'customer') {
-        buyerSubtype = buyerProfile?.buyer_subtype || 'Customer';
+        buyerSubtype = isAffiliateAccount ? 'Affiliate' : (buyerProfile?.buyer_subtype || 'Customer');
         qualificationData = {
           ...existingQual,
-          user_type: existingQual.user_type || 'customer',
+          user_type: isAffiliateAccount ? 'affiliate' : (existingQual.user_type || 'customer'),
         };
       } else if (selectedCategory === 'reseller') {
         const matched = BUSINESS_TYPES.find((b) => b.id === data.businessType);
@@ -450,7 +457,7 @@ export function UserProfileTab({
         : data.interestedCategories;
 
       const isBusiness = selectedCategory === 'reseller';
-      const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : 'customer');
+      const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliateAccount ? 'affiliate' : 'customer'));
       const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
       const role = isVendor
         ? (buyerProfile?.role === 'admin' ? 'admin' : 'vendor')
@@ -711,7 +718,7 @@ export function UserProfileTab({
         <div className="account-role-left">
           <span className="account-role-label">Account Role:</span>
           <span className="account-role-value">
-            {selectedCategory === 'customer' && 'Customer'}
+            {selectedCategory === 'customer' && (isAffiliateAccount ? 'Affiliate Partner' : 'Customer')}
             {selectedCategory === 'reseller' && 'Business & Reseller'}
             {selectedCategory === 'supplier' && 'Supplier Partner'}
           </span>

@@ -128,6 +128,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
   const [editCommissionId, setEditCommissionId] = useState(null);
   const [commissionRateInput, setCommissionRateInput] = useState('');
   const [actionLoadingId, setActionLoadingId] = useState(null);
+  const [inspectAffiliate, setInspectAffiliate] = useState(null);
 
   // Load all influencer data
   const loadData = async () => {
@@ -824,15 +825,32 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                   const topSourceList = Object.entries(infClicks.sources)
                     .sort((a, b) => b[1] - a[1])
                     .slice(0, 2);
+                  const appDetails = inf.application_details || inf.payment_details?.application_details || null;
+                  const appPersonal = appDetails?.personal_info || {};
+                  const appMarketing = appDetails?.marketing_profile || {};
 
                   return (
                     <tr key={inf.id} style={{ borderBottom: '1px solid var(--admin-border, #e2e8f0)', opacity: isActioning ? 0.6 : 1 }}>
                       <td style={{ padding: '12px' }}><code style={{ fontWeight: 700, color: 'var(--admin-accent, #b78646)', fontSize: 'var(--admin-font-size-14, 14px)' }}>{inf.referral_code}</code></td>
                       <td style={{ padding: '12px' }}>
                         <div>
-                          <strong style={{ fontSize: 'var(--admin-font-size-14, 14px)' }}>{u.full_name || 'N/A'}</strong>
-                          <span style={{ display: 'block', fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>{u.email || ''}</span>
-                          {u.business_name && <span style={{ display: 'inline-block', fontSize: 'var(--admin-font-size-10, 10px)', background: 'var(--admin-border, #e2e8f0)', padding: '1px 4px', borderRadius: '3px', marginTop: '2px' }}>{u.business_name}</span>}
+                          <strong style={{ fontSize: 'var(--admin-font-size-14, 14px)' }}>{appPersonal.full_name || u.full_name || 'N/A'}</strong>
+                          <span style={{ display: 'block', fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>{appPersonal.email || u.email || ''}</span>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
+                            {u.business_name && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: 'var(--admin-border, #e2e8f0)', padding: '1px 5px', borderRadius: '3px' }}>{u.business_name}</span>}
+                            {appPersonal.country && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: '#f1f5f9', color: '#334155', padding: '1px 5px', borderRadius: '3px' }}>{appPersonal.country}</span>}
+                            {appMarketing.primary_channel && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: '#fdfaf5', color: '#8c6430', border: '1px solid #ead8b8', padding: '1px 5px', borderRadius: '3px' }}>{appMarketing.primary_channel}</span>}
+                            {appMarketing.audience_size && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: '#eff6ff', color: '#1d4ed8', padding: '1px 5px', borderRadius: '3px' }}>{appMarketing.audience_size}</span>}
+                          </div>
+                          {appDetails && (
+                            <button
+                              type="button"
+                              onClick={() => setInspectAffiliate(inf)}
+                              style={{ marginTop: '6px', background: 'none', border: 'none', padding: 0, color: 'var(--admin-accent, #b78646)', fontSize: '11.5px', fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}
+                            >
+                              View Application Details
+                            </button>
+                          )}
                         </div>
                       </td>
                       <td style={{ padding: '12px' }}>
@@ -958,6 +976,112 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
           </div>
         )
       )}
+
+      {inspectAffiliate && (() => {
+        const app = inspectAffiliate.application_details || inspectAffiliate.payment_details?.application_details || {};
+        const p = app.personal_info || {};
+        const m = app.marketing_profile || {};
+        const ex = app.affiliate_experience || {};
+        const dec = app.declaration || {};
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Affiliate application details"
+            onClick={() => setInspectAffiliate(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 1200,
+              background: 'rgba(15, 23, 42, 0.48)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '16px',
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: 'min(620px, 100%)',
+                maxHeight: '88vh',
+                overflowY: 'auto',
+                background: '#ffffff',
+                borderRadius: '12px',
+                border: '1px solid var(--admin-border, #e2e8f0)',
+                padding: '20px 22px',
+                boxShadow: '0 20px 50px rgba(15, 23, 42, 0.22)',
+                display: 'grid',
+                gap: '16px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
+                <div>
+                  <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#8c6430' }}>Affiliate Application</span>
+                  <h3 style={{ margin: '2px 0 0', fontSize: '18px', color: '#0f172a' }}>
+                    {p.full_name || inspectAffiliate.profiles?.full_name || 'Applicant'} · <code>{inspectAffiliate.referral_code}</code>
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectAffiliate(null)}
+                  aria-label="Close application details"
+                  style={{ background: '#f1f5f9', border: 'none', borderRadius: '6px', padding: '6px', cursor: 'pointer', color: '#334155' }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gap: '12px', fontSize: '13px', color: '#334155' }}>
+                <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                  <strong style={{ display: 'block', marginBottom: '6px', color: '#0f172a' }}>Step 1 · Personal Information</strong>
+                  <div>Name: <strong>{p.full_name || 'N/A'}</strong></div>
+                  <div>Email: <strong>{p.email || 'N/A'}</strong></div>
+                  <div>Country: <strong>{p.country || 'N/A'}</strong></div>
+                </div>
+
+                <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                  <strong style={{ display: 'block', marginBottom: '6px', color: '#0f172a' }}>Step 2 · Marketing Profile</strong>
+                  <div>Primary Channel: <strong>{m.primary_channel || 'N/A'}{m.other_channel_note ? ` (${m.other_channel_note})` : ''}</strong></div>
+                  <div>
+                    Primary URL:{' '}
+                    {m.primary_url ? (
+                      <a href={m.primary_url} target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb' }}>{m.primary_url}</a>
+                    ) : 'N/A'}
+                  </div>
+                  <div>Approximate Audience Size: <strong>{m.audience_size || 'N/A'}</strong></div>
+                </div>
+
+                <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'grid', gap: '4px' }}>
+                  <strong style={{ display: 'block', marginBottom: '2px', color: '#0f172a' }}>Step 3 · Affiliate Experience</strong>
+                  <div>Experience: <strong>{ex.experience_level || 'N/A'}</strong></div>
+                  <div>
+                    Promotion Methods:{' '}
+                    <strong>{Array.isArray(ex.promotion_methods) && ex.promotion_methods.length > 0 ? ex.promotion_methods.join(', ') : 'N/A'}</strong>
+                  </div>
+                  {ex.additional_link && (
+                    <div>
+                      Additional Link:{' '}
+                      <a href={ex.additional_link} target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb' }}>{ex.additional_link}</a>
+                    </div>
+                  )}
+                  <div style={{ marginTop: '4px' }}>
+                    <span>Why become a Weave 365 Affiliate:</span>
+                    <p style={{ margin: '4px 0 0', background: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', whiteSpace: 'pre-wrap' }}>
+                      {ex.motivation || 'N/A'}
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ background: '#fdfaf5', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ead8b8', fontSize: '12px', color: '#78350f' }}>
+                  Declaration accepted: <strong>{dec.confirmed_accurate_and_terms_agreed ? 'Yes' : 'No'}</strong>
+                  {dec.submitted_at ? ` · Submitted ${new Date(dec.submitted_at).toLocaleString('en-IN')}` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
