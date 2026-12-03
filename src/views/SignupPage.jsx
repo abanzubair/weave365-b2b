@@ -1062,7 +1062,7 @@ export function SignupPage({
 
         if (selectedUserType === 'business') {
           if (!(profile.businessName || '').trim()) {
-            setMessage('Please enter your Business / Store Name.');
+            setMessage('Please enter your Business / Brand Name.');
             setLoading(false);
             return;
           }
@@ -1142,12 +1142,8 @@ export function SignupPage({
           return;
         }
 
-        if ((selectedUserType === 'business' || selectedUserType === 'supplier') && !cleanBusinessName) {
-          setMessage(
-            selectedUserType === 'supplier'
-              ? 'Please enter your Firm / Business Name.'
-              : 'Please enter your Business / Store Name.'
-          );
+        if (selectedUserType === 'business' && !cleanBusinessName) {
+          setMessage('Please enter your Business / Brand Name.');
           setLoading(false);
           return;
         }
@@ -1159,7 +1155,7 @@ export function SignupPage({
         }
 
         if (cleanWhatsapp.length < 6 || cleanWhatsapp.length > 15) {
-          setMessage('Please enter a valid mobile / WhatsApp number (6-15 digits).');
+          setMessage('Please enter a valid WhatsApp number (6-15 digits).');
           setLoading(false);
           return;
         }
@@ -1912,7 +1908,7 @@ export function SignupPage({
                               {(selectedUserType === 'business' || selectedUserType === 'supplier') && (
                                 <div className="signup-field signup-field-full">
                                   <label className="signup-label" htmlFor="signup-business-name">
-                                    <span>{selectedUserType === 'supplier' ? 'Firm / Business Name *' : 'Business / Store Name *'}</span>
+                                    <span>{selectedUserType === 'supplier' ? 'Business Name (Optional)' : 'Business / Brand Name *'}</span>
                                   </label>
                                   <input
                                     id="signup-business-name"
@@ -1923,7 +1919,7 @@ export function SignupPage({
                                     placeholder={selectedUserType === 'supplier' ? 'e.g. Banaras Handloom Looms' : 'e.g. Varanasi Silk Palace'}
                                     autoComplete="organization"
                                     enterKeyHint="next"
-                                    required
+                                    required={selectedUserType === 'business'}
                                     className="signup-input"
                                   />
                                 </div>
@@ -2025,9 +2021,9 @@ export function SignupPage({
                                 </div>
                               )}
 
-                              {/* Mobile / WhatsApp Number */}
+                              {/* WhatsApp Number */}
                               <div className="signup-field signup-field-full">
-                                <label className="signup-label" htmlFor="signup-phone">Mobile / WhatsApp Number *</label>
+                                <label className="signup-label" htmlFor="signup-phone">WhatsApp Number *</label>
                                 <div className="signup-input-phone-group">
                                   <select
                                     className="signup-select"
@@ -2052,7 +2048,7 @@ export function SignupPage({
                                         e.target.value.replace(/\D/g, '').slice(0, 15)
                                       )
                                     }
-                                    placeholder="Enter mobile / WhatsApp number"
+                                    placeholder="Enter WhatsApp number"
                                     autoComplete="tel-national"
                                     enterKeyHint="next"
                                     maxLength={15}

@@ -34,7 +34,7 @@ export function RoleEntryCards({
       <div className="signup-form-header">
         <h2 className="signup-form-title">Which best describes you?</h2>
         <p className="signup-form-subtitle">
-          Select how you want to use Weave 365 so we can provide the right experience.
+          Choose how you’ll use Weave 365.
         </p>
       </div>
 

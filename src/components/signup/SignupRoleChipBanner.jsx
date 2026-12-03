@@ -6,7 +6,7 @@ import { ArrowLeft } from '../icons.jsx';
 
 export const SIGNUP_ROLE_CONFIG = {
   customer: {
-    pill: 'Customer',
+    pill: 'Personal',
     createTitle: 'Create Personal Account',
     onboardingSubtitle: 'Add your delivery location to complete your profile.',
     submitLabel: 'Create Account',

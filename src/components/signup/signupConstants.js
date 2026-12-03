@@ -99,25 +99,25 @@ export const USER_TYPES = [
   {
     id: 'business',
     title: 'Business',
-    description: 'I buy products for my business',
+    description: 'Buying for your business',
     badge: 'Wholesale & Bulk Buying',
   },
   {
     id: 'affiliate',
     title: 'Affiliate',
-    description: 'I want to promote Weave 365 and earn commissions',
+    description: 'Promote products. Earn commission.',
     badge: 'Affiliate Partner',
   },
   {
     id: 'customer',
-    title: 'Customer',
-    description: 'I’m buying for personal use',
+    title: 'Personal',
+    description: 'Buying for personal use',
     badge: 'Personal Shopping',
   },
   {
     id: 'supplier',
     title: 'Supplier',
-    description: 'I want to supply products to Weave 365',
+    description: 'Supplying products to Weave 365',
     badge: 'Artisan & Manufacturer',
   },
 ];
@@ -326,7 +326,7 @@ export function validateSupplierQualification(form) {
 
   const cleanPhone = String(form?.phone || '').replace(/\D/g, '').slice(0, 15);
   if (cleanPhone.length < 6 || cleanPhone.length > 15) {
-    return { isValid: false, error: 'Please enter a valid Mobile / WhatsApp Number.', field: 'phone' };
+    return { isValid: false, error: 'Please enter a valid WhatsApp Number.', field: 'phone' };
   }
 
   if (!form?.instagram?.trim()) {

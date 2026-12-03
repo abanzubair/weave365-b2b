@@ -124,10 +124,10 @@ export function SupplierOnboardingForm({
               />
             </div>
 
-            {/* Mobile / WhatsApp Number */}
+            {/* WhatsApp Number */}
             <div className={`signup-field ${errorField === 'phone' ? 'has-error' : ''}`}>
               <label className="signup-label">
-                <span>Mobile / WhatsApp Number *</span>
+                <span>WhatsApp Number *</span>
               </label>
               <div className="signup-input-phone-group">
                 <select
@@ -146,7 +146,7 @@ export function SupplierOnboardingForm({
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => handleInputChange('phone', e.target.value.replace(/\D/g, '').slice(0, 15))}
-                  placeholder="Mobile / WhatsApp number"
+                  placeholder="WhatsApp number"
                   maxLength={15}
                   className="signup-input"
                   required
