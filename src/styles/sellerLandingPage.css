@@ -83,8 +83,8 @@
   width: 100%;
   margin-top: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 4.5vw, 5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(680px, 52%));
+  gap: clamp(2.25rem, 4.5vw, 5rem);
   align-items: center;
 }
 
@@ -97,13 +97,16 @@
 
 .seller-hero-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(30px, 4.2vw, 48px);
+  font-size: clamp(26px, 2.35vw, 37px);
   font-weight: 500;
-  line-height: 1.18;
+  line-height: 1.22;
   letter-spacing: -0.02em;
   color: #1a1613;
   margin: 0 0 0.85rem;
-  text-wrap: balance;
+}
+
+.seller-hero-line {
+  display: block;
 }
 
 .seller-title-accent {
@@ -112,7 +115,6 @@
   font-weight: 500;
   color: #855b29;
   margin-top: 6px;
-  text-wrap: balance;
 }
 
 .seller-no-wrap {
@@ -276,11 +278,12 @@
 .seller-photo-frame {
   position: relative;
   width: 100%;
-  border-radius: 10px;
+  max-width: 680px;
+  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(54, 37, 18, 0.09), 0 2px 8px rgba(0, 0, 0, 0.04);
   border: 1px solid rgba(198, 158, 106, 0.35);
-  aspect-ratio: 4/3;
+  aspect-ratio: 4 / 3;
   background: #faf7f2;
 }
 
@@ -289,6 +292,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: inherit;
 }
 
 /* --------------------------------------------------------------------------
@@ -455,18 +459,53 @@
 }
 
 /* --------------------------------------------------------------------------
-   3B. VARANASI WEAVING CLUSTERS & HERITAGE CRAFTS (Unboxed Hairline)
+   3B. VARANASI WEAVING CLUSTERS & HERITAGE CRAFTS (Vertical Unboxed Hairline)
    -------------------------------------------------------------------------- */
+.seller-cluster-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.seller-cluster-intro {
+  max-width: 100%;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.seller-cluster-intro .seller-lead-paragraph {
+  max-width: 1160px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.seller-cluster-intro .seller-lead-paragraph:last-child {
+  margin-bottom: 0;
+}
+
 .seller-cluster-ledger {
   display: flex;
   flex-direction: column;
-  border-top: 2px solid rgba(198, 158, 106, 0.4);
-  padding-top: 1.5rem;
+  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  padding-top: 1.75rem;
   gap: 1.75rem;
+}
+
+.seller-cluster-ledger .seller-ledger-title {
+  font-size: clamp(20px, 1.55vw, 24px);
+  margin-bottom: 0.9rem;
 }
 
 .seller-cluster-block .seller-buyers-ledger {
   margin-bottom: 0;
+  gap: 0.55rem;
+}
+
+.seller-cluster-ledger .seller-buyer-pill {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+  padding: 0.42rem 1.05rem;
 }
 
 .seller-cluster-block + .seller-cluster-block {

@@ -12,11 +12,9 @@
 import React, { useState } from 'react';
 import { 
   ArrowRight, 
-  CheckCircle2, 
   ChevronDown, 
   MessageCircle,
-  Share2,
-  ShieldCheck 
+  Share2
 } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import { assetSrc } from '../utils/assetSrc.js';
@@ -24,7 +22,7 @@ import '../styles/sellerLandingPage.css';
 
 const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/sellersHero.webp';
 const WHATSAPP_WEAVER_DESK_URL =
-  'https://wa.me/919919101369?text=Namaste%20Weave%20365%20team%2C%20main%20Varanasi%20se%20Banarasi%20sarees%2Fsuits%20supply%20karna%20chahta%20hoon.%20Onboarding%20details%20share%20kijiye.';
+  'https://wa.me/919919101369?text=Hello%20Weave%20365%20team%2C%20main%20Varanasi%20se%20Banarasi%20sarees%2Fsuits%20supply%20karna%20chahta%20hoon.%20Onboarding%20details%20share%20kijiye.';
 const WHATSAPP_SHARE_URL =
   'https://wa.me/?text=Varanasi%20ke%20bunkars%2C%20master%20weavers%20aur%20Banarasi%20saree%20suppliers%20ke%20liye%20Weave%20365%20%E2%80%94%20Free%20registration%2C%20zero%20marketplace%20returns%2C%202-day%20post-delivery%20payout%3A%20https%3A%2F%2Fwww.weave365.com%2Fsell-banarasi-sarees';
 
@@ -81,16 +79,31 @@ export function SellerLandingPage({ navigate, openAuth }) {
     }
   ];
 
-  // Section 2b: Varanasi Weaving Clusters & Artisans
+  // Section 2b: Varanasi Weaving Clusters & Artisans (Rank Priority Order)
   const varanasiClusters = [
     'Madanpura',
+    'Pilikothi',
+    'Bajardiha',
     'Lallapura',
+    'Lohta',
     'Alaipura',
     'Jaitpura',
-    'Lohta',
-    'Bajardiha',
-    'Pilikothi',
-    'Chowk'
+    'Badi Bazar',
+    'Nati Imli',
+    'Bunkar Colony',
+    'Kotwa',
+    'Ramnagar',
+    'Rasoolpura',
+    'Sarai Mohana',
+    'Chittanpura',
+    'Sariyan (Saraiya)',
+    'Cholapur',
+    'Chiragaon (Chiraigaon)',
+    'Nakhi Ghat',
+    'Ashfaque Nagar',
+    'Ashapur',
+    'Philkhana',
+    'Sarai Nandan'
   ];
 
   const heritageCrafts = [
@@ -99,6 +112,29 @@ export function SellerLandingPage({ navigate, openAuth }) {
     'Meenakari',
     'Kora Organza',
     'Khaddi Georgette',
+    'Tanchoi',
+    'Jangla',
+    'Shikargah',
+    'Fekwa (Cutwork)',
+    'Rangkat',
+    'Brocade / Kinkhab',
+    'Jamawar',
+    'Jamdani',
+    'Tilfi Jaal',
+    'Tissue Silk',
+    'Chiniya Silk',
+    'Chanderi Silk',
+    'Mashru Silk',
+    'Muga Silk',
+    'Tussar Silk',
+    'Dupion Silk',
+    'Cotton Silk',
+    'Soft Silk',
+    'Pure Zari',
+    'Tested Zari',
+    'Handloom',
+    'Semi-Handloom',
+    'Powerloom',
     'GI-Authentic',
     'Handloom Mark',
     'Silk Mark'
@@ -379,43 +415,15 @@ export function SellerLandingPage({ navigate, openAuth }) {
         <div className="seller-hero-inner">
           <div className="seller-hero-content">
             <h1 className="seller-hero-title">
-              Sell Banarasi Sarees <span className="seller-no-wrap">&amp; Suits Online</span>
+              <span className="seller-hero-line">Sell Banarasi Sarees &amp; Suits from Varanasi</span>
               <span className="seller-title-accent">
-                Direct from Varanasi Weavers &amp; Clusters to <span className="seller-no-wrap">India &amp; Worldwide</span>
+                Directly to Buyers in India &amp; Worldwide
               </span>
             </h1>
 
             <p className="seller-hero-desc">
-              Varanasi weavers and sellers: list Banarasi sarees &amp; suits on Weave 365, reach B2B &amp; B2C buyers across India and worldwide, with zero marketplace friction and direct fulfilment support.
+              Sell your handloom and powerloom Banarasi sarees, suits, lehengas, and dupattas through Weave 365 to verified wholesalers, retailers, boutiques, resellers, and buyers across 25+ countries—without managing marketplace listings, shipping, returns, cancellations, RTO, or NDR.
             </p>
-
-            {/* Standard Key Feature Bullets */}
-            <ul className="seller-hero-bullets">
-              <li className="seller-bullet-item">
-                <CheckCircle2 size={16} className="seller-bullet-icon" />
-                <span>List your products on Weave 365</span>
-              </li>
-              <li className="seller-bullet-item">
-                <CheckCircle2 size={16} className="seller-bullet-icon" />
-                <span>Check product quality before sending</span>
-              </li>
-              <li className="seller-bullet-item">
-                <CheckCircle2 size={16} className="seller-bullet-icon" />
-                <span>Send confirmed orders to our warehouse</span>
-              </li>
-              <li className="seller-bullet-item">
-                <CheckCircle2 size={16} className="seller-bullet-icon" />
-                <span>Sales &amp; fulfilment handled by us</span>
-              </li>
-              <li className="seller-bullet-item">
-                <CheckCircle2 size={16} className="seller-bullet-icon" />
-                <span>No Returns or Cancellations to Manage</span>
-              </li>
-              <li className="seller-bullet-item">
-                <CheckCircle2 size={16} className="seller-bullet-icon" />
-                <span>No NDR or RTO Hassle</span>
-              </li>
-            </ul>
 
             {/* Action Suite */}
             <div className="seller-action-suite">
@@ -436,10 +444,6 @@ export function SellerLandingPage({ navigate, openAuth }) {
                   <ArrowRight size={15} />
                 </button>
               </div>
-              <div className="seller-assurance-note">
-                <ShieldCheck size={16} className="seller-assurance-icon" />
-                <span>Free Registration · No Monthly Subscription · Direct Payment</span>
-              </div>
               <div className="seller-whatsapp-row">
                 <a
                   href={WHATSAPP_WEAVER_DESK_URL}
@@ -448,7 +452,7 @@ export function SellerLandingPage({ navigate, openAuth }) {
                   className="seller-whatsapp-link"
                 >
                   <MessageCircle size={16} className="seller-whatsapp-icon" />
-                  <span>WhatsApp Weaver Desk (+91 9919101369)</span>
+                  <span>WhatsApp Weaver Desk</span>
                 </a>
               </div>
             </div>
@@ -460,8 +464,8 @@ export function SellerLandingPage({ navigate, openAuth }) {
                 src={assetSrc(HERO_IMAGE_URL)}
                 alt="Master artisan weaving authentic Banarasi silk in Varanasi"
                 className="seller-hero-photo"
-                width={800}
-                height={600}
+                width={680}
+                height={510}
                 loading="eager"
                 fetchPriority="high"
               />
@@ -532,36 +536,34 @@ export function SellerLandingPage({ navigate, openAuth }) {
           ================================================================== */}
       <section className="seller-section">
         <div className="seller-container">
-          <div className="seller-editorial-split">
-            <div className="seller-hook-left">
-              <h2 className="seller-section-title">
-                Varanasi Ke Weaving Clusters, Master Weavers &amp; Bunkars Ke Liye Banaya Gaya
+          <div className="seller-cluster-vertical">
+            <div className="seller-cluster-intro">
+              <h2 className="seller-section-title seller-title-center">
+                Varanasi Ke Weavers, Master Weavers aur Weaving Clusters Ke Liye
               </h2>
               <p className="seller-lead-paragraph">
-                Chahe aap <strong>Madanpura</strong>, <strong>Lallapura</strong>, <strong>Alaipura</strong>, <strong>Jaitpura</strong>, <strong>Lohta</strong>, <strong>Bajardiha</strong>, <strong>Pilikothi</strong> ya <strong>Chowk</strong> ke weaving cluster se hon — Weave 365 har master weaver (karkhanedar), bunkar aur handloom co-operative ko bina middleman ya brokerage ke direct buyers se jodta hai.
+                Weave 365 Varanasi ke sabhi handloom aur powerloom weavers, master weavers, artisans, weaving clusters, handloom co-operative societies aur sellers ko bina kisi middleman ya brokerage ke verified buyers se jodta hai. Apne Banarasi sarees, suits, lehengas aur dupattas ko India ke wholesalers, boutiques aur 25+ countries ke exporters tak seedha pahunchaiye.
               </p>
               <p className="seller-lead-paragraph">
-                Apni <strong>GI-authentic</strong>, <strong>Handloom Mark</strong> aur <strong>Silk Mark</strong> collections — jaise <strong>Katan Silk</strong>, <strong>Kadhwa</strong>, <strong>Meenakari</strong>, <strong>Kora Organza</strong> aur <strong>Khaddi Georgette</strong> — ko India aur worldwide boutiques, retailers aur exporters tak pahunchaiye.
+                Aap chahe independent weaver hon, master weaver, ya co-operative society — apne GI-Tagged, Handloom Mark, Silk Mark aur authentic Banarasi collections ko India aur 25+ countries ke verified buyers tak seedha pahunchaiye.
               </p>
             </div>
 
-            <div className="seller-hook-right">
-              <div className="seller-cluster-ledger">
-                <div className="seller-cluster-block">
-                  <h3 className="seller-ledger-title">Varanasi Weaving Clusters</h3>
-                  <div className="seller-buyers-ledger">
-                    {varanasiClusters.map((cluster, idx) => (
-                      <span key={idx} className="seller-buyer-pill">{cluster}</span>
-                    ))}
-                  </div>
+            <div className="seller-cluster-ledger">
+              <div className="seller-cluster-block">
+                <h3 className="seller-ledger-title">Varanasi Weaving Clusters</h3>
+                <div className="seller-buyers-ledger">
+                  {varanasiClusters.map((cluster, idx) => (
+                    <span key={idx} className="seller-buyer-pill">{cluster}</span>
+                  ))}
                 </div>
-                <div className="seller-cluster-block">
-                  <h3 className="seller-ledger-title">Authentic Weaves &amp; Certifications</h3>
-                  <div className="seller-buyers-ledger">
-                    {heritageCrafts.map((craft, idx) => (
-                      <span key={idx} className="seller-buyer-pill">{craft}</span>
-                    ))}
-                  </div>
+              </div>
+              <div className="seller-cluster-block">
+                <h3 className="seller-ledger-title">Authentic Weaves &amp; Certifications</h3>
+                <div className="seller-buyers-ledger">
+                  {heritageCrafts.map((craft, idx) => (
+                    <span key={idx} className="seller-buyer-pill">{craft}</span>
+                  ))}
                 </div>
               </div>
             </div>
