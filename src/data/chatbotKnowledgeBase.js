@@ -196,16 +196,9 @@ export function buildWhatsAppHandoffUrl(question = '', pagePath = '/', reason = 
     out_of_scope_escalation: 'Sales / Policy Enquiry',
   };
 
-  const parts = ['Hi Weave 365 team,'];
-  if (reason && reasonLabels[reason]) {
-    parts.push(`(${reasonLabels[reason]})`);
-  }
-  if (safeQuestion) {
-    parts.push(`Question: ${safeQuestion}`);
-  } else {
-    parts.push('I would like help with Banarasi wholesale / reselling details.');
-  }
-  parts.push(`Page: https://www.weave365.com${safePath}`);
+  const pageUrl = `https://www.weave365.com${safePath}`;
+  const reasonSuffix = reason && reasonLabels[reason] ? ` — ${reasonLabels[reason]}` : '';
+  const message = `Hello Weave 365 team (from ${pageUrl})${reasonSuffix},\nMy question / requirement: ${safeQuestion}`;
 
-  return `${WHATSAPP_HANDOFF_BASE_URL}?text=${encodeURIComponent(parts.join(' '))}`;
+  return `${WHATSAPP_HANDOFF_BASE_URL}?text=${encodeURIComponent(message)}`;
 }

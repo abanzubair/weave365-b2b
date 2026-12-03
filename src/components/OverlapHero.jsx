@@ -590,7 +590,7 @@ export function OverlapHero({ navigate }) {
             </h1>
 
             <p className="overlap-hero-description">
-              Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. Built for bulk wholesalers, retailers, boutiques, fashion designers, white-label dropshippers, and individuals—with MOQ 1 and worldwide export to 25+ countries.
+              Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. Built for bulk wholesalers, retailers, boutiques, fashion designers, white-label dropshippers, and personal shoppers—with MOQ 1 and worldwide export to 25+ countries.
             </p>
 
             <div className="overlap-hero-actions">
