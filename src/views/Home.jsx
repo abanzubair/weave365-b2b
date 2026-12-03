@@ -420,8 +420,8 @@ export function Home({
 
   // Dynamic Browser Tab Title, Meta Description & Canonical Link SEO injection for Home page
   usePageSeo({
-    title: 'Banarasi Sarees and Suits for Wholesale & Export | Weave 365',
-    description: 'Wholesale Banarasi sarees and suits for boutiques, retailers, sourcing partners and white label brands. Flexible MOQ. Global shipping & dropshipping support.',
+    title: 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365',
+    description: 'Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. MOQ 1, white-label dropshipping & worldwide export.',
     canonical: siteUrl
   });
 

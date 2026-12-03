@@ -46,7 +46,7 @@ const OVERLAP_HERO_CSS = `
   justify-content: center;
   align-items: center;
   box-sizing: border-box;
-  order: 2;
+  order: 1;
 }
 
 .overlap-hero-content-left {
@@ -56,6 +56,17 @@ const OVERLAP_HERO_CSS = `
   text-align: center;
   max-width: 620px;
   width: 100%;
+}
+
+.overlap-hero-eyebrow {
+  font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--hero-accent, #B78646);
+  margin: 0 0 0.75rem 0;
+  line-height: 1.4;
 }
 
 .overlap-hero-tagline {
@@ -88,8 +99,8 @@ const OVERLAP_HERO_CSS = `
   color: var(--hero-desc, #4D4740);
   line-height: 1.65;
   margin: 0 0 clamp(1.5rem, 2.5vw, 2.2rem) 0;
-  max-width: 500px;
-  text-wrap: pretty;
+  max-width: 640px;
+  text-wrap: balance;
 }
 
 .overlap-hero-actions {
@@ -110,7 +121,7 @@ const OVERLAP_HERO_CSS = `
   height: 48px;
   min-height: 48px;
   padding: 0 28px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
   font-size: clamp(0.85rem, 0.95vw, 0.94rem);
   font-weight: 500;
@@ -121,6 +132,33 @@ const OVERLAP_HERO_CSS = `
   touch-action: manipulation;
   transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
+}
+
+.overlap-hero-micro-trust {
+  font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--hero-desc, #4D4740);
+  margin: 0.9rem 0 0 0;
+  text-align: center;
+}
+
+.overlap-hero-micro-link {
+  color: var(--hero-ink, #16130F);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.overlap-hero-micro-link:hover {
+  color: var(--hero-accent, #B78646);
+}
+
+.overlap-hero-micro-link:focus-visible {
+  outline: 2px solid var(--gold, #b78646);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .overlap-hero-btn .btn-arrow {
@@ -178,14 +216,14 @@ const OVERLAP_HERO_CSS = `
   justify-content: center;
   align-items: center;
   box-sizing: border-box;
-  order: 1;
+  order: 2;
 }
 
 .overlap-hero-card {
   width: 100%;
-  max-width: 620px;
+  max-width: 680px;
   background-color: #ffffff;
-  border-radius: clamp(22px, 3.5vw, 32px);
+  border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 22px 52px -12px rgba(45, 30, 20, 0.13);
 }
@@ -274,6 +312,22 @@ const OVERLAP_HERO_CSS = `
   flex-shrink: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .overlap-hero-features-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 20px;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .overlap-hero-features-track > [aria-hidden="true"] {
+    display: none;
+  }
+}
+
 @media (min-width: 900px) {
   .overlap-hero {
     min-height: clamp(660px, 84vh, 800px);
@@ -289,9 +343,9 @@ const OVERLAP_HERO_CSS = `
 
   .overlap-hero-container {
     display: grid;
-    grid-template-columns: 1fr 1.15fr;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
     align-items: center;
-    gap: clamp(2.5rem, 4vw, 4rem);
+    gap: clamp(2rem, 3.2vw, 3.5rem);
     padding-top: clamp(3.2rem, 5vw, 5rem);
     padding-bottom: clamp(3.2rem, 5vw, 5rem);
   }
@@ -304,27 +358,32 @@ const OVERLAP_HERO_CSS = `
   .overlap-hero-content-left {
     align-items: flex-start;
     text-align: left;
-    max-width: 640px;
+    max-width: 740px;
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(2.6rem, 3.6vw, 3.9rem) !important;
+    font-size: clamp(1.5rem, 2.5vw, 2.55rem) !important;
     font-weight: 600 !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
     letter-spacing: -0.015em !important;
-    margin-bottom: 1.35rem !important;
+    margin-bottom: 1.25rem !important;
+    max-width: 100%;
   }
 
   .overlap-hero-description {
     font-size: clamp(1rem, 1.1vw, 1.14rem);
     line-height: 1.65;
     margin-bottom: 2.2rem;
-    max-width: 560px;
+    max-width: 640px;
   }
 
   .overlap-hero-actions {
     justify-content: flex-start;
     gap: 16px;
+  }
+
+  .overlap-hero-micro-trust {
+    text-align: left;
   }
 
   .overlap-hero-btn {
@@ -341,8 +400,9 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-card {
-    max-width: 820px;
-    border-radius: 32px;
+    max-width: 680px;
+    width: 100%;
+    border-radius: 8px;
   }
 
   .overlap-hero-picture {
@@ -351,6 +411,24 @@ const OVERLAP_HERO_CSS = `
 }
 
 @media (max-width: 899px) {
+  .overlap-hero-container {
+    display: contents;
+  }
+
+  .overlap-hero-content-layer {
+    order: 1;
+    padding: 1.5rem clamp(16px, 4.5vw, 24px) 1.75rem;
+  }
+
+  .overlap-hero-features-bar {
+    order: 2;
+  }
+
+  .overlap-hero-media-layer {
+    order: 3;
+    padding: 1.5rem clamp(16px, 4.5vw, 24px) 2rem;
+  }
+
   .overlap-hero-features-desktop {
     display: none;
   }
@@ -361,16 +439,14 @@ const OVERLAP_HERO_CSS = `
 }
 
 @media (min-width: 600px) and (max-width: 899px) {
-  .overlap-hero-container {
-    gap: 2rem;
-    padding-top: 2rem;
-    padding-bottom: 2.25rem;
+  .overlap-hero-content-left {
+    max-width: 720px;
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(2.5rem, 5vw, 3.2rem) !important;
+    font-size: clamp(1.55rem, 3.6vw, 2.25rem) !important;
     font-weight: 600 !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
     letter-spacing: -0.015em !important;
     margin-bottom: 1rem !important;
   }
@@ -378,7 +454,7 @@ const OVERLAP_HERO_CSS = `
   .overlap-hero-description {
     font-size: 1rem;
     line-height: 1.6;
-    max-width: 480px;
+    max-width: 620px;
   }
 
   .overlap-hero-actions {
@@ -395,18 +471,10 @@ const OVERLAP_HERO_CSS = `
 }
 
 @media (max-width: 599px) {
-  .overlap-hero-container {
-    gap: 1.5rem;
-    padding-top: 1.25rem;
-    padding-bottom: 1.75rem;
-    padding-left: clamp(14px, 4vw, 20px);
-    padding-right: clamp(14px, 4vw, 20px);
-  }
-
   .overlap-hero-tagline {
-    font-size: clamp(2.1rem, 7.8vw, 2.65rem) !important;
+    font-size: clamp(1.65rem, 6.2vw, 2.1rem) !important;
     font-weight: 600 !important;
-    line-height: 1.12 !important;
+    line-height: 1.15 !important;
     letter-spacing: -0.015em !important;
     margin-bottom: 0.85rem !important;
     width: 100% !important;
@@ -415,9 +483,9 @@ const OVERLAP_HERO_CSS = `
   .overlap-hero-description {
     font-size: 0.94rem;
     line-height: 1.55;
-    color: #4D4740;
+    color: var(--hero-desc, #4D4740);
     margin-bottom: 1.35rem;
-    max-width: 400px;
+    max-width: 100%;
   }
 
   .overlap-hero-actions {
@@ -438,8 +506,8 @@ const OVERLAP_HERO_CSS = `
 
   .overlap-hero-card {
     width: 100%;
-    max-width: 520px;
-    border-radius: 22px;
+    max-width: 680px;
+    border-radius: 8px;
     box-shadow: 0 12px 32px -6px rgba(45, 30, 20, 0.12);
   }
 
@@ -498,28 +566,31 @@ const CDN_HERO_URL = 'https://assets.weave365.com/assets/banner/heroFreeWebsite.
 
 export function OverlapHero({ navigate }) {
   const highlights = [
-    'Flexible MOQ',
-    'Dropshipping Available',
-    'Free Shipping Across India',
-    'Worldwide Shipping',
+    'Direct from Varanasi Looms',
+    'MOQ: 1 Piece Only',
+    'White-Label Dropshipping',
+    'Free India • Low-Cost Worldwide Shipping',
   ];
 
   return (
-    <section className="overlap-hero" aria-label="Source Banarasi Sarees & Suits for Your Business">
+    <section className="overlap-hero" aria-label="Wholesale Banarasi Sarees, Suits & Custom Weaving Direct from Varanasi">
       <style dangerouslySetInnerHTML={{ __html: OVERLAP_HERO_CSS }} />
       <div className="overlap-hero-container">
 
         {/* Left: Editorial Content Panel */}
         <div className="overlap-hero-content-layer">
           <div className="overlap-hero-content-left">
+            <p className="overlap-hero-eyebrow">
+              DIRECT FROM VARANASI WEAVERS &bull; NO MIDDLEMEN &bull; MOQ 1 PIECE
+            </p>
             <h1 className="overlap-hero-tagline">
-              <span className="hero-line">Source <span className="hero-accent-word">Banarasi</span></span>
-              <span className="hero-line">Sarees &amp; Suits</span>
-              <span className="hero-line">for Your Business</span>
+              <span className="hero-line">Wholesale <span className="hero-accent-word">Banarasi</span> Sarees &amp; Suits</span>
+              <span className="hero-line">Direct from Varanasi Weavers</span>
+              <span className="hero-line">Custom Weaving for Designers &amp; Individuals</span>
             </h1>
 
             <p className="overlap-hero-description">
-              Wholesale sourcing from Banaras for retailers, boutiques and online sellers, with flexible MOQ, single-piece sourcing and fulfilment support.
+              Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. Built for bulk wholesalers, retailers, boutiques, fashion designers, white-label dropshippers, and individuals—with MOQ 1 and worldwide export to 25+ countries.
             </p>
 
             <div className="overlap-hero-actions">
@@ -532,32 +603,69 @@ export function OverlapHero({ navigate }) {
                   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
                     window.gtag('event', 'homepage_wholesale_click', {
                       event_category: 'engagement',
-                      event_label: 'Shop Wholesale',
+                      event_label: 'Explore Wholesale Catalog',
                     });
                   }
                 }}
               >
-                <span>Shop Wholesale</span>
+                <span>Explore Wholesale Catalog</span>
                 <span className="btn-arrow" aria-hidden="true">&rarr;</span>
               </AppLink>
               <AppLink
+                to="bulk-inquiry"
+                href="/bulk-inquiry"
+                className="overlap-hero-btn secondary-btn"
+                navigate={navigate}
+                onClick={() => {
+                  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+                    window.gtag('event', 'homepage_bulk_quote_click', {
+                      event_category: 'engagement',
+                      event_label: 'Request Bulk Quote',
+                    });
+                  }
+                }}
+              >
+                <span>Request Bulk Quote</span>
+                <span className="btn-arrow" aria-hidden="true">&rarr;</span>
+              </AppLink>
+            </div>
+
+            <p className="overlap-hero-micro-trust">
+              Live wholesale prices &bull; No login to browse &bull;{' '}
+              <AppLink
                 to="resell-sarees-online"
                 href="/resell-sarees-online"
-                className="overlap-hero-btn secondary-btn"
+                className="overlap-hero-micro-link"
                 navigate={navigate}
                 onClick={() => {
                   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
                     window.gtag('event', 'homepage_reseller_click', {
                       event_category: 'engagement',
-                      event_label: 'Sell Without Inventory',
+                      event_label: 'Start Free Dropshipping',
                     });
                   }
                 }}
               >
-                <span>Sell Without Inventory</span>
-                <span className="btn-arrow" aria-hidden="true">&rarr;</span>
+                Start Free Dropshipping
               </AppLink>
-            </div>
+              {' | '}
+              <AppLink
+                to="custom-weaving"
+                href="/custom-weaving"
+                className="overlap-hero-micro-link"
+                navigate={navigate}
+                onClick={() => {
+                  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+                    window.gtag('event', 'homepage_custom_weaving_click', {
+                      event_category: 'engagement',
+                      event_label: 'Custom Weaving',
+                    });
+                  }
+                }}
+              >
+                Custom Weaving
+              </AppLink>
+            </p>
           </div>
         </div>
 
@@ -569,33 +677,33 @@ export function OverlapHero({ navigate }) {
                 media="(min-width: 900px)"
                 type="image/webp"
                 srcSet="/assets/banner/heroFreeWebsite.webp"
-                width={800}
-                height={598}
+                width={680}
+                height={510}
               />
               <source
                 media="(min-width: 641px)"
                 type="image/avif"
                 srcSet="/assets/banner/heroFreeWebsite-600.avif"
-                width={800}
-                height={598}
+                width={680}
+                height={510}
               />
               <source
                 media="(min-width: 641px)"
                 type="image/webp"
                 srcSet="/assets/banner/heroFreeWebsite-600.webp"
-                width={800}
-                height={598}
+                width={680}
+                height={510}
               />
               <img
                 src="/assets/banner/heroFreeWebsite-600.webp"
-                alt="Source Banarasi sarees and suits from Varanasi"
+                alt="Wholesale handloom Banarasi silk sarees, unstitched suits, and bespoke heirlooms direct from Varanasi looms at Weave 365"
                 className="overlap-hero-img"
                 draggable="false"
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                width={800}
-                height={598}
+                width={680}
+                height={510}
               />
             </picture>
           </div>
@@ -629,10 +737,14 @@ export function OverlapHero({ navigate }) {
         </div>
 
         {/* Mobile / Tablet View (< 900px): Continuous Smooth Marquee Ticker */}
-        <div className="overlap-hero-features-mobile-marquee" aria-hidden="true">
+        <div className="overlap-hero-features-mobile-marquee">
           <div className="overlap-hero-features-track">
             {[...highlights, ...highlights].map((hl, i) => (
-              <div key={`${hl}-${i}`} className="overlap-hero-feature-item">
+              <div
+                key={`${hl}-${i}`}
+                className="overlap-hero-feature-item"
+                aria-hidden={i >= highlights.length ? 'true' : undefined}
+              >
                 <svg
                   className="feature-check"
                   width="16"

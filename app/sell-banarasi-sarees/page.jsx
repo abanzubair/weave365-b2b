@@ -7,14 +7,14 @@ export const revalidate = 3600;
 
 export async function generateMetadata() {
   const defaultMeta = {
-    title: 'Sell Banarasi Sarees Online | Varanasi Sellers | Weave 365',
+    title: 'Sell Banarasi Sarees & Suits Online | Varanasi Weavers & Suppliers | Weave 365',
     description:
-      'Varanasi weavers and sellers: list Banarasi sarees & suits on Weave 365, reach B2B & B2C buyers across India and worldwide, with fulfilment support.',
+      'Varanasi weavers, master artisans & saree manufacturers: sell Banarasi sarees & suits online on Weave 365. Free registration, catalog support, 2-day post-delivery payout & worldwide B2B/B2C buyers — zero marketplace returns or RTO.',
     alternates: { canonical: `${siteUrl}/sell-banarasi-sarees` },
     openGraph: {
-      title: 'Sell Banarasi Sarees Online | Varanasi Sellers | Weave 365',
+      title: 'Sell Banarasi Sarees & Suits Online | Varanasi Weavers & Suppliers | Weave 365',
       description:
-        'Varanasi weavers and sellers: list Banarasi sarees & suits on Weave 365, reach B2B & B2C buyers across India and worldwide, with fulfilment support.',
+        'Varanasi weavers, master artisans & saree manufacturers: sell Banarasi sarees & suits online on Weave 365. Free registration, catalog support, 2-day post-delivery payout & worldwide B2B/B2C buyers — zero marketplace returns or RTO.',
       url: `${siteUrl}/sell-banarasi-sarees`,
       siteName: 'Weave 365',
       type: 'website',
@@ -29,9 +29,9 @@ export async function generateMetadata() {
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'Sell Banarasi Sarees Online | Varanasi Sellers | Weave 365',
+      title: 'Sell Banarasi Sarees & Suits Online | Varanasi Weavers & Suppliers | Weave 365',
       description:
-        'Varanasi weavers and sellers: list Banarasi sarees & suits on Weave 365, reach B2B & B2C buyers across India and worldwide, with fulfilment support.',
+        'Varanasi weavers, master artisans & saree manufacturers: sell Banarasi sarees & suits online on Weave 365. Free registration, catalog support, 2-day post-delivery payout & worldwide B2B/B2C buyers — zero marketplace returns or RTO.',
       images: ['https://assets.weave365.com/assets/banner/sellersHero.webp'],
     },
   };
@@ -39,14 +39,14 @@ export async function generateMetadata() {
   return getSeoMetadata('/sell-banarasi-sarees', defaultMeta);
 }
 
-// Structured Data: FAQPage Schema (All 10 FAQs for Google Rich Accordion Snippets)
+// Structured Data: FAQPage Schema (All 14 FAQs for Google Rich Accordion Snippets & AEO)
 const sellerFaqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: [
     {
       '@type': 'Question',
-      name: '01- Kya registration free hai?',
+      name: 'Kya registration free hai?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'Haan. Weave 365 par Seller registration bilkul free hai. Koi monthly ya yearly fee nahi hai.',
@@ -54,7 +54,7 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '02 - Kya mujhe apni poori collection Weave 365 par list karni hogi?',
+      name: 'Kya mujhe apni poori collection Weave 365 par list karni hogi?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'Nahi. Aapko apni poori collection list karne ki zaroorat nahi hai. Aap apne selected products hi Weave 365 par list kar sakte hain. Aap product ki photo aur details share kar dijiye. Baaki listing ka kaam hum kar lenge. Jitna product available hoga, utna hi aap sell kar sakte hain.',
@@ -62,7 +62,7 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '03 - Kya main saree ke saath suit, lehenga and dupatta bhi list kar sakta hoon?',
+      name: 'Kya main saree ke saath suit, lehenga and dupatta bhi list kar sakta hoon?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'Haan. Aap Banarasi Sarees ke saath Suits, Dupattas aur Lehengas bhi list kar sakte hain. Aap jo products sell karna chahte hain, unki photo aur details share karna hoga.',
@@ -70,7 +70,7 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '04 - Kya meri collection online catalog mein show hogi?',
+      name: 'Kya meri collection online catalog mein show hogi?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'Haan. Aapke approved products Weave 365 ke online catalog mein show kiye jayenge. Aapko extra listing ya product promotion fee dene ki zaroorat nahi hai. Marketplace ki tarah apne products ko upar dikhane ke liye alag se paid promotion karna nahi padega. Aap product ki photos aur details share kijiye. Hum unhe catalog mein add karke customers ke liye available karenge. Aapka fayda: Aap apne products ko bina extra promotion fee ke India aur worldwide customers tak pahucha sakte hain. Agar aapke product ki price competitive hogi, to customers ke order aane ke chances bhi zyada honge. Weave 365 website customer demand aur price ke basis par products ko automatically promote karegi — iske liye aapko koi extra promotion fee nahi deni hogi.',
@@ -78,15 +78,15 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '05 - Kya mujhe marketplace ki tarah customer returns manage karne padenge?',
+      name: 'Kya mujhe marketplace ki tarah customer returns manage karne padenge?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Nahi. Customer return, cancellation ka kaam Weave 365 handle karega. Aapko ko sirf product ki quality check karke jo photo diya hai wahi product hamare warehouse tak bhejna hai. Product mein koi quality problem ya galat product ho, to uske liye alag claim process rahega.',
+        text: 'Nahi. Customer return, cancellation ka kaam Weave 365 handle karega. Aapko sirf product ki quality check karke jo photo diya hai wahi product hamare warehouse tak bhejna hai. Product mein koi quality problem ya galat product ho, to uske liye alag claim process rahega.',
       },
     },
     {
       '@type': 'Question',
-      name: '06 - NDR aur RTO ka kya hoga?',
+      name: 'NDR aur RTO ka kya hoga?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'NDR ke liye aap zimmedaar nahi honge. RTO ke rules order process karne se pehle clear kar diye jayenge. Aapko order lene se pehle saari terms aur zimmedari clearly bata di jayegi.',
@@ -94,7 +94,7 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '07 - GST ka kya hoga?',
+      name: 'GST ka kya hoga?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'GST ka rule aapke business aur order ke hisaab se rahega. Weave 365 applicable transaction ka GST invoice provide karega. Aapke customer ko sale par GST ki zimmedari aapke business par ho sakti hai, jo aapke GST registration aur business setup par depend karegi.',
@@ -102,7 +102,7 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '08 - Kya main apna existing business bhi continue kar sakta hoon?',
+      name: 'Kya main apna existing business bhi continue kar sakta hoon?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'Haan. Aap apna existing business jaise chal raha hai waise hi continue kar sakte hain. Weave 365 ko aap extra business line ki tarah use kar sakte hain.',
@@ -110,7 +110,7 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '09 - Weave 365 par sell karna marketplace se kaise alag hai?',
+      name: 'Weave 365 par sell karna marketplace se kaise alag hai?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'Weave 365 par seller ko sirf product list karke competition mein nahi chhod diya jata. Aapke approved products ko Weave 365 ke catalog mein customers ke liye available kiya jata hai. Aapko monthly fee ya paid promotion ke bina apne products showcase karne ka option milta hai. Aapka kaam product ki quality aur availability maintain karna hai. Baaki sales aur fulfilment ka process Weave 365 handle karta hai.',
@@ -118,10 +118,42 @@ const sellerFaqSchema = {
     },
     {
       '@type': 'Question',
-      name: '10 - Mujhe apne products Weave 365 ke through hi kyun sell karne chahiye?',
+      name: 'Mujhe apne products Weave 365 ke through hi kyun sell karne chahiye?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'Kyuki aapko apna alag online store banane aur customers lane ka poora burden nahi lena padta. Aap apne Banarasi products Weave 365 par list kijiye aur naye customers tak pahunchiye. Aap product ki quality check karke hamare warehouse tak product bhejiye; sales aur fulfilment Weave 365 handle karega. Isse aap apna existing business bhi continue kar sakte hain aur Weave 365 ko ek additional sales channel ke roop mein use kar sakte hain.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Payment kab aur kaise milega?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Order successfully deliver hone ke 2 din baad aapka payment directly aapke bank account mein clear kar diya jata hai. Koi hidden marketplace deduction ya 60-din ka credit cycle nahi hota.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Varanasi mein Weave 365 ka office ya warehouse kahan hai? Kya main milkar baat kar sakta hoon?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Haan. Weave 365 (Nexrize Ventures) ka registered office aur operations hub Varanasi (Chhattatale, Govindpura, Varanasi, UP) mein hi hai. Aap onboarding ya sample discussion ke liye +91 9919101369 par WhatsApp ya call karke appointment fix kar sakte hain.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Kya chhote bunkar, master weavers ya weaving co-operatives bhi join kar sakte hain?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Bilkul. Chahe aap individual weaver/bunkar hon, master weaver (karkhanedar) hon, Madanpura, Lohta, Jaitpura ya Lallapura ka weaving cluster hon, ya registered handloom co-operative society — aap apni ready collection ya custom weaving capability ke saath free register kar sakte hain.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Kya sirf pure handloom accept hota hai ya semi-handloom aur powerloom Banarasi bhi?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Weave 365 par pure handloom (Katan Silk, Kadhwa, Meenakari, Organza, Khaddi Georgette) ke saath-saath high-quality semi-handloom aur powerloom Banarasi sarees, suits, dupattas aur lehengas bhi accept kiye jaate hain — bas fabric aur weave ki sahi jaankari (accurate disclosure) zaroori hoti hai.',
       },
     },
   ],
@@ -193,6 +225,46 @@ const breadcrumbSchema = {
   ],
 };
 
+// Structured Data: Service Schema (Varanasi Weaver & Supplier Onboarding)
+const sellerServiceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Weave 365 Varanasi Banarasi Saree & Suit Weaver Supplier Network',
+  description:
+    'Direct B2B & B2C Banarasi saree and suit supplier onboarding, catalog support, and fulfilment for Varanasi weaving clusters including Madanpura, Lallapura, Alaipura, Jaitpura, Lohta, Bajardiha, Pilikothi, and Chowk.',
+  url: `${siteUrl}/sell-banarasi-sarees`,
+  serviceType: 'B2B & B2C Banarasi Saree Supplier Onboarding and Fulfilment',
+  provider: {
+    '@id': `${siteUrl}/#organization`,
+  },
+  areaServed: [
+    {
+      '@type': 'City',
+      name: 'Varanasi',
+    },
+    {
+      '@type': 'AdministrativeArea',
+      name: 'Uttar Pradesh',
+    },
+    {
+      '@type': 'Country',
+      name: 'India',
+    },
+  ],
+  audience: {
+    '@type': 'BusinessAudience',
+    audienceType:
+      'Varanasi Weavers, Master Weavers, Weaving Clusters, Bunkars, Handloom Co-operatives, Banarasi Saree Manufacturers',
+  },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'INR',
+    description:
+      'Free seller registration with no monthly subscription and 2-day post-delivery payout.',
+  },
+};
+
 export default function SellBanarasiSareesRoute() {
   return (
     <>
@@ -212,6 +284,12 @@ export default function SellBanarasiSareesRoute() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(sellerServiceSchema).replace(/</g, '\\u003c'),
         }}
       />
       <Suspense fallback={null}>

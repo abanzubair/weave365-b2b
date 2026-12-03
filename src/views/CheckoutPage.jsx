@@ -2430,7 +2430,7 @@ export function CheckoutPage({
                   ? 'Pending Manual Export Shipping Quote'
                   : (activeIntlQuote
                       ? `${activeIntlQuote.partnerName} · ${activeIntlQuote.transitEstimate}`
-                      : (shippingSpeed === 'expedited' ? '2–3 Business Days' : '10–14 Days'))}
+                      : (shippingSpeed === 'expedited' ? '2–3 Business Days' : '4–5 Days'))}
               </span>
             </div>
 
@@ -3562,7 +3562,7 @@ export function CheckoutPage({
                               </span>
                             </div>
                             <div className="shipping-delivery-days">
-                              Estimated Delivery: <strong>10–14 Days</strong>
+                              Estimated Delivery: <strong>4–5 Days</strong>
                             </div>
                           </div>
                         </div>

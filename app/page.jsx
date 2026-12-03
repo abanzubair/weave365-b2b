@@ -17,15 +17,15 @@ export async function generateMetadata() {
     'https://assets.weave365.com/assets/banner/heroFreeWebsite.webp';
 
   const defaultMeta = {
-    title: 'Wholesale Banarasi Sarees Online | Saree Supplier India | Weave 365',
+    title: 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365',
     description:
-      'Premium Banarasi sarees at wholesale prices for retailers, boutiques and resellers across India. Explore silk, organza, katan and designer Banarasi collections.',
+      'Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. MOQ 1, white-label dropshipping & worldwide export.',
     alternates: { canonical: siteUrl },
     firstImage: firstHeroImage,
     openGraph: {
-      title: 'Wholesale Banarasi Sarees Online | Saree Supplier India | Weave 365',
+      title: 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365',
       description:
-        'Premium Banarasi sarees at wholesale prices for retailers, boutiques and resellers across India. Explore silk, organza, katan and designer Banarasi collections.',
+        'Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. MOQ 1, white-label dropshipping & worldwide export.',
       url: siteUrl,
       images: [
         {

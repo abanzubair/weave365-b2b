@@ -34,7 +34,10 @@
 .seller-closing-line,
 .seller-hero-statement,
 .seller-friction-detail,
-.seller-category-desc {
+.seller-category-desc,
+.seller-fact-value,
+.seller-comparison-table td,
+.seller-trust-line {
   font-weight: 500;
 }
 
@@ -231,6 +234,37 @@
   flex-shrink: 0;
 }
 
+.seller-whatsapp-row {
+  display: flex;
+  align-items: center;
+}
+
+.seller-whatsapp-link,
+.seller-whatsapp-share-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: clamp(15px, 0.95vw + 3px, 16px);
+  font-weight: 600;
+  color: #6b4d27;
+  text-decoration: underline;
+  text-decoration-color: rgba(133, 91, 41, 0.4);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.seller-whatsapp-link:hover,
+.seller-whatsapp-share-link:hover {
+  color: #1a1613;
+  text-decoration-color: #1a1613;
+}
+
+.seller-whatsapp-icon {
+  color: #805d31;
+  flex-shrink: 0;
+}
+
 .seller-hero-visual {
   display: flex;
   justify-content: center;
@@ -258,14 +292,60 @@
 }
 
 /* --------------------------------------------------------------------------
+   1B. QUICK FACT LEDGER STRIP (Unboxed 4-Column Hairline Strip)
+   -------------------------------------------------------------------------- */
+.seller-fact-strip {
+  background: #ffffff;
+  padding: 0;
+}
+
+.seller-fact-ledger {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+}
+
+.seller-fact-cell {
+  padding: 1.35rem 1.5rem;
+  border-right: 1px solid rgba(198, 158, 106, 0.25);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.seller-fact-cell:first-child {
+  padding-left: 0;
+}
+
+.seller-fact-cell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.seller-fact-label {
+  font-size: clamp(15px, 0.9vw + 3px, 16px);
+  font-weight: 700;
+  color: #855b29;
+  letter-spacing: 0.01em;
+  margin-bottom: 0.35rem;
+}
+
+.seller-fact-value {
+  font-size: clamp(15px, 0.95vw + 3px, 16px);
+  color: #1a1613;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
    2. GENERAL SECTION STYLES (Clean, Unboxed, Cardless Spreads)
    -------------------------------------------------------------------------- */
 .seller-section {
   padding: clamp(3.5rem, 5.5vw, 5.5rem) 0;
   border-top: 1px solid rgba(198, 158, 106, 0.22);
+  background: #ffffff;
 }
 
-.seller-section:nth-of-type(even) {
+.seller-section:nth-of-type(odd) {
   background: #faf8f5;
 }
 
@@ -371,6 +451,26 @@
 
 .seller-narrative-block {
   border-top: 2px solid rgba(198, 158, 106, 0.4);
+  padding-top: 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   3B. VARANASI WEAVING CLUSTERS & HERITAGE CRAFTS (Unboxed Hairline)
+   -------------------------------------------------------------------------- */
+.seller-cluster-ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid rgba(198, 158, 106, 0.4);
+  padding-top: 1.5rem;
+  gap: 1.75rem;
+}
+
+.seller-cluster-block .seller-buyers-ledger {
+  margin-bottom: 0;
+}
+
+.seller-cluster-block + .seller-cluster-block {
+  border-top: 1px solid rgba(198, 158, 106, 0.3);
   padding-top: 1.5rem;
 }
 
@@ -770,11 +870,151 @@
   font-weight: 500;
 }
 
+.seller-faq-answer.is-collapsed {
+  display: none;
+}
+
+.seller-faq-answer.is-open {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   11B. COMPARISON LEDGER TABLE (Unboxed Hairline Table + Responsive Stack)
+   -------------------------------------------------------------------------- */
+.seller-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  container-type: inline-size;
+  margin-top: 1.5rem;
+  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+}
+
+.seller-comparison-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  --label-1: "Weave 365";
+  --label-2: "Local Brokers";
+  --label-3: "Online Marketplaces";
+}
+
+.seller-comparison-table th,
+.seller-comparison-table td {
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid rgba(198, 158, 106, 0.22);
+  border-right: 1px solid rgba(198, 158, 106, 0.2);
+  vertical-align: top;
+  font-size: clamp(15px, 0.95vw + 3px, 16px);
+  line-height: 1.6;
+  color: #2e261f;
+}
+
+.seller-comparison-table th:first-child,
+.seller-comparison-table td:first-child {
+  padding-left: 0;
+}
+
+.seller-comparison-table th:last-child,
+.seller-comparison-table td:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.seller-comparison-table thead th {
+  font-family: var(--font-hero-heading, 'Marcellus', serif);
+  font-size: clamp(17px, 1.15vw, 19px);
+  font-weight: 600;
+  color: #1a1613;
+  border-bottom: 1px solid rgba(198, 158, 106, 0.4);
+  background: transparent;
+}
+
+.seller-comparison-table tbody th {
+  font-weight: 700;
+  color: #1a1613;
+  width: 18%;
+}
+
+.seller-comparison-table tbody tr:last-child th,
+.seller-comparison-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.seller-comparison-table .seller-col-highlight {
+  color: #6b4d27;
+  font-weight: 600;
+}
+
+.seller-comparison-table thead th.seller-col-highlight {
+  color: #855b29;
+}
+
+@container (width < 720px) {
+  .seller-comparison-table,
+  .seller-comparison-table thead,
+  .seller-comparison-table tbody,
+  .seller-comparison-table tr,
+  .seller-comparison-table th,
+  .seller-comparison-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .seller-comparison-table thead {
+    display: none;
+  }
+
+  .seller-comparison-table tbody tr {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(198, 158, 106, 0.3);
+  }
+
+  .seller-comparison-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .seller-comparison-table tbody th,
+  .seller-comparison-table tbody td {
+    padding: 0.45rem 0;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .seller-comparison-table tbody th {
+    font-family: var(--font-hero-heading, 'Marcellus', serif);
+    font-size: 18px;
+    color: #855b29;
+    padding-bottom: 0.65rem;
+  }
+
+  .seller-comparison-table tbody td:nth-child(2)::before {
+    content: var(--label-1) ": ";
+    font-weight: 700;
+    color: #1a1613;
+  }
+
+  .seller-comparison-table tbody td:nth-child(3)::before {
+    content: var(--label-2) ": ";
+    font-weight: 700;
+    color: #1a1613;
+  }
+
+  .seller-comparison-table tbody td:nth-child(4)::before {
+    content: var(--label-3) ": ";
+    font-weight: 700;
+    color: #1a1613;
+  }
+}
+
 /* --------------------------------------------------------------------------
    12. SECTION 12: CLOSING & CTA (Centered Luxury)
    -------------------------------------------------------------------------- */
 .seller-closing-section {
-  background: #faf8f5;
+  background: #ffffff;
   border-top: 1px solid rgba(198, 158, 106, 0.3);
   text-align: center;
   padding: clamp(4rem, 6.5vw, 6.5rem) 0;
@@ -809,10 +1049,49 @@
 
 .seller-cta-wrap {
   margin-top: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.seller-share-row {
+  margin-top: 1.15rem;
+  display: flex;
+  justify-content: center;
+}
+
+.seller-trust-line {
+  margin: 1.35rem 0 0 0;
+  font-size: clamp(15px, 0.95vw + 3px, 16px);
+  color: #5c4f42;
+  line-height: 1.6;
+}
+
+.seller-terms-row {
+  margin-top: 0.5rem;
+}
+
+.seller-terms-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(15px, 0.95vw + 3px, 16px);
+  font-weight: 600;
+  color: #6b4d27;
+  text-decoration: underline;
+  text-decoration-color: rgba(133, 91, 41, 0.4);
+  text-underline-offset: 4px;
+}
+
+.seller-terms-link:hover {
+  color: #1a1613;
+  text-decoration-color: #1a1613;
 }
 
 .seller-closing-tagline {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: 1.05rem;
   letter-spacing: 0.06em;
@@ -824,6 +1103,23 @@
    13. RESPONSIVE BREAKPOINTS & TYPOGRAPHY FLOOR ENFORCEMENT
    -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
+  .seller-fact-ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seller-fact-cell:nth-child(odd) {
+    padding-left: 0;
+  }
+
+  .seller-fact-cell:nth-child(2n) {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .seller-fact-cell:nth-child(-n+2) {
+    border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+  }
+
   .seller-editorial-split,
   .seller-friction-split,
   .seller-dual-grid {
@@ -872,7 +1168,15 @@
   .seller-faq-answer,
   .seller-suitability-row,
   .seller-buyer-pill,
-  .seller-assurance-note {
+  .seller-assurance-note,
+  .seller-whatsapp-link,
+  .seller-whatsapp-share-link,
+  .seller-fact-label,
+  .seller-fact-value,
+  .seller-comparison-table th,
+  .seller-comparison-table td,
+  .seller-trust-line,
+  .seller-terms-link {
     font-size: 15px !important;
     line-height: 1.65 !important;
   }
@@ -939,22 +1243,25 @@
   .seller-hairline-ledger,
   .seller-steps-ledger,
   .seller-benefits-ledger,
-  .seller-suitability-ledger {
+  .seller-suitability-ledger,
+  .seller-fact-ledger {
     grid-template-columns: 1fr;
     gap: 0;
   }
 
   .seller-ledger-cell,
   .seller-step-cell,
-  .seller-benefit-cell {
-    padding: 1.5rem 0 !important;
+  .seller-benefit-cell,
+  .seller-fact-cell {
+    padding: 1.25rem 0 !important;
     border-right: none !important;
     border-bottom: 1px solid rgba(198, 158, 106, 0.25) !important;
   }
 
   .seller-ledger-cell:last-child,
   .seller-step-cell:last-child,
-  .seller-benefit-cell:last-child {
+  .seller-benefit-cell:last-child,
+  .seller-fact-cell:last-child {
     border-bottom: none !important;
   }
 
@@ -979,7 +1286,14 @@
   .seller-step-desc,
   .seller-benefit-desc,
   .seller-buyer-pill,
-  .seller-assurance-note {
+  .seller-assurance-note,
+  .seller-whatsapp-link,
+  .seller-whatsapp-share-link,
+  .seller-fact-label,
+  .seller-fact-value,
+  .seller-comparison-table td,
+  .seller-trust-line,
+  .seller-terms-link {
     font-size: 16px !important;
     line-height: 1.7 !important;
   }

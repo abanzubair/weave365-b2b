@@ -65,13 +65,13 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
       handlingTime: {
         '@type': 'QuantitativeValue',
         minValue: 1,
-        maxValue: 3,
+        maxValue: 1,
         unitCode: 'DAY',
       },
       transitTime: {
         '@type': 'QuantitativeValue',
-        minValue: 4,
-        maxValue: 7,
+        minValue: 3,
+        maxValue: 4,
         unitCode: 'DAY',
       },
     },
