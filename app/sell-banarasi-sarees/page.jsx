@@ -39,7 +39,7 @@ export async function generateMetadata() {
   return getSeoMetadata('/sell-banarasi-sarees', defaultMeta);
 }
 
-// Structured Data: FAQPage Schema (All 14 FAQs for Google Rich Accordion Snippets & AEO)
+// Structured Data: FAQPage Schema (All 15 FAQs for Google Rich Accordion Snippets & AEO)
 const sellerFaqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -156,6 +156,14 @@ const sellerFaqSchema = {
         text: 'Weave 365 par pure handloom (Katan Silk, Kadhwa, Meenakari, Organza, Khaddi Georgette) ke saath-saath high-quality semi-handloom aur powerloom Banarasi sarees, suits, dupattas aur lehengas bhi accept kiye jaate hain — bas fabric aur weave ki sahi jaankari (accurate disclosure) zaroori hoti hai.',
       },
     },
+    {
+      '@type': 'Question',
+      name: 'Kya bina GST registration ke chhote weavers ya bunkar join kar sakte hain?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Haan. Agar aapke paas abhi GST registration nahi hai, to bhi aap free register kar sakte hain — signup form mein GST wale sawal par "No" select kijiye. Hamari Varanasi team aapko applicable billing aur onboarding terms par guide kar degi.',
+      },
+    },
   ],
 };
 
@@ -231,7 +239,7 @@ const sellerServiceSchema = {
   '@type': 'Service',
   name: 'Weave 365 Varanasi Banarasi Saree & Suit Weaver Supplier Network',
   description:
-    'Direct B2B & B2C Banarasi saree and suit supplier onboarding, catalog support, and fulfilment for Varanasi weaving clusters including Madanpura, Lallapura, Alaipura, Jaitpura, Lohta, Bajardiha, Pilikothi, and Chowk.',
+    'Direct B2B & B2C Banarasi saree, suit, lehenga, dupatta, and fabric supplier onboarding, free cataloging, and fulfilment connecting Varanasi weaving clusters (Madanpura, Pilikothi, Bajardiha, Lallapura, Lohta, Alaipura, Jaitpura, Badi Bazar, Nati Imli, Bunkar Colony, Kotwa, Ramnagar, Sarai Mohana, Cholapur, Chiraigaon) to verified buyers across India & 25+ countries.',
   url: `${siteUrl}/sell-banarasi-sarees`,
   serviceType: 'B2B & B2C Banarasi Saree Supplier Onboarding and Fulfilment',
   provider: {

@@ -109,18 +109,24 @@ export function SupplierOnboardingForm({
               />
             </div>
 
-            {/* Business Email */}
+            {/* Business Email (Optional) */}
             <div className={`signup-field ${errorField === 'business_email' ? 'has-error' : ''}`}>
-              <label className="signup-label">
-                <span>Business Email *</span>
+              <label className="signup-label" htmlFor="supplier-business-email">
+                <span>Business Email</span>
+                <span className="signup-label-subtext">(Optional)</span>
               </label>
               <input
+                id="supplier-business-email"
+                name="business_email"
                 type="email"
                 value={formData.business_email}
                 onChange={(e) => handleInputChange('business_email', e.target.value)}
                 placeholder="partner@example.com"
+                autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 className="signup-input"
-                required
               />
             </div>
 
@@ -154,18 +160,23 @@ export function SupplierOnboardingForm({
               </div>
             </div>
 
-            {/* Instagram Account */}
+            {/* Instagram Account (Optional) */}
             <div className={`signup-field ${errorField === 'instagram' ? 'has-error' : ''}`}>
-              <label className="signup-label">
-                <span>Instagram Account *</span>
+              <label className="signup-label" htmlFor="supplier-instagram">
+                <span>Instagram Account</span>
+                <span className="signup-label-subtext">(Optional)</span>
               </label>
               <input
+                id="supplier-instagram"
+                name="instagram"
                 type="text"
                 value={formData.instagram}
                 onChange={(e) => handleInputChange('instagram', e.target.value)}
                 placeholder="https://instagram.com/yourhandle or @yourhandle"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 className="signup-input"
-                required
               />
             </div>
 

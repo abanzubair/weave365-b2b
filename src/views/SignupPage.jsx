@@ -1857,7 +1857,9 @@ export function SignupPage({
                                 {supplierForm.business_name || profile.businessName || 'Supplier Firm'}
                               </h3>
                               <p className="signup-supplier-contact-line">
-                                Contact: <strong>{supplierForm.contact_person || profile.fullName}</strong> • <strong>{supplierForm.business_email || email}</strong> • <strong>{supplierForm.phone_country_code || profile.countryCode || '+91'} {supplierForm.phone || profile.whatsapp}</strong>
+                                Contact: <strong>{supplierForm.contact_person || profile.fullName}</strong>
+                                {(supplierForm.business_email || email) ? <> • <strong>{supplierForm.business_email || email}</strong></> : null}
+                                {' '}• <strong>{supplierForm.phone_country_code || profile.countryCode || '+91'} {supplierForm.phone || profile.whatsapp}</strong>
                               </p>
                               <p className="signup-supplier-loc-line">
                                 Location: <strong>{supplierForm.location_city || profile.city}</strong>

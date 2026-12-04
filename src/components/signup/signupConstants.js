@@ -185,6 +185,9 @@ export const SUPPLIER_PRICE_RANGES = [
 ];
 
 export const SUPPLIER_BUSINESS_TYPES = [
+  'Individual Weaver / Bunkar',
+  'Master Weaver / Karkhanedar',
+  'Handloom Co-operative Society / Producer Company',
   'Cluster',
   'Weaver',
   'Distributor',
@@ -319,18 +322,15 @@ export function validateSupplierQualification(form) {
     }
   }
 
+  const cleanBusinessEmail = String(form?.business_email || '').trim();
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!form?.business_email?.trim() || !emailPattern.test(form.business_email.trim())) {
+  if (cleanBusinessEmail && !emailPattern.test(cleanBusinessEmail)) {
     return { isValid: false, error: 'Please enter a valid Business Email address.', field: 'business_email' };
   }
 
   const cleanPhone = String(form?.phone || '').replace(/\D/g, '').slice(0, 15);
   if (cleanPhone.length < 6 || cleanPhone.length > 15) {
     return { isValid: false, error: 'Please enter a valid WhatsApp Number.', field: 'phone' };
-  }
-
-  if (!form?.instagram?.trim()) {
-    return { isValid: false, error: 'Please enter your Instagram Account URL or handle.', field: 'instagram' };
   }
 
   if (!form?.business_experience) {
