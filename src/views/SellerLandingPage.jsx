@@ -13,6 +13,7 @@ import React, { useState } from 'react';
 import { 
   ArrowRight, 
   ChevronDown, 
+  MapPin,
   MessageCircle,
   Phone,
   Share2
@@ -24,6 +25,8 @@ import '../styles/sellerLandingPage.css';
 const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/sellersHero.webp';
 const WHATSAPP_WEAVER_DESK_URL =
   'https://wa.me/919919101369?text=Hello%20Weave%20365%20team%2C%20main%20Varanasi%20se%20Banarasi%20sarees%2Fsuits%20supply%20karna%20chahta%20hoon.%20Onboarding%20details%20share%20kijiye.';
+const VARANASI_HUB_MAP_URL =
+  'https://www.google.com/maps/search/?api=1&query=Weave+365+Chhattatale+Govindpura+Chowk+Varanasi+Uttar+Pradesh';
 const WHATSAPP_SHARE_URL =
   'https://wa.me/?text=Varanasi%20ke%20bunkars%2C%20master%20weavers%20aur%20Banarasi%20saree%20suppliers%20ke%20liye%20Weave%20365%20%E2%80%94%20Free%20registration%2C%20zero%20marketplace%20returns%2C%202-day%20post-delivery%20payout%3A%20https%3A%2F%2Fwww.weave365.com%2Fsell-banarasi-sarees';
 
@@ -64,19 +67,19 @@ export function SellerLandingPage({ navigate, openAuth }) {
   const quickFacts = [
     {
       label: 'Registration Fee',
-      value: '₹0 Free Registration · No Monthly Fee'
+      value: '₹0 · No Monthly Fee'
     },
     {
       label: 'Payout Cycle',
-      value: 'Direct Bank Payout — 2 Days After Delivery'
+      value: '2 Days Post-Delivery · Direct Bank'
     },
     {
       label: 'Dispatch Window',
-      value: 'Send Confirmed Orders to Varanasi Hub in 3 Days'
+      value: '3 Days to Varanasi Hub'
     },
     {
       label: 'Local Varanasi Hub',
-      value: 'Chhattatale, Govindpura, Varanasi · +91 9919101369'
+      value: 'Chhattatale, Govindpura, Chowk, Varanasi'
     }
   ];
 
@@ -243,15 +246,15 @@ export function SellerLandingPage({ navigate, openAuth }) {
     },
     {
       title: '4. Professional Cataloging',
-      desc: 'Approved products ko Weave 365 ke B2B & B2C catalog aur sourcing network ke liye professionally present kiya jata hai.'
+      desc: 'Approved products ko Weave 365 ki website par India aur International buyers ke liye professionally present kiya jata hai.'
     },
     {
       title: '5. Buyer Discovery',
-      desc: 'Boutiques, retailers, resellers, exporters aur other business buyers aapki available collection discover kar sakte hain.'
+      desc: 'Wholesalers, boutiques, retailers, resellers, exporters aur other business buyers aapki available collection discover kar sakte hain.'
     },
     {
       title: '6. Order & Fulfilment',
-      desc: 'Approved commercial terms ke according orders process, dispatch aur payout kiye jaate hain.'
+      desc: 'Approved commercial terms ke according order process, successfully delivery ke 2 din baad payment kiye jaate hain.'
     }
   ];
 
@@ -259,82 +262,128 @@ export function SellerLandingPage({ navigate, openAuth }) {
   const categories = [
     {
       title: 'Banarasi Sarees',
-      desc: 'Katan, Organza, Soft Silk, Meenakari, Bridal aur Designer collections.'
+      desc: 'Katan Silk, Khaddi Georgette, Kora Organza, Tissue, Tanchoi, Jangla, Kadwa, Rangkat, Shikargah aur Meenakari bridal collections.'
     },
     {
-      title: 'Banarasi Suits',
-      desc: 'festive, wedding, premium aur everyday collections.'
+      title: 'Banarasi Suits & Dress Materials',
+      desc: 'Pure Silk, Kora Organza, Brocade aur festive-wedding unstitched suit sets.'
     },
     {
-      title: 'Banarasi Lehengas',
-      desc: 'Bridal, semi-stitched aur heavy zari-meenakari Banarasi silk lehengas.'
+      title: 'Banarasi Bridal Lehengas',
+      desc: 'Handloom Kadwa, Zari-Meenakari, Kalidar aur semi-stitched bridal silk lehengas.'
     },
     {
-      title: 'Silk Dupattas',
-      desc: 'Banarasi and woven silk collections for boutique and retail buyers.'
+      title: 'Silk Dupattas & Stoles',
+      desc: 'Banarasi zari, Meenakari aur woven silk dupattas for boutiques and ethnic stores.'
     },
     {
-      title: 'Cotton-Silk, Linen-Silk & Running Fabrics',
-      desc: 'Chanderi, Cotton-Silk, Mashru, Linen-Silk aur Banarasi brocade running fabrics.'
+      title: 'Banarasi, Mashru & Running Fabrics',
+      desc: 'Katan, Cotton-Silk, Linen-Silk, Tussar-Silk aur Kimkhab brocade than fabrics designers ke liye.'
     },
     {
-      title: 'Custom Collections',
-      desc: 'specific colours, motifs, designs, fabric requirements aur bulk production.'
+      title: 'Custom Loom & Bulk Weaving',
+      desc: 'Buyers ke specific colours, zari motifs, patterns aur bulk production runs.'
     },
     {
-      title: 'Private Label Supply',
-      desc: 'eligible business arrangements ke liye branded and white-label supply options.'
+      title: 'GI-Tagged & Private Label Supply',
+      desc: 'GI-tagged (GI No. 99), Handloom Mark, Silk Mark aur white-label B2B sourcing collections.'
     }
   ];
 
   // Section 7: Connects with
   const buyerNetworkList = [
-    'Boutiques',
-    'Retail Stores',
-    'Resellers',
-    'Online Sellers',
-    'Export Buyers',
-    'Private Labels',
-    'Fashion Brands'
-  ];
-
-  // Section 8: Sellers Ke Liye B2B & B2C Model Kyun Behtar Hai?
-  const modelBenefits = [
     {
-      title: 'No Need to Build Your Business Around Marketplace Rules',
-      desc: 'Aapka primary business product supply aur collection development reh sakta hai.'
+      title: 'Bulk Wholesalers & Mandi Dealers',
+      desc: 'Delhi (Chandni Chowk), Mumbai, Surat, Kolkata, Jaipur, Hyderabad aur Chennai ke wholesale saree buyers.'
     },
     {
-      title: 'Sell Collection Instead of Chasing Individual Customers',
-      desc: 'B2B & B2C buyers ko curated collections aur reliable supply chahiye — sirf ek individual retail order nahi.'
+      title: 'Bridal & Designer Boutiques',
+      desc: 'Pan-India luxury bridal boutiques aur wedding trousseau stylists.'
     },
     {
-      title: 'Better Fit for Manufacturers & Weavers',
-      desc: 'Agar aap multiple pieces, repeat collections ya custom production karte hain, B2B & B2C sourcing model aapke business ke zyada kareeb ho sakta hai.'
+      title: 'Saree Showrooms & Retail Stores',
+      desc: 'Tier-1 aur Tier-2 shehron ke established ethnic showrooms aur retail stores.'
     },
     {
-      title: 'Professional Digital Presence',
-      desc: 'Aapki collection online catalog mein professionally showcase ho sakti bina traditional marketplace storefront setup ke.'
+      title: 'Online Sellers & Resellers',
+      desc: 'Verified WhatsApp, Instagram aur digital boutique sellers bina marketplace price war ke.'
     },
     {
-      title: 'Expand Beyond Varanasi',
-      desc: 'Apne collection ko boutiques, retailers aur sourcing buyers ke liye accessible banaiye — India aur eligible international markets mein.'
+      title: 'Export Buyers & NRI Importers',
+      desc: 'USA, UK, UAE, Singapore, Canada aur 25+ countries ke international ethnic importers.'
+    },
+    {
+      title: 'Fashion Brands & White-Label Buyers',
+      desc: 'Designer labels jo direct Varanasi weavers se private-label aur custom runs source karte hain.'
+    },
+    {
+      title: 'Corporate & Wedding Planners',
+      desc: 'Destination weddings aur bulk festive gifting ke liye curated Banarasi orders.'
     }
   ];
 
-  // Section 10: Kya Weave 365 Aapke Liye Hai?
+  // Section 8: Varanasi Weavers & Suppliers Ke Liye B2B & B2C Model Kyun Behtar Hai?
+  const modelBenefits = [
+    {
+      title: 'Focus on Weaving & Craft — Not Marketplace Rules',
+      desc: 'Bina marketplace penalties, forced discounts ya policy deductions ke sirf authentic Banarasi weaving, zari quality aur production par dhyan dein.'
+    },
+    {
+      title: 'Bulk Collections Instead of Single-Piece Chasing',
+      desc: 'Ek-ek retail saree bechne ke bajay Pan-India wholesalers, boutiques aur showrooms se multi-piece aur repeat B2B orders paayein.'
+    },
+    {
+      title: 'Built for Varanasi Bunkars, Karkhanedars & Societies',
+      desc: 'Handloom kadwa, semi-handloom ya powerloom — multiple pieces, repeat sets aur custom loom production is direct model mein perfect fit hote hain.'
+    },
+    {
+      title: 'Free Digital Catalog Without Portal Setup',
+      desc: 'Bas WhatsApp (+91 9919101369) par photos aur rate bhejiye — hum aapke collection ko professional catalog mein ₹0 listing fee ke saath present karte hain.'
+    },
+    {
+      title: 'Zero Brokerage & 2-Day Direct Bank Payout',
+      desc: '30–90 din ke gaddi credit ya broker commission se azaadi — order delivery ke sirf 2 din baad seedha aapke bank account mein payment.'
+    },
+    {
+      title: 'Expand Beyond Varanasi to 25+ Export Countries',
+      desc: 'Madanpura, Pilikothi ya Chowk ki local mandi se aage badh kar Delhi, Mumbai, Bengaluru, Kolkata aur USA, UK, UAE ke verified buyers se judiye.'
+    }
+  ];
+
+  // Section 10: Kya Weave 365 Varanasi Ke Weavers aur Suppliers Ke Liye Hai?
   const suitabilityList = [
-    'Individual Weavers (Bunkars) jo apna ready handloom ya powerloom stock seedha buyers tak pahunchana chahte hain.',
-    'Master Weavers (Grihastas / Karkhanedars) jo loom clusters aur karigars manage karte hain.',
-    'Varanasi Weaving Clusters (Madanpura, Pilikothi, Bajardiha, Lallapura, Lohta, Alaipura, Jaitpura aur aas-paas ke kshetra).',
-    'Handloom Co-operative Societies aur Weaver Producer Companies.',
-    'Banarasi sarees ya suits manufacture karte hain.',
-    'Varanasi se saree collections source karte hain.',
-    'Wholesalers ya stockists hain.',
-    'Boutiques aur retailers ko supply karte hain.',
-    'Online sellers ke liye collections provide karte hain.',
-    'Custom or bulk Banarasi production kar sakte hain.',
-    'Apne local buyer network ke bahar expand karna chahte hain.'
+    {
+      title: 'Individual Weavers (Bunkars)',
+      desc: 'Apna ready handloom, semi-handloom ya powerloom stock bina middleman ke seedha buyers tak pahunchayein.'
+    },
+    {
+      title: 'Master Weavers (Grihastas / Karkhanedars)',
+      desc: 'Multiple looms aur karigars manage karne wale master artisans jo direct Pan-India B2B buyers chahte hain.'
+    },
+    {
+      title: 'Varanasi Weaving Clusters',
+      desc: 'Madanpura, Pilikothi, Bajardiha, Lallapura, Lohta, Alaipura, Jaitpura, Kotwa aur Ramnagar ke loom units.'
+    },
+    {
+      title: 'Handloom Co-operatives & Producer Companies',
+      desc: 'Cluster societies jo authentic GI-tagged (GI No. 99), Handloom Mark aur Silk Mark weaves supply karti hain.'
+    },
+    {
+      title: 'Banarasi Saree & Suit Manufacturers',
+      desc: 'Katan, Kora Organza, Khaddi Georgette, Tissue, Suits aur Lehengas bulk mein produce karne wale factories.'
+    },
+    {
+      title: 'Varanasi Gaddi, Stockists & Wholesalers',
+      desc: 'Chowk, Kunj Gali aur Lakhi Chabutra ke suppliers jo apna local mandi network Pan-India expand karna chahte hain.'
+    },
+    {
+      title: 'Custom Loom & Private-Label Producers',
+      desc: 'Boutiques aur fashion brands ke bespoke colour, zari motif aur bulk production runs ke liye.'
+    },
+    {
+      title: 'First-Time Online Suppliers',
+      desc: 'Jinhe complex seller portals ya studio shoots nahi chahiye — sirf WhatsApp par photo bhejkar sell karein.'
+    }
   ];
 
   // Section 11: Frequently Asked Questions
@@ -397,7 +446,7 @@ export function SellerLandingPage({ navigate, openAuth }) {
     {
       num: '12 -',
       q: 'Varanasi mein Weave 365 ka office ya warehouse kahan hai? Kya main milkar baat kar sakta hoon?',
-      a: 'Haan. Weave 365 (Nexrize Ventures) ka registered office aur operations hub Varanasi (Chhattatale, Govindpura, Varanasi, UP) mein hi hai. Aap onboarding ya sample discussion ke liye +91 9919101369 par WhatsApp ya call karke appointment fix kar sakte hain.'
+      a: 'Haan. Weave 365 (Nexrize Ventures) ka registered office aur operations hub Varanasi (Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh) mein hi hai. Aap onboarding ya sample discussion ke liye +91 9919101369 par WhatsApp ya call karke appointment fix kar sakte hain.'
     },
     {
       num: '13 -',
@@ -470,7 +519,7 @@ export function SellerLandingPage({ navigate, openAuth }) {
                   className="seller-whatsapp-link"
                 >
                   <MessageCircle size={16} className="seller-whatsapp-icon" />
-                  <span>WhatsApp Weaver Desk (+91 9919101369)</span>
+                  <span>WhatsApp +91 9919101369</span>
                 </a>
                 <a
                   href="tel:+919919101369"
@@ -478,6 +527,15 @@ export function SellerLandingPage({ navigate, openAuth }) {
                 >
                   <Phone size={16} className="seller-whatsapp-icon" />
                   <span>Call +91 9919101369</span>
+                </a>
+                <a
+                  href={VARANASI_HUB_MAP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="seller-whatsapp-link"
+                >
+                  <MapPin size={16} className="seller-whatsapp-icon" />
+                  <span>Location</span>
                 </a>
               </div>
             </div>
@@ -516,94 +574,128 @@ export function SellerLandingPage({ navigate, openAuth }) {
       </section>
 
       {/* ==================================================================
-          2. APNA BANARASI COLLECTION HOOK (Editorial 2-Column Ledger)
+          2. APNA BANARASI COLLECTION HOOK (Minimalist AEO / GEO / CRO Ledger)
           ================================================================== */}
       <section className="seller-section seller-hook-section">
         <div className="seller-container">
           <div className="seller-editorial-split">
-            <div className="seller-hook-left">
+            <div className="seller-hook-header">
               <h2 className="seller-section-title">
                 Apna Banarasi Collection Sell Kijiye — Weave 365 Ke Saath, Bina Marketplace Seller Bane
               </h2>
               <p className="seller-hero-subtitle">
-                Varanasi ke Saree &amp; Suit Sellers ke liye ek B2B &amp; B2C selling option
+                Varanasi ke Weavers, Master Weavers &amp; Saree-Suit Suppliers ke liye Direct B2B &amp; B2C Supply Channel
               </p>
-              <p className="seller-hero-question">
-                Aap Banarasi sarees aur suits banate hain, source karte hain ya Varanasi mein apna collection sell karte hain ya online sell karna chahte hain — lekin online marketplaces ke complicated rules ke saath business nahi karna chahte?
+              <p className="seller-lead-paragraph seller-hook-lead">
+                Varanasi ke weavers, master weavers, bunkars aur manufacturers apni Banarasi sarees, suits, lehengas aur dupattas ko bina consumer marketplace returns, cancellations, NDR, RTO ya paid listing ads ke Weave 365 par list kar sakte hain — India aur 25+ countries ke boutiques, wholesalers, retailers, resellers aur exporters tak seedha pahunch sakte hain.
               </p>
-              <div className="seller-hero-pains">
-                Returns. Cancellations. NDR. RTO. Customer complaints. Platform deductions. Listing restrictions.
+            </div>
+
+            <div className="seller-hook-ledger">
+              <div className="seller-hook-cell">
+                <h3 className="seller-hook-cell-title">No Marketplace Hassle</h3>
+                <p className="seller-hook-cell-desc">
+                  Change-of-mind returns, cancellations, NDR, RTO aur hidden deductions ka koi burden nahi.
+                </p>
+              </div>
+              <div className="seller-hook-cell">
+                <h3 className="seller-hook-cell-title">Verified B2B &amp; B2C Buyers</h3>
+                <p className="seller-hook-cell-desc">
+                  India aur 25+ countries ke boutiques, retail stores, resellers aur export buyers tak direct reach.
+                </p>
+              </div>
+              <div className="seller-hook-cell">
+                <h3 className="seller-hook-cell-title">
+                  <span className="seller-currency-mark">₹</span>0 Fee · 2-Day Bank Payout
+                </h3>
+                <p className="seller-hook-cell-desc">
+                  Free registration, customer ko delivery ke 2 din baad direct bank payout.
+                </p>
               </div>
             </div>
 
-            <div className="seller-hook-right">
-              <div className="seller-narrative-block">
-                <p className="seller-hero-statement">
-                  Ab ek alternative hai.
-                </p>
-                <p className="seller-hero-statement">
-                  Weave 365 par apni Banarasi collection ko B2B &amp; B2C buyers ke liye showcase kijiye.
-                </p>
-                <p className="seller-hero-statement">
-                  Aapki collection Weave 365 ke wholesale &amp; sourcing website par list hoti hai, jahan boutiques, retailers, resellers, online stores, exporters aur other business buyers Varanasi se authentic saree aur suit collections source karte hain.
-                </p>
-                <div className="seller-hero-callout">
-                  Marketplace seller banne ke bajay — Weave 365 ke verified supply network ka collection partner baniye.
-                </div>
-              </div>
+            <div className="seller-hook-footer">
+              <span className="seller-hook-callout-text">
+                Marketplace seller banne ke bajay — Weave 365 ke verified Varanasi supply network ka collection partner baniye.
+              </span>
+              <button
+                type="button"
+                className="seller-inline-cta"
+                onClick={handleSellerSignup}
+              >
+                <span>Register Free as a Supplier</span>
+                <ArrowRight size={15} />
+              </button>
             </div>
           </div>
         </div>
       </section>
 
       {/* ==================================================================
-          2B. VARANASI WEAVING CLUSTERS & ARTISANS
+          2B. VARANASI WEAVING CLUSTERS & ARTISANS (Strong Minimalist Ledger)
           ================================================================== */}
       <section className="seller-section">
         <div className="seller-container">
           <div className="seller-cluster-vertical">
             <div className="seller-cluster-intro">
-              <h2 className="seller-section-title seller-title-center">
+              <h2 className="seller-section-title">
                 Varanasi Ke Weavers, Master Weavers aur Weaving Clusters Ke Liye
               </h2>
               <p className="seller-lead-paragraph">
-                Weave 365 Varanasi ke sabhi handloom aur powerloom weavers, master weavers, artisans, weaving clusters, handloom co-operative societies aur sellers ko bina kisi middleman ya brokerage ke verified buyers se jodta hai. Apne Banarasi sarees, suits, lehengas aur dupattas ko India ke wholesalers, boutiques aur 25+ countries ke exporters tak seedha pahunchaiye.
-              </p>
-              <p className="seller-lead-paragraph">
-                Aap chahe independent weaver hon, master weaver, ya co-operative society — apne GI-Tagged, Handloom Mark, Silk Mark aur authentic Banarasi collections ko India aur 25+ countries ke verified buyers tak seedha pahunchaiye.{' '}
-                <a
-                  href="/handloom-vs-powerloom-guide"
-                  className="seller-inline-link"
-                  onClick={(e) => {
-                    if (navigate) {
-                      e.preventDefault();
-                      navigate('handloom-vs-powerloom-guide');
-                    }
-                  }}
-                >
-                  Read our Handloom vs. Semi-Handloom vs. Powerloom Guide
-                </a>
-                .
+                Weave 365 Varanasi ke independent weavers (bunkars), master weavers (karkhanedars), powerloom units aur handloom co-operative societies ko bina kisi middleman ya brokerage ke India aur 25+ countries ke verified boutiques, wholesalers aur exporters se seedha jodta hai.
               </p>
             </div>
 
             <div className="seller-cluster-ledger">
-              <div className="seller-cluster-block">
-                <h3 className="seller-ledger-title">Varanasi Weaving Clusters</h3>
-                <div className="seller-buyers-ledger">
+              <div className="seller-cluster-row">
+                <h3 className="seller-cluster-heading">Varanasi Weaving Clusters</h3>
+                <ul className="seller-minimal-list" aria-label="Varanasi Weaving Clusters">
                   {varanasiClusters.map((cluster, idx) => (
-                    <span key={idx} className="seller-buyer-pill">{cluster}</span>
+                    <li key={idx} className="seller-minimal-item">
+                      <span>{cluster}</span>
+                      {idx < varanasiClusters.length - 1 && (
+                        <span className="seller-dot-sep" aria-hidden="true"> · </span>
+                      )}
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
-              <div className="seller-cluster-block">
-                <h3 className="seller-ledger-title">Authentic Weaves &amp; Certifications</h3>
-                <div className="seller-buyers-ledger">
+              <div className="seller-cluster-row">
+                <h3 className="seller-cluster-heading">Authentic Weaves &amp; Certifications</h3>
+                <ul className="seller-minimal-list" aria-label="Authentic Weaves and Certifications">
                   {heritageCrafts.map((craft, idx) => (
-                    <span key={idx} className="seller-buyer-pill">{craft}</span>
+                    <li key={idx} className="seller-minimal-item">
+                      <span>{craft}</span>
+                      {idx < heritageCrafts.length - 1 && (
+                        <span className="seller-dot-sep" aria-hidden="true"> · </span>
+                      )}
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
+            </div>
+
+            <div className="seller-cluster-footer">
+              <a
+                href="/handloom-vs-powerloom-guide"
+                className="seller-inline-link"
+                onClick={(e) => {
+                  if (navigate) {
+                    e.preventDefault();
+                    navigate('handloom-vs-powerloom-guide');
+                  }
+                }}
+              >
+                Read our Handloom vs. Semi-Handloom vs. Powerloom Guide
+              </a>
+              <button
+                type="button"
+                className="seller-inline-cta"
+                onClick={handleSellerSignup}
+              >
+                <span>Register Your Loom / Cluster Free</span>
+                <ArrowRight size={15} />
+              </button>
             </div>
           </div>
         </div>
@@ -647,51 +739,48 @@ export function SellerLandingPage({ navigate, openAuth }) {
               className="seller-btn-secondary"
             >
               <MessageCircle size={16} aria-hidden="true" />
-              <span>WhatsApp Weaver Desk (+91 9919101369)</span>
+              <span>WhatsApp +91 9919101369</span>
             </a>
           </div>
         </div>
       </section>
 
       {/* ==================================================================
-          4. MARKETPLACE PAINS & RELIEF (Editorial 2-Column Ledger)
+          4. MARKETPLACE PAINS & RELIEF (Single-Column Minimalist Ledger)
           ================================================================== */}
       <section className="seller-section">
         <div className="seller-container">
           <div className="seller-friction-split">
-            <div className="seller-friction-left">
+            <div className="seller-friction-header">
               <h2 className="seller-section-title">
                 Marketplace Selling se Pareshan Hain?
               </h2>
               <p className="seller-lead-paragraph">
-                Agar aapne online marketplaces par sell karne ki koshish ki hai, to problem sirf product bechne ki nahi hoti. Aapko customer-facing operations bhi sambhalne padte hain:
+                Online marketplaces par Banarasi sarees aur suits sell karne mein sabse bada burden product banana nahi, balki customer-facing returns, cancellations, NDR, RTO aur platform deductions manage karna hota hai. Agar aap Varanasi ke weaver, master weaver ya manufacturer hain, to aapko poora consumer marketplace operation chalane ki zaroorat nahi.
               </p>
-              <div className="seller-friction-ledger">
-                {marketplacePains.map((item, idx) => (
-                  <div key={idx} className="seller-friction-row">
-                    <span className="seller-friction-name">{item.title}</span> — <span className="seller-friction-detail">{item.desc}</span>
-                  </div>
-                ))}
-              </div>
             </div>
 
-            <div className="seller-friction-right">
-              <div className="seller-contrast-narrative">
-                <p className="seller-lead-paragraph">
-                  Agar aapka core business Banarasi saree aur suit banana, source karna aur supply karna hai, to aapko zaroori nahi ki aap poora consumer marketplace operation bhi chalayein.
-                </p>
-                <div className="seller-relief-manifesto">
-                  <p className="seller-narrative-line">
-                    Weave 365 gives you another route.
-                  </p>
-                  <p className="seller-narrative-line">
-                    Focus on your collection.
-                  </p>
-                  <p className="seller-narrative-line">
-                    Weave 365 ko sourcing, B2B &amp; B2C commerce channel banaiye.
-                  </p>
+            <div className="seller-friction-ledger">
+              {marketplacePains.map((item, idx) => (
+                <div key={idx} className="seller-friction-row">
+                  <span className="seller-friction-name">{item.title}</span>
+                  <span className="seller-friction-detail">{item.desc}</span>
                 </div>
-              </div>
+              ))}
+            </div>
+
+            <div className="seller-friction-footer">
+              <span className="seller-hook-callout-text">
+                Weave 365 gives you another route — Focus on your collection, aur B2B &amp; B2C sourcing, shipping aur export hum par chhod dijiye.
+              </span>
+              <button
+                type="button"
+                className="seller-inline-cta"
+                onClick={handleSellerSignup}
+              >
+                <span>Register Free as a Supplier</span>
+                <ArrowRight size={15} />
+              </button>
             </div>
           </div>
         </div>
@@ -752,11 +841,11 @@ export function SellerLandingPage({ navigate, openAuth }) {
                 className="seller-btn-secondary"
               >
                 <MessageCircle size={16} aria-hidden="true" />
-                <span>WhatsApp Weaver Desk (+91 9919101369)</span>
+                <span>WhatsApp +91 9919101369</span>
               </a>
             </div>
             <p className="seller-hub-visit-line">
-              Varanasi Hub Visit: Chhattatale, Govindpura, Varanasi, UP — sample review &amp; onboarding meeting by appointment on{' '}
+              Varanasi Hub Visit: Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh — sample review &amp; onboarding meeting by appointment on{' '}
               <a href="tel:+919919101369" className="seller-inline-link">+91 9919101369</a>.
             </p>
           </div>
@@ -769,7 +858,7 @@ export function SellerLandingPage({ navigate, openAuth }) {
       <section className="seller-section">
         <div className="seller-container">
           <h2 className="seller-section-title">
-            Join Karne Ke Baad Kya Hoga?
+            Weavers aur Suppliers Ke Liye Join Karne Se Payment Tak Ka Process
           </h2>
           <div className="seller-steps-ledger">
             {onboardingSteps.map((step, idx) => (
@@ -790,18 +879,18 @@ export function SellerLandingPage({ navigate, openAuth }) {
           <div className="seller-dual-grid">
             <div className="seller-dual-col">
               <h2 className="seller-section-title">
-                Aap Kya Sell Kar Sakte Hain
+                Varanasi Weavers &amp; Suppliers Kya Sell Kar Sakte Hain?
               </h2>
               <p className="seller-lead-paragraph">
-                Banarasi sarees ke saath sirf ek category tak limited rehne ki zarurat nahi:
+                Aapke handloom, semi-handloom ya powerloom par banne wali har authentic Banarasi variety seedha verified buyers tak pahunchayein:
               </p>
-              <div className="seller-categories-ledger">
+              <ul className="seller-categories-ledger" aria-label="Banarasi categories you can sell">
                 {categories.map((cat, idx) => (
-                  <div key={idx} className="seller-category-row">
-                    <span className="seller-category-name">{cat.title}</span> — <span className="seller-category-desc">{cat.desc}</span>
-                  </div>
+                  <li key={idx} className="seller-category-row">
+                    <strong className="seller-category-name">{cat.title}</strong> — <span className="seller-category-desc">{cat.desc}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
               <p className="seller-contextual-link-row">
                 Bespoke weaving runs ya bulk loom production ke liye{' '}
                 <a
@@ -822,26 +911,30 @@ export function SellerLandingPage({ navigate, openAuth }) {
 
             <div className="seller-dual-col">
               <h2 className="seller-section-title">
-                Aapka Collection. Zyada Customers Tak Pahunch.
+                Aapka Varanasi Collection — Pan-India aur Worldwide Buyers Tak
               </h2>
               <p className="seller-lead-paragraph">
-                Varanasi mein aapke products ki value sirf ek local customer ya ek marketplace listing tak limited nahi honi chahiye.
+                Madanpura, Chowk, Pilikothi ya Lohta ki local mandi se aage badhiye — bina brokerage seedha verified B2B &amp; B2C buyers se judiye:
               </p>
-              <p className="seller-lead-paragraph">
-                Weave 365 connects Varanasi-based sourcing with:
-              </p>
-              <div className="seller-buyers-ledger">
+              <ul className="seller-categories-ledger" aria-label="Verified buyer channels on Weave 365">
                 {buyerNetworkList.map((buyer, idx) => (
-                  <span key={idx} className="seller-buyer-pill">{buyer}</span>
+                  <li key={idx} className="seller-category-row">
+                    <strong className="seller-category-name">{buyer.title}</strong> — <span className="seller-category-desc">{buyer.desc}</span>
+                  </li>
                 ))}
-              </div>
-              <div className="seller-reach-manifesto">
-                <p className="seller-narrative-line">
-                  Aap collection provide kijiye.
+              </ul>
+              <div className="seller-dual-footer">
+                <p className="seller-contextual-link-row">
+                  Aap loom aur quality par focus karein — verified buyer matching, cataloging aur delivery Weave 365 sambhalega.
                 </p>
-                <p className="seller-narrative-line">
-                  Weave 365 ka network us collection ko business buyers ke saamne laane ke liye build kiya gaya hai.
-                </p>
+                <button
+                  type="button"
+                  className="seller-inline-cta"
+                  onClick={handleSellerSignup}
+                >
+                  <span>Start Selling Your Varanasi Collection Free</span>
+                  <ArrowRight size={15} />
+                </button>
               </div>
             </div>
           </div>
@@ -854,39 +947,69 @@ export function SellerLandingPage({ navigate, openAuth }) {
       <section className="seller-section">
         <div className="seller-container">
           <h2 className="seller-section-title">
-            Sellers Ke Liye B2B &amp; B2C Model Kyun Behtar Hai?
+            Varanasi Weavers &amp; Suppliers Ke Liye B2B &amp; B2C Model Kyun Behtar Hai?
           </h2>
-          <div className="seller-benefits-ledger">
+          <p className="seller-lead-paragraph seller-pillars-subhead">
+            Local brokerage (2%–10%) aur consumer marketplace deductions (15%–35% commission, ads aur RTO) ke bina, seedha Pan-India aur 25+ countries ke verified buyers se judne ka bharosemand rasta:
+          </p>
+          <ul className="seller-benefits-ledger" aria-label="B2B and B2C model advantages for Varanasi weavers and suppliers">
             {modelBenefits.map((item, idx) => (
-              <div key={idx} className={`seller-benefit-cell ${idx === modelBenefits.length - 1 ? 'seller-benefit-cell-wide' : ''}`}>
+              <li key={idx} className="seller-benefit-cell">
                 <h3 className="seller-benefit-title">{item.title}</h3>
                 <p className="seller-benefit-desc">{item.desc}</p>
-              </div>
+              </li>
             ))}
+          </ul>
+          <div className="seller-mid-cta-block">
+            <div className="seller-cluster-footer">
+              <a
+                href="https://wa.me/919919101369"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="seller-inline-link"
+              >
+                Share Loom Collection on WhatsApp (+91 9919101369)
+              </a>
+              <button
+                type="button"
+                className="seller-inline-cta"
+                onClick={handleSellerSignup}
+              >
+                <span>Register Free as a Varanasi Supplier</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ==================================================================
-          9. PARALLEL BUSINESS MODEL (Centered Clean Strip)
+          9. PARALLEL BUSINESS MODEL (Minimalist Hairline Zero-Lock-In Strip)
           ================================================================== */}
       <section className="seller-section">
         <div className="seller-container">
           <div className="seller-parallel-wrap">
             <h2 className="seller-section-title">
-              Aap Apna Business Bhi Saath-Saath Kar Sakte Hain
+              Apne Existing Business aur Purane Buyers Ke Saath-Saath Sell Karein
             </h2>
             <p className="seller-lead-paragraph">
-              Weave 365 aapke existing business ko replace karne ke liye nahi hai.
+              Weave 365 par koi exclusivity lock-in ya restriction nahi hai — yeh aapke existing business ko replace nahi karta. Aap apni Varanasi gaddi, mandi wholesalers, WhatsApp buyers, exhibitions aur offline orders bilkul pehle ki tarah jaari rakh sakte hain.
             </p>
             <p className="seller-lead-paragraph">
-              Aap apne existing customers, WhatsApp buyers, retail relationships aur offline business ko continue kar sakte hain.
-            </p>
-            <p className="seller-lead-paragraph">
-              Weave 365 ko ek additional B2B &amp; B2C sourcing channel ke roop mein use kijiye.
+              Weave 365 ko ek additional ₹0-listing B2B &amp; B2C sourcing channel ke roop mein jodiye jo aapke Banarasi sarees, suits, lehengas aur dupattas ko India aur 25+ countries ke naye verified buyers tak pahunchata hai.
             </p>
             <div className="seller-parallel-formula">
-              Existing Business + B2B &amp; B2C Buyer Network = More Ways to Sell
+              Aapke Purane Buyers (Varanasi Mandi &amp; WhatsApp) + Weave 365 Buyer Network = Zyada Orders, Zero Lock-In
+            </div>
+            <div className="seller-parallel-cta-wrap">
+              <button
+                type="button"
+                className="seller-inline-cta"
+                onClick={handleSellerSignup}
+              >
+                <span>Register Free Without Any Exclusivity Lock-In</span>
+                <ArrowRight size={15} />
+              </button>
             </div>
           </div>
         </div>
@@ -898,18 +1021,37 @@ export function SellerLandingPage({ navigate, openAuth }) {
       <section className="seller-section">
         <div className="seller-container">
           <h2 className="seller-section-title">
-            Kya Weave 365 Aapke Liye Hai?
+            Kya Weave 365 Varanasi Ke Weavers aur Suppliers Ke Liye Hai?
           </h2>
-          <p className="seller-lead-paragraph">
-            Weave 365 Seller Network un businesses ke liye suitable hai jo:
+          <p className="seller-lead-paragraph seller-pillars-subhead">
+            Agar aap Varanasi ya aas-paas ke weaving cluster se authentic Banarasi textiles weave, stock ya manufacture karte hain — chahe 1 loom ho ya 100 — Weave 365 aapke liye hai:
           </p>
-          <div className="seller-suitability-ledger">
+          <ul className="seller-suitability-ledger" aria-label="Who Weave 365 seller network is built for">
             {suitabilityList.map((item, idx) => (
-              <div key={idx} className="seller-suitability-row">
-                <span className="seller-suitability-bullet">•</span>
-                <span className="seller-suitability-text">{item}</span>
-              </div>
+              <li key={idx} className="seller-suitability-row">
+                <strong className="seller-category-name">{item.title}</strong> — <span className="seller-category-desc">{item.desc}</span>
+              </li>
             ))}
+          </ul>
+          <div className="seller-mid-cta-block">
+            <div className="seller-cluster-footer">
+              <a
+                href="https://wa.me/919919101369"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="seller-inline-link"
+              >
+                Check Eligibility on WhatsApp (+91 9919101369)
+              </a>
+              <button
+                type="button"
+                className="seller-inline-cta"
+                onClick={handleSellerSignup}
+              >
+                <span>Register Free — Takes Under 3 Minutes</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -961,19 +1103,16 @@ export function SellerLandingPage({ navigate, openAuth }) {
       </section>
 
       {/* ==================================================================
-          12. FINAL CALL TO ACTION
+          12. FINAL CALL TO ACTION (Minimalist Hairline CRO & Varanasi Hub Strip)
           ================================================================== */}
       <section className="seller-closing-section">
         <div className="seller-container">
           <div className="seller-closing-content">
             <h2 className="seller-closing-title">
-              Kya Aap Apni Collection Business Buyers Tak Pahunchane Ke Liye Ready Hain?
+              Kya Aap Apne Banarasi Collection Ko Bina Brokerage Direct Sell Karne Ke Liye Ready Hain?
             </h2>
             <p className="seller-closing-line">
-              Varanasi se Banarasi Collection Sell Kijiye. Marketplace Ke Bina Apni Collection Ko B2B &amp; B2C Customers Tak Pahunchaiye.
-            </p>
-            <p className="seller-closing-line">
-              Apna Business Register Kijiye, Apni Collection Share Kijiye Aur Weave 365 Ke Saath B2B &amp; B2C Business Shuru Kijiye.
+              Chhattatale, Govindpura, Chowk, Varanasi hub se poore India aur 25+ countries ke wholesalers, boutiques aur exporters tak seedhi pahunch — ₹0 listing fee, free WhatsApp cataloging aur delivery ke 2 din baad direct bank payout ke saath.
             </p>
             <div className="seller-cta-wrap">
               <a
@@ -984,7 +1123,7 @@ export function SellerLandingPage({ navigate, openAuth }) {
                   handleSellerSignup();
                 }}
               >
-                <span>Register as Seller</span>
+                <span>Register Free as a Supplier</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
               <a
@@ -994,39 +1133,41 @@ export function SellerLandingPage({ navigate, openAuth }) {
                 className="seller-btn-secondary"
               >
                 <MessageCircle size={16} aria-hidden="true" />
-                <span>WhatsApp Weaver Desk</span>
+                <span>WhatsApp +91 9919101369</span>
               </a>
             </div>
-            <div className="seller-share-row">
-              <a
-                href={WHATSAPP_SHARE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="seller-whatsapp-share-link"
-              >
-                <Share2 size={16} aria-hidden="true" />
-                <span>Share with a Weaver on WhatsApp</span>
-              </a>
-            </div>
-            <p className="seller-trust-line">
-              Operated by Nexrize Ventures (Varanasi, UP) · GSTIN: 09ADDPA8944K1ZA · IEC: ADDPA8944K
-            </p>
-            <div className="seller-terms-row">
-              <a
-                href="/supplier-terms-conditions"
-                className="seller-terms-link"
-                onClick={(e) => {
-                  if (navigate) {
-                    e.preventDefault();
-                    navigate('supplier-terms-conditions');
-                  }
-                }}
-              >
-                Read Supplier Terms
-              </a>
-            </div>
-            <div className="seller-closing-tagline">
-              Varanasi Se Worldwide Buyers Tak.
+            <div className="seller-closing-meta">
+              <p className="seller-trust-line">
+                Operated by Nexrize Ventures · Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh · GSTIN: 09ADDPA8944K1ZA · IEC: ADDPA8944K
+              </p>
+              <div className="seller-closing-utility-row">
+                <a
+                  href={WHATSAPP_SHARE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="seller-whatsapp-share-link"
+                >
+                  <Share2 size={16} aria-hidden="true" />
+                  <span>Share with a Weaver on WhatsApp</span>
+                </a>
+                <span className="seller-dot-sep" aria-hidden="true">·</span>
+                <a
+                  href="/supplier-terms-conditions"
+                  className="seller-terms-link"
+                  onClick={(e) => {
+                    if (navigate) {
+                      e.preventDefault();
+                      navigate('supplier-terms-conditions');
+                    }
+                  }}
+                >
+                  Read Supplier Terms
+                </a>
+                <span className="seller-dot-sep" aria-hidden="true">·</span>
+                <span className="seller-closing-tagline">
+                  Varanasi Se Worldwide Buyers Tak
+                </span>
+              </div>
             </div>
           </div>
         </div>

@@ -302,7 +302,7 @@
    -------------------------------------------------------------------------- */
 .seller-fact-strip {
   background: #ffffff;
-  padding: 0;
+  padding: 0 0 clamp(2.5rem, 4vw, 4rem) 0;
 }
 
 .seller-fact-ledger {
@@ -313,7 +313,7 @@
 }
 
 .seller-fact-cell {
-  padding: 1.35rem 1.5rem;
+  padding: 1.1rem 1.5rem;
   border-right: 1px solid rgba(198, 158, 106, 0.25);
   box-sizing: border-box;
   min-width: 0;
@@ -363,6 +363,7 @@
   color: #1a1613;
   margin: 0 0 1.25rem 0;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .seller-title-center {
@@ -431,88 +432,197 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. SECTION 2: EDITORIAL 2-COLUMN SPLIT (No Nested Cards, Unboxed)
+   3. SECTION 2: MINIMALIST AEO / GEO / CRO LEDGER (Unboxed Hairline)
    -------------------------------------------------------------------------- */
 .seller-hook-section {
   background: #faf8f5;
 }
 
 .seller-editorial-split {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 1536px;
+}
+
+.seller-hook-header .seller-hero-subtitle {
+  margin-bottom: 0.9rem;
+}
+
+.seller-hook-lead {
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+.seller-hook-ledger {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: clamp(2.5rem, 5vw, 4.5rem);
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
 }
 
-.seller-hook-left {
+.seller-hook-cell {
+  padding: 1.5rem 1.75rem;
+  border-right: 1px solid rgba(198, 158, 106, 0.25);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.seller-hook-cell:first-child {
+  padding-left: 0;
+}
+
+.seller-hook-cell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.seller-hook-cell-title {
+  font-family: var(--font-hero-heading, 'Marcellus', serif);
+  font-size: clamp(18px, 1.25vw, 20px);
+  font-weight: 600;
+  color: #1a1613;
+  margin: 0 0 0.45rem 0;
+}
+
+.seller-currency-mark {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-weight: 400;
+  font-size: 0.92em;
+}
+
+.seller-hook-cell-desc {
+  font-size: clamp(15px, 0.95vw + 3px, 16px);
+  color: #4a4036;
+  line-height: 1.6;
+  margin: 0;
+  font-weight: 500;
+}
+
+.seller-hook-footer {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
 }
 
-.seller-hook-right {
-  display: flex;
-  flex-direction: column;
-  padding-top: 0.5rem;
+.seller-hook-callout-text {
+  font-size: clamp(16px, 1.1vw, 17.5px);
+  font-weight: 600;
+  color: #1a1613;
+  line-height: 1.6;
 }
 
-.seller-narrative-block {
-  border-top: 2px solid rgba(198, 158, 106, 0.4);
-  padding-top: 1.5rem;
+.seller-inline-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: clamp(15px, 1vw, 16px);
+  font-weight: 700;
+  color: #805d31;
+  text-decoration: underline;
+  text-decoration-color: rgba(128, 93, 49, 0.45);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.seller-inline-cta:hover {
+  color: #1a1613;
+  text-decoration-color: #1a1613;
 }
 
 /* --------------------------------------------------------------------------
-   3B. VARANASI WEAVING CLUSTERS & HERITAGE CRAFTS (Vertical Unboxed Hairline)
+   3B. VARANASI WEAVING CLUSTERS & HERITAGE CRAFTS (Strong Minimalist Ledger)
    -------------------------------------------------------------------------- */
 .seller-cluster-vertical {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1536px;
 }
 
 .seller-cluster-intro {
-  max-width: 100%;
+  max-width: 1536px;
   width: 100%;
   margin: 0 auto;
-  text-align: center;
+  text-align: left;
 }
 
 .seller-cluster-intro .seller-lead-paragraph {
-  max-width: 1160px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.seller-cluster-intro .seller-lead-paragraph:last-child {
-  margin-bottom: 0;
+  max-width: 1536px;
+  width: 100%;
+  margin: 0;
 }
 
 .seller-cluster-ledger {
   display: flex;
   flex-direction: column;
   border-top: 1px solid rgba(198, 158, 106, 0.35);
-  padding-top: 1.75rem;
-  gap: 1.75rem;
+  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
 }
 
-.seller-cluster-ledger .seller-ledger-title {
-  font-size: clamp(20px, 1.55vw, 24px);
-  margin-bottom: 0.9rem;
+.seller-cluster-row {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 1.25rem 2.5rem;
+  align-items: baseline;
+  padding: 1.5rem 0;
 }
 
-.seller-cluster-block .seller-buyers-ledger {
-  margin-bottom: 0;
-  gap: 0.55rem;
+.seller-cluster-row + .seller-cluster-row {
+  border-top: 1px solid rgba(198, 158, 106, 0.25);
 }
 
-.seller-cluster-ledger .seller-buyer-pill {
-  font-size: 14px !important;
-  line-height: 1.45 !important;
-  padding: 0.42rem 1.05rem;
+.seller-cluster-heading {
+  font-family: var(--font-hero-heading, 'Marcellus', serif);
+  font-size: clamp(19px, 1.35vw, 22px);
+  font-weight: 600;
+  color: #1a1613;
+  margin: 0;
+  line-height: 1.4;
 }
 
-.seller-cluster-block + .seller-cluster-block {
-  border-top: 1px solid rgba(198, 158, 106, 0.3);
-  padding-top: 1.5rem;
+.seller-minimal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(15px, 0.95vw + 3px, 16px);
+  line-height: 1.85;
+  color: #2e261f;
+  font-weight: 500;
+}
+
+.seller-minimal-item {
+  display: inline;
+}
+
+.seller-dot-sep {
+  color: #855b29;
+  font-weight: 700;
+  padding: 0 0.2rem;
+}
+
+.seller-cluster-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  flex-wrap: wrap;
+}
+
+.seller-cluster-footer .seller-inline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* --------------------------------------------------------------------------
@@ -558,7 +668,8 @@
 }
 
 .seller-pillars-subhead {
-  max-width: 960px;
+  width: 100%;
+  max-width: 1536px;
 }
 
 .seller-policy-strip {
@@ -616,58 +727,60 @@
 }
 
 /* --------------------------------------------------------------------------
-   5. SECTION 4: MARKETPLACE PAINS & RELIEF (Hairline Ledger, Zero Cards)
+   5. SECTION 4: MARKETPLACE PAINS & RELIEF (Single-Column Minimalist Ledger)
    -------------------------------------------------------------------------- */
 .seller-friction-split {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: clamp(2.5rem, 5vw, 4.5rem);
-  align-items: start;
-}
-
-.seller-friction-left {
   display: flex;
   flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1536px;
+}
+
+.seller-friction-header .seller-lead-paragraph {
+  max-width: 1536px;
+  width: 100%;
+  margin-bottom: 0;
 }
 
 .seller-friction-ledger {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(198, 158, 106, 0.3);
+  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
 }
 
 .seller-friction-row {
-  padding: 1rem 0;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 0.5rem 2.5rem;
+  align-items: baseline;
+  padding: 1.05rem 0;
   border-bottom: 1px solid rgba(198, 158, 106, 0.22);
   font-size: clamp(15.5px, 1.05vw, 17px);
   line-height: 1.65;
   color: #2e261f;
 }
 
+.seller-friction-row:last-child {
+  border-bottom: none;
+}
+
 .seller-friction-name {
   font-weight: 700;
-  color: #93362a;
+  color: #1a1613;
 }
 
 .seller-friction-detail {
   color: #3d342a;
 }
 
-.seller-friction-right {
+.seller-friction-footer {
   display: flex;
-  flex-direction: column;
-  padding-top: 0.5rem;
-}
-
-.seller-contrast-narrative {
-  border-top: 2px solid rgba(198, 158, 106, 0.4);
-  padding-top: 1.5rem;
-}
-
-.seller-relief-manifesto {
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  padding-top: 1.25rem;
-  margin-top: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  flex-wrap: wrap;
 }
 
 .seller-narrative-line {
@@ -711,7 +824,7 @@
 .seller-step-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(18px, 1.25vw, 20px);
-  font-weight: 600;
+  font-weight: 800;
   color: #855b29;
   margin: 0 0 0.65rem 0;
 }
@@ -729,7 +842,7 @@
    -------------------------------------------------------------------------- */
 .seller-dual-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(2.5rem, 5vw, 5rem);
   align-items: start;
 }
@@ -737,9 +850,13 @@
 .seller-dual-col {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .seller-categories-ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   border-top: 1px solid rgba(198, 158, 106, 0.3);
@@ -762,41 +879,28 @@
   color: #3d342a;
 }
 
-.seller-buyers-ledger {
+.seller-dual-footer {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 0 0 2rem 0;
-}
-
-.seller-buyer-pill {
-  background: #ffffff;
-  border: 1px solid rgba(198, 158, 106, 0.4);
-  padding: 0.55rem 1.35rem;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: clamp(15px, 1vw, 16px);
-  color: #2b241c;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-}
-
-.seller-reach-manifesto {
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  padding-top: 1.25rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
 }
 
 /* --------------------------------------------------------------------------
    8. SECTION 8: BENEFITS (Hairline Ledger Grid, Zero Floating Cards)
    -------------------------------------------------------------------------- */
 .seller-benefits-ledger {
+  list-style: none;
+  margin: 1.5rem 0 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid rgba(198, 158, 106, 0.35);
   border-bottom: 1px solid rgba(198, 158, 106, 0.35);
-  margin-top: 1.5rem;
 }
 
 .seller-benefit-cell {
+  min-width: 0;
   padding: 2.25rem 2rem;
   border-right: 1px solid rgba(198, 158, 106, 0.25);
   border-bottom: 1px solid rgba(198, 158, 106, 0.25);
@@ -807,16 +911,14 @@
   border-right: none;
 }
 
-.seller-benefit-cell-wide {
-  grid-column: 1 / -1;
-  border-right: none;
+.seller-benefit-cell:nth-last-child(-n+2) {
   border-bottom: none;
 }
 
 .seller-benefit-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(18px, 1.25vw, 20px);
-  font-weight: 600;
+  font-weight: 800;
   color: #1a1613;
   margin: 0 0 0.65rem 0;
 }
@@ -833,7 +935,7 @@
    9. SECTION 9: PARALLEL FORMULA (Centered Clean Block, No Left Border)
    -------------------------------------------------------------------------- */
 .seller-parallel-wrap {
-  max-width: 960px;
+  max-width: 1020px;
   margin: 0 auto;
   text-align: center;
 }
@@ -841,54 +943,50 @@
 .seller-parallel-wrap .seller-lead-paragraph {
   margin-left: auto;
   margin-right: auto;
+  max-width: 820px;
 }
 
 .seller-parallel-formula {
-  background: #fbf8f4;
-  border: 1px solid rgba(198, 158, 106, 0.45);
-  border-radius: 8px;
-  padding: 1.35rem 2.25rem;
-  font-weight: 700;
+  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  padding: 1.35rem 0;
+  font-family: var(--font-hero-heading, 'Marcellus', serif);
+  font-weight: 800;
   color: #855b29;
   text-align: center;
-  font-size: clamp(16px, 1.3vw, 20px);
-  margin-top: 2rem;
-  box-shadow: 0 4px 16px -4px rgba(133, 91, 41, 0.08);
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.5;
+  margin-top: 1.75rem;
+  text-wrap: balance;
+}
+
+.seller-parallel-cta-wrap {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
 }
 
 /* --------------------------------------------------------------------------
    10. SECTION 10: SUITABILITY (2-Column Hairline Table List, Zero Cards)
    -------------------------------------------------------------------------- */
 .seller-suitability-ledger {
+  list-style: none;
+  margin: 1.5rem 0 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0 2.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(2rem, 4vw, 3.5rem);
   border-top: 1px solid rgba(198, 158, 106, 0.3);
-  margin-top: 1.5rem;
 }
 
 .seller-suitability-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding: 1rem 0;
+  min-width: 0;
+  padding: 1.15rem 0;
   border-bottom: 1px solid rgba(198, 158, 106, 0.22);
   font-size: clamp(15.5px, 1.05vw, 17px);
   line-height: 1.65;
   color: #2e261f;
   font-weight: 500;
-}
-
-.seller-suitability-bullet {
-  color: #855b29;
-  font-weight: 700;
-  font-size: 1.25rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.seller-suitability-text {
-  flex: 1;
 }
 
 /* --------------------------------------------------------------------------
@@ -935,7 +1033,7 @@
 
 .seller-faq-num {
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: #855b29;
   flex-shrink: 0;
@@ -944,7 +1042,7 @@
 
 .seller-faq-q {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(17px, 1.2vw, 19.5px);
+  font-size: clamp(19px, 1.35vw, 22px);
   font-weight: 600;
   color: #1a1613;
   line-height: 1.45;
@@ -1024,11 +1122,17 @@
 
 .seller-comparison-table thead th {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(17px, 1.15vw, 19px);
-  font-weight: 600;
+  font-size: clamp(18px, 1.35vw, 21px);
+  font-weight: 700;
   color: #1a1613;
   border-bottom: 1px solid rgba(198, 158, 106, 0.4);
   background: transparent;
+}
+
+.seller-comparison-table tbody th,
+.seller-comparison-table tbody td {
+  font-size: 15px !important;
+  line-height: 1.65 !important;
 }
 
 .seller-comparison-table tbody th {
@@ -1049,6 +1153,7 @@
 
 .seller-comparison-table thead th.seller-col-highlight {
   color: #855b29;
+  font-weight: 800;
 }
 
 @container (width < 720px) {
@@ -1120,7 +1225,7 @@
 }
 
 .seller-closing-content {
-  max-width: 860px;
+  max-width: 960px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -1133,7 +1238,7 @@
   font-weight: 500;
   line-height: 1.25;
   color: #1a1613;
-  margin: 0 0 1.25rem 0;
+  margin: 0 0 1.15rem 0;
   text-wrap: balance;
 }
 
@@ -1141,8 +1246,8 @@
   font-size: clamp(16px, 1.1vw, 18px);
   color: #3d342a;
   line-height: 1.75;
-  margin: 0 0 1rem 0;
-  max-width: 760px;
+  margin: 0;
+  max-width: 820px;
   font-weight: 500;
 }
 
@@ -1155,21 +1260,31 @@
   flex-wrap: wrap;
 }
 
-.seller-share-row {
-  margin-top: 1.15rem;
+.seller-closing-meta {
+  width: 100%;
+  margin-top: 2rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid rgba(198, 158, 106, 0.3);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .seller-trust-line {
-  margin: 1.35rem 0 0 0;
+  margin: 0;
   font-size: clamp(15px, 0.95vw + 3px, 16px);
   color: #5c4f42;
-  line-height: 1.6;
+  line-height: 1.65;
+  text-wrap: balance;
 }
 
-.seller-terms-row {
-  margin-top: 0.5rem;
+.seller-closing-utility-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.85rem;
 }
 
 .seller-terms-link {
@@ -1190,12 +1305,11 @@
 }
 
 .seller-closing-tagline {
-  margin-top: 1.5rem;
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: 1.05rem;
-  letter-spacing: 0.06em;
+  font-size: clamp(18px, 1.25vw, 19.5px);
+  letter-spacing: 0.04em;
   color: #855b29;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 /* --------------------------------------------------------------------------
@@ -1266,22 +1380,49 @@
   .seller-benefit-desc,
   .seller-faq-answer,
   .seller-suitability-row,
-  .seller-buyer-pill,
+  .seller-category-row,
   .seller-assurance-note,
   .seller-whatsapp-link,
   .seller-whatsapp-share-link,
   .seller-fact-label,
   .seller-fact-value,
-  .seller-comparison-table th,
-  .seller-comparison-table td,
   .seller-trust-line,
   .seller-terms-link,
   .seller-policy-strip,
   .seller-hub-visit-line,
   .seller-contextual-link-row,
-  .seller-inline-link {
+  .seller-inline-link,
+  .seller-hook-cell-desc,
+  .seller-hook-callout-text,
+  .seller-inline-cta,
+  .seller-minimal-list {
     font-size: 15px !important;
-    line-height: 1.65 !important;
+    line-height: 1.75 !important;
+  }
+
+  .seller-cluster-row {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    padding: 1.25rem 0;
+  }
+
+  .seller-friction-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .seller-hook-ledger {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-hook-cell {
+    padding: 1.25rem 0 !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(198, 158, 106, 0.25) !important;
+  }
+
+  .seller-hook-cell:last-child {
+    border-bottom: none !important;
   }
 
   .seller-btn-primary,
@@ -1378,8 +1519,8 @@
   }
 
   .seller-parallel-formula {
-    padding: 1.15rem 1.25rem;
-    font-size: 15.5px !important;
+    padding: 1.15rem 0;
+    font-size: 16px !important;
   }
 
   .seller-faq-answer {
@@ -1397,21 +1538,27 @@
   .seller-ledger-desc,
   .seller-step-desc,
   .seller-benefit-desc,
-  .seller-buyer-pill,
   .seller-assurance-note,
   .seller-whatsapp-link,
   .seller-whatsapp-share-link,
   .seller-fact-label,
   .seller-fact-value,
-  .seller-comparison-table td,
   .seller-trust-line,
   .seller-terms-link,
   .seller-policy-strip,
   .seller-hub-visit-line,
   .seller-contextual-link-row,
-  .seller-inline-link {
+  .seller-inline-link,
+  .seller-hook-cell-desc,
+  .seller-inline-cta,
+  .seller-minimal-list {
     font-size: 16px !important;
-    line-height: 1.7 !important;
+    line-height: 1.85 !important;
+  }
+
+  .seller-hook-callout-text {
+    font-size: 17px !important;
+    line-height: 1.65 !important;
   }
 
   .seller-lead-paragraph,

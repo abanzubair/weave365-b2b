@@ -6,15 +6,26 @@ import { getSeoMetadata } from '../../src/utils/seoHelper.js';
 export const revalidate = 3600;
 
 export async function generateMetadata() {
+  const metaTitle = 'Sell Banarasi Sarees — Varanasi Weavers & Clusters | Weave 365';
+  const metaDescription =
+    'Varanasi weavers, master weavers, artisans, clusters & societies: sell Banarasi sarees direct — ₹0 fee, 2-day payout, no RTO, 25+ countries buyers. Join free.';
+
   const defaultMeta = {
-    title: 'Sell Banarasi Sarees & Suits Online | Varanasi Weavers & Suppliers | Weave 365',
-    description:
-      'Varanasi weavers, master artisans & saree manufacturers: sell Banarasi sarees & suits online on Weave 365. Free registration, catalog support, 2-day post-delivery payout & worldwide B2B/B2C buyers — zero marketplace returns or RTO.',
+    title: metaTitle,
+    description: metaDescription,
+    keywords: [
+      'sell banarasi sarees online',
+      'varanasi weavers supplier platform',
+      'master weavers banarasi sarees',
+      'varanasi weaving clusters',
+      'handloom co-operative society varanasi',
+      'sell banarasi suits direct',
+      'zero commission saree selling weave 365',
+    ],
     alternates: { canonical: `${siteUrl}/sell-banarasi-sarees` },
     openGraph: {
-      title: 'Sell Banarasi Sarees & Suits Online | Varanasi Weavers & Suppliers | Weave 365',
-      description:
-        'Varanasi weavers, master artisans & saree manufacturers: sell Banarasi sarees & suits online on Weave 365. Free registration, catalog support, 2-day post-delivery payout & worldwide B2B/B2C buyers — zero marketplace returns or RTO.',
+      title: metaTitle,
+      description: metaDescription,
       url: `${siteUrl}/sell-banarasi-sarees`,
       siteName: 'Weave 365',
       type: 'website',
@@ -23,15 +34,14 @@ export async function generateMetadata() {
           url: 'https://assets.weave365.com/assets/banner/sellersHero.webp',
           width: 1200,
           height: 630,
-          alt: 'Sell Banarasi Sarees Online - Weave 365 Varanasi Seller Program',
+          alt: 'Sell Banarasi Sarees Direct — Weave 365 Varanasi Weavers, Artisans & Clusters Program',
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'Sell Banarasi Sarees & Suits Online | Varanasi Weavers & Suppliers | Weave 365',
-      description:
-        'Varanasi weavers, master artisans & saree manufacturers: sell Banarasi sarees & suits online on Weave 365. Free registration, catalog support, 2-day post-delivery payout & worldwide B2B/B2C buyers — zero marketplace returns or RTO.',
+      title: metaTitle,
+      description: metaDescription,
       images: ['https://assets.weave365.com/assets/banner/sellersHero.webp'],
     },
   };
@@ -137,7 +147,7 @@ const sellerFaqSchema = {
       name: 'Varanasi mein Weave 365 ka office ya warehouse kahan hai? Kya main milkar baat kar sakta hoon?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Haan. Weave 365 (Nexrize Ventures) ka registered office aur operations hub Varanasi (Chhattatale, Govindpura, Varanasi, UP) mein hi hai. Aap onboarding ya sample discussion ke liye +91 9919101369 par WhatsApp ya call karke appointment fix kar sakte hain.',
+        text: 'Haan. Weave 365 (Nexrize Ventures) ka registered office aur operations hub Varanasi (Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh) mein hi hai. Aap onboarding ya sample discussion ke liye +91 9919101369 par WhatsApp ya call karke appointment fix kar sakte hain.',
       },
     },
     {
@@ -172,7 +182,7 @@ const sellerHowToSchema = {
   '@context': 'https://schema.org',
   '@type': 'HowTo',
   name: 'How to Sell Banarasi Sarees and Suits on Weave 365',
-  description: 'A 6-step guide for Varanasi weavers and manufacturers to list and sell authentic Banarasi weaves without marketplace friction.',
+  description: 'A 6-step guide for Varanasi weavers and suppliers from joining Weave 365 to direct bank payment without marketplace friction.',
   step: [
     {
       '@type': 'HowToStep',
@@ -196,19 +206,19 @@ const sellerHowToSchema = {
       '@type': 'HowToStep',
       position: 4,
       name: 'Professional Cataloging',
-      text: 'Approved products ko Weave 365 ke B2B & B2C catalog aur sourcing network ke liye professionally present kiya jata hai.',
+      text: 'Approved products ko Weave 365 ki website par India aur International buyers ke liye professionally present kiya jata hai.',
     },
     {
       '@type': 'HowToStep',
       position: 5,
       name: 'Buyer Discovery',
-      text: 'Boutiques, retailers, resellers, exporters aur other business buyers aapki available collection discover kar sakte hain.',
+      text: 'Wholesalers, boutiques, retailers, resellers, exporters aur other business buyers aapki available collection discover kar sakte hain.',
     },
     {
       '@type': 'HowToStep',
       position: 6,
       name: 'Order & Fulfilment',
-      text: 'Approved commercial terms ke according orders process, dispatch aur payout kiye jaate hain.',
+      text: 'Approved commercial terms ke according order process, successfully delivery ke 2 din baad payment kiye jaate hain.',
     },
   ],
 };
@@ -262,7 +272,20 @@ const sellerServiceSchema = {
   audience: {
     '@type': 'BusinessAudience',
     audienceType:
-      'Varanasi Weavers, Master Weavers, Weaving Clusters, Bunkars, Handloom Co-operatives, Banarasi Saree Manufacturers',
+      'Varanasi Weavers, Master Weavers, Artisans, Weaving Clusters, Bunkars, Handloom Co-operative Societies, Banarasi Saree Manufacturers',
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Varanasi Supplier Categories on Weave 365',
+    itemListElement: [
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Banarasi Sarees (Katan Silk, Khaddi Georgette, Kora Organza, Tissue, Tanchoi, Jangla, Kadwa, Rangkat, Shikargah, Meenakari)' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Banarasi Suits & Dress Materials' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Banarasi Bridal Lehengas' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Silk Dupattas & Stoles' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Banarasi, Mashru & Running Fabrics' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'Custom Loom & Bulk Weaving' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Product', name: 'GI-Tagged & Private Label Supply' } },
+    ],
   },
   offers: {
     '@type': 'Offer',
