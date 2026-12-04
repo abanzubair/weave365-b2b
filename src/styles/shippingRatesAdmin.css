@@ -205,11 +205,18 @@
 .sra-partner-tab:focus-visible,
 .sra-switch:focus-visible,
 .sra-input:focus-visible,
+.sra-select-sm:focus-visible,
 .sra-zone-name-input:focus-visible,
-.sra-cell-input:focus-visible,
-.sra-sheet-scroller:focus-visible {
+.sra-pick-countries-btn:focus-visible,
+.sra-chip-remove:focus-visible,
+.sra-preset-chip:focus-visible {
   outline: 2px solid var(--admin-primary);
   outline-offset: 2px;
+}
+
+.sra-sheet-scroller:focus-visible {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: -2px;
 }
 
 /* Status Notice Banner */
@@ -407,7 +414,11 @@
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
   box-sizing: border-box;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sra-input:hover:not(:disabled) {
+  border-color: var(--admin-text-dim);
 }
 
 .sra-input-sm {
@@ -420,19 +431,19 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 112px;
+  width: 118px;
 }
 
 .sra-input-suffix-wrap .sra-input {
   width: 100%;
-  padding-right: 1.6rem;
+  padding-inline-end: 1.75rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
 .sra-input-suffix {
   position: absolute;
-  right: 0.55rem;
+  inset-inline-end: 0.6rem;
   font-size: var(--admin-font-size-12);
   color: var(--admin-text-muted);
   pointer-events: none;
@@ -529,16 +540,36 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.45rem;
+  padding: 0.25rem 0.4rem;
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
   flex-wrap: wrap;
 }
 
+.sra-bulk-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-inline: 0.35rem;
+  font-size: var(--admin-font-size-12);
+  font-weight: 500;
+  color: var(--admin-text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.sra-bulk-checkbox input[type="checkbox"] {
+  accent-color: var(--admin-primary);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
 .sra-select-sm {
   min-block-size: 30px;
-  padding: 0.25rem 1.45rem 0.25rem 0.5rem;
+  padding: 0.25rem 1.5rem 0.25rem 0.55rem;
   font-size: var(--admin-font-size-12);
   font-family: inherit;
   color: var(--admin-text-heading);
@@ -551,6 +582,11 @@
   background-position: right 0.45rem center;
   background-size: 9px 5px;
   cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.sra-select-sm:hover {
+  border-color: var(--admin-text-dim);
 }
 
 .sra-bulk-feedback {
@@ -561,12 +597,31 @@
 
 /* 4. Unified Synchronized Spreadsheet Matrices */
 .sra-sheet-scroller {
+  --sra-label-col-width: 204px;
+  --sra-zone-col-width: 196px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   max-inline-size: 100%;
   width: 100%;
+  container-type: inline-size;
   background: var(--admin-surface);
   scrollbar-width: thin;
   scrollbar-color: var(--admin-border-strong) transparent;
+}
+
+@container (inline-size < 680px) {
+  .sra-sheet-scroller {
+    --sra-label-col-width: 156px;
+    --sra-zone-col-width: 176px;
+  }
+}
+
+.sra-col-label {
+  width: var(--sra-label-col-width);
+}
+
+.sra-col-zone {
+  width: var(--sra-zone-col-width);
 }
 
 .sra-matrix-table {
@@ -580,23 +635,24 @@
 
 .sra-matrix-table th,
 .sra-matrix-table td {
-  border-right: 1px solid var(--admin-border);
-  border-bottom: 1px solid var(--admin-border);
+  border-inline-end: 1px solid var(--admin-border);
+  border-block-end: 1px solid var(--admin-border);
   box-sizing: border-box;
   vertical-align: top;
 }
 
 .sra-matrix-table th:last-child,
 .sra-matrix-table td:last-child {
-  border-right: none;
+  border-inline-end: none;
 }
 
-.sra-sticky-col {
+.sra-matrix-table th.sra-sticky-col {
   position: sticky;
   inset-inline-start: 0;
   z-index: 3;
   background: var(--admin-surface);
-  box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+  border-inline-end: 1px solid var(--admin-border-strong);
+  box-shadow: 4px 0 12px -6px rgba(15, 23, 42, 0.14);
 }
 
 .sra-matrix-table thead .sra-sticky-col {
@@ -606,10 +662,10 @@
 
 /* Top Matrix: Zones -> Countries */
 .sra-partner-corner {
-  padding: 0.7rem 0.85rem;
+  padding: 0.72rem 0.85rem 0.72rem 1.25rem;
   background: var(--admin-surface-subtle);
   text-align: left;
-  vertical-align: middle !important;
+  vertical-align: middle;
 }
 
 .sra-partner-corner-name {
@@ -617,6 +673,9 @@
   font-weight: 600;
   color: var(--admin-text-heading);
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sra-partner-corner-meta {
@@ -624,13 +683,15 @@
   font-weight: 400;
   color: var(--admin-text-muted);
   display: block;
-  margin-top: 0.15rem;
+  margin-top: 0.12rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .sra-zone-header-cell {
-  padding: 0.5rem 0.55rem;
+  padding: 0.45rem 0.55rem;
   background: var(--admin-surface-subtle);
   text-align: left;
+  vertical-align: middle;
 }
 
 .sra-zone-header-inner {
@@ -642,18 +703,25 @@
 .sra-zone-name-input {
   width: 100%;
   min-width: 0;
-  padding: 0.28rem 0.42rem;
-  font-size: 0.8rem;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   font-family: inherit;
   color: var(--admin-text-heading);
-  background: var(--admin-surface);
-  border: 1px solid var(--admin-border);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: var(--admin-radius-xs);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .sra-zone-name-input:hover {
-  border-color: var(--admin-border-strong);
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+}
+
+.sra-zone-name-input:focus-visible {
+  background: var(--admin-surface);
+  border-color: var(--admin-primary);
 }
 
 .sra-icon-btn {
@@ -672,18 +740,22 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+:is(.sra-zone-header-cell, .sra-weight-label-cell):is(:hover, :focus-within) .sra-icon-btn:not(:disabled) {
+  color: var(--admin-text-secondary);
+}
+
 .sra-icon-btn:hover:not(:disabled) {
   background: var(--admin-danger-bg);
   color: var(--admin-danger);
 }
 
 .sra-icon-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
 .sra-countries-row-label {
-  padding: 0.75rem 0.85rem;
+  padding: 0.85rem 0.85rem 0.85rem 1.25rem;
   background: var(--admin-surface);
   text-align: left;
 }
@@ -692,29 +764,28 @@
   display: block;
   font-size: var(--admin-font-size-12);
   font-weight: 600;
-  color: var(--admin-text-primary);
+  color: var(--admin-text-heading);
 }
 
 .sra-row-label-hint {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.71rem;
   font-weight: 400;
   color: var(--admin-text-muted);
-  margin-top: 0.2rem;
-  line-height: 1.35;
+  margin-top: 0.25rem;
+  line-height: 1.45;
 }
 
 .sra-zone-countries-cell {
-  padding: 0.5rem 0.55rem;
+  padding: 0.55rem 0.6rem;
   background: var(--admin-surface);
 }
 
 .sra-country-stack {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 100%;
+  justify-content: flex-start;
+  gap: 0.55rem;
 }
 
 .sra-country-list {
@@ -723,7 +794,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.3rem;
 }
 
 .sra-country-chip {
@@ -731,19 +802,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.3rem;
-  padding: 0.24rem 0.4rem;
+  padding: 0.28rem 0.32rem 0.28rem 0.48rem;
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--admin-radius-sm);
   font-size: 0.75rem;
   color: var(--admin-text-primary);
   line-height: 1.25;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.sra-country-chip:hover {
+  background: var(--admin-surface);
+  border-color: var(--admin-border-strong);
 }
 
 .sra-country-chip-main {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.38rem;
+  flex: 1;
   min-width: 0;
 }
 
@@ -751,13 +829,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 500;
 }
 
 .sra-country-chip-code {
-  font-size: 0.65rem;
+  margin-inline-start: auto;
+  font-size: 0.64rem;
   font-weight: 600;
+  letter-spacing: 0.03em;
   color: var(--admin-text-muted);
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .sra-chip-remove {
@@ -773,6 +855,7 @@
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .sra-chip-remove:hover {
@@ -783,7 +866,7 @@
 .sra-zone-empty {
   font-size: 0.72rem;
   color: var(--admin-text-dim);
-  padding: 0.3rem 0.25rem;
+  padding: 0.35rem 0.25rem;
   font-style: italic;
 }
 
@@ -792,16 +875,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
-  min-block-size: 28px;
-  padding: 0.25rem 0.45rem;
+  gap: 0.32rem;
+  min-block-size: 30px;
+  padding: 0.28rem 0.5rem;
   font-size: 0.72rem;
   font-weight: 500;
   font-family: inherit;
   color: var(--admin-text-secondary);
   background: var(--admin-surface);
   border: 1px dashed var(--admin-border-strong);
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--admin-radius-sm);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -809,16 +892,23 @@
 .sra-pick-countries-btn:hover {
   background: var(--admin-surface-subtle);
   color: var(--admin-text-heading);
+  border-style: solid;
   border-color: var(--admin-primary);
 }
 
-/* Divider Strip between Countries Matrix and Weight Matrix */
+/* Divider Strip between Countries Matrix and Weight Matrix
+   Sticky horizontally so labels never clip off-screen when scrolled */
 .sra-matrix-divider {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 5;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.55rem 1.25rem;
+  gap: 0.4rem 1rem;
+  padding: 0.6rem 1.25rem;
   background: var(--admin-surface-muted);
   border-bottom: 1px solid var(--admin-border);
   font-size: var(--admin-font-size-12);
@@ -833,19 +923,25 @@
 
 /* Bottom Matrix: Weight Slabs x Zones */
 .sra-weights-table thead th {
-  padding: 0.55rem 0.65rem;
+  padding: 0.6rem 0.65rem;
   background: var(--admin-surface-subtle);
+  border-block-end: 1px solid var(--admin-border-strong);
   color: var(--admin-text-secondary);
   font-weight: 600;
   text-align: left;
   vertical-align: middle;
 }
 
+.sra-weights-table thead th.sra-sticky-col {
+  padding-inline-start: 1.25rem;
+  color: var(--admin-text-heading);
+}
+
 .sra-weight-zone-colhead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .sra-weight-zone-title {
@@ -856,21 +952,39 @@
 }
 
 .sra-weight-zone-count {
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: var(--admin-text-muted);
+  font-size: 0.67rem;
+  font-weight: 600;
+  padding: 0.08rem 0.42rem;
+  border-radius: var(--admin-radius-full);
+  background: var(--admin-surface-muted);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text-secondary);
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .sra-weights-table tbody td,
 .sra-weights-table tbody th {
-  padding: 0.28rem 0.45rem;
+  padding: 0.24rem 0.42rem;
   vertical-align: middle;
 }
 
-.sra-weights-table tbody tr:hover td,
-.sra-weights-table tbody tr:hover th.sra-sticky-col {
+.sra-weights-table tbody th.sra-sticky-col {
+  padding-inline: 1.25rem 0.6rem;
+}
+
+.sra-weights-table tbody tr:nth-child(even):not(.sra-extra-row) td,
+.sra-weights-table tbody tr:nth-child(even):not(.sra-extra-row) th.sra-sticky-col {
+  background-color: #fafbfd;
+}
+
+.sra-weights-table tbody tr:not(.sra-extra-row):hover td,
+.sra-weights-table tbody tr:not(.sra-extra-row):hover th.sra-sticky-col {
   background-color: var(--admin-surface-subtle);
+}
+
+.sra-weights-table tbody tr:not(.sra-extra-row):has(.sra-cell-input:focus-visible) th.sra-sticky-col {
+  background-color: var(--admin-surface-muted);
 }
 
 .sra-weight-label-cell {
@@ -885,7 +999,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem;
-  padding: 0.15rem 0.35rem;
+  min-block-size: 28px;
 }
 
 .sra-weight-badge {
@@ -900,7 +1014,7 @@
   position: relative;
   border-radius: var(--admin-radius-xs);
   border: 1px solid transparent;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .sra-rate-cell.is-quoted {
@@ -908,25 +1022,42 @@
   border-color: var(--admin-border);
 }
 
+.sra-rate-cell.is-quoted:hover {
+  border-color: var(--admin-border-strong);
+}
+
 .sra-rate-cell.is-unquoted {
-  background: var(--admin-surface-subtle);
+  background: transparent;
   border-color: transparent;
+}
+
+.sra-rate-cell.is-unquoted:hover {
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
 }
 
 .sra-rate-cell:focus-within {
   border-color: var(--admin-primary);
   background: var(--admin-surface);
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
 }
 
 .sra-cell-currency {
-  padding-left: 0.45rem;
+  padding-inline-start: 0.48rem;
   font-size: 0.74rem;
   color: var(--admin-text-dim);
   pointer-events: none;
   user-select: none;
+  transition: opacity 0.12s ease, color 0.12s ease;
 }
 
+.sra-rate-cell.is-unquoted .sra-cell-currency {
+  opacity: 0.45;
+}
+
+.sra-rate-cell.is-unquoted:is(:hover, :focus-within) .sra-cell-currency,
 .sra-rate-cell.is-quoted .sra-cell-currency {
+  opacity: 1;
   color: var(--admin-text-muted);
 }
 
@@ -935,9 +1066,9 @@
   min-width: 0;
   border: none;
   background: transparent;
-  padding: 0.34rem 0.45rem 0.34rem 0.25rem;
-  font-size: 0.82rem;
-  font-weight: 500;
+  padding: 0.34rem 0.48rem 0.34rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
   font-family: inherit;
   color: var(--admin-text-heading);
   text-align: right;
@@ -947,27 +1078,41 @@
 
 .sra-cell-input::placeholder {
   color: var(--admin-text-dim);
+  font-weight: 400;
 }
 
 .sra-cell-unit {
-  padding-right: 0.4rem;
+  padding-inline-end: 0.42rem;
   font-size: 0.68rem;
+  font-weight: 500;
   color: var(--admin-text-muted);
   pointer-events: none;
   flex-shrink: 0;
 }
 
 /* Extra / kg Overage Row */
-.sra-extra-row th.sra-sticky-col,
-.sra-extra-row td {
-  background: var(--admin-accent-subtle) !important;
-  border-top: 2px solid var(--admin-accent-border);
+.sra-weights-table tbody tr.sra-extra-row th.sra-sticky-col,
+.sra-weights-table tbody tr.sra-extra-row td {
+  background: var(--admin-accent-subtle);
+  border-block-start: 2px solid var(--admin-accent-border);
+  border-block-end: none;
+  padding-block: 0.35rem;
+}
+
+.sra-weights-table tbody tr.sra-extra-row .sra-rate-cell.is-unquoted {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(183, 134, 70, 0.22);
+}
+
+.sra-weights-table tbody tr.sra-extra-row .sra-rate-cell.is-unquoted:hover,
+.sra-weights-table tbody tr.sra-extra-row .sra-rate-cell:focus-within {
+  background: var(--admin-surface);
 }
 
 .sra-extra-row-label {
   display: flex;
   flex-direction: column;
-  padding: 0.25rem 0.35rem;
+  padding-block: 0.15rem;
 }
 
 .sra-extra-title {
@@ -978,7 +1123,7 @@
 
 .sra-extra-sub {
   font-size: 0.68rem;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--admin-accent-hover);
 }
 
@@ -1003,7 +1148,7 @@
 
 .sra-preset-chip {
   min-block-size: 28px;
-  padding: 0.2rem 0.55rem;
+  padding: 0.2rem 0.6rem;
   font-size: 0.72rem;
   font-weight: 500;
   font-family: inherit;
@@ -1012,11 +1157,13 @@
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-full);
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .sra-preset-chip:hover {
   border-color: var(--admin-primary);
   color: var(--admin-text-heading);
+  background: var(--admin-surface-subtle);
 }
 
 /* 5. Live International Quote Simulator Card */

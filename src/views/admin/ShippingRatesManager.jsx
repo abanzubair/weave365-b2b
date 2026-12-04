@@ -289,6 +289,7 @@ export default function ShippingRatesManager({ loading = false }) {
   // Grid & tab refs
   const tabRefs = useRef(new Map());
   const weightGridBodyRef = useRef(null);
+  const sheetScrollerRef = useRef(null);
 
   // Custom Weight Row input
   const [newWeightInput, setNewWeightInput] = useState('');
@@ -509,6 +510,33 @@ export default function ShippingRatesManager({ loading = false }) {
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [autoSaveStatus]);
+
+  // Translate vertical mouse-wheel scrolling inside the wide matrix into horizontal scroll
+  const hasActiveSheet = !loading && !isInitialLoading && Boolean(activePartner);
+  useEffect(() => {
+    const el = sheetScrollerRef.current;
+    if (!el) return;
+
+    const handleWheel = (e) => {
+      const maxScrollLeft = el.scrollWidth - el.clientWidth;
+      if (maxScrollLeft <= 1 || e.ctrlKey || e.metaKey) return;
+      if (e.deltaY === 0 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+
+      let delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 20;
+      else if (e.deltaMode === 2) delta *= el.clientWidth * 0.85;
+
+      const atStart = el.scrollLeft <= 0;
+      const atEnd = el.scrollLeft >= maxScrollLeft - 1;
+      if ((delta < 0 && atStart) || (delta > 0 && atEnd)) return;
+
+      e.preventDefault();
+      el.scrollLeft = Math.max(0, Math.min(maxScrollLeft, el.scrollLeft + delta));
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [hasActiveSheet]);
 
   const handleManualSave = () => {
     if (debounceTimerRef.current) {
@@ -1490,17 +1518,7 @@ export default function ShippingRatesManager({ loading = false }) {
                   placeholder="10"
                 />
 
-                <label
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontSize: '0.72rem',
-                    color: 'var(--admin-text-secondary)',
-                    paddingInline: '4px',
-                    cursor: 'pointer',
-                  }}
-                >
+                <label className="sra-bulk-checkbox">
                   <input
                     type="checkbox"
                     checked={bulkIncludeExtra}
@@ -1523,6 +1541,7 @@ export default function ShippingRatesManager({ loading = false }) {
 
           {/* 4. Synchronized Spreadsheet Matrices */}
           <div
+            ref={sheetScrollerRef}
             tabIndex={0}
             role="region"
             aria-label={`${activePartner.name} international shipping zone and weight rate matrix`}
@@ -1534,9 +1553,9 @@ export default function ShippingRatesManager({ loading = false }) {
                 {activePartner.name} Zone to Country Mappings
               </caption>
               <colgroup>
-                <col style={{ width: '176px' }} />
+                <col className="sra-col-label" />
                 {activeZones.map((z) => (
-                  <col key={z.id} style={{ width: '172px' }} />
+                  <col key={z.id} className="sra-col-zone" />
                 ))}
               </colgroup>
               <thead>
@@ -1650,9 +1669,9 @@ export default function ShippingRatesManager({ loading = false }) {
                 {activePartner.name} Weight Slab Rates in INR
               </caption>
               <colgroup>
-                <col style={{ width: '176px' }} />
+                <col className="sra-col-label" />
                 {activeZones.map((z) => (
-                  <col key={z.id} style={{ width: '172px' }} />
+                  <col key={z.id} className="sra-col-zone" />
                 ))}
               </colgroup>
               <thead>
