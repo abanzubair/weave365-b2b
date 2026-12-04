@@ -7,7 +7,8 @@ const OVERLAP_HERO_CSS = `
   --hero-ink: #16130F;
   --hero-accent: var(--gold, #B78646);
   --hero-desc: #4D4740;
-  --hero-bar-bg: #16130F;
+  --hero-bar-bg: transparent;
+  --hero-bar-check: #855b29;
   --hero-gold: #B78646;
 }
 
@@ -246,10 +247,12 @@ const OVERLAP_HERO_CSS = `
   -webkit-user-drag: none;
 }
 
-/* ── Full-Width Dark Features Bar ── */
+/* ── Full-Width Transparent Features Bar ── */
 .overlap-hero-features-bar {
   width: 100%;
-  background-color: var(--hero-bar-bg, #16130F);
+  background-color: transparent;
+  border-top: 1px solid rgba(183, 134, 70, 0.25);
+  border-bottom: 1px solid rgba(183, 134, 70, 0.25);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -299,7 +302,7 @@ const OVERLAP_HERO_CSS = `
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #FAF8F5;
+  color: var(--hero-ink, #16130F);
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
   font-size: clamp(0.96rem, 1.1vw, 1.12rem);
   font-weight: 600;
@@ -308,7 +311,7 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-feature-item .feature-check {
-  color: var(--gold, #B78646);
+  color: var(--hero-bar-check, #855b29);
   flex-shrink: 0;
 }
 
@@ -527,7 +530,8 @@ const OVERLAP_HERO_CSS = `
   --hero-ink: #ffffff;
   --hero-accent: var(--gold-soft, #c69e6a);
   --hero-desc: rgba(255, 255, 255, 0.78);
-  --hero-bar-bg: #0d0c0a;
+  --hero-bar-bg: transparent;
+  --hero-bar-check: #c69e6a;
 }
 
 .dark-mode .overlap-hero-btn.primary-btn {
