@@ -1306,7 +1306,7 @@
 
 .seller-closing-tagline {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(18px, 1.25vw, 19.5px);
+  font-size: clamp(20px, 1.45vw, 22px);
   letter-spacing: 0.04em;
   color: #855b29;
   font-weight: 800;
