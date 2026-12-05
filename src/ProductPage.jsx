@@ -2021,10 +2021,10 @@ export function ProductDetail({
                   ['Purity', product.purity],
                   ['Type', product.type],
                   ['Weight per piece', singleWeight ? formatWeight(singleWeight) : null],
-                  [isSaree ? 'Saree Length' : 'Length', isSaree ? (product.sareeLength || product.length || '6.3m (including 85cm Blouse piece)') : (product.length || null)],
+                  [isSaree ? 'Saree Length' : 'Length', isSaree ? (product.sareeLength || product.length || '6.3m (incl. 85cm blouse)') : (product.length || null)],
                 ].map(([label, value]) => value && (
-                  <div key={label} className={`spec-item ${label.toLowerCase().includes('length') ? 'spec-item-wide' : ''}`}>
-                    <span className="spec-label">{label}{label.toLowerCase().includes('length') ? ':' : ''}</span>
+                  <div key={label} className={`spec-item ${label.toLowerCase().includes('length') ? 'spec-item-span2' : ''}`}>
+                    <span className="spec-label">{label}</span>
                     <span className="spec-value">{value}</span>
                   </div>
                 ))}
@@ -2047,10 +2047,6 @@ export function ProductDetail({
                     <span>✓ {priceAccess?.priceGroup === 'wholesale' ? `MOQ: 1 ${moqUnit}` : (isSoldAsBoth ? 'Piece & Set MOQ' : `MOQ 1 ${moqUnit}`)}</span>
                   )}
                 </div>
-              </div>
-
-              <div className="specs-disclaimer-note">
-                <span className="disclaimer-tag">Disclaimer:</span> Slight variations in color, fabric, and weaving are possible. <strong>Model/Cover image is for reference only.</strong> Making a payment indicates your agreement to this.
               </div>
             </div>
           </div>
@@ -2453,6 +2449,31 @@ export function ProductDetail({
                 <p className="product-summary-text">{product.description}</p>
               </div>
             )}
+
+            <div className="product-disclaimer-block" role="note" aria-label="Product Disclaimer">
+              <p className="product-disclaimer-title">
+                <strong>Disclaimer</strong>
+              </p>
+              <ul className="product-disclaimer-list">
+                <li>Cover image is for reference only.</li>
+                <li>Slight variations in colour, fabric, and weaving may occur.</li>
+                <li>Minor marks along saree edges are natural during weaving and will be concealed by fall and pico stitching.</li>
+              </ul>
+              <p className="product-disclaimer-link-row">
+                For complete details on disclaimers, washing, and care, please read our{' '}
+                <a
+                  href="https://www.weave365.com/disclaimer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="product-disclaimer-link"
+                >
+                  Full Disclaimer ↗
+                </a>.
+              </p>
+              <p className="product-disclaimer-consent">
+                <strong>By making a payment, you agree to the above terms.</strong>
+              </p>
+            </div>
 
 
 
