@@ -7,6 +7,8 @@
 
 export const runtime = 'edge';
 
+import { getCachedSheetDataRow } from '../../../src/utils/edgeDataCache.js';
+
 // Safe server-side client lazy initialization to prevent next build compilation errors
 let supabaseInstance = null;
 async function getSupabase() {
@@ -155,12 +157,8 @@ export async function GET(request) {
       shareItemsMap.set(item.product_group_key, item);
     }
 
-    // 3. Load pre-parsed products JSON directly from Supabase
-    const { data: sheetRecord } = await supabase
-      .from('sheet_data')
-      .select('csv_data')
-      .eq('id', 'products_json')
-      .single();
+    // 3. Load pre-parsed products JSON via Edge Cache
+    const sheetRecord = await getCachedSheetDataRow(supabase, 'products_json');
 
     if (!sheetRecord || !sheetRecord.csv_data) {
       return new Response(JSON.stringify({ error: 'Catalog data empty. Please run sync first.' }), {

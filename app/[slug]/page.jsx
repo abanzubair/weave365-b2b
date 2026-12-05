@@ -145,18 +145,16 @@ export default async function SlugPage({ params, searchParams }) {
     );
   }
 
-  // 2. If it's a dynamic SEO landing page
-  const [products, dbLandingPages] = await Promise.all([
-    fetchProducts().catch(() => []),
-    fetchSupabaseLandingPages().catch(() => []),
-  ]);
-
+  // 2. If it's a dynamic SEO landing page (verify slug exists BEFORE fetching full catalog)
+  const dbLandingPages = await fetchSupabaseLandingPages().catch(() => []);
   const allLandingPages = getAllLandingPages(dbLandingPages);
   const pageData = allLandingPages.find((p) => p.slug === slug);
 
   if (!pageData) {
     notFound();
   }
+
+  const products = await fetchProducts().catch(() => []);
 
   let landingPageFaqSchema = null;
   if (pageData.faqs && pageData.faqs.length > 0) {

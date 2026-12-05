@@ -7,6 +7,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from '../supabaseClient.js';
+import { getCachedSheetDataRow, invalidateSheetDataCache } from '../utils/edgeDataCache.js';
 
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 export { DEFAULT_BASELINE_RATES };
@@ -61,15 +62,13 @@ async function loadPersistentCache() {
       };
     }
 
-    // 2. Fallback: sheet_data table
-    const { data: sheetData } = await supabase
-      .from('sheet_data')
-      .select('csv_data, updated_at')
-      .eq('id', 'exchange_rates_cache')
-      .maybeSingle();
+    // 2. Fallback: sheet_data table via Edge Cache
+    const sheetData = await getCachedSheetDataRow(supabase, 'exchange_rates_cache');
 
     if (sheetData?.csv_data) {
-      const parsed = JSON.parse(sheetData.csv_data);
+      const parsed = typeof sheetData.csv_data === 'string'
+        ? JSON.parse(sheetData.csv_data)
+        : sheetData.csv_data;
       return {
         rates: parsed.rates,
         provider: parsed.provider || DEFAULT_PROVIDER,
@@ -106,6 +105,7 @@ async function savePersistentCache(cacheData) {
       csv_data: JSON.stringify(cacheData),
       updated_at: cacheData.lastUpdated,
     });
+    await invalidateSheetDataCache('exchange_rates_cache');
   } catch (err) {
     console.warn('[ExchangeRateService] Persistent cache save error:', err.message);
   }

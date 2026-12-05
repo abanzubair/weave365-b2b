@@ -17,6 +17,12 @@ import {
   getDefaultShippingPartners,
   loadShippingPartnersFromSupabase,
 } from '../../../src/services/internationalShippingService.js';
+import {
+  clearEdgeMemoryCache,
+  getCachedSheetDataRow,
+  getOrFetchEdgeCached,
+  isRealSupabaseClient,
+} from '../../../src/utils/edgeDataCache.js';
 
 let _mockPartnersForTesting = null;
 export function _setShippingPartnersForTesting(partners) {
@@ -166,11 +172,7 @@ function calculateWeaveItemsWeightGrams(items = []) {
 async function fetchCountryPricingConfigs(supabase) {
   let sheetCountries = [];
   try {
-    const { data: sheetData } = await supabase
-      .from('sheet_data')
-      .select('csv_data')
-      .eq('id', 'country_pricing_config')
-      .maybeSingle();
+    const sheetData = await getCachedSheetDataRow(supabase, 'country_pricing_config');
 
     if (sheetData?.csv_data) {
       const parsed = typeof sheetData.csv_data === 'string'
@@ -186,12 +188,17 @@ async function fetchCountryPricingConfigs(supabase) {
 
   let dbRows = [];
   try {
-    const res = await supabase
-      .from('country_pricing_configs')
-      .select('*');
-    if (!res?.error && Array.isArray(res?.data)) {
-      dbRows = res.data;
-    }
+    const useEdgeCache = isRealSupabaseClient(supabase);
+    dbRows = await getOrFetchEdgeCached(
+      'table:country_pricing_configs',
+      async () => {
+        const res = await supabase
+          .from('country_pricing_configs')
+          .select('*');
+        return !res?.error && Array.isArray(res?.data) ? res.data : [];
+      },
+      { ttlSeconds: 300, bypass: !useEdgeCache }
+    );
   } catch (err) {
     console.warn('[developerApi] country_pricing_configs fetch note:', err?.message || err);
   }
@@ -561,6 +568,7 @@ const CATALOG_DATA_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 export function _clearCatalogDataCacheForTesting() {
   catalogDataCache = null;
+  clearEdgeMemoryCache();
 }
 
 export function _setCatalogProductsForTesting(products) {
@@ -572,6 +580,7 @@ const STOCK_MAP_CACHE_TTL_MS = 60 * 1000; // 1 minute Edge cache for live stock 
 
 export function _clearStockMapCacheForTesting() {
   stockMapDataCache = null;
+  clearEdgeMemoryCache();
 }
 
 export function _setStockMapForTesting(stockMap) {
@@ -587,13 +596,9 @@ export async function getCachedStockMap(supabase) {
   if (!supabase) return null;
 
   try {
-    const { data: row, error } = await supabase
-      .from('sheet_data')
-      .select('csv_data, updated_at')
-      .eq('id', 'stock_map')
-      .maybeSingle();
+    const row = await getCachedSheetDataRow(supabase, 'stock_map', { ttlSeconds: 300 });
 
-    if (!error && row?.csv_data) {
+    if (row?.csv_data) {
       const parsed = typeof row.csv_data === 'string' ? JSON.parse(row.csv_data) : row.csv_data;
       if (parsed && typeof parsed === 'object') {
         stockMapDataCache = {
@@ -617,14 +622,24 @@ async function getCachedCatalogProducts(supabase) {
     return catalogDataCache.products;
   }
 
-  const [{ data: sheetRow }, { data: stockData }] = await Promise.all([
-    supabase.from('sheet_data').select('csv_data').eq('id', 'products_json').single(),
-    supabase.from('vendor_product_stock').select('*'),
+  const useEdgeCache = isRealSupabaseClient(supabase);
+  const [sheetRow, stockData] = await Promise.all([
+    getCachedSheetDataRow(supabase, 'products_json'),
+    getOrFetchEdgeCached(
+      'table:vendor_product_stock',
+      async () => {
+        const { data } = await supabase.from('vendor_product_stock').select('*');
+        return Array.isArray(data) ? data : [];
+      },
+      { ttlSeconds: 300, bypass: !useEdgeCache }
+    ),
   ]);
 
   let products = [];
   try {
-    products = JSON.parse(sheetRow?.csv_data || '[]');
+    products = typeof sheetRow?.csv_data === 'string'
+      ? JSON.parse(sheetRow.csv_data || '[]')
+      : (Array.isArray(sheetRow?.csv_data) ? sheetRow.csv_data : []);
   } catch {
     products = [];
   }
@@ -4935,8 +4950,7 @@ export async function handleDeveloperApiPost(request, pathSegments) {
       // Fetch catalog for SKU validation and item metadata enrichment (title, images, price)
       let catalogList = [];
       try {
-        const sheetQuery = supabase.from('sheet_data').select('csv_data').eq('id', 'products_json');
-        const { data: sheetRow } = typeof sheetQuery.single === 'function' ? await sheetQuery.single() : await sheetQuery.maybeSingle();
+        const sheetRow = await getCachedSheetDataRow(supabase, 'products_json');
         if (sheetRow?.csv_data) {
           catalogList = typeof sheetRow.csv_data === 'string' ? JSON.parse(sheetRow.csv_data) : sheetRow.csv_data;
         }

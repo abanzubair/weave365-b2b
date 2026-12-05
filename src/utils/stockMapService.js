@@ -6,6 +6,8 @@
  * and multi-millisecond Edge CPU parse spikes with <0.5ms lookups.
  */
 
+import { getCachedSheetDataRow, invalidateEdgeDataCache, invalidateSheetDataCache } from './edgeDataCache.js';
+
 /**
  * Generate a lightweight stock availability map from products and vendor overrides.
  *
@@ -246,15 +248,11 @@ export const buildStockMap = generateStockMap;
 export async function pregenerateAndSaveStockMap(supabase) {
   if (!supabase) throw new Error('Supabase client required for pregenerateAndSaveStockMap');
 
-  // Fetch products_json and live vendor stock overrides in parallel
-  const [{ data: sheetRow, error: sheetErr }, { data: stockRows, error: stockErr }] = await Promise.all([
-    supabase.from('sheet_data').select('csv_data').eq('id', 'products_json').maybeSingle(),
+  // Fetch products_json (via Edge Cache) and live vendor stock overrides in parallel
+  const [sheetRow, { data: stockRows }] = await Promise.all([
+    getCachedSheetDataRow(supabase, 'products_json'),
     supabase.from('vendor_product_stock').select('*'),
   ]);
-
-  if (sheetErr) {
-    throw new Error(`Failed to fetch products_json from sheet_data: ${sheetErr.message}`);
-  }
 
   let products = [];
   try {
@@ -278,6 +276,11 @@ export async function pregenerateAndSaveStockMap(supabase) {
   if (upsertErr) {
     throw new Error(`Failed to upsert stock_map to sheet_data: ${upsertErr.message}`);
   }
+
+  await Promise.all([
+    invalidateSheetDataCache('stock_map'),
+    invalidateEdgeDataCache('table:vendor_product_stock'),
+  ]);
 
   return stockMap;
 }
@@ -388,6 +391,11 @@ export async function updateStockMapWriteThrough(supabase, updates) {
       console.warn('[updateStockMapWriteThrough] Supabase upsert warning:', upsertErr.message);
       return false;
     }
+
+    await Promise.all([
+      invalidateSheetDataCache('stock_map'),
+      invalidateEdgeDataCache('table:vendor_product_stock'),
+    ]);
 
     return true;
   } catch (err) {

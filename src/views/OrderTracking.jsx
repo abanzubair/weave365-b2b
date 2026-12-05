@@ -429,6 +429,20 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
     let active = true;
     async function loadCatalog() {
       try {
+        // Prefer CDN-cached Edge catalog API to avoid direct browser Supabase PostgREST egress
+        const res = await fetch('/api/catalog?type=products');
+        if (res.ok) {
+          const apiProducts = await res.json();
+          if (active && Array.isArray(apiProducts) && apiProducts.length > 0) {
+            setCatalogProducts(apiProducts);
+            return;
+          }
+        }
+      } catch {
+        // Fall through to Supabase fallback
+      }
+
+      try {
         const { data: sheetRow } = await supabase.from('sheet_data').select('csv_data').eq('id', 'products_json').maybeSingle();
         if (active && sheetRow?.csv_data) {
           const parsed = typeof sheetRow.csv_data === 'string' ? JSON.parse(sheetRow.csv_data) : sheetRow.csv_data;

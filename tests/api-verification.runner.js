@@ -24,6 +24,7 @@ async function runAllTests() {
     path.join(__dirname, 'developer-api.test.js'),
     path.join(__dirname, 'paypal-pg.test.js'),
     path.join(__dirname, 'shipping-rates.test.js'),
+    path.join(__dirname, 'edge-data-cache.test.js'),
   ];
 
   const stream = run({

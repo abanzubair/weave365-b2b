@@ -12,6 +12,7 @@ import {
   embedMultimodalContent as defaultEmbedMultimodalContent,
 } from './geminiClient.js';
 import { buildWhatsAppHandoffUrl } from '../../data/chatbotKnowledgeBase.js';
+import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } from '../../utils/edgeDataCache.js';
 
 export const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 export const IMAGE_FETCH_TIMEOUT_MS = 4500;
@@ -289,26 +290,41 @@ export async function loadLiveCatalog({ supabase, forceRefresh = false, catalogO
   }
 
   try {
-    const [sheetRes, stockRes, sellerRes] = await Promise.all([
-      client.from('sheet_data').select('csv_data').eq('id', 'products_json').single(),
-      client.from('vendor_product_stock').select('*'),
-      client.from('seller_products').select('*').eq('status', 'approved'),
+    const useEdgeCache = isRealSupabaseClient(client);
+    const [sheetRow, stockRows, sellerRows] = await Promise.all([
+      getCachedSheetDataRow(client, 'products_json'),
+      getOrFetchEdgeCached(
+        'table:vendor_product_stock',
+        async () => {
+          const { data } = await client.from('vendor_product_stock').select('*');
+          return Array.isArray(data) ? data : [];
+        },
+        { ttlSeconds: 300, bypass: !useEdgeCache }
+      ),
+      getOrFetchEdgeCached(
+        'table:seller_products_approved',
+        async () => {
+          const { data } = await client.from('seller_products').select('*').eq('status', 'approved');
+          return Array.isArray(data) ? data : [];
+        },
+        { ttlSeconds: 300, bypass: !useEdgeCache }
+      ),
     ]);
 
     let products = [];
     try {
-      const raw = sheetRes?.data?.csv_data;
+      const raw = sheetRow?.csv_data;
       products = typeof raw === 'string' ? JSON.parse(raw) : (Array.isArray(raw) ? raw : []);
     } catch {
       products = [];
     }
 
-    if (Array.isArray(stockRes?.data) && stockRes.data.length > 0) {
-      products = applyStockOverrides(products, stockRes.data);
+    if (Array.isArray(stockRows) && stockRows.length > 0) {
+      products = applyStockOverrides(products, stockRows);
     }
 
-    if (Array.isArray(sellerRes?.data) && sellerRes.data.length > 0) {
-      const mappedSeller = sellerRes.data.map(transformSellerProduct).filter(Boolean);
+    if (Array.isArray(sellerRows) && sellerRows.length > 0) {
+      const mappedSeller = sellerRows.map(transformSellerProduct).filter(Boolean);
       products = [...mappedSeller, ...products];
     }
 

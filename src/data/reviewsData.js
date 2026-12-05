@@ -7,6 +7,7 @@
 
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { siteUrl } from '../config.js';
+import { getOrFetchEdgeCached, isRealSupabaseClient } from '../utils/edgeDataCache.js';
 
 export const SEED_REVIEWS = [
   {
@@ -134,13 +135,21 @@ export async function fetchServiceReviews() {
     return SEED_REVIEWS;
   }
   try {
-    const { data, error } = await supabase
-      .from('service_reviews')
-      .select('*')
-      .eq('status', 'approved')
-      .order('created_at', { ascending: false });
+    const data = await getOrFetchEdgeCached(
+      'table:service_reviews',
+      async () => {
+        const { data: rows, error } = await supabase
+          .from('service_reviews')
+          .select('*')
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false });
+        if (error) return null;
+        return Array.isArray(rows) ? rows : [];
+      },
+      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+    );
 
-    if (error || !Array.isArray(data) || data.length === 0) {
+    if (!Array.isArray(data) || data.length === 0) {
       return SEED_REVIEWS;
     }
 

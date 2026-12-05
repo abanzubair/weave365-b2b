@@ -16,6 +16,7 @@
 import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 import { roundCurrency } from './pricingService.js';
+import { getCachedSheetDataRow } from '../utils/edgeDataCache.js';
 
 export const DEFAULT_WEIGHT_SLABS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
@@ -1052,20 +1053,14 @@ export async function loadShippingPartnersFromSupabase(
     // Fall through to sheet_data backup
   }
 
-  // 2. Try sheet_data backup (id = 'international_shipping_rates')
+  // 2. Try sheet_data backup (id = 'international_shipping_rates') via Edge Cache
   try {
-    const sheetQuery = supabase
-      .from('sheet_data')
-      .select('csv_data')
-      .eq('id', 'international_shipping_rates');
-    const sheetRes = typeof sheetQuery?.maybeSingle === 'function'
-      ? await sheetQuery.maybeSingle()
-      : await sheetQuery?.single?.();
+    const sheetRow = await getCachedSheetDataRow(supabase, 'international_shipping_rates');
 
-    if (!sheetRes?.error && sheetRes?.data?.csv_data) {
-      const parsed = typeof sheetRes.data.csv_data === 'string'
-        ? JSON.parse(sheetRes.data.csv_data)
-        : sheetRes.data.csv_data;
+    if (sheetRow?.csv_data) {
+      const parsed = typeof sheetRow.csv_data === 'string'
+        ? JSON.parse(sheetRow.csv_data)
+        : sheetRow.csv_data;
       if (Array.isArray(parsed)) {
         const normalized = normalizeShippingPartners(parsed);
         return {

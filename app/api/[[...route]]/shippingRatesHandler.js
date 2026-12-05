@@ -6,6 +6,8 @@
 
 export const runtime = 'edge';
 
+import { invalidateSheetDataCache } from '../../../src/utils/edgeDataCache.js';
+
 import {
   DEFAULT_WEIGHT_SLABS,
   getDefaultShippingPartners,
@@ -372,6 +374,7 @@ async function persistShippingPartners(writeClient, partners) {
       sheetError = error;
     } else {
       persistedTo.push('sheet_data');
+      await invalidateSheetDataCache('international_shipping_rates');
     }
   } catch (err) {
     sheetError = err;

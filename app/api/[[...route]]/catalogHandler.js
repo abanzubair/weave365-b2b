@@ -6,6 +6,13 @@
 
 export const runtime = 'edge';
 
+import {
+  getCachedSheetDataBatch,
+  getCachedSheetDataRow,
+  getOrFetchEdgeCached,
+  isRealSupabaseClient,
+} from '../../../src/utils/edgeDataCache.js';
+
 let supabaseInstance = null;
 async function getSupabase() {
   if (!supabaseInstance) {
@@ -271,26 +278,31 @@ export async function GET(request) {
     };
 
     if (type === 'all') {
-      const [{ data, error }, { data: stockData }, { data: approvedSellerProds }] = await Promise.all([
-        supabase
-          .from('sheet_data')
-          .select('id, csv_data')
-          .in('id', ['products_json', 'config_json', 'hero_json']),
-        supabase
-          .from('vendor_product_stock')
-          .select('*'),
-        supabase
-          .from('seller_products')
-          .select('*')
-          .eq('status', 'approved'),
+      const useEdgeCache = isRealSupabaseClient(supabase);
+      const [data, stockData, approvedSellerProds] = await Promise.all([
+        getCachedSheetDataBatch(supabase, ['products_json', 'config_json', 'hero_json']),
+        getOrFetchEdgeCached(
+          'table:vendor_product_stock',
+          async () => {
+            const { data: rows } = await supabase
+              .from('vendor_product_stock')
+              .select('product_id, stock_status, stock_status_label, updated_at, updated_at_ist');
+            return Array.isArray(rows) ? rows : [];
+          },
+          { ttlSeconds: 300, bypass: !useEdgeCache }
+        ),
+        getOrFetchEdgeCached(
+          'table:seller_products_approved',
+          async () => {
+            const { data: rows } = await supabase
+              .from('seller_products')
+              .select('*')
+              .eq('status', 'approved');
+            return Array.isArray(rows) ? rows : [];
+          },
+          { ttlSeconds: 300, bypass: !useEdgeCache }
+        ),
       ]);
-
-      if (error) {
-        return new Response(JSON.stringify({ error: error.message }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders },
-        });
-      }
 
       const result = {
         products: [],
@@ -330,31 +342,37 @@ export async function GET(request) {
     }
 
     if (type === 'products') {
-      const [{ data, error }, { data: stockData }, { data: approvedSellerProds }] = await Promise.all([
-        supabase
-          .from('sheet_data')
-          .select('csv_data')
-          .eq('id', 'products_json')
-          .single(),
-        supabase
-          .from('vendor_product_stock')
-          .select('*'),
-        supabase
-          .from('seller_products')
-          .select('*')
-          .eq('status', 'approved'),
+      const useEdgeCache = isRealSupabaseClient(supabase);
+      const [data, stockData, approvedSellerProds] = await Promise.all([
+        getCachedSheetDataRow(supabase, 'products_json'),
+        getOrFetchEdgeCached(
+          'table:vendor_product_stock',
+          async () => {
+            const { data: rows } = await supabase
+              .from('vendor_product_stock')
+              .select('product_id, stock_status, stock_status_label, updated_at, updated_at_ist');
+            return Array.isArray(rows) ? rows : [];
+          },
+          { ttlSeconds: 300, bypass: !useEdgeCache }
+        ),
+        getOrFetchEdgeCached(
+          'table:seller_products_approved',
+          async () => {
+            const { data: rows } = await supabase
+              .from('seller_products')
+              .select('*')
+              .eq('status', 'approved');
+            return Array.isArray(rows) ? rows : [];
+          },
+          { ttlSeconds: 300, bypass: !useEdgeCache }
+        ),
       ]);
-
-      if (error) {
-        return new Response(JSON.stringify({ error: error.message }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders },
-        });
-      }
 
       let products = [];
       try {
-        products = JSON.parse(data?.csv_data || '[]');
+        products = typeof data?.csv_data === 'string'
+          ? JSON.parse(data.csv_data || '[]')
+          : (Array.isArray(data?.csv_data) ? data.csv_data : []);
       } catch (e) {
         products = [];
       }
@@ -375,20 +393,11 @@ export async function GET(request) {
     }
 
     const targetKey = typeToKey[type] || 'products_json';
-    const { data, error } = await supabase
-      .from('sheet_data')
-      .select('csv_data')
-      .eq('id', targetKey)
-      .single();
+    const data = await getCachedSheetDataRow(supabase, targetKey);
 
-    if (error) {
-      return new Response(JSON.stringify({ error: error.message }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
-      });
-    }
-
-    const rawJson = data?.csv_data || (type === 'hero' ? '[]' : '{}');
+    const rawJson = typeof data?.csv_data === 'string'
+      ? data.csv_data
+      : (data?.csv_data ? JSON.stringify(data.csv_data) : (type === 'hero' ? '[]' : '{}'));
     return respondAndCache(rawJson);
   } catch (err) {
     console.error('[Catalog API] Error:', err);

@@ -8,6 +8,8 @@
 
 export const runtime = 'edge';
 
+import { invalidateEdgeDataCache } from '../../../src/utils/edgeDataCache.js';
+
 let supabaseInstance = null;
 async function getSupabase() {
   if (!supabaseInstance) {
@@ -270,6 +272,8 @@ export async function handleAdminSellerProductPatch(request) {
       console.error('[AdminSellerProductPatch] Update error:', error);
       return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
     }
+
+    await invalidateEdgeDataCache('table:seller_products_approved');
 
     return Response.json(
       {

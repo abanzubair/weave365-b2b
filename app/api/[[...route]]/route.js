@@ -6,6 +6,18 @@
 
 export const runtime = 'edge';
 
+import { getRequestContext } from '@cloudflare/next-on-pages';
+import { registerEdgeKvResolver } from '../../../src/utils/edgeDataCache.js';
+
+registerEdgeKvResolver(() => {
+  try {
+    const ctx = getRequestContext();
+    return ctx?.env?.SHEET_CACHE_KV || ctx?.env?.CACHE_KV || null;
+  } catch {
+    return null;
+  }
+});
+
 // Import handler logic
 import { POST as contactPost } from './contactHandler.js';
 import { POST as analyticsPost } from './analyticsHandler.js';

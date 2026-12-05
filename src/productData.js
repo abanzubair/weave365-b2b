@@ -11,6 +11,13 @@
 import { cache } from 'react';
 import { categoryCodes, csvUrl, heroCsvUrl, configCsvUrl, categoryCsvUrls, getProductCategorySlug } from './config.js';
 import { supabase, isSupabaseConfigured } from './supabaseClient.js';
+import {
+  getCachedSheetDataRow,
+  getOrFetchEdgeCached,
+  invalidateEdgeDataCache,
+  invalidateSheetDataCache,
+  isRealSupabaseClient,
+} from './utils/edgeDataCache.js';
 import { seoLandingPages } from './data/seoLandingPages.js';
 import { blogPosts as defaultBlogPosts } from './data/blogPosts.js';
 
@@ -65,6 +72,14 @@ export function clearProductDataCache() {
   memoryCache.clear();
   normalizedProductsCache = null;
   normalizedProductsTimestamp = 0;
+  void invalidateEdgeDataCache([
+    'sheet_data:products_json',
+    'sheet_data:config_json',
+    'sheet_data:hero_json',
+    'sheet_data:stock_map',
+    'table:vendor_product_stock',
+    'table:seller_products_approved',
+  ]);
   if (typeof window !== 'undefined') {
     try {
       const keysToRemove = [];
@@ -134,16 +149,11 @@ async function fetchSyncedJsonCached(id, ttlMs = DEFAULT_CACHE_TTL_MS) {
 }
 
 async function fetchSyncedJson(id) {
-  if (isSupabaseConfigured) {
+  if (isSupabaseConfigured && supabase) {
     try {
-      const { data, error } = await supabase
-        .from('sheet_data')
-        .select('csv_data')
-        .eq('id', id)
-        .single();
-      if (error) throw error;
+      const data = await getCachedSheetDataRow(supabase, id);
       if (data?.csv_data) {
-        return JSON.parse(data.csv_data);
+        return typeof data.csv_data === 'string' ? JSON.parse(data.csv_data) : data.csv_data;
       }
     } catch (err) {
       console.warn(`[Data] Supabase JSON ${id} unavailable:`, err.message);
@@ -405,14 +415,29 @@ export const fetchProducts = safeCache(async function fetchProducts() {
     // Protected by ISR cache (revalidate=300) — the DB is queried at most once per 5 min.
     if (typeof window === 'undefined' && isSupabaseConfigured && supabase) {
       try {
-        const [{ data: stockRows }, { data: approvedSellerProds }] = await Promise.all([
-          supabase
-            .from('vendor_product_stock')
-            .select('product_id, stock_status, stock_status_label, updated_at, updated_at_ist'),
-          supabase
-            .from('seller_products')
-            .select('*')
-            .eq('status', 'approved'),
+        const useEdgeCache = isRealSupabaseClient(supabase);
+        const [stockRows, approvedSellerProds] = await Promise.all([
+          getOrFetchEdgeCached(
+            'table:vendor_product_stock',
+            async () => {
+              const { data } = await supabase
+                .from('vendor_product_stock')
+                .select('product_id, stock_status, stock_status_label, updated_at, updated_at_ist');
+              return Array.isArray(data) ? data : [];
+            },
+            { ttlSeconds: 300, bypass: !useEdgeCache }
+          ),
+          getOrFetchEdgeCached(
+            'table:seller_products_approved',
+            async () => {
+              const { data } = await supabase
+                .from('seller_products')
+                .select('*')
+                .eq('status', 'approved');
+              return Array.isArray(data) ? data : [];
+            },
+            { ttlSeconds: 300, bypass: !useEdgeCache }
+          ),
         ]);
 
         if (Array.isArray(approvedSellerProds) && approvedSellerProds.length > 0) {
@@ -1465,6 +1490,7 @@ export async function syncSheetsToSupabase(supabaseOverride = null) {
     const { error } = await db.from('sheet_data').upsert(updates);
     if (error) throw error;
     
+    await invalidateSheetDataCache(updates.map((u) => u.id).filter(Boolean));
     clearProductDataCache();
     console.log('Successfully synced sheets and parsed JSON to Supabase at', timestamp);
   } catch (err) {
@@ -1486,14 +1512,22 @@ export const fetchSupabaseBlogPosts = safeCache(async function fetchSupabaseBlog
     memoryCache.set(cacheKey, { data: storageData, timestamp: Date.now() });
     return storageData;
   }
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured || !supabase) return [];
   try {
-    const { data, error } = await supabase
-      .from('blog_posts')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const data = await getOrFetchEdgeCached(
+      'table:blog_posts',
+      async () => {
+        const { data: rows, error } = await supabase
+          .from('blog_posts')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        return Array.isArray(rows) ? rows : [];
+      },
+      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+    );
     let dbResults = [];
-    if (!error && Array.isArray(data)) {
+    if (Array.isArray(data)) {
       dbResults = data.map((row) => ({
         id: row.id,
         slug: row.slug,
@@ -1550,14 +1584,24 @@ export const fetchSupabasePageSeoSettings = safeCache(async function fetchSupaba
     memoryCache.set(cacheKey, { data: storageData, timestamp: Date.now() });
     return storageData;
   }
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured || !supabase) return [];
   try {
-    const { data, error } = await supabase
-      .from('page_seo_settings')
-      .select('*')
-      .order('path', { ascending: true });
-    if (error) {
-      console.warn('Unable to select from page_seo_settings:', error.message);
+    const data = await getOrFetchEdgeCached(
+      'table:page_seo_settings',
+      async () => {
+        const { data: rows, error } = await supabase
+          .from('page_seo_settings')
+          .select('*')
+          .order('path', { ascending: true });
+        if (error) {
+          console.warn('Unable to select from page_seo_settings:', error.message);
+          return null;
+        }
+        return Array.isArray(rows) ? rows : [];
+      },
+      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+    );
+    if (!data) {
       return cached ? cached.data : [];
     }
     const result = (data || []).map((row) => ({
@@ -1613,6 +1657,7 @@ export async function saveSupabasePageSeoSetting(setting) {
 
   if (error) throw error;
   memoryCache.delete('db_page_seo_settings');
+  void invalidateEdgeDataCache('table:page_seo_settings');
   if (typeof window !== 'undefined') {
     try { sessionStorage.removeItem(`${BROWSER_CACHE_PREFIX}db_page_seo_settings`); } catch (e) {}
   }
@@ -1651,6 +1696,7 @@ export async function saveSupabaseBlogPost(post) {
 
   if (error) throw error;
   memoryCache.delete('db_blog_posts');
+  void invalidateEdgeDataCache('table:blog_posts');
   if (typeof window !== 'undefined') {
     try { sessionStorage.removeItem(`${BROWSER_CACHE_PREFIX}db_blog_posts`); } catch (e) {}
   }
@@ -1702,12 +1748,22 @@ export const fetchSupabaseLandingPages = safeCache(async function fetchSupabaseL
   }
 
   try {
-    const { data, error } = await supabase
-      .from('landing_pages')
-      .select('*')
-      .order('slug', { ascending: true });
-    if (error) {
-      console.warn('Unable to select from landing_pages:', error.message);
+    const data = await getOrFetchEdgeCached(
+      'table:landing_pages',
+      async () => {
+        const { data: rows, error } = await supabase
+          .from('landing_pages')
+          .select('*')
+          .order('slug', { ascending: true });
+        if (error) {
+          console.warn('Unable to select from landing_pages:', error.message);
+          return null;
+        }
+        return Array.isArray(rows) ? rows : [];
+      },
+      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+    );
+    if (!data) {
       const res = Array.from(pagesMap.values());
       memoryCache.set(cacheKey, { data: res, timestamp: Date.now() });
       setBrowserStorageCache(cacheKey, res);
@@ -1792,6 +1848,7 @@ export async function saveSupabaseLandingPage(page) {
 
   if (error) throw error;
   memoryCache.delete('db_landing_pages');
+  void invalidateEdgeDataCache('table:landing_pages');
   if (typeof window !== 'undefined') {
     try { sessionStorage.removeItem(`${BROWSER_CACHE_PREFIX}db_landing_pages`); } catch (e) {}
   }
@@ -1809,6 +1866,7 @@ export async function deleteSupabaseLandingPage(slug) {
 
   if (error) throw error;
   memoryCache.delete('db_landing_pages');
+  void invalidateEdgeDataCache('table:landing_pages');
   if (typeof window !== 'undefined') {
     try { sessionStorage.removeItem(`${BROWSER_CACHE_PREFIX}db_landing_pages`); } catch (e) {}
   }

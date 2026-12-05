@@ -27,6 +27,7 @@ import {
   getDefaultShippingPartners,
   loadShippingPartnersFromSupabase,
 } from './internationalShippingService.js';
+import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } from '../utils/edgeDataCache.js';
 
 const OPTIONAL_ORDER_COLUMNS = [
   'shipping_partner',
@@ -207,10 +208,7 @@ export async function loadVerifiedCatalog(supabase) {
 
   let products = [];
   try {
-    const sheetQuery = supabase.from('sheet_data').select('csv_data').eq('id', 'products_json');
-    const { data: sheetRow } = typeof sheetQuery.maybeSingle === 'function'
-      ? await sheetQuery.maybeSingle()
-      : await sheetQuery.single();
+    const sheetRow = await getCachedSheetDataRow(supabase, 'products_json');
     if (sheetRow?.csv_data) {
       const parsed = typeof sheetRow.csv_data === 'string'
         ? JSON.parse(sheetRow.csv_data)
@@ -221,6 +219,7 @@ export async function loadVerifiedCatalog(supabase) {
     console.error('[orderPricingVerifier] Failed to load products_json:', err?.message || err);
   }
 
+  // Always query vendor_product_stock live during checkout so out-of-stock changes apply immediately (0s delay)
   try {
     const { data: stockRows } = await supabase.from('vendor_product_stock').select('*');
     if (Array.isArray(stockRows) && stockRows.length > 0) {
@@ -230,11 +229,19 @@ export async function loadVerifiedCatalog(supabase) {
     // Optional stock override table
   }
 
+  const useEdgeCache = isRealSupabaseClient(supabase);
   try {
-    const sellerQuery = supabase.from('seller_products').select('*');
-    const { data: sellerRows } = typeof sellerQuery.eq === 'function'
-      ? await sellerQuery.eq('status', 'approved')
-      : await sellerQuery;
+    const sellerRows = await getOrFetchEdgeCached(
+      'table:seller_products_approved',
+      async () => {
+        const sellerQuery = supabase.from('seller_products').select('*');
+        const { data } = typeof sellerQuery.eq === 'function'
+          ? await sellerQuery.eq('status', 'approved')
+          : await sellerQuery;
+        return Array.isArray(data) ? data : [];
+      },
+      { ttlSeconds: 300, bypass: !useEdgeCache }
+    );
     if (Array.isArray(sellerRows) && sellerRows.length > 0) {
       const mapped = sellerRows.map(mapSellerProduct).filter(Boolean);
       products = [...mapped, ...products];
@@ -256,11 +263,7 @@ export async function loadVerifiedCountryConfigs(supabase) {
   let sheetCountries = [];
   if (supabase?.from) {
     try {
-      const { data: sheetData } = await supabase
-        .from('sheet_data')
-        .select('csv_data')
-        .eq('id', 'country_pricing_config')
-        .maybeSingle();
+      const sheetData = await getCachedSheetDataRow(supabase, 'country_pricing_config');
       if (sheetData?.csv_data) {
         const parsed = typeof sheetData.csv_data === 'string'
           ? JSON.parse(sheetData.csv_data)
@@ -274,10 +277,19 @@ export async function loadVerifiedCountryConfigs(supabase) {
     }
 
     try {
-      const { data: dbRows, error: dbErr } = await supabase
-        .from('country_pricing_configs')
-        .select('*');
-      if (!dbErr && Array.isArray(dbRows) && dbRows.length > 0) {
+      const useEdgeCache = isRealSupabaseClient(supabase);
+      const dbRows = await getOrFetchEdgeCached(
+        'table:country_pricing_configs',
+        async () => {
+          const { data, error: dbErr } = await supabase
+            .from('country_pricing_configs')
+            .select('*');
+          if (dbErr) return null;
+          return Array.isArray(data) ? data : [];
+        },
+        { ttlSeconds: 300, bypass: !useEdgeCache }
+      );
+      if (Array.isArray(dbRows) && dbRows.length > 0) {
         return dbRows.map((r) => {
           const code = String(r.code || '').trim().toUpperCase();
           const sheetMatch = sheetCountries.find((sc) => String(sc.code || '').trim().toUpperCase() === code);

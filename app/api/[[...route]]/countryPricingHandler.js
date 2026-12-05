@@ -12,6 +12,13 @@ import {
   getDefaultShippingPartners,
   loadShippingPartnersFromSupabase,
 } from '../../../src/services/internationalShippingService.js';
+import {
+  getCachedSheetDataRow,
+  getOrFetchEdgeCached,
+  invalidateEdgeDataCache,
+  invalidateSheetDataCache,
+  isRealSupabaseClient,
+} from '../../../src/utils/edgeDataCache.js';
 
 function normalizeCountryEntry(raw = {}, sheetMatch = null, index = 0) {
   const shippingFeeVal = Number(
@@ -118,17 +125,15 @@ export async function GET(request) {
 
     if (supabase) {
       try {
-        // 1. Fetch sheet_data table which stores full JSON with shippingFee
+        // 1. Fetch sheet_data table via Edge Cache
         let sheetCountries = [];
         try {
-          const { data: sheetData } = await supabase
-            .from('sheet_data')
-            .select('csv_data')
-            .eq('id', 'country_pricing_config')
-            .maybeSingle();
+          const sheetData = await getCachedSheetDataRow(supabase, 'country_pricing_config');
 
           if (sheetData?.csv_data) {
-            const parsed = JSON.parse(sheetData.csv_data);
+            const parsed = typeof sheetData.csv_data === 'string'
+              ? JSON.parse(sheetData.csv_data)
+              : sheetData.csv_data;
             if (Array.isArray(parsed) && parsed.length > 0) {
               sheetCountries = parsed;
             }
@@ -137,14 +142,23 @@ export async function GET(request) {
           console.warn('[CountryPricingHandler] sheet_data fetch note:', e.message);
         }
 
-        // 2. Fetch directly from country_pricing_configs table in Supabase
-        const { data: dbRows, error: dbError } = await supabase
-          .from('country_pricing_configs')
-          .select('*')
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: true });
+        // 2. Fetch from country_pricing_configs table via Edge Cache
+        const useEdgeCache = isRealSupabaseClient(supabase);
+        const dbRows = await getOrFetchEdgeCached(
+          'table:country_pricing_configs_ordered',
+          async () => {
+            const { data, error: dbError } = await supabase
+              .from('country_pricing_configs')
+              .select('*')
+              .order('sort_order', { ascending: true })
+              .order('created_at', { ascending: true });
+            if (dbError) return null;
+            return Array.isArray(data) ? data : [];
+          },
+          { ttlSeconds: 300, bypass: !useEdgeCache }
+        );
 
-        if (!dbError && Array.isArray(dbRows) && dbRows.length > 0) {
+        if (Array.isArray(dbRows) && dbRows.length > 0) {
           countries = dbRows.map((r, idx) => {
             const sheetMatch = sheetCountries.find((sc) => sc.code?.toUpperCase() === r.code?.toUpperCase());
             return normalizeCountryEntry(r, sheetMatch, idx);
@@ -430,6 +444,14 @@ export async function POST(request) {
       } catch (sheetErr) {
         console.warn('[CountryPricingHandler] sheet_data sync note:', sheetErr.message);
       }
+
+      await Promise.all([
+        invalidateSheetDataCache('country_pricing_config'),
+        invalidateEdgeDataCache([
+          'table:country_pricing_configs',
+          'table:country_pricing_configs_ordered',
+        ]),
+      ]);
 
       return new Response(
         JSON.stringify({
