@@ -3615,9 +3615,6 @@ export function CheckoutPage({
                     <legend className="checkout-section-title checkout-fieldset-legend">
                       <Truck size={18} /> Select International Courier Partner
                     </legend>
-                    <div className="intl-parcel-meta">
-                      Destination: <strong>{currentCountry?.name || activeCountryCode}</strong> · Parcel Weight: <strong>{intlShippingResult.actualKg.toFixed(2)} kg</strong> (Billed Slab: <strong>{intlShippingResult.billedSlabKg} kg</strong>)
-                    </div>
                     <div className={`intl-partner-grid ${intlShippingResult.quotes.length === 1 ? 'single' : ''}`}>
                       {intlShippingResult.quotes.map((quote, idx) => {
                         const isSelected = (activeIntlQuote?.partnerSlug || '') === quote.partnerSlug;
@@ -3646,9 +3643,8 @@ export function CheckoutPage({
                               </span>
                             </div>
                             <div className="intl-partner-card-meta">
-                              <span>Est. Delivery: <strong>{quote.transitEstimate}</strong></span>
-                              <span>·</span>
-                              <span>{quote.zoneKey} · {quote.billedSlabKg} kg slab</span>
+                              <span>Destination: <strong>{currentCountry?.name || activeCountryCode}</strong></span>
+                              <span>Estimated Transit Time: <strong>{quote.transitEstimate}</strong></span>
                             </div>
                             {isIndiaPayer && activeCurrency !== 'INR' && (
                               <div className="intl-partner-inr-note">

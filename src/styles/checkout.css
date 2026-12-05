@@ -1719,6 +1719,7 @@ div[id*="cf-"] iframe {
 }
 
 .intl-partner-grid {
+  margin-top: 8px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -1815,13 +1816,13 @@ div[id*="cf-"] iframe {
 
 .intl-partner-card-meta {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   padding-left: 26px;
   font-size: 0.78rem;
   color: #475569;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .intl-partner-inr-note {
