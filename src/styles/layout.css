@@ -1694,6 +1694,7 @@
   border-radius: 8px;
   transition: background 0.2s;
   cursor: pointer;
+  text-align: left;
   text-decoration: none;
 }
 

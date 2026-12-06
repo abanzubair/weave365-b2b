@@ -30,7 +30,7 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
       setSearchQuery('');
       if (variant !== 'mobile' && dropdownRef.current) {
         const rect = dropdownRef.current.getBoundingClientRect();
-        setAlignRight(rect.left + 276 > window.innerWidth - 8);
+        setAlignRight(rect.left + 320 > window.innerWidth - 8);
       }
       setTimeout(() => {
         if (searchInputRef.current) {
@@ -135,7 +135,7 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
 
         <div className={`mobile-account-items ${isOpen ? 'is-open' : ''}`}>
           <div className="mobile-account-items-inner">
-            <div className="country-search-wrapper" style={{ margin: '6px 8px 8px 8px' }}>
+            <div className="country-search-wrapper" style={{ margin: '6px 0 8px' }}>
               <Search size={14} className="country-search-icon" />
               <input
                 ref={searchInputRef}

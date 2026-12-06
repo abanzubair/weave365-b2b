@@ -63,7 +63,7 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  width: 276px;
+  width: 320px;
   max-width: calc(100vw - 16px);
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -232,7 +232,8 @@
   font-weight: 600;
   color: #475569;
   letter-spacing: 0.03em;
-  min-width: 1.45rem;
+  min-width: 1.6rem;
+  min-inline-size: 1.6rem;
   flex: none;
 }
 
@@ -243,6 +244,8 @@
   line-height: 1.25;
   flex: 1;
   min-width: 0;
+  min-inline-size: 0;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -305,8 +308,27 @@
   font-weight: 500;
 }
 
+.mobile-country-dropdown .mobile-account-subitem {
+  gap: 8px;
+  padding: 10px;
+  min-block-size: 44px;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.mobile-country-dropdown .mobile-account-subitem.is-selected {
+  background: #f1f5f9;
+}
+
+.mobile-country-dropdown .subitem-icon {
+  width: auto;
+  flex: none;
+}
+
 .country-subitem-row {
   min-width: 0;
+  min-inline-size: 0;
+  text-align: left;
   white-space: nowrap;
 }
 
@@ -314,6 +336,7 @@
   font-size: 0.75rem;
   font-weight: 500;
   color: #475569;
+  text-align: right;
   white-space: nowrap;
   flex: none;
 }
