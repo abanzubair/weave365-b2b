@@ -99,6 +99,9 @@ export function UserProfileTab({
     user?.user_metadata?.user_type === 'affiliate' ||
     user?.user_metadata?.qualification?.user_type === 'affiliate'
   );
+  const isCustomerAccountOrTier =
+    selectedCategory === 'customer' ||
+    String(buyerProfile?.price_group || '').toLowerCase().trim() === 'customer';
   const isLocked = isAccountLocked(buyerProfile, user);
 
   const initialFormState = {
@@ -1252,7 +1255,11 @@ export function UserProfileTab({
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="biz-name">
                     <span>Business / Brand Name</span>
-                    <span className="account-label-required">*</span>
+                    {isCustomerAccountOrTier ? (
+                      <span className="account-label-optional">(Optional)</span>
+                    ) : (
+                      <span className="account-label-required">*</span>
+                    )}
                   </label>
                   <input
                     id="biz-name"
@@ -1267,7 +1274,7 @@ export function UserProfileTab({
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="biz-type">
                     <span>Business Model</span>
-                    <span className="account-label-required">*</span>
+                    <span className="account-label-optional">(Optional)</span>
                   </label>
                   <div className="account-select-wrap">
                     <select
@@ -1568,10 +1575,10 @@ export function UserProfileTab({
           ===================================================================== */}
       {selectedCategory === 'supplier' && (
         <form onSubmit={handleSave} className="account-profile-form">
-          {/* SECTION: Firm & Contact */}
+          {/* SECTION: Name & Business */}
           <div className="account-profile-section">
             <div className="account-profile-section-meta">
-              <h3 className="account-profile-section-title">Firm &amp; Contact</h3>
+              <h3 className="account-profile-section-title">Name &amp; Business</h3>
               <p className="account-profile-section-desc">Loom management, master weaver, or authorized partner contact information.</p>
             </div>
 
@@ -1588,14 +1595,14 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.contactPerson}
                     onChange={(e) => handleChange('contactPerson', e.target.value)}
-                    placeholder="Enter full name"
+                    placeholder="Enter your full name"
                   />
                 </div>
 
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="supp-firm">
-                    <span>Loom / Firm Name</span>
-                    <span className="account-label-required">*</span>
+                    <span>Business Name</span>
+                    <span className="account-label-optional">(Optional)</span>
                   </label>
                   <input
                     id="supp-firm"
@@ -1627,7 +1634,7 @@ export function UserProfileTab({
 
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="supp-phone">
-                    <span>Phone Number</span>
+                    <span>WhatsApp Number</span>
                     <span className="account-label-required">*</span>
                   </label>
                   <div className="account-phone-group">
@@ -1738,7 +1745,7 @@ export function UserProfileTab({
 
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="supp-exp">
-                    <span>Years in Manufacturing</span>
+                    <span>Years in Weaving</span>
                   </label>
                   <div className="account-select-wrap">
                     <select
@@ -1782,7 +1789,7 @@ export function UserProfileTab({
 
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="supp-insta">
-                    <span>Instagram / Showcase</span>
+                    <span>Instagram ID</span>
                   </label>
                   <input
                     id="supp-insta"
@@ -1790,7 +1797,7 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.instagram}
                     onChange={(e) => handleChange('instagram', e.target.value)}
-                    placeholder="@loomaccount"
+                    placeholder="@yourhandle"
                   />
                 </div>
 
