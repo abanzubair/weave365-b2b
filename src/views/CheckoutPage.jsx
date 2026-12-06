@@ -2842,7 +2842,7 @@ export function CheckoutPage({
                   {isInternationalDestination
                     ? (intlShippingResult.awaitingQuote
                         ? `International Shipping (${currentCountry?.name || activeCountryCode})`
-                        : `Shipping (${activeIntlQuote?.partnerName || 'Courier'} · ${activeIntlQuote?.billedSlabKg || intlShippingResult.billedSlabKg} kg)`)
+                        : `Shipping (${activeIntlQuote?.partnerName || 'Courier'})`)
                     : `Shipping (${shippingSpeed === 'expedited' ? 'Express' : 'Standard'})`}
                 </span>
                 <span style={{ color: isInternationalDestination && intlShippingResult.awaitingQuote ? '#c2410c' : '#0f172a', fontWeight: isInternationalDestination && intlShippingResult.awaitingQuote ? '600' : '500' }}>
