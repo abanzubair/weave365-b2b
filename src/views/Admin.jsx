@@ -716,7 +716,11 @@ export function Admin({
   }, [allowed, activeUser?.id]);
 
   useEffect(() => {
-    if ((activeTab === 'partners' || activeTab === 'enquires' || activeTab === 'tracking' || activeTab === 'api-manager') && allowed) {
+    if (
+      hasLoadedRef.current &&
+      (activeTab === 'dashboard' || activeTab === 'pipeline' || activeTab === 'buyer-activity' || activeTab === 'partners' || activeTab === 'enquires' || activeTab === 'tracking' || activeTab === 'api-manager') &&
+      allowed
+    ) {
       void loadAdminData({ silent: true });
     }
     if (activeTab === 'reviews' && allowed) {
@@ -724,12 +728,19 @@ export function Admin({
     }
   }, [activeTab, allowed]);
 
-  // Real-time synchronization for new Developer API requests, Orders, and Inquiries
+  // Real-time synchronization for new Signups, Developer API requests, Orders, and Inquiries
   useEffect(() => {
     if (!isSupabaseConfigured || !allowed) return;
 
     const channel = supabase
       .channel('admin-realtime-notifications')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        () => {
+          void loadAdminData({ silent: true });
+        }
+      )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'api_keys' },

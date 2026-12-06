@@ -966,7 +966,11 @@ export default function BuyerPipeline({
                 return (
                   <tr key={profile.id}>
                     <td className="pipeline-col-sno">
-                      <span className="pipeline-sno-num">{sortedProfiles.length - ((safeCurrentPage - 1) * pageSize + index)}</span>
+                      <span className="pipeline-sno-num">
+                        {userSortOrder === 'asc'
+                          ? (safeCurrentPage - 1) * pageSize + index + 1
+                          : sortedProfiles.length - ((safeCurrentPage - 1) * pageSize + index)}
+                      </span>
                     </td>
                     <td className="pipeline-col-activity">
                       {(() => {

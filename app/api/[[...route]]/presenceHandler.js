@@ -118,17 +118,24 @@ export async function GET(request) {
       });
     }
 
-    // List users with auth timestamps
-    const { data: usersData, error: listError } = await adminClient.auth.admin.listUsers({ perPage: 1000 });
-    if (listError) {
-      return new Response(JSON.stringify({ error: listError.message }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
-      });
+    // List all users with auth timestamps across pages so presence scales past 1,000 users
+    const allUsers = [];
+    const perPage = 1000;
+    for (let page = 1; page <= 25; page++) {
+      const { data: usersData, error: listError } = await adminClient.auth.admin.listUsers({ page, perPage });
+      if (listError) {
+        return new Response(JSON.stringify({ error: listError.message }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        });
+      }
+      const batch = usersData?.users || [];
+      allUsers.push(...batch);
+      if (batch.length < perPage) break;
     }
 
     const presence = {};
-    (usersData?.users || []).forEach((u) => {
+    allUsers.forEach((u) => {
       presence[u.id] = {
         last_sign_in_at: u.last_sign_in_at || null,
         created_at: u.created_at || null,

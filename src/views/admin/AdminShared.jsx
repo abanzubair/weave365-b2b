@@ -17,32 +17,74 @@ export function isAdminUser(user) {
 }
 
 export async function safeSelect(table, query = '*') {
-  let req = supabase.from(table).select(query);
-  const tablesWithCreatedAt = ['site_analytics', 'inquiries', 'orders', 'api_orders', 'api_keys'];
-  if (tablesWithCreatedAt.includes(table)) {
-    req = req.order('created_at', { ascending: false });
-  } else if (table === 'download_logs') {
-    req = req.order('downloaded_at', { ascending: false });
-  }
-  if (table === 'site_analytics') {
-    req = req.limit(1500);
-  } else {
-    req = req.limit(500);
-  }
-  const { data, error } = await req;
-  // If ordering failed because the column didn't exist in Supabase schema, retry safely without order
-  if (error && error.message && error.message.includes('does not exist')) {
-    const fallbackReq = supabase
-      .from(table)
-      .select(query)
-      .limit(table === 'site_analytics' ? 1500 : 500);
-    const fallbackRes = await fallbackReq;
-    if (!fallbackRes.error) {
-      return { data: fallbackRes.data || [], error: null };
+  const PAGE_SIZE = 1000;
+  const maxRows = table === 'site_analytics' ? 1500 : 25000;
+  const tablesWithCreatedAt = [
+    'profiles',
+    'cart_items',
+    'favorites',
+    'site_analytics',
+    'inquiries',
+    'orders',
+    'api_orders',
+    'api_keys',
+    'addresses',
+    'influencer_profiles',
+    'coupons',
+    'blog_posts',
+  ];
+
+  const initialOrderCol = tablesWithCreatedAt.includes(table)
+    ? 'created_at'
+    : (table === 'download_logs' ? 'downloaded_at' : null);
+
+  const fetchPages = async (orderCol) => {
+    const collected = [];
+    const seenIds = new Set();
+    let offset = 0;
+
+    while (collected.length < maxRows) {
+      const batchSize = Math.min(PAGE_SIZE, maxRows - collected.length);
+      let req = supabase.from(table).select(query);
+      if (orderCol) {
+        req = req.order(orderCol, { ascending: false });
+        // Tie-break with id when available so range pagination never skips/duplicates equal timestamps
+        if (table === 'profiles' || table === 'orders' || table === 'inquiries') {
+          req = req.order('id', { ascending: false });
+        }
+      }
+      req = req.range(offset, offset + batchSize - 1);
+
+      const { data, error } = await req;
+      if (error) {
+        return { data: collected, error };
+      }
+
+      const batch = Array.isArray(data) ? data : [];
+      for (const row of batch) {
+        if (row && row.id != null) {
+          if (seenIds.has(row.id)) continue;
+          seenIds.add(row.id);
+        }
+        collected.push(row);
+      }
+
+      if (batch.length < batchSize) {
+        break;
+      }
+      offset += batch.length;
     }
+
+    return { data: collected, error: null };
+  };
+
+  let res = await fetchPages(initialOrderCol);
+  // If ordering failed because the column doesn't exist in Supabase schema, retry safely without order
+  if (res.error && res.error.message && res.error.message.includes('does not exist') && initialOrderCol) {
+    res = await fetchPages(null);
   }
-  if (error) return { data: [], error };
-  return { data: data || [], error: null };
+  if (res.error) return { data: [], error: res.error };
+  return { data: res.data || [], error: null };
 }
 
 export function monthKey(dateValue) {
