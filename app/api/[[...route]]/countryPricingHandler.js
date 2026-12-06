@@ -111,6 +111,49 @@ function detectCountryFromHeaders(request) {
 }
 
 /**
+ * Verifies that a Bearer token belongs to an authorized admin user.
+ * @param {string} token
+ * @param {any} supabase
+ * @returns {Promise<{ ok: boolean, status?: number, error?: string, authUser?: any }>}
+ */
+async function verifyAdminToken(token, supabase) {
+  if (!token) {
+    return { ok: false, status: 401, error: 'Missing authentication token.' };
+  }
+
+  const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
+  if (userError || !authUser?.email) {
+    return { ok: false, status: 401, error: 'Invalid or expired session token.' };
+  }
+
+  const adminEmailsList = String(process.env.NEXT_PUBLIC_ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
+  const userEmail = authUser.email.trim().toLowerCase();
+  let isAuthorized = adminEmailsList.includes(userEmail);
+
+  if (!isAuthorized) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', authUser.id)
+      .maybeSingle();
+
+    if (profile?.role === 'admin') {
+      isAuthorized = true;
+    }
+  }
+
+  if (!isAuthorized) {
+    return { ok: false, status: 403, error: 'Forbidden: Admin privileges required.' };
+  }
+
+  return { ok: true, authUser };
+}
+
+/**
  * GET /api/country-pricing
  * Fetches country configurations and current exchange rates directly from Supabase
  */
@@ -118,13 +161,28 @@ export async function GET(request) {
   const corsHeaders = getCorsHeaders(request);
 
   try {
+    const url = new URL(request.url);
+    const wantsFresh = url.searchParams.get('fresh') === '1';
+    const authHeader = request.headers.get('Authorization') || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+
     const detectedCountry = detectCountryFromHeaders(request);
-    const supabase = await getSupabase();
+    const supabase = await getSupabase(wantsFresh && token ? token : null);
 
     let countries = [];
 
     if (supabase) {
       try {
+        if (wantsFresh && token) {
+          const adminCheck = await verifyAdminToken(token, supabase);
+          if (adminCheck.ok) {
+            await Promise.all([
+              invalidateSheetDataCache(['country_pricing_config']),
+              invalidateEdgeDataCache(['table:country_pricing_configs_ordered']),
+            ]);
+          }
+        }
+
         // 1. Fetch sheet_data table via Edge Cache
         let sheetCountries = [];
         try {
@@ -252,44 +310,10 @@ export async function POST(request) {
     }
 
     // 1. Authorize Admin
-    if (!token) {
-      return new Response(JSON.stringify({ error: 'Missing authentication token.' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
-      });
-    }
-
-    const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
-    if (userError || !authUser?.email) {
-      return new Response(JSON.stringify({ error: 'Invalid or expired session token.' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
-      });
-    }
-
-    const adminEmailsList = String(process.env.NEXT_PUBLIC_ADMIN_EMAILS || '')
-      .split(',')
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean);
-
-    const userEmail = authUser.email.trim().toLowerCase();
-    let isAuthorized = adminEmailsList.includes(userEmail);
-
-    if (!isAuthorized) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', authUser.id)
-        .maybeSingle();
-
-      if (profile?.role === 'admin') {
-        isAuthorized = true;
-      }
-    }
-
-    if (!isAuthorized) {
-      return new Response(JSON.stringify({ error: 'Forbidden: Admin privileges required.' }), {
-        status: 403,
+    const adminCheck = await verifyAdminToken(token, supabase);
+    if (!adminCheck.ok) {
+      return new Response(JSON.stringify({ error: adminCheck.error }), {
+        status: adminCheck.status,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
       });
     }

@@ -271,6 +271,21 @@ export const Workflow = createCustomSvg(
   'currentColor'
 );
 
+export const GripVertical = createCustomSvg(
+  <>
+    <circle cx="9" cy="5" r="1.35" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="12" r="1.35" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="19" r="1.35" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="5" r="1.35" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="12" r="1.35" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="19" r="1.35" fill="currentColor" stroke="none" />
+  </>,
+  '0 0 24 24',
+  'GripVertical',
+  'currentColor',
+  'none'
+);
+
 // Heroicons Mapped Components
 export const Activity = wrapIcon(Hero_ChartBarSquareIcon, 'Activity');
 export const AlertCircle = wrapIcon(Hero_ExclamationCircleIcon, 'AlertCircle');

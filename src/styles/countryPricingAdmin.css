@@ -490,9 +490,33 @@
   white-space: nowrap;
 }
 
+.cpa-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cpa-table thead th.cpa-col-serial,
+.cpa-table tbody td.cpa-serial-cell {
+  width: 48px;
+  min-width: 48px;
+  padding-left: 1rem;
+  padding-right: 0.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+}
+
 .cpa-table tbody tr {
   border-bottom: 1px solid var(--admin-surface-muted);
-  transition: background-color 0.1s ease;
+  transition: background-color 0.1s ease, box-shadow 0.15s ease;
 }
 
 .cpa-table tbody tr:last-child {
@@ -501,6 +525,37 @@
 
 .cpa-table tbody tr:hover {
   background-color: var(--admin-surface-subtle);
+}
+
+.cpa-table tbody tr:has(.cpa-drag-handle:focus-visible),
+.cpa-table tbody tr.cpa-row-grabbed {
+  background-color: rgba(15, 23, 42, 0.035);
+}
+
+.cpa-table tbody tr.cpa-row-grabbed td {
+  box-shadow: inset 0 1px 0 0 var(--admin-primary, #0f172a), inset 0 -1px 0 0 var(--admin-primary, #0f172a);
+}
+
+.cpa-table tbody tr.cpa-row-dragging {
+  position: relative;
+  z-index: 20;
+  background-color: var(--admin-surface, #ffffff);
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  opacity: 0.96;
+  pointer-events: none;
+}
+
+.cpa-table tbody tr[data-drop-edge="before"] td {
+  box-shadow: inset 0 2.5px 0 0 var(--admin-primary, #0f172a);
+}
+
+.cpa-table tbody tr[data-drop-edge="after"] td {
+  box-shadow: inset 0 -2.5px 0 0 var(--admin-primary, #0f172a);
+}
+
+.cpa-is-dragging,
+.cpa-is-dragging * {
+  cursor: grabbing !important;
 }
 
 .cpa-table td {
@@ -513,32 +568,31 @@
 .cpa-country-cell {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
+  white-space: nowrap;
 }
 
-.cpa-flag {
-  font-size: 1.15rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.cpa-flag-icon {
+  width: 1.35em;
+  height: 1em;
+  font-size: 0.75rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
 }
 
-.cpa-country-names {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
+.cpa-country-code {
+  font-size: var(--admin-font-size-12, 0.75rem);
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  letter-spacing: 0.03em;
+  min-width: 1.6rem;
 }
 
 .cpa-country-name {
   font-weight: 500;
   color: var(--admin-text-heading);
-  line-height: 1.2;
-}
-
-.cpa-country-code {
-  font-size: var(--admin-font-size-12);
-  color: var(--admin-text-muted);
+  line-height: 1.25;
 }
 
 /* Currency Cell */
@@ -765,7 +819,75 @@
   color: var(--admin-text-heading);
 }
 
-/* Delete / Action Button */
+/* Delete / Drag Action Controls */
+.cpa-actions-td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cpa-actions-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.cpa-action-spacer {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.cpa-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--admin-radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--admin-text-dim);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  padding: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cpa-drag-handle:is(:hover, :focus-visible) {
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-heading);
+  outline: none;
+}
+
+.cpa-drag-handle:focus-visible {
+  box-shadow: 0 0 0 2px var(--admin-surface), 0 0 0 4px var(--admin-primary);
+}
+
+.cpa-drag-handle.is-grabbed {
+  background: var(--admin-primary);
+  color: var(--admin-text-inverse);
+  cursor: grabbing;
+}
+
+@media (forced-colors: active) {
+  .cpa-table tbody tr[data-drop-edge="before"] td {
+    box-shadow: inset 0 3px 0 0 Highlight;
+  }
+  .cpa-table tbody tr[data-drop-edge="after"] td {
+    box-shadow: inset 0 -3px 0 0 Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpa-table tbody tr {
+    transition: none;
+  }
+}
+
 .cpa-icon-btn {
   display: inline-flex;
   align-items: center;

@@ -7,6 +7,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { ChevronDown, Check, Globe, Search, X } from './icons.jsx';
+import 'flag-icons/css/flag-icons.min.css';
 import '../styles/countrySelector.css';
 
 export function CountrySelector({ variant = 'desktop', onClose = null }) {
@@ -14,6 +15,7 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
 
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [alignRight, setAlignRight] = useState(false);
   const dropdownRef = useRef(null);
   const searchInputRef = useRef(null);
 
@@ -22,17 +24,21 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
     initCountryCurrency();
   }, [initCountryCurrency]);
 
-  // Focus search input when dropdown opens
+  // Focus search input and adjust horizontal alignment when dropdown opens
   useEffect(() => {
     if (isOpen) {
       setSearchQuery('');
+      if (variant !== 'mobile' && dropdownRef.current) {
+        const rect = dropdownRef.current.getBoundingClientRect();
+        setAlignRight(rect.left + 276 > window.innerWidth - 8);
+      }
       setTimeout(() => {
         if (searchInputRef.current) {
           searchInputRef.current.focus();
         }
       }, 50);
     }
-  }, [isOpen]);
+  }, [isOpen, variant]);
 
   // Handle outside click & escape key for desktop
   useEffect(() => {
@@ -113,7 +119,10 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
           <span className="mobile-menu-label">
             <span>Country &amp; Currency</span>
             <span className="mobile-menu-curr-pill" suppressHydrationWarning>
-              <span className="curr-pill-flag">{currentCountry?.flag || '🌐'}</span>
+              <span
+                className={`curr-pill-flag fi fi-${String(currentCountry?.code || 'IN').trim().toLowerCase()}`}
+                aria-hidden="true"
+              />
               <span className="curr-pill-code">{currentCountry?.code || 'IN'}</span>
               <span className="curr-pill-sym">({currentCountry?.currency || 'INR'})</span>
             </span>
@@ -160,20 +169,22 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
                     className={`mobile-account-subitem ${isSelected ? 'is-selected' : ''}`}
                     onClick={() => handleSelectCountry(country)}
                   >
-                    <span className="subitem-icon" style={{ fontSize: '18px' }}>
-                      {country.flag || '🌐'}
+                    <span className="subitem-icon">
+                      <span
+                        className={`country-item-flag fi fi-${String(country.code || '').trim().toLowerCase()}`}
+                        aria-hidden="true"
+                      />
                     </span>
-                    <span className="subitem-label">
-                      <span>{country.name}</span>
+                    <span className="subitem-label country-subitem-row">
+                      <span className="country-item-code">{country.code}</span>
+                      <span className="country-item-name">{country.name}</span>
                       <span className="country-subitem-curr">
-                        {country.code} · {formatCurrencyDisplay(country)}
+                        {formatCurrencyDisplay(country)}
                       </span>
                     </span>
-                    {isSelected && (
-                      <span className="country-subitem-check">
-                        <Check size={16} strokeWidth={2.4} />
-                      </span>
-                    )}
+                    <span className="country-subitem-check" aria-hidden="true">
+                      {isSelected && <Check size={16} strokeWidth={2.4} />}
+                    </span>
                   </button>
                 );
               })
@@ -208,7 +219,7 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
       </button>
 
       {isOpen && (
-        <div className="country-dropdown-menu" role="listbox">
+        <div className={`country-dropdown-menu ${alignRight ? 'is-align-right' : ''}`} role="listbox">
           <div className="country-search-wrapper">
             <Search size={14} className="country-search-icon" />
             <input
@@ -244,20 +255,20 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
                       className={`country-dropdown-item ${isSelected ? 'is-selected' : ''}`}
                       onClick={() => handleSelectCountry(country)}
                     >
-                      <div className="country-item-left">
-                        <span className="country-item-flag">{country.flag || '🌐'}</span>
-                        <div className="country-item-details">
-                          <span className="country-item-name">{country.name}</span>
-                          <span className="country-item-currency">
-                            {country.code} · {formatCurrencyDisplay(country)}
-                          </span>
-                        </div>
-                      </div>
-                      {isSelected && (
-                        <span className="country-item-check">
-                          <Check size={14} strokeWidth={2.2} />
+                      <span className="country-item-left">
+                        <span
+                          className={`country-item-flag fi fi-${String(country.code || '').trim().toLowerCase()}`}
+                          aria-hidden="true"
+                        />
+                        <span className="country-item-code">{country.code}</span>
+                        <span className="country-item-name">{country.name}</span>
+                        <span className="country-item-currency">
+                          {formatCurrencyDisplay(country)}
                         </span>
-                      )}
+                      </span>
+                      <span className="country-item-check" aria-hidden="true">
+                        {isSelected && <Check size={14} strokeWidth={2.2} />}
+                      </span>
                     </button>
                   </li>
                 );

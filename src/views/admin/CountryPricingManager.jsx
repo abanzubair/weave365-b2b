@@ -5,12 +5,13 @@
  * Styled with Impeccable 'distill' & 'quieter' principles.
  */
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   CurrencyDollarIcon,
   RefreshCw,
   Plus,
   Trash2,
+  GripVertical,
   Check,
   CheckCircle2,
   AlertCircle,
@@ -26,6 +27,7 @@ import { useCountryCurrency, PRESET_ADDITIONAL_COUNTRIES } from '../../store/use
 import { ALL_EXISTING_COUNTRIES } from '../../constants/allCountries.js';
 import { getLocalizedPrice } from '../../services/pricingService.js';
 import { supabase } from '../../supabaseClient.js';
+import 'flag-icons/css/flag-icons.min.css';
 import '../../styles/countryPricingAdmin.css';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 
@@ -46,6 +48,26 @@ function serializeCountriesForDiff(list) {
       flag: c.flag || '🌐',
     }))
   );
+}
+
+// Sorts countries alphabetically by name while always keeping India (base country) at 1st position
+function sortCountriesIndiaFirst(list) {
+  if (!Array.isArray(list)) return [];
+  const isIndiaOrBase = (c) => Boolean(c?.isBase) || String(c?.code || '').trim().toUpperCase() === 'IN';
+  return [...list]
+    .sort((a, b) => {
+      const aBase = isIndiaOrBase(a);
+      const bBase = isIndiaOrBase(b);
+      if (aBase !== bBase) return aBase ? -1 : 1;
+      const nameCmp = String(a?.name || '').trim().localeCompare(
+        String(b?.name || '').trim(),
+        undefined,
+        { sensitivity: 'base' }
+      );
+      if (nameCmp !== 0) return nameCmp;
+      return String(a?.code || '').trim().localeCompare(String(b?.code || '').trim());
+    })
+    .map((item, idx) => ({ ...item, sortOrder: idx + 1 }));
 }
 
 export default function CountryPricingManager({
@@ -79,7 +101,20 @@ export default function CountryPricingManager({
   const pendingSaveRef = useRef(false);
   const lastSavedHashRef = useRef('');
   const debounceTimerRef = useRef(null);
+  const saveDelayRef = useRef(850);
   const latestCountriesRef = useRef(countries);
+  const tbodyRef = useRef(null);
+  const handleRefs = useRef(new Map());
+  const dragStateRef = useRef(null);
+  const dragCleanupRef = useRef(null);
+  const autoScrollRafRef = useRef(null);
+  const keyboardGrabStartRef = useRef(null);
+  const suppressBlurRef = useRef(false);
+
+  const [draggingCode, setDraggingCode] = useState(null);
+  const [dropIndicator, setDropIndicator] = useState(null); // { index, edge: 'before' | 'after' } | null
+  const [keyboardGrabCode, setKeyboardGrabCode] = useState(null);
+  const [reorderAnnouncement, setReorderAnnouncement] = useState('');
 
   // Keep latestCountriesRef in sync
   latestCountriesRef.current = countries;
@@ -107,7 +142,14 @@ export default function CountryPricingManager({
   useEffect(() => {
     async function loadFreshFromDb() {
       try {
-        const res = await fetch('/api/country-pricing');
+        const session = (await supabase?.auth.getSession())?.data?.session;
+        const token = session?.access_token;
+        const res = await fetch(
+          token ? '/api/country-pricing?fresh=1' : '/api/country-pricing',
+          token
+            ? { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } }
+            : { cache: 'no-store' }
+        );
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.countries) && data.countries.length > 0) {
@@ -163,10 +205,12 @@ export default function CountryPricingManager({
       clearTimeout(debounceTimerRef.current);
     }
 
-    // 850ms debounce window prevents overwhelming the database while user is actively typing or editing
+    // Use snappier auto-save after drag/reorder (150ms) vs typing inputs (850ms)
+    const delay = saveDelayRef.current;
+    saveDelayRef.current = 850;
     debounceTimerRef.current = setTimeout(() => {
       executeSave(latestCountriesRef.current, true);
-    }, 850);
+    }, delay);
 
     return () => {
       if (debounceTimerRef.current) {
@@ -240,6 +284,302 @@ export default function CountryPricingManager({
     );
   };
 
+  // Cleanup active pointer listeners on unmount
+  useEffect(() => {
+    return () => {
+      if (dragCleanupRef.current) {
+        dragCleanupRef.current();
+      }
+    };
+  }, []);
+
+  // Helper to move an item in an array and normalize sortOrder (1-based)
+  const reorderCountryArray = useCallback((list, fromIndex, toIndex) => {
+    if (
+      !Array.isArray(list) ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= list.length ||
+      toIndex >= list.length ||
+      fromIndex === toIndex
+    ) {
+      return list;
+    }
+    const next = [...list];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    return next.map((item, idx) => ({ ...item, sortOrder: idx + 1 }));
+  }, []);
+
+  const commitCountryReorder = useCallback((nextList, announcement = '') => {
+    saveDelayRef.current = 150;
+    setLocalCountries(nextList);
+    if (announcement) {
+      setReorderAnnouncement('');
+      requestAnimationFrame(() => setReorderAnnouncement(announcement));
+    }
+  }, []);
+
+  const focusDragHandle = useCallback((code) => {
+    requestAnimationFrame(() => {
+      const btn = handleRefs.current.get(code);
+      if (btn) {
+        const row = btn.closest('tr');
+        row?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        btn.focus({ preventScroll: true });
+      }
+      suppressBlurRef.current = false;
+    });
+  }, []);
+
+  const handleDragPointerDown = useCallback((event, sourceIndex, sourceCode) => {
+    if (event.button !== 0 || dragStateRef.current) return;
+    const tbody = tbodyRef.current;
+    const handleEl = event.currentTarget;
+    const rowEl = handleEl.closest('tr');
+    if (!tbody || !rowEl) return;
+
+    event.preventDefault();
+    setKeyboardGrabCode(null);
+    keyboardGrabStartRef.current = null;
+
+    const pointerId = event.pointerId;
+    const startY = event.clientY;
+    const startScrollY = window.scrollY;
+
+    const state = {
+      pointerId,
+      sourceIndex,
+      sourceCode,
+      handleEl,
+      rowEl,
+      startY,
+      startScrollY,
+      lastClientY: startY,
+      currentDy: 0,
+      slot: sourceIndex,
+      finished: false,
+    };
+    dragStateRef.current = state;
+    setDraggingCode(sourceCode);
+
+    try {
+      handleEl.setPointerCapture(pointerId);
+    } catch {}
+
+    const computeDropSlot = (clientY) => {
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      if (!rows.length) return state.sourceIndex;
+
+      let firstTop = Infinity;
+      let lastBottom = -Infinity;
+      const mids = rows.map((r, i) => {
+        const rect = r.getBoundingClientRect();
+        const dy = i === state.sourceIndex ? state.currentDy : 0;
+        const top = rect.top - dy;
+        const bottom = top + rect.height;
+        if (top < firstTop) firstTop = top;
+        if (bottom > lastBottom) lastBottom = bottom;
+        return top + rect.height / 2;
+      });
+
+      const clampedY = Math.min(Math.max(clientY, firstTop), lastBottom);
+      let slot = rows.length;
+      for (let i = 0; i < mids.length; i++) {
+        if (clampedY < mids[i]) {
+          slot = i;
+          break;
+        }
+      }
+      state.slot = slot;
+
+      if (slot === state.sourceIndex || slot === state.sourceIndex + 1) {
+        setDropIndicator(null);
+      } else if (slot < rows.length) {
+        setDropIndicator({ index: slot, edge: 'before' });
+      } else {
+        setDropIndicator({ index: rows.length - 1, edge: 'after' });
+      }
+      return slot;
+    };
+
+    const updateDraggedPosition = (clientY) => {
+      const scrollDelta = window.scrollY - state.startScrollY;
+      const dy = clientY - state.startY + scrollDelta;
+      state.currentDy = dy;
+      state.rowEl.style.transform = `translate3d(0, ${dy}px, 0)`;
+      computeDropSlot(clientY);
+    };
+
+    let lastFrameTime = performance.now();
+    const tickAutoScroll = (now) => {
+      if (!dragStateRef.current || state.finished) return;
+      const dt = Math.min((now - lastFrameTime) / 16.67, 3);
+      lastFrameTime = now;
+
+      const edgeZone = 56;
+      const vh = window.innerHeight;
+      let scrollStep = 0;
+      if (state.lastClientY < edgeZone && window.scrollY > 0) {
+        const ratio = Math.min(1, (edgeZone - state.lastClientY) / edgeZone);
+        scrollStep = -Math.ceil(10 * ratio * dt);
+      } else if (state.lastClientY > vh - edgeZone) {
+        const ratio = Math.min(1, (state.lastClientY - (vh - edgeZone)) / edgeZone);
+        scrollStep = Math.ceil(10 * ratio * dt);
+      }
+
+      if (scrollStep !== 0) {
+        const prevScrollY = window.scrollY;
+        window.scrollBy(0, scrollStep);
+        if (window.scrollY !== prevScrollY) {
+          updateDraggedPosition(state.lastClientY);
+        }
+      }
+      autoScrollRafRef.current = requestAnimationFrame(tickAutoScroll);
+    };
+    autoScrollRafRef.current = requestAnimationFrame(tickAutoScroll);
+
+    const cleanupDrag = (commit) => {
+      if (state.finished) return;
+      state.finished = true;
+
+      if (autoScrollRafRef.current) {
+        cancelAnimationFrame(autoScrollRafRef.current);
+        autoScrollRafRef.current = null;
+      }
+
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointercancel', onPointerCancel);
+      document.removeEventListener('keydown', onEscapeKey, true);
+      state.handleEl.removeEventListener('lostpointercapture', onLostCapture);
+      dragCleanupRef.current = null;
+      dragStateRef.current = null;
+
+      try {
+        if (state.handleEl.hasPointerCapture?.(state.pointerId)) {
+          state.handleEl.releasePointerCapture(state.pointerId);
+        }
+      } catch {}
+
+      state.rowEl.style.transform = '';
+      setDraggingCode(null);
+      setDropIndicator(null);
+
+      if (commit) {
+        const currentList = latestCountriesRef.current;
+        const fromIdx = currentList.findIndex((c) => c.code === state.sourceCode);
+        const slot = state.slot;
+        if (fromIdx !== -1 && slot !== fromIdx && slot !== fromIdx + 1) {
+          const toIdx = slot > fromIdx ? slot - 1 : slot;
+          const nextList = reorderCountryArray(currentList, fromIdx, toIdx);
+          const movedCountry = nextList[toIdx];
+          commitCountryReorder(
+            nextList,
+            `Moved ${movedCountry?.name || state.sourceCode} to position ${toIdx + 1} of ${nextList.length}. Auto-saving.`
+          );
+          focusDragHandle(state.sourceCode);
+        }
+      } else {
+        setReorderAnnouncement(`Reordering cancelled for ${state.sourceCode}.`);
+      }
+    };
+
+    const onPointerMove = (moveEvent) => {
+      if (moveEvent.pointerId !== state.pointerId) return;
+      state.lastClientY = moveEvent.clientY;
+      updateDraggedPosition(moveEvent.clientY);
+    };
+
+    const onPointerUp = (upEvent) => {
+      if (upEvent.pointerId !== state.pointerId) return;
+      updateDraggedPosition(upEvent.clientY);
+      cleanupDrag(true);
+    };
+
+    const onPointerCancel = (cancelEvent) => {
+      if (cancelEvent.pointerId !== state.pointerId) return;
+      cleanupDrag(false);
+    };
+
+    const onLostCapture = () => {
+      cleanupDrag(false);
+    };
+
+    const onEscapeKey = (keyEvent) => {
+      if (keyEvent.key === 'Escape') {
+        keyEvent.preventDefault();
+        keyEvent.stopPropagation();
+        cleanupDrag(false);
+      }
+    };
+
+    dragCleanupRef.current = () => cleanupDrag(false);
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerCancel);
+    document.addEventListener('keydown', onEscapeKey, true);
+    state.handleEl.addEventListener('lostpointercapture', onLostCapture);
+  }, [commitCountryReorder, focusDragHandle, reorderCountryArray]);
+
+  const handleDragKeyDown = useCallback((event, index, code) => {
+    const list = latestCountriesRef.current;
+    const country = list[index];
+    if (!country) return;
+
+    const isGrabbed = keyboardGrabCode === code;
+
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      if (isGrabbed) {
+        setKeyboardGrabCode(null);
+        keyboardGrabStartRef.current = null;
+        setReorderAnnouncement(`Dropped ${country.name} at position ${index + 1} of ${list.length}.`);
+      } else {
+        setKeyboardGrabCode(code);
+        keyboardGrabStartRef.current = { code, startList: [...list] };
+        setReorderAnnouncement(`Grabbed ${country.name} at position ${index + 1} of ${list.length}. Use Up or Down arrow keys to move, Space to drop, Escape to cancel.`);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && isGrabbed) {
+      event.preventDefault();
+      const snapshot = keyboardGrabStartRef.current;
+      setKeyboardGrabCode(null);
+      keyboardGrabStartRef.current = null;
+      if (snapshot?.code === code && Array.isArray(snapshot.startList)) {
+        const restoredIdx = snapshot.startList.findIndex((c) => c.code === code);
+        suppressBlurRef.current = true;
+        setLocalCountries(snapshot.startList);
+        setReorderAnnouncement(`Cancelled reordering. Restored ${country.name} to position ${restoredIdx + 1}.`);
+        focusDragHandle(code);
+      }
+      return;
+    }
+
+    if ((isGrabbed || event.altKey) && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      const targetIndex = event.key === 'ArrowUp' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= list.length) return;
+      const nextList = reorderCountryArray(list, index, targetIndex);
+      suppressBlurRef.current = true;
+      commitCountryReorder(
+        nextList,
+        `Moved ${country.name} to position ${targetIndex + 1} of ${nextList.length}. Auto-saving.`
+      );
+      focusDragHandle(code);
+    }
+  }, [commitCountryReorder, focusDragHandle, keyboardGrabCode, reorderCountryArray]);
+
+  const handleHandleBlur = useCallback((code) => {
+    if (suppressBlurRef.current) return;
+    if (keyboardGrabCode === code) {
+      setKeyboardGrabCode(null);
+      keyboardGrabStartRef.current = null;
+    }
+  }, [keyboardGrabCode]);
+
   // Remove custom country
   const handleRemoveCountry = (code) => {
     setLocalCountries((prev) => prev.filter((c) => c.code !== code || c.isBase));
@@ -309,14 +649,16 @@ export default function CountryPricingManager({
       };
     }
 
-    setLocalCountries((prev) => [...prev, newCountry]);
+    isInitializedRef.current = true;
+    saveDelayRef.current = 150;
+    setLocalCountries((prev) => sortCountriesIndiaFirst([...prev, newCountry]));
     setSelectedPresetCode('');
     setCustomFields({ code: '', name: '', currency: '', currencySymbol: '', flag: '🌐' });
     setCustomShippingFee('0');
     setCustomShippingUnit('kg');
     setIsCustomMode(false);
     setShowAddModal(false);
-    setSaveStatus({ type: 'success', message: `Added ${newCountry.name}. Auto-saving changes...` });
+    setSaveStatus({ type: 'success', message: `Added ${newCountry.name} in alphabetical order. Auto-saving...` });
     setTimeout(() => setSaveStatus({ type: '', message: '' }), 4000);
   };
 
@@ -802,12 +1144,15 @@ export default function CountryPricingManager({
       </div>
 
       {/* 3. Country Markup & Currency Table Card */}
-      <section className="cpa-table-card">
+      <section className={`cpa-table-card${draggingCode ? ' cpa-is-dragging' : ''}`}>
+        <div className="cpa-sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {reorderAnnouncement}
+        </div>
         <div className="cpa-table-card-header">
           <div className="cpa-table-card-info">
             <h2 className="cpa-table-title">Country Configurations</h2>
             <p className="cpa-table-subtitle">
-              Set country-specific markups, India domestic delivery rates, and localized storefront availability. International courier matrices live in Shipping Rates.
+              Set country-specific markups, India domestic delivery rates, and localized storefront availability. Drag the handle in Actions to reorder rows.
             </p>
           </div>
 
@@ -839,6 +1184,7 @@ export default function CountryPricingManager({
           <table className="cpa-table">
             <thead>
               <tr>
+                <th className="cpa-col-serial">#</th>
                 <th>Country</th>
                 <th>Currency</th>
                 <th>Price Markup</th>
@@ -848,22 +1194,35 @@ export default function CountryPricingManager({
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
-            <tbody>
-              {countries.map((country) => {
+            <tbody ref={tbodyRef}>
+              {countries.map((country, index) => {
                 const currentRate = exchangeRates?.[country.currency] || (country.currency === 'INR' ? 1 : null);
+                const isDragging = draggingCode === country.code;
+                const isKeyboardGrabbed = keyboardGrabCode === country.code;
+                const dropEdge = dropIndicator?.index === index ? dropIndicator.edge : null;
 
                 return (
-                  <tr key={country.code}>
-                    {/* Country Cell */}
+                  <tr
+                    key={country.code}
+                    className={[
+                      isDragging ? 'cpa-row-dragging' : '',
+                      isKeyboardGrabbed ? 'cpa-row-grabbed' : '',
+                    ].filter(Boolean).join(' ')}
+                    data-drop-edge={dropEdge || undefined}
+                  >
+                    {/* Serial Number Cell */}
+                    <td className="cpa-serial-cell">{index + 1}</td>
+
+                    {/* Country Cell: Flag · 2-Letter Code · Country Name */}
                     <td>
                       <div className="cpa-country-cell">
-                        <span className="cpa-flag" role="img" aria-label={country.name}>
-                          {country.flag}
-                        </span>
-                        <div className="cpa-country-names">
-                          <span className="cpa-country-name">{country.name}</span>
-                          <span className="cpa-country-code">{country.code}</span>
-                        </div>
+                        <span
+                          className={`cpa-flag-icon fi fi-${String(country.code || '').trim().toLowerCase()}`}
+                          role="img"
+                          aria-label={`${country.name} flag`}
+                        />
+                        <span className="cpa-country-code">{country.code}</span>
+                        <span className="cpa-country-name">{country.name}</span>
                       </div>
                     </td>
 
@@ -1045,18 +1404,38 @@ export default function CountryPricingManager({
                     </td>
 
                     {/* Actions */}
-                    <td style={{ textAlign: 'right' }}>
-                      {!country.isBase && (
+                    <td className="cpa-actions-td">
+                      <div className="cpa-actions-wrap">
                         <button
                           type="button"
-                          className="cpa-icon-btn"
-                          onClick={() => handleRemoveCountry(country.code)}
-                          title={`Remove ${country.name}`}
-                          aria-label={`Remove ${country.name}`}
+                          ref={(el) => {
+                            if (el) handleRefs.current.set(country.code, el);
+                            else handleRefs.current.delete(country.code);
+                          }}
+                          className={`cpa-drag-handle${isKeyboardGrabbed ? ' is-grabbed' : ''}`}
+                          onPointerDown={(e) => handleDragPointerDown(e, index, country.code)}
+                          onKeyDown={(e) => handleDragKeyDown(e, index, country.code)}
+                          onBlur={() => handleHandleBlur(country.code)}
+                          aria-label={`Reorder ${country.name} (row ${index + 1} of ${countries.length}). Press Space to grab, Arrow Up or Down to move, or drag vertically.`}
+                          aria-pressed={isKeyboardGrabbed}
+                          title="Drag to reorder (or Space + Arrow Up/Down)"
                         >
-                          <Trash2 size={15} />
+                          <GripVertical size={15} aria-hidden="true" />
                         </button>
-                      )}
+                        {!country.isBase ? (
+                          <button
+                            type="button"
+                            className="cpa-icon-btn"
+                            onClick={() => handleRemoveCountry(country.code)}
+                            title={`Remove ${country.name}`}
+                            aria-label={`Remove ${country.name}`}
+                          >
+                            <Trash2 size={15} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span className="cpa-action-spacer" aria-hidden="true" />
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

@@ -40,15 +40,15 @@ function normalizeCountryEntry(sc, base = null) {
 export const INITIAL_COUNTRIES = ALL_EXISTING_COUNTRIES.map((c) => normalizeCountryEntry(c));
 
 export const PRESET_ADDITIONAL_COUNTRIES = [
-  { code: 'GB', name: 'United Kingdom', currency: 'GBP', currencySymbol: '£', markupPercent: 12, flag: '🇬🇧' },
-  { code: 'EU', name: 'Eurozone', currency: 'EUR', currencySymbol: '€', markupPercent: 12, flag: '🇪🇺' },
-  { code: 'CA', name: 'Canada', currency: 'CAD', currencySymbol: 'CA$', markupPercent: 12, flag: '🇨🇦' },
   { code: 'AU', name: 'Australia', currency: 'AUD', currencySymbol: 'A$', markupPercent: 12, flag: '🇦🇺' },
-  { code: 'SG', name: 'Singapore', currency: 'SGD', currencySymbol: 'S$', markupPercent: 10, flag: '🇸🇬' },
-  { code: 'SA', name: 'Saudi Arabia', currency: 'SAR', currencySymbol: 'SAR', markupPercent: 15, flag: '🇸🇦' },
+  { code: 'BH', name: 'Bahrain', currency: 'BHD', currencySymbol: 'BHD', markupPercent: 15, flag: '🇧🇭' },
+  { code: 'CA', name: 'Canada', currency: 'CAD', currencySymbol: 'CA$', markupPercent: 12, flag: '🇨🇦' },
+  { code: 'EU', name: 'Eurozone', currency: 'EUR', currencySymbol: '€', markupPercent: 12, flag: '🇪🇺' },
   { code: 'KW', name: 'Kuwait', currency: 'KWD', currencySymbol: 'KWD', markupPercent: 15, flag: '🇰🇼' },
   { code: 'OM', name: 'Oman', currency: 'OMR', currencySymbol: 'OMR', markupPercent: 15, flag: '🇴🇲' },
-  { code: 'BH', name: 'Bahrain', currency: 'BHD', currencySymbol: 'BHD', markupPercent: 15, flag: '🇧🇭' },
+  { code: 'SA', name: 'Saudi Arabia', currency: 'SAR', currencySymbol: 'SAR', markupPercent: 15, flag: '🇸🇦' },
+  { code: 'SG', name: 'Singapore', currency: 'SGD', currencySymbol: 'S$', markupPercent: 10, flag: '🇸🇬' },
+  { code: 'GB', name: 'UK', currency: 'GBP', currencySymbol: '£', markupPercent: 12, flag: '🇬🇧' },
 ];
 
 const STORAGE_KEY_COUNTRY = 'weave365_country';
