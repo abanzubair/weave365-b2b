@@ -196,9 +196,12 @@ export function buildWhatsAppHandoffUrl(question = '', pagePath = '/', reason = 
     out_of_scope_escalation: 'Sales / Policy Enquiry',
   };
 
-  const pageUrl = `https://www.weave365.com${safePath}`;
+  const pageUrl = safePath === '/' ? 'https://www.weave365.com' : `https://www.weave365.com${safePath}`;
   const reasonSuffix = reason && reasonLabels[reason] ? ` — ${reasonLabels[reason]}` : '';
-  const message = `Hello Weave 365 team (from ${pageUrl})${reasonSuffix},\nMy question / requirement: ${safeQuestion}`;
+  const questionLine = safeQuestion
+    ? `My question: ${safeQuestion}`
+    : 'Please write your question before sending this message.';
+  const message = `Hello Weave 365 Team,\nI am contacting you from ${pageUrl}${reasonSuffix}\n\n${questionLine}`;
 
   return `${WHATSAPP_HANDOFF_BASE_URL}?text=${encodeURIComponent(message)}`;
 }
