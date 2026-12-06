@@ -78,9 +78,9 @@ export const ALL_EXISTING_COUNTRIES = [
   { code: 'TH', name: 'Thailand', currency: 'THB', currencySymbol: '฿', flag: '🇹🇭', markupPercent: 10, enabled: true },
   { code: 'TT', name: 'Trinidad & Tobago', currency: 'TTD', currencySymbol: 'TT$', flag: '🇹🇹', markupPercent: 12, enabled: true },
   { code: 'TR', name: 'Turkey', currency: 'TRY', currencySymbol: '₺', flag: '🇹🇷', markupPercent: 12, enabled: true },
-  { code: 'AE', name: 'UAE', currency: 'AED', currencySymbol: 'AED', flag: '🇦🇪', markupPercent: 12, enabled: true },
+  { code: 'AE', name: 'United Arab Emirates', currency: 'AED', currencySymbol: 'AED', flag: '🇦🇪', markupPercent: 12, enabled: true },
   { code: 'UG', name: 'Uganda', currency: 'UGX', currencySymbol: 'USh', flag: '🇺🇬', markupPercent: 12, enabled: true },
-  { code: 'GB', name: 'UK', currency: 'GBP', currencySymbol: '£', flag: '🇬🇧', markupPercent: 12, enabled: true },
-  { code: 'US', name: 'USA', currency: 'USD', currencySymbol: '$', flag: '🇺🇸', markupPercent: 10, enabled: true },
+  { code: 'GB', name: 'United Kingdom', currency: 'GBP', currencySymbol: '£', flag: '🇬🇧', markupPercent: 12, enabled: true },
+  { code: 'US', name: 'United States', currency: 'USD', currencySymbol: '$', flag: '🇺🇸', markupPercent: 10, enabled: true },
   { code: 'VN', name: 'Vietnam', currency: 'VND', currencySymbol: '₫', flag: '🇻🇳', markupPercent: 10, enabled: true },
 ];

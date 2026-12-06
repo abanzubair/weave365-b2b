@@ -48,7 +48,7 @@ export const PRESET_ADDITIONAL_COUNTRIES = [
   { code: 'OM', name: 'Oman', currency: 'OMR', currencySymbol: 'OMR', markupPercent: 15, flag: '🇴🇲' },
   { code: 'SA', name: 'Saudi Arabia', currency: 'SAR', currencySymbol: 'SAR', markupPercent: 15, flag: '🇸🇦' },
   { code: 'SG', name: 'Singapore', currency: 'SGD', currencySymbol: 'S$', markupPercent: 10, flag: '🇸🇬' },
-  { code: 'GB', name: 'UK', currency: 'GBP', currencySymbol: '£', markupPercent: 12, flag: '🇬🇧' },
+  { code: 'GB', name: 'United Kingdom', currency: 'GBP', currencySymbol: '£', markupPercent: 12, flag: '🇬🇧' },
 ];
 
 const STORAGE_KEY_COUNTRY = 'weave365_country';
