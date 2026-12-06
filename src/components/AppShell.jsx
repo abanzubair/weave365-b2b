@@ -345,7 +345,22 @@ export function AppShell({ children }) {
       };
 
       supabase.auth.getSession().then(({ data }) => {
-        syncSession(data.session?.user || null);
+        const sessionUser = data.session?.user || null;
+        syncSession(sessionUser);
+        if (sessionUser) {
+          supabase.auth.getUser().then(({ data: userRes }) => {
+            if (!isMounted || !userRes?.user) return;
+            const cur = useStorefront.getState().user;
+            if (
+              !cur ||
+              cur.id !== userRes.user.id ||
+              userRes.user.updated_at !== cur.updated_at ||
+              JSON.stringify(userRes.user.user_metadata || {}) !== JSON.stringify(cur.user_metadata || {})
+            ) {
+              setUser(userRes.user);
+            }
+          }).catch(() => {});
+        }
       });
 
       const { data } = supabase.auth.onAuthStateChange((event, session) => {

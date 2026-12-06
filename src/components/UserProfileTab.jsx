@@ -256,8 +256,21 @@ export function UserProfileTab({
       ? q.weaving_specialisation
       : [];
 
+    const hasDbFullName = Boolean(
+      buyerProfile &&
+      Object.prototype.hasOwnProperty.call(buyerProfile, 'full_name') &&
+      buyerProfile.full_name !== null
+    );
+    const hasDbBusinessName = Boolean(
+      buyerProfile &&
+      Object.prototype.hasOwnProperty.call(buyerProfile, 'business_name') &&
+      buyerProfile.business_name !== null
+    );
+
     const hydrated = {
-      fullName: p.full_name || user?.user_metadata?.full_name || user?.user_metadata?.name || q.contact_person || '',
+      fullName: hasDbFullName
+        ? buyerProfile.full_name
+        : (p.full_name || user?.user_metadata?.full_name || user?.user_metadata?.name || q.contact_person || ''),
       countryCode: p.whatsapp_country_code || '+91',
       whatsappNumber: cleanWhatsapp,
       city: cleanCity,
@@ -271,7 +284,9 @@ export function UserProfileTab({
         : [],
 
       // Business / Reseller
-      businessName: p.business_name || q.business_name || '',
+      businessName: hasDbBusinessName
+        ? buyerProfile.business_name
+        : (p.business_name || q.business_name || ''),
       businessType: resolvedBusinessType,
       website: p.website || q.ecommerce_website || '',
       socialHandle: p.social_handle || p.socialHandle || q.instagram || '',
@@ -282,7 +297,7 @@ export function UserProfileTab({
       buyingBehavior: p.buying_behavior || '',
 
       // Supplier
-      contactPerson: q.contact_person || p.full_name || user?.user_metadata?.full_name || '',
+      contactPerson: q.contact_person || (hasDbFullName ? buyerProfile.full_name : (p.full_name || user?.user_metadata?.full_name || '')),
       supplierBusinessName: q.business_name || p.business_name || '',
       businessEmail: q.business_email || user?.email || '',
       phone: q.phone || cleanWhatsapp,
@@ -395,6 +410,7 @@ export function UserProfileTab({
         qualificationData = {
           ...existingQual,
           user_type: isAffiliateAccount ? 'affiliate' : (existingQual.user_type || 'customer'),
+          business_name: data.businessName.trim(),
         };
       } else if (selectedCategory === 'reseller') {
         const matched = BUSINESS_TYPES.find((b) => b.id === data.businessType);
@@ -442,7 +458,7 @@ export function UserProfileTab({
 
       const cleanBusinessName = selectedCategory === 'supplier'
         ? (data.supplierBusinessName.trim() || data.businessName.trim())
-        : (selectedCategory === 'reseller' ? data.businessName.trim() : '');
+        : data.businessName.trim();
 
       const cleanWebsite = selectedCategory === 'supplier'
         ? (data.ecommerceWebsite || data.website || '').trim()
@@ -910,7 +926,7 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.fullName}
                     onChange={(e) => handleChange('fullName', e.target.value)}
-                    placeholder="Enter full name"
+                    placeholder="Enter your full name"
                   />
                 </div>
 
@@ -963,6 +979,21 @@ export function UserProfileTab({
                     />
                   </div>
                   {renderFieldError('whatsappNumber')}
+                </div>
+
+                <div className="account-form-field">
+                  <label className="account-form-label" htmlFor="cust-business-name">
+                    <span>Business / Brand Name</span>
+                    <span className="account-label-optional">(Optional)</span>
+                  </label>
+                  <input
+                    id="cust-business-name"
+                    type="text"
+                    className="account-form-input"
+                    value={formData.businessName}
+                    onChange={(e) => handleChange('businessName', e.target.value)}
+                    placeholder="e.g. Varanasi Silk Palace"
+                  />
                 </div>
               </div>
             </div>
@@ -1134,7 +1165,7 @@ export function UserProfileTab({
               <div className="account-profile-grid">
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="biz-fullname">
-                    <span>Contact Person Name</span>
+                    <span>Full Name</span>
                     <span className="account-label-required">*</span>
                   </label>
                   <input
@@ -1143,7 +1174,7 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.fullName}
                     onChange={(e) => handleChange('fullName', e.target.value)}
-                    placeholder="Enter name"
+                    placeholder="Enter your full name"
                   />
                 </div>
 
@@ -1201,10 +1232,10 @@ export function UserProfileTab({
             </div>
           </div>
 
-          {/* SECTION: Business & Storefront */}
+          {/* SECTION: Business or Brand */}
           <div className="account-profile-section">
             <div className="account-profile-section-meta">
-              <h3 className="account-profile-section-title">Business &amp; Storefront</h3>
+              <h3 className="account-profile-section-title">Business or Brand</h3>
               <p className="account-profile-section-desc">Your registered boutique, retail showroom, or e-commerce trade identity.</p>
             </div>
 
@@ -1212,7 +1243,7 @@ export function UserProfileTab({
               <div className="account-profile-grid">
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="biz-name">
-                    <span>Business / Store / Boutique Name</span>
+                    <span>Business / Brand Name</span>
                     <span className="account-label-required">*</span>
                   </label>
                   <input
@@ -1221,7 +1252,7 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.businessName}
                     onChange={(e) => handleChange('businessName', e.target.value)}
-                    placeholder="e.g. Royal Sarees Boutique"
+                    placeholder="e.g. Varanasi Silk Palace"
                   />
                 </div>
 
@@ -1250,7 +1281,7 @@ export function UserProfileTab({
 
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="biz-website">
-                    <span>Store Website</span>
+                    <span>Website</span>
                   </label>
                   <input
                     id="biz-website"
@@ -1258,14 +1289,14 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.website}
                     onChange={(e) => handleChange('website', e.target.value)}
-                    placeholder="https://yourstore.com"
+                    placeholder="https://yourwebsite.com"
                   />
                 </div>
 
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="biz-social">
-                    <span>Instagram / Social Handle</span>
-                    <span className="account-label-required">*</span>
+                    <span>Instagram ID</span>
+                    <span className="account-label-optional">(Optional)</span>
                   </label>
                   <input
                     id="biz-social"
@@ -1273,7 +1304,7 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.socialHandle}
                     onChange={(e) => handleChange('socialHandle', e.target.value)}
-                    placeholder="@yourboutique"
+                    placeholder="@yourhandle"
                   />
                 </div>
               </div>
@@ -1540,7 +1571,7 @@ export function UserProfileTab({
               <div className="account-profile-grid">
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="supp-contact">
-                    <span>Contact Person Name</span>
+                    <span>Full Name</span>
                     <span className="account-label-required">*</span>
                   </label>
                   <input
@@ -1549,7 +1580,7 @@ export function UserProfileTab({
                     className="account-form-input"
                     value={formData.contactPerson}
                     onChange={(e) => handleChange('contactPerson', e.target.value)}
-                    placeholder="Contact person"
+                    placeholder="Enter full name"
                   />
                 </div>
 

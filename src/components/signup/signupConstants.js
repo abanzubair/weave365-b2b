@@ -301,7 +301,7 @@ export function validateBusinessQualification(form) {
 export function validateSupplierQualification(form) {
   // Business Information
   if (!form?.contact_person?.trim()) {
-    return { isValid: false, error: 'Please enter Contact Person Name.', field: 'contact_person' };
+    return { isValid: false, error: 'Please enter Full Name.', field: 'contact_person' };
   }
   if (!form?.business_name?.trim()) {
     return { isValid: false, error: 'Please enter Business Name.', field: 'business_name' };

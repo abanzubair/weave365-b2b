@@ -64,16 +64,16 @@ export function SupplierOnboardingForm({
           <h3 className="signup-supplier-section-title">Business Information</h3>
 
           <div className="signup-form-grid">
-            {/* Contact Person Name */}
+            {/* Full Name */}
             <div className={`signup-field ${errorField === 'contact_person' ? 'has-error' : ''}`}>
               <label className="signup-label">
-                <span>Contact Person Name *</span>
+                <span>Full Name *</span>
               </label>
               <input
                 type="text"
                 value={formData.contact_person}
                 onChange={(e) => handleInputChange('contact_person', e.target.value)}
-                placeholder="Full name of contact person"
+                placeholder="Enter your full name"
                 className="signup-input"
                 required
               />

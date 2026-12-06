@@ -1066,11 +1066,6 @@ export function SignupPage({
             setLoading(false);
             return;
           }
-          if (!(profile.socialHandle || '').trim()) {
-            setMessage('Please enter your Social Handle / Instagram profile.');
-            setLoading(false);
-            return;
-          }
         }
 
         const newProfile = buildBuyerProfile();
@@ -1133,11 +1128,7 @@ export function SignupPage({
         const cleanEmail = String(email || '').trim();
 
         if (!cleanName) {
-          setMessage(
-            selectedUserType === 'supplier'
-              ? 'Please enter the contact person name.'
-              : 'Please enter your full name.'
-          );
+          setMessage('Please enter your full name.');
           setLoading(false);
           return;
         }
@@ -1886,10 +1877,10 @@ export function SignupPage({
                               ======================================================= */}
                           {(selectedUserType !== 'supplier' || !(isOnboarding || mode === 'complete-profile')) && (
                             <>
-                              {/* Full Name / Contact Person */}
+                              {/* Full Name */}
                               <div className="signup-field signup-field-full">
                                 <label className="signup-label" htmlFor="signup-fullname">
-                                  <span>{selectedUserType === 'supplier' ? 'Contact Person Name *' : 'Full Name *'}</span>
+                                  <span>Full Name *</span>
                                 </label>
                                 <input
                                   id="signup-fullname"
@@ -1898,7 +1889,7 @@ export function SignupPage({
                                   value={profile.fullName}
                                   onChange={(e) => updateProfile('fullName', e.target.value)}
                                   onBlur={(e) => updateProfile('fullName', toTitleCaseName(e.target.value))}
-                                  placeholder={selectedUserType === 'supplier' ? 'Enter contact person name' : 'Enter your full name'}
+                                  placeholder="Enter your full name"
                                   autoComplete="name"
                                   enterKeyHint="next"
                                   required
@@ -1955,7 +1946,8 @@ export function SignupPage({
 
                                   <div className="signup-field">
                                     <label className="signup-label" htmlFor="signup-social">
-                                      <span>Social Handle / Instagram *</span>
+                                      <span>Instagram ID</span>
+                                      <span className="signup-label-subtext">(Optional)</span>
                                     </label>
                                     <input
                                       id="signup-social"
@@ -1963,8 +1955,7 @@ export function SignupPage({
                                       type="text"
                                       value={profile.socialHandle}
                                       onChange={(e) => updateProfile('socialHandle', e.target.value)}
-                                      placeholder="@yourhandle or profile link"
-                                      required
+                                      placeholder="@yourhandle"
                                       className="signup-input"
                                     />
                                   </div>

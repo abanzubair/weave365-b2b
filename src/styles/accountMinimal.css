@@ -3262,6 +3262,13 @@
   margin-left: 2px;
 }
 
+.account-label-optional {
+  color: #6b7280;
+  font-weight: 500;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
 .account-label-badge {
   display: inline-flex;
   align-items: center;
