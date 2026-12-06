@@ -3325,9 +3325,11 @@
 }
 
 .account-select-wrap .account-form-select {
-  padding-right: 32px;
+  padding-right: 36px;
   appearance: none;
   -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
   cursor: pointer;
 }
 

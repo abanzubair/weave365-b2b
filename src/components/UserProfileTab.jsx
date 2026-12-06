@@ -237,8 +237,9 @@ export function UserProfileTab({
       }
     }
 
+    const hasExplicitBusinessType = Boolean(q && Object.prototype.hasOwnProperty.call(q, 'business_type'));
     let resolvedBusinessType = q.business_type || '';
-    if (!resolvedBusinessType && p.buyer_subtype) {
+    if (!hasExplicitBusinessType && !resolvedBusinessType && p.buyer_subtype) {
       const lowerSub = String(p.buyer_subtype).toLowerCase().trim();
       const matched = BUSINESS_TYPES.find((b) => b.id === lowerSub || b.subtype.toLowerCase() === lowerSub);
       if (matched) resolvedBusinessType = matched.id;
@@ -266,6 +267,11 @@ export function UserProfileTab({
       Object.prototype.hasOwnProperty.call(buyerProfile, 'business_name') &&
       buyerProfile.business_name !== null
     );
+    const hasDbSocialHandle = Boolean(
+      buyerProfile &&
+      Object.prototype.hasOwnProperty.call(buyerProfile, 'social_handle') &&
+      buyerProfile.social_handle !== null
+    );
 
     const hydrated = {
       fullName: hasDbFullName
@@ -283,13 +289,15 @@ export function UserProfileTab({
         ? p.interested_categories
         : [],
 
-      // Business / Reseller
+      // Business / Reseller (fall back to q.business_name when root column is empty for Customers)
       businessName: hasDbBusinessName
-        ? buyerProfile.business_name
+        ? (buyerProfile.business_name || q.business_name || '')
         : (p.business_name || q.business_name || ''),
       businessType: resolvedBusinessType,
       website: p.website || q.ecommerce_website || '',
-      socialHandle: p.social_handle || p.socialHandle || q.instagram || '',
+      socialHandle: hasDbSocialHandle
+        ? (buyerProfile.social_handle || buyerProfile.qualification?.instagram || '')
+        : (p.social_handle || p.socialHandle || q.instagram || ''),
       businessExperience: q.business_experience || q.experience || '',
       monthlyBudget: q.monthly_budget || '',
       salesChannels: resolvedSalesChannels,
@@ -458,7 +466,7 @@ export function UserProfileTab({
 
       const cleanBusinessName = selectedCategory === 'supplier'
         ? (data.supplierBusinessName.trim() || data.businessName.trim())
-        : data.businessName.trim();
+        : (selectedCategory === 'reseller' ? data.businessName.trim() : '');
 
       const cleanWebsite = selectedCategory === 'supplier'
         ? (data.ecommerceWebsite || data.website || '').trim()
@@ -1268,7 +1276,7 @@ export function UserProfileTab({
                       value={formData.businessType}
                       onChange={(e) => handleChange('businessType', e.target.value)}
                     >
-                      <option value="">Select...</option>
+                      <option value="">Select business model</option>
                       {BUSINESS_TYPES.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.label}
