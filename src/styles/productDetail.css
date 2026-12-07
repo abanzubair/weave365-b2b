@@ -762,15 +762,16 @@
   margin: 12px 0 16px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   font-family: var(--font-ui, 'Manrope', system-ui, sans-serif);
 }
 
-.tax-shipping-line {
+.tax-shipping-line,
+.delivery-time-info {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 6px;
   font-size: 14.5px;
   font-weight: 500;
   color: #292524;
@@ -780,17 +781,8 @@
 
 .logistics-sep {
   color: #a8a29e;
+  font-weight: 400;
   user-select: none;
-}
-
-.delivery-time-info {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 14.5px;
-  line-height: 1.5;
-  letter-spacing: -0.005em;
 }
 
 .delivery-time-label {
@@ -799,8 +791,8 @@
 }
 
 .delivery-time-value {
-  font-weight: 450;
-  color: #57534e;
+  font-weight: 500;
+  color: #292524;
 }
 
 .international-hint {

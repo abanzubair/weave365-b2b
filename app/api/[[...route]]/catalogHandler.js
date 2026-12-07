@@ -122,6 +122,7 @@ function transformSellerProductToCatalog(sp) {
     weave: sp.weave,
     purity: sp.purity,
     type: sp.type,
+    dispatchTime: String(sp.dispatch_time || sp.dispatch || '').trim(),
     title: sp.title || `${sp.fabric} ${sp.work} ${sp.category}`,
     images: images.length ? images : (coverImage ? [coverImage] : []),
     cover: coverImage,

@@ -321,9 +321,13 @@ function normalizeLoadedProduct(product, idx) {
 
   // Safely prune raw row if present in payload
   const { raw: _discardRaw, ...cleanProduct } = product;
+  const dispatchTime = String(
+    product.dispatchTime || product.raw?.Dispatch || product.raw?.dispatch || ''
+  ).trim();
 
   return {
     ...cleanProduct,
+    dispatchTime,
     slug,
     price,
     base_price,
@@ -381,6 +385,7 @@ function transformSellerProductToCatalog(sp) {
     weave: sp.weave,
     purity: sp.purity,
     type: sp.type,
+    dispatchTime: String(sp.dispatch_time || sp.dispatch || '').trim(),
     title: sp.title || `${sp.fabric} ${sp.work} ${sp.category}`,
     images: images.length ? images : (coverImage ? [coverImage] : []),
     cover: coverImage,
@@ -602,6 +607,10 @@ export async function parseProductCsv(text) {
           existing.statusTags.push({ key: 'archived', label: 'Archived' });
         }
       }
+      if (!existing.dispatchTime) {
+        const rowDispatch = readDispatchTime(row);
+        if (rowDispatch) existing.dispatchTime = rowDispatch;
+      }
       continue;
     }
 
@@ -710,6 +719,7 @@ export async function parseProductCsv(text) {
       })(),
       pcSet: readCsvValue(row, 'Pc / Set', 'pc_set', 'Pc/Set') || '',
       length: readCsvValue(row, 'Length', 'Saree Length', 'saree_length') || '6.3m (incl. 85cm blouse)',
+      dispatchTime: readDispatchTime(row),
       csvColors: [row.Color, row.Col, row.Colors, row['Colors Name List']].map(s => String(s || '').trim()).filter(Boolean),
     };
 
@@ -820,6 +830,15 @@ function readCsvValue(row, ...keys) {
     if (value) return value;
   }
   return '';
+}
+
+function readDispatchTime(row) {
+  if (!row || typeof row !== 'object') return '';
+  const key = Object.keys(row).find((k) => {
+    const norm = k.trim().toLowerCase().replace(/[\s_-]+/g, '');
+    return norm === 'dispatch' || norm === 'dispatchtime' || norm === 'dispatchdays';
+  });
+  return key ? String(row[key] || '').trim() : '';
 }
 
 function normalizeHeroType(rawType, imageName) {

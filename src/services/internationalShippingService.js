@@ -1081,3 +1081,75 @@ export async function loadShippingPartnersFromSupabase(
     hasConfiguredPartners: false,
   };
 }
+
+/**
+ * Formats a dispatch or transit duration string with en-dashes and consistent
+ * "business days" wording (e.g. "4-5" -> "4–5 business days", "7-15 Business Days" -> "7–15 business days").
+ */
+export function formatDeliveryTimelineText(rawValue, fallback = '') {
+  const cleaned = String(rawValue || '').trim();
+  if (!cleaned) return fallback;
+
+  const withEnDash = cleaned.replace(/(\d+)\s*[-–—]\s*(\d+)/g, '$1\u2013$2');
+  if (/\b(business\s+days?|working\s+days?|days?|hours?|hrs?|weeks?|wks?)\b/i.test(withEnDash)) {
+    return withEnDash
+      .replace(/\bbusiness\s+days?\b/gi, (m) => m.toLowerCase())
+      .replace(/\bworking\s+days?\b/gi, (m) => m.toLowerCase())
+      .replace(/\bdays?\b/gi, (m) => m.toLowerCase());
+  }
+
+  const unit = withEnDash === '1' ? 'business day' : 'business days';
+  return `${withEnDash} ${unit}`;
+}
+
+/**
+ * Resolves the international transit estimate from admin-configured shipping partners.
+ * Uses the selected country's matching quote when viewing an international storefront,
+ * or falls back to the primary active partner with configured international rates.
+ */
+export function resolveInternationalTransitEstimate({
+  shippingPartners = null,
+  currentCountry = null,
+  weightKg = 1.2,
+  fallback = '5\u20137 business days',
+} = {}) {
+  const partners = Array.isArray(shippingPartners) ? shippingPartners : [];
+  const countryCode = String(currentCountry?.code || '').trim().toUpperCase();
+
+  if (countryCode && countryCode !== 'IN' && partners.length > 0) {
+    const grams = Math.max(100, Math.round((Number(weightKg) || 1.2) * 1000));
+    const quoteRes = calculateInternationalShippingQuotes({
+      countryCode,
+      countryName: currentCountry?.name || '',
+      totalGrams: grams,
+      partners,
+    });
+    if (quoteRes?.cheapestQuote?.transitEstimate) {
+      return formatDeliveryTimelineText(quoteRes.cheapestQuote.transitEstimate, fallback);
+    }
+  }
+
+  const activeWithTransit = partners.filter(
+    (p) => p && p.enabled !== false && String(p.transitEstimate || '').trim()
+  );
+  if (activeWithTransit.length === 0) return fallback;
+
+  const hasCountriesAndRates = (p) =>
+    Array.isArray(p.zones) &&
+    p.zones.some(
+      (z) =>
+        Array.isArray(z?.countries) &&
+        z.countries.length > 0 &&
+        Object.values(z.rates || {}).some((r) => Number(r) > 0)
+    );
+  const hasCountries = (p) =>
+    Array.isArray(p.zones) &&
+    p.zones.some((z) => Array.isArray(z?.countries) && z.countries.length > 0);
+
+  const primary =
+    activeWithTransit.find(hasCountriesAndRates) ||
+    activeWithTransit.find(hasCountries) ||
+    activeWithTransit[0];
+
+  return formatDeliveryTimelineText(primary?.transitEstimate, fallback);
+}

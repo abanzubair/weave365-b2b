@@ -56,6 +56,10 @@ import {
   isSareeProduct,
 } from './storefrontShared.jsx';
 import { useCountryCurrency } from './store/useCountryCurrency.js';
+import {
+  formatDeliveryTimelineText,
+  resolveInternationalTransitEstimate,
+} from './services/internationalShippingService.js';
 import { Newsletter } from './components/Newsletter.jsx';
 import { ProductTrustStrip } from './components/ProductTrustStrip.jsx';
 import { ProductCard } from './components/ProductCard.jsx';
@@ -1020,7 +1024,24 @@ export function ProductDetail({
     () => product.variants.find((item) => item.code === variantCode) || product.variants[0],
     [product.variants, variantCode],
   );
-  const { currentCountry, exchangeRates } = useCountryCurrency();
+  const { currentCountry, exchangeRates, shippingPartners } = useCountryCurrency();
+  const dispatchTimeDisplay = useMemo(
+    () =>
+      formatDeliveryTimelineText(
+        product.dispatchTime || product.raw?.Dispatch || product.raw?.dispatch,
+        '4\u20135 business days'
+      ),
+    [product.dispatchTime, product.raw]
+  );
+  const internationalTransitDisplay = useMemo(
+    () =>
+      resolveInternationalTransitEstimate({
+        shippingPartners,
+        currentCountry,
+        weightKg: singleWeight,
+      }),
+    [shippingPartners, currentCountry, singleWeight]
+  );
   const wholesalePrice = Number(variant?.prices?.mrp || variant?.prices?.offer || 0);
   const resellerPrice = Number(variant?.prices?.b2r || variant?.prices?.single || wholesalePrice);
 
@@ -2153,12 +2174,18 @@ export function ProductDetail({
               <div className="product-logistics-info">
                 <div className="tax-shipping-line">
                   <span>GST Included</span>
-                  <span className="logistics-sep">·</span>
+                  <span className="logistics-sep" aria-hidden="true">·</span>
                   <span>Free Shipping Across India</span>
                 </div>
                 <div className="delivery-time-info">
-                  <span className="delivery-time-label">Delivery Time:</span>
-                  <span className="delivery-time-value">4–5 Days</span>
+                  <span className="delivery-time-label">Dispatch:</span>
+                  <span className="delivery-time-value">{dispatchTimeDisplay}</span>
+                </div>
+                <div className="delivery-time-info transit-time-info">
+                  <span className="delivery-time-label">Transit:</span>
+                  <span className="delivery-time-value">India 3–5 business days</span>
+                  <span className="logistics-sep" aria-hidden="true">|</span>
+                  <span className="delivery-time-value">International {internationalTransitDisplay}</span>
                 </div>
               </div>
 
