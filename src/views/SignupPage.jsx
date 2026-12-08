@@ -1290,7 +1290,7 @@ export function SignupPage({
         {/* Left Side (Desktop) / Top Banner (Mobile): Modern Hero Card */}
         <div className="signup-hero-card">
           <div className="signup-hero-mobile-content">
-            <h1 className="signup-hero-mobile-title">
+            <h2 className="signup-hero-mobile-title">
               {mode === 'login'
                 ? 'Welcome back'
                 : mode === 'forgot-password'
@@ -1298,14 +1298,30 @@ export function SignupPage({
                   : mode === 'reset-password'
                     ? 'Set new password'
                     : 'Create an account'}
-            </h1>
+            </h2>
           </div>
 
           <div className="signup-hero-bottom">
-            <span className="signup-hero-subtag">Direct from Varanasi Weavers</span>
             <h1 className="signup-hero-headline">
-              Source Authentic Banarasi Handloom at Direct Weaver Prices
+              Authentic Banarasi Sarees and Suits, Direct from Varanasi Looms, Zero Middlemen
             </h1>
+            <p className="signup-hero-supporting">
+              Buy wholesale or single piece for your business, resell with zero stock, shop for yourself, or supply directly on Weave 365.
+            </p>
+            <ul className="signup-hero-trust-list" role="list">
+              <li>
+                <Check size={16} className="signup-hero-trust-icon" aria-hidden="true" />
+                <span>Start from 1 piece or order in bulk</span>
+              </li>
+              <li>
+                <Check size={16} className="signup-hero-trust-icon" aria-hidden="true" />
+                <span>Free shipping across India, delivery to 25+ countries</span>
+              </li>
+              <li>
+                <Check size={16} className="signup-hero-trust-icon" aria-hidden="true" />
+                <span>Free account with instant catalogue and wholesale price access</span>
+              </li>
+            </ul>
           </div>
         </div>
 
