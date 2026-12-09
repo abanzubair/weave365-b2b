@@ -2279,29 +2279,31 @@ export function SignupPage({
                 <div className="signup-form-bottom-footer">
                   <LegalDisclaimer isSupplier={selectedUserType === 'supplier'} />
 
-                  {(isOnboarding || mode === 'complete-profile') && user?.email ? (
-                    <div className="signup-switch-link">
-                      Signed in as {user.email} •{' '}
-                      <button
-                        type="button"
-                        onClick={handleLogoutAndBrowseGuest}
-                      >
-                        Log out to browse as guest
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="signup-switch-link">
-                      Already have an account?{' '}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode('login');
-                          setMessage('');
-                        }}
-                      >
-                        Sign in
-                      </button>
-                    </div>
+                  {signupStep !== 'select-type' && (
+                    (isOnboarding || mode === 'complete-profile') && user?.email ? (
+                      <div className="signup-switch-link">
+                        Signed in as {user.email} •{' '}
+                        <button
+                          type="button"
+                          onClick={handleLogoutAndBrowseGuest}
+                        >
+                          Log out to browse as guest
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="signup-switch-link">
+                        Already have an account?{' '}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMode('login');
+                            setMessage('');
+                          }}
+                        >
+                          Sign in
+                        </button>
+                      </div>
+                    )
                   )}
                 </div>
               </div>
