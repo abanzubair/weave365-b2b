@@ -29,6 +29,7 @@ import {
   Truck,
 } from '../../components/icons.jsx';
 import { ALL_EXISTING_COUNTRIES } from '../../constants/allCountries.js';
+import 'flag-icons/css/flag-icons.min.css';
 import {
   DEFAULT_WEIGHT_SLABS,
   getDefaultShippingPartners,
@@ -1616,7 +1617,14 @@ export default function ShippingRatesManager({ loading = false }) {
                                 return (
                                   <li key={c.code} className="sra-country-chip">
                                     <span className="sra-country-chip-main" title={`${c.name} (${c.code})`}>
-                                      <span aria-hidden="true">{meta?.flag || '🌐'}</span>
+                                      {/^[a-z]{2}$/i.test(c.code || '') ? (
+                                        <span
+                                          className={`sra-country-flag fi fi-${String(c.code).trim().toLowerCase()}`}
+                                          aria-hidden="true"
+                                        />
+                                      ) : (
+                                        <span aria-hidden="true">{meta?.flag || '🌐'}</span>
+                                      )}
                                       <span className="sra-country-chip-name">{c.name}</span>
                                       <span className="sra-country-chip-code">{c.code}</span>
                                     </span>
@@ -2143,7 +2151,14 @@ export default function ShippingRatesManager({ loading = false }) {
                         });
                       }}
                     />
-                    <span aria-hidden="true">{c.flag}</span>
+                    {/^[a-z]{2}$/i.test(code || '') ? (
+                      <span
+                        className={`sra-country-flag fi fi-${String(code).trim().toLowerCase()}`}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <span aria-hidden="true">{c.flag}</span>
+                    )}
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {c.name} ({code})
                     </span>

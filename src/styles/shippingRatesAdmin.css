@@ -598,7 +598,7 @@
 /* 4. Unified Synchronized Spreadsheet Matrices */
 .sra-sheet-scroller {
   --sra-label-col-width: 204px;
-  --sra-zone-col-width: 196px;
+  --sra-zone-col-width: 220px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   max-inline-size: 100%;
@@ -823,6 +823,15 @@
   gap: 0.38rem;
   flex: 1;
   min-width: 0;
+}
+
+.sra-country-flag {
+  width: 1.35em;
+  height: 1em;
+  font-size: 0.75rem;
+  border-radius: 2px;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
 }
 
 .sra-country-chip-name {

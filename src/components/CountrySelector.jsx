@@ -209,6 +209,11 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
         title={`Country: ${currentCountry?.name || 'India'} (${currentCountry?.code || 'IN'}) · Currency: ${currentCountry?.currency || 'INR'}`}
         suppressHydrationWarning
       >
+        <span
+          className={`country-trigger-flag fi fi-${String(currentCountry?.code || 'IN').trim().toLowerCase()}`}
+          aria-hidden="true"
+          suppressHydrationWarning
+        />
         <span className="country-trigger-code" suppressHydrationWarning>
           {currentCountry?.code || 'IN'}
         </span>
