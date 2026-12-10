@@ -3555,7 +3555,7 @@ export function CheckoutPage({
                           <div className="shipping-speed-text">
                             <div className="shipping-speed-title">
                               <strong>Standard Shipping:</strong>{' '}
-                              <span style={{ color: standardShippingFee > 0 ? '#0f172a' : '#16a34a', fontWeight: '600' }}>
+                              <span style={{ color: standardShippingFee > 0 ? '#0f172a' : '#2c5e49', fontWeight: '600' }}>
                                 {standardShippingFee > 0
                                   ? formatMoney(standardShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
                                   : 'FREE'}
@@ -3583,7 +3583,7 @@ export function CheckoutPage({
                           <div className="shipping-speed-text">
                             <div className="shipping-speed-title">
                               <strong>Expedited Shipping:</strong>{' '}
-                              <span style={{ color: '#64748b', fontWeight: '500' }}>
+                              <span style={{ color: '#475569', fontWeight: '500' }}>
                                 {expeditedShippingFee > 0
                                   ? `+${formatMoney(expeditedShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })}`
                                   : 'Charges Apply'}
@@ -3863,7 +3863,7 @@ export function CheckoutPage({
                       )}
 
                       {!isIndiaPayer && !hasInternationalGateway && (
-                        <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '10px', lineHeight: '1.45', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                        <div style={{ fontSize: '0.76rem', color: '#475569', marginTop: '10px', lineHeight: '1.45', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                           <span>* International online checkout is launching shortly.</span>
                           <a
                             href={`https://wa.me/${(String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '').length === 10 ? '91' : '') + String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '')}?text=${encodeURIComponent(
@@ -3871,7 +3871,7 @@ export function CheckoutPage({
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ color: '#16a34a', fontWeight: '600', textDecoration: 'none' }}
+                            style={{ color: '#15803d', fontWeight: '600', textDecoration: 'none' }}
                           >
                             Contact Export Desk on WhatsApp &rarr;
                           </a>
