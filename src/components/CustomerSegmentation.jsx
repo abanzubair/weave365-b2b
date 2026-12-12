@@ -5,95 +5,89 @@ import '../styles/customerSegmentation.css';
 import { AppLink } from './AppLink.jsx';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from './icons.jsx';
 
+const SEGMENT_R2_BASE = 'https://assets.weave365.com/assets/how%20you%20buy%20from%20us';
+
 /**
  * Business model cards for the "How Do You Buy From Us?" section.
- * Leave `imageUrl` empty until Cloudflare R2 asset URLs are uploaded, then
- * paste each public R2 URL (e.g. `https://assets.weave365.com/...`) into `imageUrl`.
  */
 const SEGMENTS = [
   {
     id: 'wholesale_bulk',
-    eyebrow: 'Primary B2B',
+    eyebrow: 'Wholesale & Bulk · Primary B2B',
     title: 'Wholesale & Bulk',
-    tag: 'Primary B2B',
-    description:
-      'Direct volume sourcing from master weavers with tiered wholesale pricing, custom lot preparation, and flexible MOQs.',
+    headline: 'Direct volume sourcing with tiered pricing and flexible MOQs.',
     ctaText: 'Inquire Bulk Sourcing',
     route: 'bulk-inquiry',
     href: '/bulk-inquiry',
     highlight: true,
-    imageUrl: '', // TODO: Paste Cloudflare R2 URL for Wholesale & Bulk card
+    imageUrl: `${SEGMENT_R2_BASE}/Folded_sarees_on_wooden_counter.avif`,
     imageAlt: 'Folded stacks of luxury Banarasi silk sarees prepared for wholesale bulk dispatch',
     toneClass: 'tone-obsidian',
   },
   {
     id: 'retail_boutique',
-    eyebrow: 'Retail & Showrooms',
+    eyebrow: 'Boutique & Retail Store',
     title: 'Boutique & Retail Store',
-    description:
-      'Curate high-margin Banarasi sarees and suits for your boutique with low MOQ, weaver-direct quality inspection, and repeat restock support.',
+    headline: 'High-margin Banarasi weaves with weaver-direct quality checks.',
     ctaText: 'Browse Boutique Catalog',
     route: 'catalogue',
     href: '/catalogue',
     highlight: false,
-    imageUrl: '', // TODO: Paste Cloudflare R2 URL for Boutique & Retail Store card
+    imageUrl: `${SEGMENT_R2_BASE}/Silk_sarees_draped_on_rail.avif`,
     imageAlt: 'Curated Banarasi handloom sarees displayed in a refined boutique showroom',
     toneClass: 'tone-charcoal',
   },
   {
     id: 'own_website',
-    eyebrow: 'Online Storefronts',
+    eyebrow: 'Website & Dropshipping',
     title: 'Website & Dropshipping',
-    description:
-      'Seamless dropshipping and fulfilment for online stores with automated inventory sync, unbranded packaging, and worldwide dispatch.',
+    headline: 'Automated inventory sync, unbranded packing, and global dispatch.',
     ctaText: 'Get Fulfilment Support',
     route: 'dropshipping',
     href: '/dropshipping',
     highlight: false,
-    imageUrl: '', // TODO: Paste Cloudflare R2 URL for Website & Dropshipping card
+    imageUrl: `${SEGMENT_R2_BASE}/Black_box_with_silk_saree.avif`,
     imageAlt: 'Unbranded luxury saree parcel packed for global e-commerce dropshipping dispatch',
     toneClass: 'tone-slate',
   },
   {
     id: 'whatsapp_instagram',
-    eyebrow: 'Zero Inventory',
+    eyebrow: 'WhatsApp & Social Sellers',
     title: 'WhatsApp & Social Sellers',
-    description:
-      'Sell Banarasi products with zero inventory. Share unbranded digital catalogues on WhatsApp & Instagram, add your margin, and we fulfil single orders.',
+    headline: 'Zero-inventory reselling with ready-to-share digital catalogues.',
     ctaText: 'Start Reselling',
     route: 'resell-sarees-online',
     href: '/resell-sarees-online',
     highlight: false,
-    imageUrl: '', // TODO: Paste Cloudflare R2 URL for WhatsApp & Social Sellers card
-    imageAlt: 'Fashion reseller reviewing Banarasi silk saree digital catalogues on a smartphone',
+    imageUrl: `${SEGMENT_R2_BASE}/Woman_photographing_saree_at_table.avif`,
+    imageAlt: 'Fashion reseller photographing and sharing Banarasi silk saree digital catalogues',
     toneClass: 'tone-umber',
   },
   {
     id: 'private_label',
-    eyebrow: 'Designers & Labels',
+    eyebrow: 'Custom Loom & Private Label',
     title: 'Custom Loom & Private Label',
-    description:
-      'Dedicated loom development for fashion labels and designers, including bespoke jacquard motifs, exclusive colorways, and brand tagging.',
+    headline: 'Bespoke jacquard motifs, exclusive colors, and brand tagging.',
     ctaText: 'Explore Custom Loom',
     route: 'custom-weaving',
     href: '/custom-weaving',
     highlight: false,
-    imageUrl: '', // TODO: Paste Cloudflare R2 URL for Custom Loom & Private Label card
+    imageUrl: `${SEGMENT_R2_BASE}/Weaver_working_on_wooden_handloom.avif`,
     imageAlt: 'Master weaver working on intricate zari jacquard Banarasi handloom in Varanasi',
     toneClass: 'tone-indigo',
   },
   {
     id: 'end_customer',
-    eyebrow: 'Weddings & Trousseau',
+    eyebrow: 'Personal Shopping & Gifting',
     title: 'Personal Shopping & Gifting',
-    description:
-      'Authentic handloom and heritage Banarasi sarees and suits direct from Varanasi weavers for weddings, celebrations, and personal collections.',
+    headline: 'Authentic handloom sarees direct from Varanasi for celebrations.',
     ctaText: 'Shop Collection',
     route: 'catalogue',
     href: '/catalogue',
     highlight: false,
-    imageUrl: '', // TODO: Paste Cloudflare R2 URL for Personal Shopping & Gifting card
-    imageAlt: 'Editorial portrait featuring an heirloom Banarasi Katan silk bridal saree',
+    imageUrl: `${SEGMENT_R2_BASE}/Woman_posing_in_Banarasi_saree.avif`,
+    imageAlt: 'Editorial portrait featuring an heirloom Banarasi Katan silk saree',
+    imagePosition: '50% 10%',
     toneClass: 'tone-garnet',
   },
 ];
@@ -118,6 +112,7 @@ export function CustomerSegmentation({ navigate }) {
   const pendingStepRef = useRef(null);
   const lastSettledIndexRef = useRef(0);
 
+  const [isMounted, setIsMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [hasTravel, setHasTravel] = useState(true);
   const [statusMessage, setStatusMessage] = useState('');
@@ -133,6 +128,7 @@ export function CustomerSegmentation({ navigate }) {
   }, []);
 
   useEffect(() => {
+    setIsMounted(true);
     const section = sectionRef.current;
     const viewport = viewportRef.current;
     const track = trackRef.current;
@@ -382,7 +378,12 @@ export function CustomerSegmentation({ navigate }) {
                     src={segment.imageUrl}
                     alt={segment.imageAlt}
                     className="segment-card-bg-img"
-                    loading="lazy"
+                    style={
+                      segment.imagePosition
+                        ? { objectPosition: segment.imagePosition }
+                        : undefined
+                    }
+                    loading="eager"
                     decoding="async"
                     onError={() =>
                       setFailedImages((prev) => ({ ...prev, [segment.id]: true }))
@@ -396,8 +397,7 @@ export function CustomerSegmentation({ navigate }) {
 
               <div className="segment-card-top">
                 <span className="segment-card-eyebrow">{segment.eyebrow}</span>
-                <h3 className="segment-card-title">{segment.title}</h3>
-                <p className="segment-card-description">{segment.description}</p>
+                <h3 className="segment-card-title">{segment.headline}</h3>
               </div>
 
               <div className="segment-card-bottom">
@@ -467,7 +467,7 @@ export function CustomerSegmentation({ navigate }) {
                 type="button"
                 className="segmentation-nav-btn"
                 onClick={() => scrollToCard(activeIndex - 1, 'prev')}
-                disabled={!canGoPrev}
+                disabled={isMounted && !canGoPrev}
                 aria-label="Previous buying option"
               >
                 <ArrowLeft size={16} strokeWidth={1.9} />
@@ -477,7 +477,7 @@ export function CustomerSegmentation({ navigate }) {
                 type="button"
                 className="segmentation-nav-btn"
                 onClick={() => scrollToCard(activeIndex + 1, 'next')}
-                disabled={!canGoNext}
+                disabled={isMounted && !canGoNext}
                 aria-label="Next buying option"
               >
                 <ArrowRight size={16} strokeWidth={1.9} />
