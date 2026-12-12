@@ -185,6 +185,7 @@ const CHAT_WIDGET_STYLES = `
 /* Floating Trigger Button */
 .wc-trigger {
   position: relative;
+  z-index: 1;
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -552,16 +553,18 @@ const CHAT_WIDGET_STYLES = `
 /* Non-modal Dialog Panel */
 .wc-panel {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   width: min(304px, calc(100vw - 32px));
   max-block-size: min(560px, calc(100dvh - 104px - env(safe-area-inset-bottom, 0px)));
-  background: #ffffff;
-  border: none;
-  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
   box-shadow:
-    0 18px 40px -8px rgba(15, 23, 42, 0.16),
-    0 4px 12px -2px rgba(15, 23, 42, 0.08),
-    inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+    0 20px 44px -10px rgba(15, 23, 42, 0.16),
+    0 6px 16px -4px rgba(15, 23, 42, 0.07);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -574,40 +577,19 @@ const CHAT_WIDGET_STYLES = `
   z-index: 2;
 }
 
-/* Static soft edge glow matching the teaser card palette */
+/* Subtle cool emerald-slate top highlight — clean, neutral, no amber/ivory */
 .wc-panel::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(ellipse 46% 32% at 10% 14%, rgba(253, 230, 138, 0.11), transparent),
-    radial-gradient(ellipse 52% 28% at 72% 0%, rgba(199, 210, 254, 0.12), transparent),
-    radial-gradient(ellipse 50% 30% at 88% 92%, rgba(221, 214, 254, 0.11), transparent),
-    radial-gradient(ellipse 42% 32% at 98% 28%, rgba(251, 207, 232, 0.11), transparent);
+  background: radial-gradient(ellipse 85% 36% at 50% 0%, rgba(15, 118, 110, 0.045), transparent);
   pointer-events: none;
   z-index: 1;
 }
 
 .wc-panel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background:
-    radial-gradient(ellipse 42% 38% at 12% 22%, rgba(245, 158, 11, 0.68), transparent),
-    radial-gradient(ellipse 50% 34% at 68% 0%, rgba(129, 140, 248, 0.72), transparent),
-    radial-gradient(ellipse 52% 36% at 74% 100%, rgba(192, 132, 252, 0.72), transparent),
-    radial-gradient(ellipse 38% 42% at 98% 32%, rgba(244, 114, 182, 0.68), transparent),
-    radial-gradient(ellipse 44% 38% at 30% 100%, rgba(251, 191, 36, 0.66), transparent);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0.55;
-  pointer-events: none;
-  z-index: 3;
+  content: none;
 }
 
 @media (forced-colors: active) {
@@ -615,8 +597,7 @@ const CHAT_WIDGET_STYLES = `
     border: 1px solid CanvasText;
   }
 
-  .wc-panel::before,
-  .wc-panel::after {
+  .wc-panel::before {
     display: none;
   }
 }
@@ -631,9 +612,9 @@ const CHAT_WIDGET_STYLES = `
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 13px 12px 10px 16px;
+  padding: 14px 12px 12px 16px;
   background: transparent;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   flex-shrink: 0;
 }
 
@@ -716,10 +697,10 @@ const CHAT_WIDGET_STYLES = `
 
 /* Initial Concierge View */
 .wc-home {
-  padding: 8px 10px 8px;
+  padding: 8px 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .wc-headline {
@@ -729,12 +710,12 @@ const CHAT_WIDGET_STYLES = `
   font-weight: 600;
   line-height: 1.3;
   text-wrap: balance;
-  color: #111827;
+  color: #0f172a;
   letter-spacing: -0.02em;
 }
 
 .wc-pdp-subcopy {
-  margin: 2px 6px 4px;
+  margin: 2px 8px 4px;
   font-size: 12.5px;
   line-height: 1.4;
   color: #64748b;
@@ -752,12 +733,12 @@ const CHAT_WIDGET_STYLES = `
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  min-block-size: 36px;
-  padding: 8px 10px;
+  min-block-size: 38px;
+  padding: 9px 12px;
   border-radius: 10px;
   border: none;
   background: transparent;
-  color: #1f2937;
+  color: #1e293b;
   font-family: inherit;
   font-size: 0.84375rem;
   font-weight: 500;
@@ -776,23 +757,23 @@ const CHAT_WIDGET_STYLES = `
 }
 
 .wc-quick-btn:hover {
-  background: #f4f5f7;
+  background: rgba(15, 118, 110, 0.06);
   color: #0f172a;
 }
 
 .wc-quick-btn:active {
-  background: #eceef2;
+  background: rgba(15, 118, 110, 0.11);
 }
 
 .wc-quick-btn-arrow {
-  color: #cbd5e1;
+  color: #94a3b8;
   flex-shrink: 0;
   transition: transform 140ms ease, color 140ms ease;
 }
 
 .wc-quick-btn:hover .wc-quick-btn-arrow {
-  color: #0f172a;
-  transform: translateX(2px);
+  color: #0f766e;
+  transform: translateX(3px);
 }
 
 /* Chat Thread */
@@ -1534,7 +1515,31 @@ const CHAT_WIDGET_STYLES = `
   }
 }
 
+.wc-mobile-backdrop {
+  display: none;
+}
+
+@keyframes wcBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 768px) {
+  .wc-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    animation: wcBackdropFade 180ms ease both;
+  }
+
   .wc-root {
     bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--wc-vv-bottom, 0px));
     right: calc(16px + env(safe-area-inset-right, 0px));
@@ -1985,6 +1990,14 @@ export function ChatConciergeWidget() {
       aria-hidden={hideOnHero ? 'true' : undefined}
     >
       <style dangerouslySetInnerHTML={{ __html: CHAT_WIDGET_STYLES }} />
+
+      {isOpen && (
+        <div
+          className="wc-mobile-backdrop"
+          aria-hidden="true"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
 
       {isOpen && (
         <div

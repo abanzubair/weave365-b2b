@@ -50,6 +50,8 @@ const OVERLAP_HERO_CSS = `
   object-position: center center;
   user-select: none;
   -webkit-user-drag: none;
+  transform: scale(1);
+  animation: heroBgSettle 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .overlap-hero-overlay {
@@ -91,6 +93,7 @@ const OVERLAP_HERO_CSS = `
   max-width: 440px;
   text-align: left;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 2px 14px rgba(0, 0, 0, 0.84), 0 0 24px rgba(0, 0, 0, 0.55);
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 .overlap-hero-description strong {
@@ -103,6 +106,8 @@ const OVERLAP_HERO_CSS = `
   width: 100%;
   height: 1px;
   background-color: var(--hero-rule);
+  transform-origin: left center;
+  animation: heroHairlineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
 /* Lower Split Row: Bottom-Left Display Headline + Bottom-Right CTAs */
@@ -135,6 +140,19 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-tagline .hero-line {
   display: block;
+  animation: heroFadeUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.overlap-hero-tagline .hero-line:nth-child(1) {
+  animation-delay: 0.08s;
+}
+
+.overlap-hero-tagline .hero-line:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.overlap-hero-tagline .hero-line:nth-child(3) {
+  animation-delay: 0.24s;
 }
 
 .overlap-hero-tagline .hero-accent-word,
@@ -151,15 +169,14 @@ const OVERLAP_HERO_CSS = `
   flex-direction: column;
   align-items: flex-start;
   gap: 0.65rem;
+  animation: heroFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
 }
 
 .overlap-hero-actions {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
   gap: 8px;
-  justify-content: flex-start;
   align-items: center;
 }
 
@@ -168,45 +185,32 @@ const OVERLAP_HERO_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  flex: 1 1 150px;
+  gap: clamp(4px, 1.5vw, 8px);
+  width: 100%;
+  min-width: 0;
   height: 44px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 clamp(8px, 2.6vw, 18px);
   border-radius: 6px;
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
-  font-size: 0.86rem;
+  font-size: clamp(0.73rem, 3.35vw, 0.86rem);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   text-decoration: none;
   white-space: nowrap;
   box-sizing: border-box;
   touch-action: manipulation;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  /* Non-axis-aligned micro-angle keeps Chromium on a single consistent GPU raster path so text scales smoothly without snapping at transition end */
-  transform: perspective(1px) scale3d(1, 1, 1) rotateZ(0.01deg);
-  transform-origin: center;
-  will-change: transform;
-  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: transform 0.2s ease;
   cursor: pointer;
-}
-
-.overlap-hero-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 10px 26px -4px rgba(0, 0, 0, 0.42), 0 4px 10px -2px rgba(0, 0, 0, 0.22);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .overlap-hero-btn .btn-arrow {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  width: 1.05em !important;
+  height: 1.05em !important;
+  transition: transform 0.2s ease;
 }
 
 .overlap-hero-btn.primary-btn {
@@ -225,21 +229,15 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-btn:hover {
-  transform: perspective(1px) scale3d(1.03, 1.03, 1) rotateZ(0.01deg);
+  transform: translateY(-1px);
 }
 
-.overlap-hero-btn:hover::after {
-  opacity: 1;
+.overlap-hero-btn:hover .btn-arrow {
+  transform: translateX(3px);
 }
 
 .overlap-hero-btn:active {
-  transform: perspective(1px) scale3d(0.98, 0.98, 1) rotateZ(0.01deg);
-  transition-duration: 0.08s;
-}
-
-.overlap-hero-btn:active::after {
-  opacity: 0.3;
-  transition-duration: 0.08s;
+  transform: translateY(0);
 }
 
 .overlap-hero-btn:focus-visible {
@@ -248,12 +246,10 @@ const OVERLAP_HERO_CSS = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlap-hero-btn {
+  .overlap-hero-btn,
+  .overlap-hero-btn .btn-arrow {
     transition: none;
     transform: none !important;
-  }
-  .overlap-hero-btn::after {
-    transition: none;
   }
 }
 
@@ -298,6 +294,62 @@ const OVERLAP_HERO_CSS = `
   border-bottom: 1px solid var(--hero-bar-border);
   box-sizing: border-box;
   overflow: clip;
+  animation: heroBarReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+
+@keyframes heroBgSettle {
+  0% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes heroHairlineDraw {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroBarReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlap-hero-bg-img,
+  .overlap-hero-description,
+  .overlap-hero-divider,
+  .overlap-hero-tagline .hero-line,
+  .overlap-hero-cta-col,
+  .overlap-hero-features-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 .overlap-hero-features-desktop {
@@ -383,11 +435,23 @@ const OVERLAP_HERO_CSS = `
     font-size: clamp(1.75rem, 3.8vw, 2.35rem) !important;
   }
 
+  .overlap-hero-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: auto;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
   .overlap-hero-btn {
     flex: 0 0 auto;
+    width: auto;
     height: 46px;
     min-height: 46px;
     padding: 0 24px;
+    gap: 8px;
+    font-size: 0.86rem;
   }
 }
 
@@ -498,7 +562,7 @@ export function OverlapHero({ navigate }) {
           draggable="false"
           loading="eager"
           fetchPriority="high"
-          decoding="async"
+          decoding="sync"
           width={2296}
           height={1530}
         />
