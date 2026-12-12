@@ -449,8 +449,7 @@ const CHAT_WIDGET_STYLES = `
     transform: translateY(-2px);
   }
 
-  .wc-teaser,
-  .wc-panel {
+  .wc-teaser {
     transition:
       opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
       transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -550,6 +549,17 @@ const CHAT_WIDGET_STYLES = `
   }
 }
 
+@keyframes wcPanelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 /* Non-modal Dialog Panel */
 .wc-panel {
   position: relative;
@@ -557,9 +567,7 @@ const CHAT_WIDGET_STYLES = `
   isolation: isolate;
   width: min(304px, calc(100vw - 32px));
   max-block-size: min(560px, calc(100dvh - 104px - env(safe-area-inset-bottom, 0px)));
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: 16px;
   box-shadow:
@@ -569,6 +577,8 @@ const CHAT_WIDGET_STYLES = `
   flex-direction: column;
   overflow: hidden;
   transform-origin: bottom right;
+  will-change: opacity, transform;
+  animation: wcPanelEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: width 180ms ease;
 }
 
@@ -1534,10 +1544,9 @@ const CHAT_WIDGET_STYLES = `
     position: fixed;
     inset: 0;
     z-index: 0;
-    background: rgba(15, 23, 42, 0.48);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
-    animation: wcBackdropFade 180ms ease both;
+    background: rgba(15, 23, 42, 0.54);
+    will-change: opacity;
+    animation: wcBackdropFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .wc-root {
@@ -1556,6 +1565,13 @@ const CHAT_WIDGET_STYLES = `
 
   .wc-textarea {
     font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-panel,
+  .wc-mobile-backdrop {
+    animation: none !important;
   }
 }
 `;
