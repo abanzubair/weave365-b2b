@@ -154,6 +154,14 @@ const CHAT_WIDGET_STYLES = `
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.wc-root.wc-hidden-on-hero {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px);
 }
 
 .wc-sr-only {
@@ -1597,9 +1605,39 @@ export function ChatConciergeWidget() {
     showTeaserRef.current = showTeaser;
   }, [showTeaser]);
 
+  const isHomePage = pathname === '/';
   const isProductPage = useMemo(() => isProductDetailPath(pathname), [pathname]);
   const isSuppressedRoute = useMemo(() => isSuppressedAutoOpenRoute(pathname), [pathname]);
   const isOverlayOpen = Boolean(cartOpen || searchActive || menuOpen);
+  const [pastHeroThreshold, setPastHeroThreshold] = useState(!isHomePage);
+
+  // On homepage, keep WhatsApp & AI popup hidden on hero until scrolled 20% past the hero section
+  useEffect(() => {
+    if (!isHomePage) {
+      setPastHeroThreshold(true);
+      return undefined;
+    }
+
+    const checkHeroScroll = () => {
+      const heroEl = document.querySelector('.overlap-hero') || document.querySelector('.premium-hero');
+      const heroHeight = heroEl ? heroEl.getBoundingClientRect().height : window.innerHeight;
+      const threshold = Math.max(heroHeight, window.innerHeight) * 0.2;
+      const passed = window.scrollY >= threshold;
+      setPastHeroThreshold(passed);
+      if (!passed && showTeaserRef.current && !isOpenRef.current) {
+        setShowTeaser(false);
+      }
+    };
+
+    checkHeroScroll();
+    window.addEventListener('scroll', checkHeroScroll, { passive: true });
+    window.addEventListener('resize', checkHeroScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', checkHeroScroll);
+      window.removeEventListener('resize', checkHeroScroll);
+    };
+  }, [isHomePage]);
 
   const primaryWaUrl = useMemo(
     () => buildStoreWhatsAppUrl(inputText.trim(), pathname, inputText.trim() ? 'chat_cta' : ''),
@@ -1653,6 +1691,7 @@ export function ChatConciergeWidget() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     if (isSuppressedRoute || isOverlayOpen) return undefined;
+    if (isHomePage && !pastHeroThreshold) return undefined;
     if (isOpenRef.current || showTeaserRef.current) return undefined;
     if (!isProductPage && (hasSessionAutoShown() || isDismissedWithinCooldown())) return undefined;
 
@@ -1701,7 +1740,7 @@ export function ChatConciergeWidget() {
       if (timerId) clearTimeout(timerId);
       window.removeEventListener('scroll', handleScroll);
     };
-  }, [pathname, isProductPage, isSuppressedRoute, isOverlayOpen]);
+  }, [pathname, isHomePage, pastHeroThreshold, isProductPage, isSuppressedRoute, isOverlayOpen]);
 
   const handleDismiss = useCallback((returnFocus = false) => {
     if (!isProductPage) {
@@ -1937,9 +1976,14 @@ export function ChatConciergeWidget() {
   };
 
   const canSend = Boolean((inputText.trim() || attachment) && !isLoading);
+  const hideOnHero = isHomePage && !pastHeroThreshold && !isOpen;
 
   return (
-    <div className="wc-root" ref={containerRef}>
+    <div
+      className={`wc-root${hideOnHero ? ' wc-hidden-on-hero' : ''}`}
+      ref={containerRef}
+      aria-hidden={hideOnHero ? 'true' : undefined}
+    >
       <style dangerouslySetInnerHTML={{ __html: CHAT_WIDGET_STYLES }} />
 
       {isOpen && (

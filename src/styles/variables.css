@@ -227,9 +227,12 @@ h6, .h6 {
 }
 
 /* Global Thin Flat Scrollbar (Site-wide, no shadows/grooves) */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #d8c7b3 transparent;
+/* Scope standard scrollbar-* properties to Firefox so Chrome 121+ uses ::-webkit-scrollbar below */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #d8c7b3 transparent;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -263,6 +266,20 @@ html {
   background: transparent;
   box-shadow: none !important;
   border: none !important;
+}
+
+/* Hide root scrollbar on the homepage so Chrome doesn't show a white edge gutter beside the full-bleed hero */
+html:has(.overlap-hero),
+body:has(.overlap-hero) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html:has(.overlap-hero)::-webkit-scrollbar,
+body:has(.overlap-hero)::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 body {

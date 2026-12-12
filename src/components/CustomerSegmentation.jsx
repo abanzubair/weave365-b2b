@@ -96,6 +96,9 @@ export function CustomerSegmentation({ navigate }) {
         
         {/* Editorial Header */}
         <div className="customer-segmentation-header">
+          <p className="segmentation-eyebrow">
+            DIRECT FROM VARANASI WEAVERS &bull; NO MIDDLEMEN &bull; MOQ 1 PIECE
+          </p>
           <h2 id="customer-segmentation-heading" className="segmentation-heading">
             How Do You Buy From Us?
           </h2>

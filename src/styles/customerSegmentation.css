@@ -26,6 +26,17 @@
   margin: 0 auto clamp(2rem, 4vw, 3.25rem) auto;
 }
 
+.segmentation-eyebrow {
+  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dark, #855b29);
+  margin: 0 0 0.75rem 0;
+  line-height: 1.4;
+}
+
 .segmentation-heading {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(2rem, 3.5vw, 2.75rem);
