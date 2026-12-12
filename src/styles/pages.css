@@ -1048,15 +1048,21 @@ button {
 
 .category-card svg {
   position: absolute;
-  right: 18px;
-  bottom: 18px;
+  right: 16px;
+  bottom: 16px;
   z-index: 1;
-  width: 28px;
-  height: 28px;
-  padding: 6px;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
   border-radius: 50%;
   background: rgba(255, 250, 244, 0.96);
   color: var(--ink);
+  transition: transform 0.2s ease;
+}
+
+.category-card:hover svg {
+  transform: translateX(2px);
 }
 
 .center-button {

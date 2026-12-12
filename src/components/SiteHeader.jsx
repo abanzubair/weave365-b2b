@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
-import { ChevronDown, Search, User, X, Bars3Icon } from './icons.jsx';
+import { ChevronDown, Search, User, X, Bars2Icon } from './icons.jsx';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
 import { DropdownPortal } from './DropdownPortal.jsx';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
@@ -559,7 +559,7 @@ export function SiteHeader(props) {
             }}
             aria-label="Account Menu"
           >
-            <User size={20} strokeWidth={1.5} />
+            <User size={20} strokeWidth={1.5} style={{ clipPath: 'inset(0 0 18.5% 0)' }} />
             {cartProducts.length > 0 && (
               <span className="premium-badge mobile-only-badge">{cartProducts.length}</span>
             )}
@@ -664,7 +664,7 @@ export function SiteHeader(props) {
           aria-expanded={menuOpen}
         >
           <span className="hamburger-box" aria-hidden="true">
-            <Bars3Icon size={20} strokeWidth={1.5} className="hamburger-icon-bars" />
+            <Bars2Icon size={20} strokeWidth={1.5} className="hamburger-icon-bars" />
             <X size={20} strokeWidth={1.5} className="hamburger-icon-cross" />
           </span>
         </button>

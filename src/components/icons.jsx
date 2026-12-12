@@ -20,6 +20,7 @@ import {
   ArrowUpTrayIcon as Hero_ArrowUpTrayIcon,
   ArrowsPointingOutIcon as Hero_ArrowsPointingOutIcon,
   ArrowsUpDownIcon as Hero_ArrowsUpDownIcon,
+  Bars2Icon as Hero_Bars2Icon,
   Bars3BottomLeftIcon as Hero_Bars3BottomLeftIcon,
   Bars3BottomRightIcon as Hero_Bars3BottomRightIcon,
   Bars3Icon as Hero_Bars3Icon,
@@ -463,6 +464,7 @@ export const ArrowUpRightIcon = wrapIcon(Hero_ArrowUpRightIcon, 'ArrowUpRightIco
 export const ArrowUpTrayIcon = wrapIcon(Hero_ArrowUpTrayIcon, 'ArrowUpTrayIcon');
 export const ArrowsPointingOutIcon = wrapIcon(Hero_ArrowsPointingOutIcon, 'ArrowsPointingOutIcon');
 export const ArrowsUpDownIcon = wrapIcon(Hero_ArrowsUpDownIcon, 'ArrowsUpDownIcon');
+export const Bars2Icon = wrapIcon(Hero_Bars2Icon, 'Bars2Icon');
 export const Bars3BottomLeftIcon = wrapIcon(Hero_Bars3BottomLeftIcon, 'Bars3BottomLeftIcon');
 export const Bars3BottomRightIcon = wrapIcon(Hero_Bars3BottomRightIcon, 'Bars3BottomRightIcon');
 export const Bars3Icon = wrapIcon(Hero_Bars3Icon, 'Bars3Icon');

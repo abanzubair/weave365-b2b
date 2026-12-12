@@ -79,18 +79,18 @@ const OVERLAP_HERO_CSS = `
   width: 100%;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-start;
+  justify-content: flex-end;
   padding-bottom: clamp(0.85rem, 2svh, 1.6rem);
 }
 
 .overlap-hero-description {
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
-  font-size: clamp(0.9rem, 1.04vw, 1.04rem);
+  font-size: clamp(0.84rem, 3.6vw, 0.94rem);
   font-weight: 500;
   color: var(--hero-desc);
-  line-height: 1.54;
+  line-height: 1.52;
   margin: 0;
-  max-width: 440px;
+  max-width: min(86%, 325px);
   text-align: left;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 2px 14px rgba(0, 0, 0, 0.84), 0 0 24px rgba(0, 0, 0, 0.55);
   animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;

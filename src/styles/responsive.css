@@ -656,40 +656,55 @@
 
   .category-dots-indicator {
     display: flex;
+    width: 100%;
     justify-content: center;
     align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    margin-bottom: 6px;
+    gap: 0;
+    margin: 14px auto 0;
+  }
+
+  .category-section .center-button {
+    margin-top: 14px;
   }
 
   .category-dot {
     position: relative;
-    width: 32px;
-    height: 32px;
+    min-width: 20px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: transparent;
     border: none;
-    padding: 0;
+    padding: 0 5px;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .category-dot::before {
     content: '';
     display: block;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.2);
-    transition: all 0.25s ease;
+    background: rgba(31, 20, 13, 0.2);
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  }
+
+  .category-dot:hover::before {
+    background: rgba(31, 20, 13, 0.38);
   }
 
   .category-dot.active::before {
-    width: 18px;
+    width: 22px;
     background: var(--primary, #9a6435);
-    border-radius: 4px;
+    border-radius: 999px;
+  }
+
+  .category-dot:focus-visible {
+    outline: 2px solid var(--primary, #9a6435);
+    outline-offset: 1px;
+    border-radius: 999px;
   }
 
   @media screen and (max-width: 480px) {
@@ -725,10 +740,10 @@
   }
 
   .category-card svg {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     right: 12px;
-    bottom: 12px;
+    bottom: 11px;
     padding: 5px;
   }
 

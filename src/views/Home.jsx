@@ -813,7 +813,7 @@ export function Home({
                   );
                 })()}
                 <span>{name}</span>
-                <ArrowRight size={18} />
+                <ArrowRight strokeWidth={2} />
               </AppLink>
             );
           })}
