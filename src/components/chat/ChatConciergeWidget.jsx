@@ -157,7 +157,8 @@ const CHAT_WIDGET_STYLES = `
   transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
 }
 
-.wc-root.wc-hidden-on-hero {
+.wc-root.wc-hidden-on-hero,
+.wc-root.wc-hidden-on-footer {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1631,6 +1632,37 @@ export function ChatConciergeWidget() {
   const isSuppressedRoute = useMemo(() => isSuppressedAutoOpenRoute(pathname), [pathname]);
   const isOverlayOpen = Boolean(cartOpen || searchActive || menuOpen);
   const [pastHeroThreshold, setPastHeroThreshold] = useState(!isHomePage);
+  const [isOnFooter, setIsOnFooter] = useState(false);
+  const isOnFooterRef = useRef(isOnFooter);
+
+  useEffect(() => {
+    isOnFooterRef.current = isOnFooter;
+  }, [isOnFooter]);
+
+  // Hide WhatsApp & AI popup when the site footer occupies the bottom-right launcher area
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const checkFooterOverlap = () => {
+      const footerEl = document.querySelector('footer#contact');
+      if (!footerEl) {
+        setIsOnFooter(false);
+        return;
+      }
+      const rect = footerEl.getBoundingClientRect();
+      const onFooter = rect.top <= window.innerHeight - 96 && rect.bottom > 0;
+      setIsOnFooter(onFooter);
+    };
+
+    checkFooterOverlap();
+    window.addEventListener('scroll', checkFooterOverlap, { passive: true });
+    window.addEventListener('resize', checkFooterOverlap, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', checkFooterOverlap);
+      window.removeEventListener('resize', checkFooterOverlap);
+    };
+  }, [pathname]);
 
   // On homepage, keep WhatsApp & AI popup hidden on hero until scrolled 20% past the hero section
   useEffect(() => {
@@ -1725,7 +1757,7 @@ export function ChatConciergeWidget() {
 
     const triggerProactive = () => {
       if (fired) return;
-      if (isOpenRef.current || showTeaserRef.current) return;
+      if (isOpenRef.current || showTeaserRef.current || isOnFooterRef.current) return;
       if (!isProductPage && (hasSessionAutoShown() || isDismissedWithinCooldown())) return;
 
       const latestStore = useStorefront.getState();
@@ -1998,12 +2030,14 @@ export function ChatConciergeWidget() {
 
   const canSend = Boolean((inputText.trim() || attachment) && !isLoading);
   const hideOnHero = isHomePage && !pastHeroThreshold && !isOpen;
+  const hideOnFooter = isOnFooter && !isOpen;
+  const isWidgetHidden = hideOnHero || hideOnFooter;
 
   return (
     <div
-      className={`wc-root${hideOnHero ? ' wc-hidden-on-hero' : ''}`}
+      className={`wc-root${hideOnHero ? ' wc-hidden-on-hero' : ''}${hideOnFooter ? ' wc-hidden-on-footer' : ''}`}
       ref={containerRef}
-      aria-hidden={hideOnHero ? 'true' : undefined}
+      aria-hidden={isWidgetHidden ? 'true' : undefined}
     >
       <style dangerouslySetInnerHTML={{ __html: CHAT_WIDGET_STYLES }} />
 
