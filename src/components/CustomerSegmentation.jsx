@@ -111,6 +111,7 @@ export function CustomerSegmentation({ navigate }) {
   const bufferRef = useRef(0);
   const pendingStepRef = useRef(null);
   const lastSettledIndexRef = useRef(0);
+  const goToHorizontalRef = useRef(null);
 
   const [isMounted, setIsMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -139,15 +140,45 @@ export function CustomerSegmentation({ navigate }) {
 
     let rafId = null;
     let settleTimer = null;
+    let nativeIdleTimer = null;
     let currentX = 0;
     let targetX = 0;
+    let prevVerticalX = 0;
+    let lastWrittenX = 0;
     let lastTime = 0;
     let initialized = false;
+    let isUserTouching = false;
+    let isNativeHorizontal = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
 
     section.classList.add('is-js-smoothed');
+    track.style.transform = '';
 
     const isStickyMode = () =>
       !reducedMotionQuery.matches && !shortViewportQuery.matches && travelRef.current > 4;
+
+    const scheduleSettleAnnouncement = (targetIdx) => {
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (pendingStepRef.current !== null || targetIdx !== lastSettledIndexRef.current) {
+          const announcedIndex = pendingStepRef.current ?? targetIdx;
+          lastSettledIndexRef.current = announcedIndex;
+          pendingStepRef.current = null;
+          setStatusMessage(
+            `Showing option ${announcedIndex + 1} of ${SEGMENTS.length}: ${SEGMENTS[announcedIndex].title}`
+          );
+        }
+      }, 160);
+    };
+
+    const scheduleNativeIdleReset = () => {
+      if (nativeIdleTimer) clearTimeout(nativeIdleTimer);
+      if (isUserTouching) return;
+      nativeIdleTimer = setTimeout(() => {
+        isNativeHorizontal = false;
+      }, 140);
+    };
 
     const computeTargetFromScroll = () => {
       const travel = travelRef.current;
@@ -161,18 +192,62 @@ export function CustomerSegmentation({ navigate }) {
       return (activeScrolled / activeRunway) * travel;
     };
 
-    const applyVisualState = (x) => {
+    const applyProgressAndIndex = (x) => {
       const travel = travelRef.current;
-      track.style.transform = `translate3d(${-x.toFixed(2)}px, 0, 0)`;
-
       const progress = travel > 0 ? clamp(x / travel, 0, 1) : 0;
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${progress})`;
       }
-
       const nearest = Math.round(progress * (SEGMENTS.length - 1));
       setActiveIndex((prev) => (prev === nearest ? prev : nearest));
       return nearest;
+    };
+
+    const writeScrollLeft = (x) => {
+      viewport.scrollLeft = x;
+      lastWrittenX = viewport.scrollLeft;
+      applyProgressAndIndex(lastWrittenX);
+    };
+
+    const stopAnimation = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastTime = 0;
+    };
+
+    const animateFrame = (now) => {
+      if (!isStickyMode() || isNativeHorizontal) {
+        stopAnimation();
+        return;
+      }
+
+      const actualX = viewport.scrollLeft;
+      if (Math.abs(actualX - lastWrittenX) > 2) {
+        currentX = actualX;
+        targetX = actualX;
+        lastWrittenX = actualX;
+        stopAnimation();
+        applyProgressAndIndex(actualX);
+        return;
+      }
+
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
+
+      const diff = targetX - currentX;
+      if (Math.abs(diff) <= 0.15) {
+        currentX = targetX;
+        writeScrollLeft(currentX);
+        stopAnimation();
+        return;
+      }
+
+      const alpha = 1 - Math.exp(-SMOOTH_SPEED * dt);
+      currentX += diff * alpha;
+      writeScrollLeft(currentX);
+      rafId = window.requestAnimationFrame(animateFrame);
     };
 
     const measureLayout = () => {
@@ -189,62 +264,38 @@ export function CustomerSegmentation({ navigate }) {
       section.style.setProperty('--seg-travel', `${totalRunway}px`);
 
       if (!useSticky) {
-        if (rafId !== null) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        track.style.transform = '';
-        currentX = 0;
-        targetX = 0;
+        stopAnimation();
+        initialized = false;
+        applyProgressAndIndex(viewport.scrollLeft);
       } else {
-        targetX = computeTargetFromScroll();
+        const verticalX = computeTargetFromScroll();
+        prevVerticalX = verticalX;
         if (!initialized) {
-          currentX = targetX;
+          currentX = verticalX;
+          targetX = verticalX;
           initialized = true;
-          applyVisualState(currentX);
+          writeScrollLeft(currentX);
+        } else {
+          currentX = clamp(viewport.scrollLeft, 0, travel);
+          targetX = clamp(targetX, 0, travel);
+          lastWrittenX = currentX;
+          applyProgressAndIndex(currentX);
         }
       }
     };
 
-    const animateFrame = (now) => {
-      if (!isStickyMode()) {
-        rafId = null;
-        return;
-      }
+    const handleWindowScroll = () => {
+      if (!isStickyMode()) return;
 
-      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
-      lastTime = now;
+      const verticalX = computeTargetFromScroll();
+      const delta = verticalX - prevVerticalX;
+      prevVerticalX = verticalX;
 
-      targetX = computeTargetFromScroll();
-      const diff = targetX - currentX;
+      if (isUserTouching && isNativeHorizontal) return;
+      if (Math.abs(delta) < 0.01) return;
 
-      if (Math.abs(diff) <= 0.15) {
-        currentX = targetX;
-        applyVisualState(currentX);
-        rafId = null;
-        lastTime = 0;
-        return;
-      }
-
-      const alpha = 1 - Math.exp(-SMOOTH_SPEED * dt);
-      currentX += diff * alpha;
-      applyVisualState(currentX);
-      rafId = window.requestAnimationFrame(animateFrame);
-    };
-
-    const handleScroll = () => {
-      if (!isStickyMode()) {
-        const maxScrollLeft = Math.max(1, viewport.scrollWidth - viewport.clientWidth);
-        const p = clamp(viewport.scrollLeft / maxScrollLeft, 0, 1);
-        if (progressBarRef.current) {
-          progressBarRef.current.style.transform = `scaleX(${p})`;
-        }
-        const approxIdx = Math.round(p * (SEGMENTS.length - 1));
-        setActiveIndex((prev) => (prev === approxIdx ? prev : approxIdx));
-        return;
-      }
-
-      targetX = computeTargetFromScroll();
+      isNativeHorizontal = false;
+      targetX = clamp(targetX + delta, 0, travelRef.current);
       if (rafId === null) {
         lastTime = 0;
         rafId = window.requestAnimationFrame(animateFrame);
@@ -254,51 +305,136 @@ export function CustomerSegmentation({ navigate }) {
         travelRef.current > 0
           ? Math.round((targetX / travelRef.current) * (SEGMENTS.length - 1))
           : 0;
+      scheduleSettleAnnouncement(targetNearest);
+    };
 
-      if (settleTimer) clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        if (pendingStepRef.current !== null || targetNearest !== lastSettledIndexRef.current) {
-          const announcedIndex = pendingStepRef.current ?? targetNearest;
-          lastSettledIndexRef.current = announcedIndex;
-          pendingStepRef.current = null;
-          setStatusMessage(
-            `Showing option ${announcedIndex + 1} of ${SEGMENTS.length}: ${SEGMENTS[announcedIndex].title}`
-          );
+    const handleViewportScroll = () => {
+      const actualX = viewport.scrollLeft;
+      const approxIdx = applyProgressAndIndex(actualX);
+
+      const userDriven =
+        !isStickyMode() ||
+        isNativeHorizontal ||
+        (rafId === null && Math.abs(actualX - lastWrittenX) > 1.5);
+
+      if (userDriven) {
+        currentX = actualX;
+        targetX = actualX;
+        lastWrittenX = actualX;
+        if (isStickyMode()) {
+          isNativeHorizontal = true;
+          scheduleNativeIdleReset();
         }
-      }, 160);
+        if (pendingStepRef.current !== null || approxIdx !== lastSettledIndexRef.current) {
+          scheduleSettleAnnouncement(approxIdx);
+        }
+      }
+    };
+
+    const handleTouchStart = (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      isUserTouching = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      stopAnimation();
+      currentX = viewport.scrollLeft;
+      targetX = viewport.scrollLeft;
+      lastWrittenX = viewport.scrollLeft;
+    };
+
+    const handleTouchMove = (e) => {
+      if (!isUserTouching || !e.touches || e.touches.length === 0) return;
+      const dx = Math.abs(e.touches[0].clientX - touchStartX);
+      const dy = Math.abs(e.touches[0].clientY - touchStartY);
+      if (dx > 6 && dx > dy) {
+        isNativeHorizontal = true;
+        stopAnimation();
+        currentX = viewport.scrollLeft;
+        targetX = viewport.scrollLeft;
+        lastWrittenX = viewport.scrollLeft;
+      }
+    };
+
+    const handleTouchEnd = () => {
+      isUserTouching = false;
+      if (isNativeHorizontal) {
+        scheduleNativeIdleReset();
+      }
+    };
+
+    const handleWheel = (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        isNativeHorizontal = true;
+        stopAnimation();
+        currentX = viewport.scrollLeft;
+        targetX = viewport.scrollLeft;
+        lastWrittenX = viewport.scrollLeft;
+        scheduleNativeIdleReset();
+      }
+    };
+
+    const handleScrollEnd = () => {
+      if (!isUserTouching) {
+        isNativeHorizontal = false;
+        if (nativeIdleTimer) clearTimeout(nativeIdleTimer);
+      }
+    };
+
+    const handleModeChange = () => {
+      measureLayout();
+      handleViewportScroll();
+    };
+
+    goToHorizontalRef.current = (destX, targetIdx) => {
+      isNativeHorizontal = false;
+      if (nativeIdleTimer) clearTimeout(nativeIdleTimer);
+      currentX = viewport.scrollLeft;
+      targetX = clamp(destX, 0, travelRef.current);
+      if (rafId === null) {
+        lastTime = 0;
+        rafId = window.requestAnimationFrame(animateFrame);
+      }
+      scheduleSettleAnnouncement(targetIdx);
     };
 
     measureLayout();
-    handleScroll();
 
-    const resizeObserver = new ResizeObserver(() => {
-      measureLayout();
-      handleScroll();
-    });
+    const resizeObserver = new ResizeObserver(handleModeChange);
     resizeObserver.observe(viewport);
     resizeObserver.observe(track);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    viewport.addEventListener('scroll', handleScroll, { passive: true });
-    reducedMotionQuery.addEventListener('change', measureLayout);
-    shortViewportQuery.addEventListener('change', measureLayout);
+    window.addEventListener('scroll', handleWindowScroll, { passive: true });
+    viewport.addEventListener('scroll', handleViewportScroll, { passive: true });
+    viewport.addEventListener('scrollend', handleScrollEnd, { passive: true });
+    viewport.addEventListener('touchstart', handleTouchStart, { passive: true });
+    viewport.addEventListener('touchmove', handleTouchMove, { passive: true });
+    viewport.addEventListener('touchend', handleTouchEnd, { passive: true });
+    viewport.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    viewport.addEventListener('wheel', handleWheel, { passive: true });
+    reducedMotionQuery.addEventListener('change', handleModeChange);
+    shortViewportQuery.addEventListener('change', handleModeChange);
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        measureLayout();
-        handleScroll();
-      });
+      document.fonts.ready.then(handleModeChange);
     }
 
     return () => {
       section.classList.remove('is-js-smoothed');
+      goToHorizontalRef.current = null;
       resizeObserver.disconnect();
-      window.removeEventListener('scroll', handleScroll);
-      viewport.removeEventListener('scroll', handleScroll);
-      reducedMotionQuery.removeEventListener('change', measureLayout);
-      shortViewportQuery.removeEventListener('change', measureLayout);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleWindowScroll);
+      viewport.removeEventListener('scroll', handleViewportScroll);
+      viewport.removeEventListener('scrollend', handleScrollEnd);
+      viewport.removeEventListener('touchstart', handleTouchStart);
+      viewport.removeEventListener('touchmove', handleTouchMove);
+      viewport.removeEventListener('touchend', handleTouchEnd);
+      viewport.removeEventListener('touchcancel', handleTouchEnd);
+      viewport.removeEventListener('wheel', handleWheel);
+      reducedMotionQuery.removeEventListener('change', handleModeChange);
+      shortViewportQuery.removeEventListener('change', handleModeChange);
+      stopAnimation();
       if (settleTimer) clearTimeout(settleTimer);
+      if (nativeIdleTimer) clearTimeout(nativeIdleTimer);
     };
   }, []);
 
@@ -327,27 +463,21 @@ export function CustomerSegmentation({ navigate }) {
 
     pendingStepRef.current = clampedIndex;
 
-    if (reducedMotion || shortViewport || travel <= 4 || runway <= 0) {
+    if (reducedMotion || shortViewport || travel <= 4 || runway <= 0 || !goToHorizontalRef.current) {
       const cards = track.querySelectorAll('.segment-card');
       const card = cards[clampedIndex];
       if (card) {
         const trackPaddingLeft = parseFloat(window.getComputedStyle(track).paddingLeft) || 0;
         viewport.scrollTo({
-          left: Math.max(0, card.offsetLeft - trackPaddingLeft),
+          left: clamp(card.offsetLeft - trackPaddingLeft, 0, travel),
           behavior: reducedMotion ? 'auto' : 'smooth',
         });
       }
       return;
     }
 
-    const targetOffset =
-      bufferRef.current + Math.round((clampedIndex / (SEGMENTS.length - 1)) * runway);
-    const sectionTop = window.scrollY + section.getBoundingClientRect().top;
-
-    window.scrollTo({
-      top: sectionTop + targetOffset,
-      behavior: 'smooth',
-    });
+    const destX = Math.round((clampedIndex / (SEGMENTS.length - 1)) * travel);
+    goToHorizontalRef.current(destX, clampedIndex);
   }, []);
 
   const cardSlides = useMemo(
@@ -427,9 +557,6 @@ export function CustomerSegmentation({ navigate }) {
       <div className="customer-segmentation-sticky">
         <div className="customer-segmentation-header-wrap">
           <div className="customer-segmentation-header">
-            <p className="segmentation-eyebrow">
-              DIRECT FROM VARANASI WEAVERS &bull; NO MIDDLEMEN &bull; MOQ 1 PIECE
-            </p>
             <h2 id="customer-segmentation-heading" className="segmentation-heading">
               How Do You Buy From Us?
             </h2>

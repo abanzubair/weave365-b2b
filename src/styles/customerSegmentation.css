@@ -43,17 +43,6 @@
   text-align: left;
 }
 
-.segmentation-eyebrow {
-  font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold-dark, #855b29);
-  margin: 0 0 0.5rem 0;
-  line-height: 1.4;
-}
-
 .segmentation-heading {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(2rem, 3.6vw, 2.9rem);
@@ -77,9 +66,18 @@
 /* Horizontal Track Viewport */
 .segmentation-viewport {
   width: 100%;
-  overflow: clip;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   container-type: inline-size;
   box-sizing: border-box;
+}
+
+.segmentation-viewport::-webkit-scrollbar {
+  display: none;
 }
 
 .segmentation-track {
@@ -414,7 +412,7 @@
 }
 
 /* Reduced Motion & Very Short Landscape Viewports:
-   Gracefully disable sticky scroll-driven motion and use native horizontal scroll */
+   Gracefully disable sticky scroll-driven motion and use native horizontal scroll-snap */
 @media (prefers-reduced-motion: reduce), (max-height: 540px) {
   .customer-segmentation-section {
     height: auto !important;
@@ -429,14 +427,8 @@
   }
 
   .segmentation-viewport {
-    overflow-x: auto;
     scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-
-  .segmentation-viewport::-webkit-scrollbar {
-    display: none;
+    scroll-padding-inline: var(--seg-gutter);
   }
 
   .segmentation-track {
@@ -449,6 +441,12 @@
     scroll-snap-align: start;
   }
 
+  .segment-card:last-child {
+    scroll-snap-align: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .segment-card,
   .segment-card-circle-btn,
   .segment-card-circle-btn svg {
