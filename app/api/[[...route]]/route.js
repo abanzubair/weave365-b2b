@@ -71,6 +71,7 @@ import {
 } from './couponsHandler.js';
 import { GET as presenceGet, POST as presencePost } from './presenceHandler.js';
 import { POST as chatPost } from './chatHandler.js';
+import { GET as userBootstrapGet } from './userBootstrapHandler.js';
 
 export async function GET(request, { params }) {
   const resolvedParams = await params;
@@ -92,6 +93,7 @@ export async function GET(request, { params }) {
   if (routeKey === 'storefront') return storefrontGet(request);
   if (routeKey === 'feed/google-shopping') return googleShoppingGet(request);
   if (routeKey === 'vendor-registration') return vendorRegistrationGet(request);
+  if (routeKey === 'user-bootstrap') return userBootstrapGet(request);
   if (routeKey === 'cashfree/webhook') return Response.json({ status: 'active', service: 'cashfree-webhook' }, { status: 200 });
   if (routeKey === 'phonepe/webhook') return Response.json({ status: 'active', service: 'phonepe-webhook' }, { status: 200 });
   if (routeKey === 'paypal/webhook') return Response.json({ status: 'active', service: 'paypal-webhook' }, { status: 200 });

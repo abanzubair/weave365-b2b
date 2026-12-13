@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useStorefront } from '../store/useStorefront.js';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { adminEmails, serviceablePincodes, storeConfig } from '../config.js';
-import { loadSavedState, persistCart, persistFavorites, readLocal, parseCartVariantCode, changeCartColor, upsertCartSelections, resolveItemVariant } from '../utils/cartHelpers.js';
+import { persistCart, persistFavorites, readLocal, parseCartVariantCode, changeCartColor, upsertCartSelections, resolveItemVariant } from '../utils/cartHelpers.js';
 import { loadProfileForUser, syncProfileFromUser } from '../utils/profileHelpers.js';
 import { getCachedAuth, clearCachedAuth } from '../utils/authCache.js';
 import { getBuyerAccess } from '../utils/buyerAccess.js';
@@ -49,6 +49,54 @@ const ChatConciergeWidget = dynamic(
 import { ProfileCompletionPopup } from './ProfileCompletionPopup.jsx';
 import { InternalLinkNetwork } from './InternalLinkNetwork.jsx';
 import { Footer } from './Footer.jsx';
+
+const SKIP_PRODUCT_FETCH_PAGES = [
+  '/',
+  '/privacy-security',
+  '/terms-conditions',
+  '/supplier-terms-conditions',
+  '/disclaimer',
+  '/shipping-delivery',
+  '/returns-cancellation',
+  '/about',
+  '/contact',
+  '/bulk-inquiry',
+  '/reviews',
+  '/faq',
+  '/reseller-faqs',
+];
+
+function isCatalogOrProductOrCheckoutRoute(pathname) {
+  const isCategoryOrCatalogue = pathname === '/catalogue' || pathname === '/wholesale-catalogue' || pathname === '/new-arrivals';
+  const isProductPage = /^\/[^/]+\/[^/]+/.test(pathname);
+  const isCheckoutPage = pathname.startsWith('/checkout');
+  return { isCategoryOrCatalogue, isProductPage, isCheckoutPage };
+}
+
+function scheduleIdleTask(task, timeoutMs = 2500) {
+  if (typeof window === 'undefined') return () => {};
+  let idleId = null;
+  let fallbackTimer = null;
+
+  if ('requestIdleCallback' in window) {
+    idleId = window.requestIdleCallback(() => {
+      task();
+    }, { timeout: timeoutMs });
+  } else {
+    fallbackTimer = setTimeout(() => {
+      task();
+    }, timeoutMs);
+  }
+
+  return () => {
+    if (idleId !== null && 'cancelIdleCallback' in window) {
+      window.cancelIdleCallback(idleId);
+    }
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+    }
+  };
+}
 
 export function AppShell({ children }) {
   const pathname = usePathname() || '/';
@@ -182,9 +230,11 @@ export function AppShell({ children }) {
     useCountryCurrency.getState().initCountryCurrency();
   }, []);
 
-  // Traffic tracking
+  // Traffic tracking (deferred until idle so it doesn't compete with initial render assets)
   useEffect(() => {
-    trackSiteTraffic();
+    return scheduleIdleTask(() => {
+      trackSiteTraffic();
+    }, 2500);
   }, []);
 
   // Inbound affiliate referral detection (?ref=..., ?affiliate=..., ?influencer=...)
@@ -204,25 +254,9 @@ export function AppShell({ children }) {
   // Lazy-load products & config options strictly during idle or when shell features require them
   useEffect(() => {
     // Pages that already have their own SSR product data or don't need products
-    const isCategoryOrCatalogue = pathname === '/catalogue' || pathname === '/wholesale-catalogue' || pathname === '/new-arrivals';
-    const isProductPage = /^\/[^/]+\/[^/]+/.test(pathname);
-    const skipProductFetchPages = [
-      '/',
-      '/privacy-security',
-      '/terms-conditions',
-      '/supplier-terms-conditions',
-      '/disclaimer',
-      '/shipping-delivery',
-      '/returns-cancellation',
-      '/about',
-      '/contact',
-      '/bulk-inquiry',
-      '/reviews',
-      '/faq',
-      '/reseller-faqs',
-    ];
+    const { isCategoryOrCatalogue, isProductPage } = isCatalogOrProductOrCheckoutRoute(pathname);
 
-    if (skipProductFetchPages.includes(pathname) || isCategoryOrCatalogue || isProductPage) {
+    if (SKIP_PRODUCT_FETCH_PAGES.includes(pathname) || isCategoryOrCatalogue || isProductPage) {
       return;
     }
 
@@ -285,14 +319,35 @@ export function AppShell({ children }) {
     };
     window.addEventListener('storage', handleStorageChange);
 
-    // Background fetch to ensure fresh stock status from Supabase after page load settles
+    return () => {
+      window.removeEventListener(VENDOR_STOCK_UPDATED_EVENT, handleStockUpdate);
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [setProducts]);
+
+  // Background fetch to ensure fresh stock status from Supabase after page load settles,
+  // skipped on pages where no products are loaded/needed (e.g. homepage '/' and static pages)
+  useEffect(() => {
+    if (SKIP_PRODUCT_FETCH_PAGES.includes(pathname)) {
+      return;
+    }
+
+    const { isCategoryOrCatalogue, isProductPage, isCheckoutPage } = isCatalogOrProductOrCheckoutRoute(pathname);
+    const isAdminOrAuth = pathname.startsWith('/admin') || pathname.startsWith('/signup') || pathname.startsWith('/login') || pathname.startsWith('/register');
+    const needsStockOnRoute = !isAdminOrAuth && (isCategoryOrCatalogue || isProductPage || isCheckoutPage);
+
     const timer = setTimeout(() => {
+      const currentProds = useStorefront.getState().products;
+      if ((!currentProds || currentProds.length === 0) && !needsStockOnRoute) {
+        return;
+      }
+
       fetchVendorStockOverrides()
         .then((overrides) => {
           if (overrides && Object.keys(overrides).length > 0) {
-            const currentProds = useStorefront.getState().products;
-            if (currentProds && currentProds.length > 0) {
-              const updated = applyStockOverridesToProducts(currentProds, overrides);
+            const latestProds = useStorefront.getState().products;
+            if (latestProds && latestProds.length > 0) {
+              const updated = applyStockOverridesToProducts(latestProds, overrides);
               setProducts(updated);
             }
           }
@@ -301,11 +356,9 @@ export function AppShell({ children }) {
     }, 500);
 
     return () => {
-      window.removeEventListener(VENDOR_STOCK_UPDATED_EVENT, handleStockUpdate);
-      window.removeEventListener('storage', handleStorageChange);
       clearTimeout(timer);
     };
-  }, [setProducts]);
+  }, [pathname, setProducts]);
 
   // Supabase Auth Listener (fast local hydration + instant live session resolution)
   useEffect(() => {
@@ -381,7 +434,7 @@ export function AppShell({ children }) {
     };
   }, [setUser, setBuyerProfile, setIsProfileHydrated]);
 
-  // Hydrate User Profile & Influencer Referral
+  // Single-round-trip User Bootstrap (Profile, Affiliate, Vendor Onboarding, Cart & Favorites)
   const currentUserId = user?.id;
   useEffect(() => {
     let isActive = true;
@@ -391,83 +444,130 @@ export function AppShell({ children }) {
       setVendorOnboarding(null);
       clearOwnAffiliateCode();
       setIsProfileHydrated(true);
+      setCart(readLocal('cart_guest'));
+      setFavorites(readLocal('favorites_guest'));
+      setIsCartHydrated(true);
       return;
     }
 
-    async function hydrateProfile() {
+    // Immediately seed cart & favorites from local cache to prevent empty flashes on page load/navigation
+    const localCachedCart = readLocal(`cart_${currentUserId}`);
+    if (localCachedCart && localCachedCart.length > 0) {
+      setCart(localCachedCart);
+    }
+    const localCachedFavs = readLocal(`favorites_${currentUserId}`);
+    if (localCachedFavs && localCachedFavs.length > 0) {
+      setFavorites(localCachedFavs);
+    }
+
+    async function hydrateUserBootstrap() {
       try {
         const currentUser = useStorefront.getState().user;
         if (!currentUser) return;
 
-        // Fast DB profile fetch (read-only, does not block on write)
-        const { profile } = await loadProfileForUser(currentUser);
-        if (isActive) {
-          if (profile) {
-            setBuyerProfile(profile);
-          } else {
-            // Only sync/upsert to DB if profile row doesn't exist yet
-            await syncProfileFromUser(currentUser);
-            const { profile: createdProfile } = await loadProfileForUser(currentUser);
-            if (isActive && createdProfile) {
-              setBuyerProfile(createdProfile);
-            }
+        const { supabase, isSupabaseConfigured } = await import('../supabaseClient.js');
+        if (!isActive) return;
+
+        if (!isSupabaseConfigured || !supabase) {
+          setCart(localCachedCart);
+          setFavorites(localCachedFavs);
+          return;
+        }
+
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (!isActive || !accessToken) {
+          return;
+        }
+
+        const response = await fetch('/api/user-bootstrap', {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        if (!isActive || !response.ok) {
+          return;
+        }
+
+        const payload = await response.json();
+        if (!isActive || !payload) return;
+
+        let syncedProfileNow = false;
+        if (payload.profileExists && payload.profile) {
+          setBuyerProfile(payload.profile);
+        } else {
+          if (payload.profile) {
+            setBuyerProfile(payload.profile);
           }
-
-          // Asynchronously sync attribution in background if missing, without blocking profile hydration
-          const storedAttr = getStoredAttribution();
-          if (storedAttr && !currentUser.user_metadata?.acquisition) {
-            void syncProfileFromUser(currentUser).catch(() => {});
-          }
-
-          const { supabase, isSupabaseConfigured } = await import('../supabaseClient.js');
-          if (isSupabaseConfigured && supabase && isActive) {
-            const targetProfile = profile || currentUser.user_metadata?.buyer_profile || currentUser.buyer_profile;
-            const cleanWhatsapp = targetProfile?.whatsapp_number
-              ? String(targetProfile.whatsapp_number).replace(/\D/g, '').slice(-10)
-              : '';
-
-            await Promise.allSettled([
-              supabase
-                .from('influencer_profiles')
-                .select('referral_code, is_approved')
-                .eq('id', currentUserId)
-                .maybeSingle()
-                .then(({ data }) => {
-                  if (isActive && data && data.is_approved && data.referral_code && typeof window !== 'undefined') {
-                    setOwnAffiliateCode(data.referral_code.trim().toUpperCase());
-                  } else if (isActive) {
-                    clearOwnAffiliateCode();
-                  }
-                }),
-              cleanWhatsapp
-                ? supabase
-                    .from('vendor_profiles')
-                    .select('status, drive_folder_url')
-                    .eq('whatsapp_number', cleanWhatsapp)
-                    .maybeSingle()
-                    .then(({ data: vProfile }) => {
-                      if (vProfile && isActive) {
-                        setVendorOnboarding(vProfile);
-                      }
-                    })
-                : Promise.resolve(),
-            ]);
+          // Only sync/upsert to DB if profile row doesn't exist yet
+          syncedProfileNow = true;
+          await syncProfileFromUser(currentUser);
+          const { profile: createdProfile } = await loadProfileForUser(currentUser);
+          if (isActive && createdProfile) {
+            setBuyerProfile(createdProfile);
           }
         }
+
+        if (!isActive) return;
+
+        // Asynchronously sync attribution in background if missing, without blocking profile hydration
+        const storedAttr = getStoredAttribution();
+        if (!syncedProfileNow && storedAttr && !currentUser.user_metadata?.acquisition) {
+          void syncProfileFromUser(currentUser).catch(() => {});
+        }
+
+        if (payload.ownAffiliateCode && typeof window !== 'undefined') {
+          setOwnAffiliateCode(String(payload.ownAffiliateCode).trim().toUpperCase());
+        } else {
+          clearOwnAffiliateCode();
+        }
+
+        setVendorOnboarding(payload.vendorOnboarding || null);
+
+        const savedCart = Array.isArray(payload.cart) ? payload.cart : [];
+        if (savedCart.length > 0) {
+          setCart(savedCart);
+          try {
+            localStorage.setItem(`cart_${currentUserId}`, JSON.stringify(savedCart));
+          } catch {}
+        } else if (localCachedCart && localCachedCart.length > 0) {
+          void persistCart(localCachedCart, currentUserId);
+        }
+
+        const savedFavorites = Array.isArray(payload.favorites) ? payload.favorites : [];
+        if (savedFavorites.length > 0) {
+          setFavorites(savedFavorites);
+          try {
+            localStorage.setItem(`favorites_${currentUserId}`, JSON.stringify(savedFavorites));
+          } catch {}
+        } else if (localCachedFavs && localCachedFavs.length > 0) {
+          void persistFavorites(localCachedFavs, currentUserId);
+        }
       } catch (err) {
-        console.error('Error hydrating profile:', err);
+        console.error('Error hydrating user bootstrap:', err);
       } finally {
         if (isActive) {
           setIsProfileHydrated(true);
+          setIsCartHydrated(true);
         }
       }
     }
 
-    void hydrateProfile();
+    void hydrateUserBootstrap();
     return () => {
       isActive = false;
     };
-  }, [currentUserId, setBuyerProfile, setVendorOnboarding, setIsProfileHydrated]);
+  }, [
+    currentUserId,
+    setBuyerProfile,
+    setVendorOnboarding,
+    setIsProfileHydrated,
+    setCart,
+    setFavorites,
+    setIsCartHydrated,
+  ]);
 
   // Active user online presence heartbeat (throttled every 3 minutes when page is active)
   useEffect(() => {
@@ -486,7 +586,7 @@ export function AppShell({ children }) {
       } catch {}
     };
 
-    sendHeartbeat();
+    const cancelInitialHeartbeat = scheduleIdleTask(sendHeartbeat, 2500);
     heartbeatTimer = setInterval(sendHeartbeat, 3 * 60 * 1000);
 
     const handleVisibility = () => {
@@ -497,58 +597,11 @@ export function AppShell({ children }) {
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      cancelInitialHeartbeat();
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [currentUserId]);
-
-  // Load Saved Cart & Favorites on User Change
-  useEffect(() => {
-    if (!currentUserId) {
-      setCart(readLocal('cart_guest'));
-      setFavorites(readLocal('favorites_guest'));
-      setIsCartHydrated(true);
-      return;
-    }
-
-    // Immediately seed from local cache to prevent empty flashes on page load/navigation
-    const localCachedCart = readLocal(`cart_${currentUserId}`);
-    if (localCachedCart && localCachedCart.length > 0) {
-      setCart(localCachedCart);
-    }
-    const localCachedFavs = readLocal(`favorites_${currentUserId}`);
-    if (localCachedFavs && localCachedFavs.length > 0) {
-      setFavorites(localCachedFavs);
-    }
-
-    import('../supabaseClient.js').then(({ isSupabaseConfigured }) => {
-      if (isSupabaseConfigured) {
-        loadSavedState(currentUserId).then(({ savedCart, savedFavorites }) => {
-          if (savedCart && savedCart.length > 0) {
-            setCart(savedCart);
-          } else if (localCachedCart && localCachedCart.length > 0) {
-            void persistCart(localCachedCart, currentUserId);
-          }
-          if (savedFavorites && savedFavorites.length > 0) {
-            setFavorites(savedFavorites);
-          } else if (localCachedFavs && localCachedFavs.length > 0) {
-            void persistFavorites(localCachedFavs, currentUserId);
-          }
-          setIsCartHydrated(true);
-        }).catch(() => {
-          setIsCartHydrated(true);
-        });
-      } else {
-        setCart(readLocal(`cart_${currentUserId}`));
-        setFavorites(readLocal(`favorites_${currentUserId}`));
-        setIsCartHydrated(true);
-      }
-    }).catch(() => {
-      setCart(readLocal(`cart_${currentUserId}`));
-      setFavorites(readLocal(`favorites_${currentUserId}`));
-      setIsCartHydrated(true);
-    });
-  }, [currentUserId, setCart, setFavorites, setIsCartHydrated]);
 
   // Search lock scroll
   useEffect(() => {

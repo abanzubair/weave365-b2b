@@ -56,6 +56,9 @@ const STORAGE_KEY_MANUAL = 'weave365_country_manual';
 const COOKIE_KEY_COUNTRY = 'weave365_country';
 const COOKIE_KEY_DETECTED = 'weave365_detected_country';
 
+let inFlightCountryPricingPromise = null;
+let countryPricingRequestSeq = 0;
+
 function getCookie(name) {
   if (typeof document === 'undefined') return null;
   const matches = document.cookie.match(new RegExp(`(?:^|; )${name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1')}=([^;]*)`));
@@ -152,111 +155,128 @@ export const useCountryCurrency = create((set, get) => ({
 
   // Initialize and hydrate country selection & rates
   initCountryCurrency: async (forceRefresh = false) => {
-    if (get().isInitialized && !forceRefresh) return;
+    if (!forceRefresh) {
+      if (get().isInitialized) return;
+      if (inFlightCountryPricingPromise) return inFlightCountryPricingPromise;
+    }
 
-    let savedCode = null;
-    let isManual = false;
+    const requestId = ++countryPricingRequestSeq;
+    const runPromise = (async () => {
+      let savedCode = null;
+      let isManual = false;
 
-    if (typeof window !== 'undefined') {
-      try {
-        isManual = localStorage.getItem(STORAGE_KEY_MANUAL) === 'true';
-        const manualCode = isManual ? (localStorage.getItem(STORAGE_KEY_COUNTRY) || getCookie(COOKIE_KEY_COUNTRY)) : null;
-        const middlewareDetected = getCookie(COOKIE_KEY_DETECTED);
-        const candidateCode = (manualCode || middlewareDetected || '').trim().toUpperCase();
-        if (candidateCode) {
-          const match = get().countries.find((c) => c.code.toUpperCase() === candidateCode && c.enabled !== false);
-          if (match && match.code !== get().currentCountry?.code) {
-            set({ currentCountry: match, isManualSelection: isManual });
+      if (typeof window !== 'undefined') {
+        try {
+          isManual = localStorage.getItem(STORAGE_KEY_MANUAL) === 'true';
+          const manualCode = isManual ? (localStorage.getItem(STORAGE_KEY_COUNTRY) || getCookie(COOKIE_KEY_COUNTRY)) : null;
+          const middlewareDetected = getCookie(COOKIE_KEY_DETECTED);
+          const candidateCode = (manualCode || middlewareDetected || '').trim().toUpperCase();
+          if (candidateCode) {
+            const match = get().countries.find((c) => c.code.toUpperCase() === candidateCode && c.enabled !== false);
+            if (match && match.code !== get().currentCountry?.code) {
+              set({ currentCountry: match, isManualSelection: isManual });
+            }
           }
+          savedCode = localStorage.getItem(STORAGE_KEY_COUNTRY) || getCookie(COOKIE_KEY_COUNTRY);
+        } catch (e) {
+          // Ignore
         }
-        savedCode = localStorage.getItem(STORAGE_KEY_COUNTRY) || getCookie(COOKIE_KEY_COUNTRY);
-      } catch (e) {
-        // Ignore
       }
-    }
 
-    try {
-      const res = await fetch('/api/country-pricing', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
+      try {
+        const res = await fetch('/api/country-pricing', { cache: 'no-store' });
+        if (requestId !== countryPricingRequestSeq) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (requestId !== countryPricingRequestSeq) return;
 
-        const serverCountries = Array.isArray(data.countries) && data.countries.length > 0
-          ? data.countries
-          : [];
+          const serverCountries = Array.isArray(data.countries) && data.countries.length > 0
+            ? data.countries
+            : [];
 
-        // When admin has configured countries in database, use ONLY the admin-configured list.
-        // Fallback to INITIAL_COUNTRIES only if database has zero configured countries.
-        let resolvedCountries = [];
-        if (serverCountries.length > 0) {
-          resolvedCountries = serverCountries.map((sc) => {
-            const base = INITIAL_COUNTRIES.find((b) => b.code?.toUpperCase() === sc.code?.toUpperCase());
-            return normalizeCountryEntry(sc, base);
+          // When admin has configured countries in database, use ONLY the admin-configured list.
+          // Fallback to INITIAL_COUNTRIES only if database has zero configured countries.
+          let resolvedCountries = [];
+          if (serverCountries.length > 0) {
+            resolvedCountries = serverCountries.map((sc) => {
+              const base = INITIAL_COUNTRIES.find((b) => b.code?.toUpperCase() === sc.code?.toUpperCase());
+              return normalizeCountryEntry(sc, base);
+            });
+          } else {
+            resolvedCountries = INITIAL_COUNTRIES;
+          }
+
+          const serverRates = data.exchangeRates || DEFAULT_BASELINE_RATES;
+          const serverMeta = data.exchangeRateMeta || {};
+          const detectedCode = (data.detectedCountry || 'IN').toUpperCase();
+          const serverPartners = Array.isArray(data.shippingPartners)
+            ? normalizeShippingPartners(data.shippingPartners)
+            : get().shippingPartners;
+          const serverPartnersMeta = data.shippingPartnersMeta || get().shippingPartnersMeta;
+
+          // MANUAL SELECTION ALWAYS TAKES PRIORITY OVER AUTOMATIC DETECTION.
+          // Non-manual saved codes must NEVER block live IP detection (e.g. when traveling or after cache fixes).
+          let targetCode = 'IN';
+          if (isManual && savedCode) {
+            targetCode = savedCode.toUpperCase();
+          } else if (detectedCode) {
+            targetCode = detectedCode;
+          } else if (savedCode) {
+            targetCode = savedCode.toUpperCase();
+          }
+
+          const selectedCountry = resolvedCountries.find((c) => c.code.toUpperCase() === targetCode && c.enabled !== false)
+            || resolvedCountries.find((c) => c.code === 'IN' && c.enabled !== false)
+            || resolvedCountries.find((c) => c.enabled !== false)
+            || resolvedCountries[0];
+
+          set({
+            countries: resolvedCountries,
+            currentCountry: selectedCountry,
+            shippingPartners: serverPartners,
+            shippingPartnersMeta: serverPartnersMeta,
+            exchangeRates: serverRates,
+            exchangeRateMeta: serverMeta,
+            isManualSelection: isManual,
+            isInitialized: true,
           });
-        } else {
-          resolvedCountries = INITIAL_COUNTRIES;
+
+          // Keep storage synced with current country without marking auto-detection as manual
+          if (typeof window !== 'undefined') {
+            try {
+              localStorage.setItem(STORAGE_KEY_COUNTRY, selectedCountry.code);
+              setCookie(COOKIE_KEY_COUNTRY, selectedCountry.code);
+            } catch (e) {}
+          }
+          return;
         }
-
-        const serverRates = data.exchangeRates || DEFAULT_BASELINE_RATES;
-        const serverMeta = data.exchangeRateMeta || {};
-        const detectedCode = (data.detectedCountry || 'IN').toUpperCase();
-        const serverPartners = Array.isArray(data.shippingPartners)
-          ? normalizeShippingPartners(data.shippingPartners)
-          : get().shippingPartners;
-        const serverPartnersMeta = data.shippingPartnersMeta || get().shippingPartnersMeta;
-
-        // MANUAL SELECTION ALWAYS TAKES PRIORITY OVER AUTOMATIC DETECTION.
-        // Non-manual saved codes must NEVER block live IP detection (e.g. when traveling or after cache fixes).
-        let targetCode = 'IN';
-        if (isManual && savedCode) {
-          targetCode = savedCode.toUpperCase();
-        } else if (detectedCode) {
-          targetCode = detectedCode;
-        } else if (savedCode) {
-          targetCode = savedCode.toUpperCase();
-        }
-
-        const selectedCountry = resolvedCountries.find((c) => c.code.toUpperCase() === targetCode && c.enabled !== false)
-          || resolvedCountries.find((c) => c.code === 'IN' && c.enabled !== false)
-          || resolvedCountries.find((c) => c.enabled !== false)
-          || resolvedCountries[0];
-
-        set({
-          countries: resolvedCountries,
-          currentCountry: selectedCountry,
-          shippingPartners: serverPartners,
-          shippingPartnersMeta: serverPartnersMeta,
-          exchangeRates: serverRates,
-          exchangeRateMeta: serverMeta,
-          isManualSelection: isManual,
-          isInitialized: true,
-        });
-
-        // Keep storage synced with current country without marking auto-detection as manual
-        if (typeof window !== 'undefined') {
-          try {
-            localStorage.setItem(STORAGE_KEY_COUNTRY, selectedCountry.code);
-            setCookie(COOKIE_KEY_COUNTRY, selectedCountry.code);
-          } catch (e) {}
-        }
-        return;
+      } catch (err) {
+        console.warn('[useCountryCurrency] Failed to fetch country pricing:', err.message);
       }
-    } catch (err) {
-      console.warn('[useCountryCurrency] Failed to fetch country pricing:', err.message);
-    }
 
-    // Fallback if API fails: respect manual selection, then middleware geo cookie, then savedCode
-    const initialCountries = get().countries;
-    const middlewareCode = typeof window !== 'undefined' ? getCookie(COOKIE_KEY_DETECTED) : null;
-    const fallbackCode = (isManual && savedCode)
-      ? savedCode.toUpperCase()
-      : (middlewareCode || savedCode || 'IN').toUpperCase();
-    const selected = initialCountries.find((c) => c.code.toUpperCase() === fallbackCode && c.enabled !== false) || initialCountries[0];
-    set({
-      countries: initialCountries,
-      currentCountry: selected,
-      isManualSelection: isManual,
-      isInitialized: true,
+      if (requestId !== countryPricingRequestSeq) return;
+
+      // Fallback if API fails: respect manual selection, then middleware geo cookie, then savedCode
+      const initialCountries = get().countries;
+      const middlewareCode = typeof window !== 'undefined' ? getCookie(COOKIE_KEY_DETECTED) : null;
+      const fallbackCode = (isManual && savedCode)
+        ? savedCode.toUpperCase()
+        : (middlewareCode || savedCode || 'IN').toUpperCase();
+      const selected = initialCountries.find((c) => c.code.toUpperCase() === fallbackCode && c.enabled !== false) || initialCountries[0];
+      set({
+        countries: initialCountries,
+        currentCountry: selected,
+        isManualSelection: isManual,
+        isInitialized: true,
+      });
+    })().finally(() => {
+      if (inFlightCountryPricingPromise === runPromise) {
+        inFlightCountryPricingPromise = null;
+      }
     });
+
+    inFlightCountryPricingPromise = runPromise;
+    return runPromise;
   },
 
   // Helper getters for convenience

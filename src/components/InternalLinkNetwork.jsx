@@ -26,10 +26,40 @@ import {
 import {
   getDirectoryConfigLocal,
   fetchDirectoryConfigRemote,
+  DIRECTORY_STORAGE_KEY,
   DIRECTORY_UPDATED_EVENT,
   DEFAULT_DIRECTORY_CONFIG
 } from '../utils/directoryService.js';
 import { getCategorySlug } from '../config.js';
+
+const DIRECTORY_CACHE_TS_KEY = `${DIRECTORY_STORAGE_KEY}_ts`;
+const DIRECTORY_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
+
+function isLocalDirectoryCacheFresh() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const rawConfig = localStorage.getItem(DIRECTORY_STORAGE_KEY);
+    if (!rawConfig) return false;
+    const parsed = JSON.parse(rawConfig);
+    if (!parsed || !Array.isArray(parsed.columns)) return false;
+
+    const rawTs = localStorage.getItem(DIRECTORY_CACHE_TS_KEY);
+    if (!rawTs) return false;
+    const fetchedAt = Number(rawTs);
+    return Number.isFinite(fetchedAt) && Date.now() - fetchedAt < DIRECTORY_CACHE_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function markLocalDirectoryCacheFresh() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(DIRECTORY_CACHE_TS_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage quota or private-browsing errors
+  }
+}
 
 const ICON_MAP = {
   Compass,
@@ -58,44 +88,54 @@ export function InternalLinkNetwork({ navigate, setCategory, initialConfig }) {
   const [config, setConfig] = useState(() => initialConfig || DEFAULT_DIRECTORY_CONFIG);
 
   useEffect(() => {
-    // 1. If initialConfig wasn't passed, check local storage cache
-    if (!initialConfig) {
+    let isMounted = true;
+    let timer;
+    let idleId;
+
+    // 1. Use SSR initialConfig when provided; otherwise hydrate from local cache
+    if (initialConfig) {
+      setConfig(initialConfig);
+    } else {
       const cached = getDirectoryConfigLocal();
       if (cached) {
         setConfig(cached);
       }
-    } else {
-      setConfig(initialConfig);
-    }
 
-    // 2. Fetch remote config in background after page load settles
-    const timer = setTimeout(() => {
-      const runFetch = () => {
-        void fetchDirectoryConfigRemote().then(remoteData => {
-          if (remoteData) {
-            setConfig(prev => (JSON.stringify(prev) !== JSON.stringify(remoteData) ? remoteData : prev));
+      // 2. Fetch remote config in background only when initialConfig is missing and local cache is stale/absent
+      if (!isLocalDirectoryCacheFresh()) {
+        timer = setTimeout(() => {
+          const runFetch = () => {
+            void fetchDirectoryConfigRemote().then((remoteData) => {
+              if (!isMounted || !remoteData) return;
+              setConfig((prev) => (JSON.stringify(prev) !== JSON.stringify(remoteData) ? remoteData : prev));
+              markLocalDirectoryCacheFresh();
+            });
+          };
+          if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+            idleId = window.requestIdleCallback(runFetch, { timeout: 15000 });
+          } else {
+            runFetch();
           }
-        });
-      };
-      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(runFetch, { timeout: 15000 });
-      } else {
-        runFetch();
+        }, 1000);
       }
-    }, 1000);
-
-    return () => clearTimeout(timer);
+    }
 
     // 3. Listen for Admin Panel instant updates
     const handleUpdate = (e) => {
       const nextData = e.detail || getDirectoryConfigLocal();
       if (nextData) {
         setConfig(nextData);
+        markLocalDirectoryCacheFresh();
       }
     };
 
     window.addEventListener(DIRECTORY_UPDATED_EVENT, handleUpdate);
     return () => {
+      isMounted = false;
+      if (timer) clearTimeout(timer);
+      if (idleId && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId);
+      }
       window.removeEventListener(DIRECTORY_UPDATED_EVENT, handleUpdate);
     };
   }, [initialConfig]);

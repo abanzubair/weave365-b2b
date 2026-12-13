@@ -11,18 +11,13 @@ import 'flag-icons/css/flag-icons.min.css';
 import '../styles/countrySelector.css';
 
 export function CountrySelector({ variant = 'desktop', onClose = null }) {
-  const { currentCountry, countries, setCountry, initCountryCurrency } = useCountryCurrency();
+  const { currentCountry, countries, setCountry } = useCountryCurrency();
 
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [alignRight, setAlignRight] = useState(false);
   const dropdownRef = useRef(null);
   const searchInputRef = useRef(null);
-
-  // Initialize store on first mount
-  useEffect(() => {
-    initCountryCurrency();
-  }, [initCountryCurrency]);
 
   // Focus search input and adjust horizontal alignment when dropdown opens
   useEffect(() => {
