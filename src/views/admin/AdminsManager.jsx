@@ -28,7 +28,7 @@ export default function AdminsManager({ adminData, user, toggleResellerDashboard
   const [copiedEmail, setCopiedEmail] = useState(null);
 
   const storefrontsByReseller = useMemo(() => {
-    const list = adminData?.optional?.boutique_tenants || adminData?.optional?.reseller_storefronts || [];
+    const list = adminData?.optional?.boutique_tenants || [];
     const map = {};
     list.forEach((sf) => {
       const rid = sf?.reseller_id || sf?.owner_id || sf?.about_text?.match(/"reseller_id":"([^"]+)"/)?.[1];
@@ -37,7 +37,7 @@ export default function AdminsManager({ adminData, user, toggleResellerDashboard
       }
     });
     return map;
-  }, [adminData?.optional?.boutique_tenants, adminData?.optional?.reseller_storefronts]);
+  }, [adminData?.optional?.boutique_tenants]);
 
   const adminList = useMemo(() => {
     const configuredEmails = adminEmails.map((e) => String(e).toLowerCase().trim()).filter(Boolean);
@@ -174,7 +174,7 @@ export default function AdminsManager({ adminData, user, toggleResellerDashboard
                 const isCopied = copiedEmail === adm.email;
 
                 const storefront = storefrontsByReseller[adm.id] || (adm.user_id ? storefrontsByReseller[adm.user_id] : null);
-                const storeSlug = storefront?.slug || adm.reseller_slug || adm.store_slug;
+                const storeSlug = storefront?.slug;
                 const rawCustomDomain = storefront?.custom_domain || adm.custom_domain;
                 const storeUrl = rawCustomDomain
                   ? (rawCustomDomain.startsWith('http') ? rawCustomDomain : `https://${rawCustomDomain}`)

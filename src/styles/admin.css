@@ -2731,6 +2731,11 @@ button.card-gradient-purple:hover,
   color: var(--admin-warning-hover);
   border: 1px solid var(--admin-warning-bg);
 }
+.pipeline-type-badge.type-affiliate {
+  background: var(--admin-metric-teal-bg);
+  color: var(--admin-metric-teal);
+  border: 1px solid var(--admin-metric-teal-border);
+}
 .pipeline-type-badge.type-dropoff {
   background: var(--admin-danger-bg);
   color: var(--admin-danger);
@@ -15212,6 +15217,12 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid var(--admin-metric-purple-bg);
 }
 
+.pipeline-role-tag.affiliate {
+  background: var(--admin-metric-teal-bg);
+  color: var(--admin-metric-teal);
+  border: 1px solid var(--admin-metric-teal-border);
+}
+
 .pipeline-active-tag {
   font-size: var(--admin-text-xs);
   font-weight: 600;
@@ -15499,9 +15510,15 @@ dialog.admin-modal-dialog::backdrop {
 
 .pipeline-role-selector-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+  .pipeline-role-selector-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
@@ -15515,12 +15532,19 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
   padding: 8px 12px;
+  min-height: 44px;
   text-align: left;
   cursor: pointer;
   transition: all 0.15s ease;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
+}
+
+.pipeline-role-chip:focus-visible {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: 2px;
 }
 
 .pipeline-role-chip:hover {

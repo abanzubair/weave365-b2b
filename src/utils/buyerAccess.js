@@ -107,6 +107,10 @@ export function normalizeBuyerType(value, subtype) {
   return 'customer';
 }
 
+export function normalizePincodeInput(value) {
+  return String(value || '').replace(/[^a-zA-Z0-9\s-]/g, '').slice(0, 12);
+}
+
 export function isVaranasiPincode(value) {
   const digits = String(value || '').replace(/\D/g, '');
   return VARANASI_PINCODE_PREFIXES.some((prefix) => digits.startsWith(prefix));

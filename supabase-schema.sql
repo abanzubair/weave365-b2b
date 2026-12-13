@@ -256,9 +256,10 @@ begin
     new.role in ('reseller', 'business')
     or new.user_type in ('business', 'affiliate')
     or new.buyer_type in ('business', 'reseller', 'wholesale')
+    or lower(trim(coalesce(new.buyer_subtype, ''))) = 'affiliate'
   );
 
-  is_business := not is_vendor and new.user_type is distinct from 'affiliate' and (
+  is_business := not is_vendor and new.user_type is distinct from 'affiliate' and lower(trim(coalesce(new.buyer_subtype, ''))) <> 'affiliate' and (
     new.user_type = 'business' or
     new.buyer_type in ('business', 'reseller', 'wholesale') or
     new.role in ('reseller', 'business') or

@@ -1,10 +1,27 @@
 /**
  * @file RoleEntryCards.jsx
- * @description Entry selection screen: "Which best describes you?" with 3 options:
- * Business, Customer, and Supplier.
+ * @description Entry selection screen floating directly over the ambient gradient canvas:
+ * Business, Affiliate, Personal, and Supplier glass option cards.
  */
-import { Store, ShoppingBag, Factory, Share2, ArrowRight } from '../icons.jsx';
+import { ArrowRight, Factory, Share2, ShoppingBag, Store } from '../icons.jsx';
+import { GlassButton } from '../ui/GlassPrimitives.jsx';
+import { BlurFade } from '../ui/MotionPrimitives.jsx';
 import { USER_TYPES } from './signupConstants.js';
+
+function getRoleIcon(id) {
+  switch (id) {
+    case 'business':
+      return <Store size={20} aria-hidden="true" />;
+    case 'customer':
+      return <ShoppingBag size={20} aria-hidden="true" />;
+    case 'supplier':
+      return <Factory size={20} aria-hidden="true" />;
+    case 'affiliate':
+      return <Share2 size={20} aria-hidden="true" />;
+    default:
+      return <Store size={20} aria-hidden="true" />;
+  }
+}
 
 export function RoleEntryCards({
   selectedType,
@@ -14,83 +31,67 @@ export function RoleEntryCards({
   isOnboarding = false,
   onLogoutGuest,
 }) {
-  const getIcon = (id) => {
-    switch (id) {
-      case 'business':
-        return <Store size={22} />;
-      case 'customer':
-        return <ShoppingBag size={22} />;
-      case 'supplier':
-        return <Factory size={22} />;
-      case 'affiliate':
-        return <Share2 size={22} />;
-      default:
-        return <Store size={22} />;
-    }
-  };
-
   return (
-    <div className="signup-entry-view">
-      <div className="signup-form-header">
-        <h2 className="signup-form-title">Which best describes you?</h2>
-        <p className="signup-form-subtitle">
-          Choose how you’ll use Weave 365.
+    <div className="signup-canvas-stage is-roles">
+      <BlurFade className="signup-canvas-header">
+        <h2 className="signup-canvas-title">Get started with Us</h2>
+        <p className="signup-canvas-subtitle">
+          Which best describes how you&apos;ll use Weave 365?
         </p>
-      </div>
+      </BlurFade>
 
-      <div className="signup-entry-cards-grid" role="radiogroup" aria-label="Which best describes you?">
-        {USER_TYPES.map((type) => {
+      <div
+        className="signup-entry-cards-grid"
+        role="radiogroup"
+        aria-label="Which best describes you?"
+      >
+        {USER_TYPES.map((type, idx) => {
           const isSelected = selectedType === type.id;
           return (
-            <div
-              key={type.id}
-              role="radio"
-              aria-checked={isSelected}
-              tabIndex={0}
-              onClick={() => onSelectType(type.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelectType(type.id);
-                }
-              }}
-              className={`signup-entry-card ${isSelected ? 'selected' : ''}`}
-            >
-              <div className="signup-entry-card-icon-wrap">
-                {getIcon(type.id)}
-              </div>
-              <div className="signup-entry-card-content">
-                <div className="signup-entry-card-top">
-                  <h3 className="signup-entry-card-title">{type.title}</h3>
+            <BlurFade key={type.id} delay={0.03 * idx}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => onSelectType(type.id)}
+                className={`signup-entry-card ${isSelected ? 'selected' : ''}`}
+              >
+                <div className="signup-entry-card-icon-wrap">
+                  {getRoleIcon(type.id)}
                 </div>
-                <p className="signup-entry-card-desc">{type.description}</p>
-              </div>
-              <div className="signup-entry-radio-circle" aria-hidden="true">
-                <span className="signup-entry-radio-dot" />
-              </div>
-            </div>
+                <div className="signup-entry-card-content">
+                  <span className="signup-entry-card-title">{type.title}</span>
+                  <p className="signup-entry-card-desc">{type.description}</p>
+                </div>
+                <ArrowRight size={16} className="signup-entry-arrow" aria-hidden="true" />
+              </button>
+            </BlurFade>
           );
         })}
       </div>
 
-      <button
-        type="button"
-        className="signup-submit-btn signup-entry-continue-btn"
-        disabled={!selectedType}
-        onClick={onContinue}
-      >
-        <span>Continue</span>
-        <ArrowRight size={16} />
-      </button>
+      {selectedType && (
+        <BlurFade>
+          <GlassButton
+            variant="glass"
+            size="sm"
+            onClick={onContinue}
+            className="signup-entry-continue-btn"
+          >
+            <span>Continue as {USER_TYPES.find((t) => t.id === selectedType)?.title}</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </GlassButton>
+        </BlurFade>
+      )}
 
-      <div className="signup-switch-link" style={{ marginTop: '20px' }}>
+      <div className="signup-switch-link signup-entry-footer-switch">
         {isOnboarding ? (
           <>
             Prefer to look around first?{' '}
             <button
               type="button"
               onClick={onLogoutGuest || onSwitchToLogin}
-              style={{ fontWeight: 600, color: 'var(--brand-primary)' }}
+              className="signup-guest-inline-btn"
             >
               Log out &amp; browse as guest
             </button>
@@ -98,10 +99,7 @@ export function RoleEntryCards({
         ) : (
           <>
             Already have an account?{' '}
-            <button
-              type="button"
-              onClick={onSwitchToLogin}
-            >
+            <button type="button" onClick={onSwitchToLogin}>
               Sign in
             </button>
           </>
