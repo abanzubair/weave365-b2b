@@ -371,6 +371,7 @@ export async function checkAndSendRenewalReminders(supabase) {
     .select(`
       id,
       user_id,
+      tier,
       client_name,
       subscription_plan,
       subscription_amount,
@@ -400,6 +401,7 @@ export async function checkAndSendRenewalReminders(supabase) {
   const renewalUrl = `${siteUrl}/account?tab=developer`;
 
   for (const k of keys) {
+    if (k.tier === 'free') continue; // Sandbox keys never expire or receive paid renewal reminders
     const userEmail = k.profiles?.email;
     if (!userEmail) continue;
 

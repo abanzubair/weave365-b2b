@@ -87,6 +87,9 @@ const getPlanExpiryDisplay = (item) => {
     if (isAwaitingPayment) {
       return { dateLabel: 'Not active', subLabel: 'Awaiting payment', tone: 'muted', dateTime: null };
     }
+    if (item?.tier === 'free' && item?.is_active) {
+      return { dateLabel: 'No expiry', subLabel: 'Sandbox (Free)', tone: 'normal', dateTime: null };
+    }
     return { dateLabel: '—', subLabel: 'No expiry set', tone: 'muted', dateTime: null };
   }
 
@@ -238,29 +241,36 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
     if (!editingKey) return;
     setEditSaving(true);
     try {
-      const quotaNum = parseInt(editQuota, 10) || 2000;
+      const parsedQuota = parseInt(editQuota, 10);
+      const quotaNum = Number.isFinite(parsedQuota) && parsedQuota >= 0
+        ? parsedQuota
+        : (editTier === 'free' ? 100 : 2000);
       const rpsNum = parseInt(editRps, 10) || 1;
       const finalOrdersEnabled = editIsActive ? editOrdersEnabled : false;
-      const { error } = await developerService.updateApiKey(editingKey.id, {
+      const updateFields = {
         tier: editTier,
         monthly_quota: quotaNum,
         rate_limit_rps: rpsNum,
         is_active: editIsActive,
         orders_enabled: finalOrdersEnabled,
         client_website: editClientWebsite.trim(),
-      });
+      };
+      if (editIsActive) {
+        updateFields.approval_status = 'approved';
+        updateFields.subscription_status = 'active';
+      }
+      if (editTier === 'free') {
+        updateFields.subscription_expires_at = null;
+      }
+
+      const { error } = await developerService.updateApiKey(editingKey.id, updateFields);
       if (error) throw error;
       setAllKeys((prev) =>
         prev.map((k) =>
           k.id === editingKey.id
             ? {
               ...k,
-              tier: editTier,
-              monthly_quota: quotaNum,
-              rate_limit_rps: rpsNum,
-              is_active: editIsActive,
-              orders_enabled: finalOrdersEnabled,
-              client_website: editClientWebsite.trim(),
+              ...updateFields,
             }
             : k
         )
@@ -381,7 +391,8 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
         onConfirm: async () => {
           try {
             const now = new Date();
-            const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+            const isSandbox = item.tier === 'free';
+            const expiresAt = isSandbox ? null : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
             const { error } = await developerService.updateApiKey(keyId, {
               is_active: true,
               approval_status: 'approved',
@@ -464,13 +475,24 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
       alert('Please select a user account to link this API key to.');
       return;
     }
+    const existingForUser = allKeys.find((k) => k.user_id === newUserId);
+    if (existingForUser) {
+      alert('This user account already has an API key. Opening their existing key settings instead to prevent duplicates.');
+      setCreateModalOpen(false);
+      handleOpenEditModal(existingForUser);
+      return;
+    }
     setCreatingKey(true);
     try {
+      const isSandbox = newTier === 'free';
       const { keyRecord, rawSecretKey } = await developerService.createApiKey(newUserId, {
         clientName: newClientName,
         clientWebsite: newClientWebsite,
         tier: newTier,
         orders_enabled: newOrdersEnabled,
+        isActive: isSandbox,
+        approvalStatus: isSandbox ? 'approved' : 'pending',
+        subscriptionStatus: isSandbox ? 'active' : 'inactive',
       });
       setNewlyCreatedKeySecret(rawSecretKey);
       await fetchOverview();
@@ -618,7 +640,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
             <option value="all">All Tiers</option>
             <option value="growth">Growth Partner (₹299)</option>
             <option value="pro">Pro / Scale (₹499)</option>
-            <option value="free">Legacy Free</option>
+            <option value="free">Sandbox (Free • 100 req/mo)</option>
           </select>
 
           <select
@@ -991,9 +1013,15 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                 >
                   <option value="growth">Growth Partner (₹299/mo) - 10,000 req/mo</option>
                   <option value="pro">Pro / Scale (₹499/mo) - 25,000 req/mo</option>
-                  <option value="free">Legacy Free - 1,000 req/mo</option>
+                  <option value="free">Sandbox (Free) - 100 req/mo • 1 product/category • No expiry</option>
                 </select>
               </label>
+
+              {editTier === 'free' && (
+                <div style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-info-text, #1e40af)', background: 'var(--admin-info-bg, #eff6ff)', border: '1px solid var(--admin-info-border, #bfdbfe)', borderRadius: 'var(--admin-radius-md, 8px)', padding: '8px 12px', lineHeight: 1.45 }}>
+                  <strong>Sandbox Mode:</strong> Serves 1 sample product per category (e.g. 1 Saree, 1 Suit, 1 Under 999), never expires, and simulates <code>/api/v1/orders</code> as dry-run only.
+                </div>
+              )}
 
               <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
                 Monthly Request Quota:
@@ -1065,11 +1093,13 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   style={{ width: 'var(--admin-space-4, 16px)', height: 'var(--admin-space-4, 16px)', cursor: !editIsActive ? 'not-allowed' : 'pointer' }}
                 />
                 <span>
-                  Order API Access:{' '}
+                  Order API Access{editTier === 'free' ? ' (Sandbox Dry-Run)' : ''}:{' '}
                   {!editIsActive ? (
                     <span style={{ color: 'var(--admin-text-dim, #94a3b8)' }}>Disabled (Product API must be enabled first)</span>
                   ) : editOrdersEnabled ? (
-                    <strong style={{ color: 'var(--admin-success, #16a34a)' }}>Enabled (Authorized for /api/v1/orders)</strong>
+                    <strong style={{ color: 'var(--admin-success, #16a34a)' }}>
+                      {editTier === 'free' ? 'Enabled (Simulated dry-run /api/v1/orders)' : 'Enabled (Authorized for /api/v1/orders)'}
+                    </strong>
                   ) : (
                     <span style={{ color: 'var(--admin-text-muted, #64748b)' }}>Disabled (Default 403 Forbidden)</span>
                   )}
@@ -1195,6 +1225,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   >
                     <option value="growth">Growth Partner (₹299/mo) - 10,000 req/mo + Order API</option>
                     <option value="pro">Pro / Scale (₹499/mo) - 25,000 req/mo</option>
+                    <option value="free">Sandbox (Free) - 100 req/mo • 1/category • No expiry</option>
                   </select>
                 </label>
 
@@ -1206,7 +1237,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                     style={{ width: 'var(--admin-space-4, 16px)', height: 'var(--admin-space-4, 16px)', cursor: 'pointer' }}
                   />
                   <span>
-                    Enable Order API Access (Default: OFF)
+                    {newTier === 'free' ? 'Enable Simulated Order API (Dry-Run)' : 'Enable Order API Access (Default: OFF)'}
                   </span>
                 </label>
 
@@ -1543,7 +1574,8 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                     setApprovingRequestId(keyId);
                     try {
                       const now = new Date();
-                      const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+                      const isSandbox = reviewRequestItem.tier === 'free';
+                      const expiresAt = isSandbox ? null : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
                       const { error } = await developerService.updateApiKey(keyId, {
                         is_active: true,
                         approval_status: 'approved',

@@ -10,10 +10,11 @@
 import { supabase, isSupabaseConfigured } from '../supabaseClient.js';
 
 /**
- * Generates a cryptographically random secure API key with prefix `w365_live_...`
+ * Generates a cryptographically random secure API key with prefix `w365_live_...` or `w365_test_...`
+ * @param {boolean} isSandbox
  * @returns {string} Raw secret API key
  */
-export function generateRawApiKey() {
+export function generateRawApiKey(isSandbox = false) {
   const bytes = new Uint8Array(24);
   if (typeof window !== 'undefined' && window.crypto && window.crypto.getRandomValues) {
     window.crypto.getRandomValues(bytes);
@@ -21,7 +22,7 @@ export function generateRawApiKey() {
     for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
   }
   const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-  return `w365_live_${hex}`;
+  return `${isSandbox ? 'w365_test_' : 'w365_live_'}${hex}`;
 }
 
 /**
@@ -78,12 +79,13 @@ export const TIER_CONFIGS = {
     description: '25,000 requests/month for multi-store portals with priority warehouse dispatch and account manager.',
   },
   free: {
-    name: 'Starter (Legacy)',
-    priceLabel: '₹0 / month',
+    name: 'Sandbox',
+    priceLabel: '₹0 / free',
     price: 0,
-    monthlyQuota: 1000,
+    monthlyQuota: 100,
     rateLimitRps: 1,
-    description: 'Legacy starter testing tier.',
+    isSandbox: true,
+    description: '100 requests/month with 1 sample product per category and simulated dry-run orders (no expiry).',
   },
 };
 
@@ -149,12 +151,15 @@ export const developerService = {
    */
   async getApiKeyForUser(userId) {
     if (!isSupabaseConfigured || !userId) return { data: null, error: null };
-    let { data, error } = await supabase
+    let { data: rows, error } = await supabase
       .from('api_keys')
       .select('*, profiles:user_id(id, email, full_name, business_name, whatsapp, city, pincode, buyer_subtype, role, qualification)')
       .eq('user_id', userId)
+      .order('is_active', { ascending: false })
       .order('created_at', { ascending: false })
-      .maybeSingle();
+      .limit(1);
+
+    let data = Array.isArray(rows) ? (rows[0] || null) : null;
 
     if (error) {
       console.warn('[developerService] getApiKeyForUser join error, fallback to select(*):', error);
@@ -162,9 +167,10 @@ export const developerService = {
         .from('api_keys')
         .select('*')
         .eq('user_id', userId)
+        .order('is_active', { ascending: false })
         .order('created_at', { ascending: false })
-        .maybeSingle();
-      data = fallback.data;
+        .limit(1);
+      data = Array.isArray(fallback.data) ? (fallback.data[0] || null) : null;
       error = fallback.error;
     }
 
@@ -303,14 +309,15 @@ export const developerService = {
       requestDetails = null,
     } = options;
 
+    const isSandbox = tier === 'free';
     const tierConfig = TIER_CONFIGS[tier] || TIER_CONFIGS.growth;
-    const rawKey = generateRawApiKey();
+    const rawKey = generateRawApiKey(isSandbox);
     const keyHash = await hashApiKey(rawKey);
     // Non-secret masked prefix for dashboard reference and logging (e.g. w365_live_9a7f...d82e)
     const maskedPrefix = `${rawKey.slice(0, 14)}...${rawKey.slice(-4)}`;
 
     const finalOrdersEnabled = Boolean(ordersEnabled ?? orders_enabled ?? false);
-    const finalIsActive = Boolean(isActive ?? is_active ?? false);
+    const finalIsActive = Boolean(isActive ?? is_active ?? (isSandbox ? true : false));
     const finalApprovalStatus = approvalStatus || approval_status || (finalIsActive ? 'approved' : 'pending');
     const finalSubStatus = subscriptionStatus || subscription_status || (finalIsActive ? 'active' : 'inactive');
 
@@ -330,6 +337,7 @@ export const developerService = {
       allowed_endpoints: finalOrdersEnabled ? ['catalog', 'stock', 'product', 'orders'] : ['catalog', 'stock', 'product'],
       approval_status: finalApprovalStatus,
       subscription_status: finalSubStatus,
+      ...(isSandbox ? { subscription_expires_at: null } : {}),
     };
 
     let data, error;
@@ -672,7 +680,9 @@ export const developerService = {
     const { data: allKeys } = await this.getAllApiKeys();
     const totalRequestsThisMonth = (allKeys || []).reduce((sum, k) => sum + (k.monthTotal || 0), 0);
     const activeKeysCount = (allKeys || []).filter(k => k.is_active).length;
-    const paidTiers = (allKeys || []).filter(k => k.tier === 'growth' || k.tier === 'pro');
+    const paidTiers = (allKeys || []).filter(
+      k => k.is_active && k.subscription_status === 'active' && (k.tier === 'growth' || k.tier === 'pro')
+    );
     const monthlyRevenueEst = paidTiers.reduce((sum, k) => {
       return sum + (k.tier === 'growth' ? 299 : 499);
     }, 0);

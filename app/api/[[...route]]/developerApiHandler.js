@@ -870,23 +870,59 @@ export async function authenticateApiKey(request, supabase) {
  * Establish authorization boundary for products.
  * The client can NEVER access products outside its authorized catalog.
  */
+export function isSandboxKey(keyRecord) {
+  return keyRecord?.tier === 'free' || String(keyRecord?.key_prefix || '').startsWith('w365_test_');
+}
+
+function getEnvironmentHeaders(keyRecord) {
+  return {
+    'X-Weave365-Environment': isSandboxKey(keyRecord) ? 'sandbox' : 'production',
+  };
+}
+
+function selectSandboxProductsPerCategory(products) {
+  if (!Array.isArray(products)) return [];
+  const chosenByCategory = new Map();
+  for (const p of products) {
+    if (!p || typeof p !== 'object' || p.isArchived) continue;
+    const catKey = String(p.category || 'uncategorized').trim().toLowerCase() || 'uncategorized';
+    const isInStock = !p.isOutOfStock && getProductQuantity(p, false) > 0;
+    const existing = chosenByCategory.get(catKey);
+    if (!existing) {
+      chosenByCategory.set(catKey, { product: p, isInStock });
+    } else if (!existing.isInStock && isInStock) {
+      chosenByCategory.set(catKey, { product: p, isInStock });
+    }
+  }
+  return Array.from(chosenByCategory.values()).map((entry) => entry.product);
+}
+
+/**
+ * Filter master products strictly to the authenticated API key's authorized SKUs (and 1 per category in Sandbox).
+ */
 export function getAuthorizedProducts(products, keyRecord) {
   if (!Array.isArray(products)) return [];
   const isCurated = keyRecord?.catalog_mode === 'curated' || (Array.isArray(keyRecord?.selected_skus) && keyRecord.selected_skus.length > 0);
-  if (!isCurated) {
-    return products;
+  let filtered = products;
+
+  if (isCurated) {
+    const authorizedSet = new Set((keyRecord?.selected_skus || []).map(s => String(s).trim().toLowerCase()).filter(Boolean));
+    filtered = products.filter((p) => {
+      const pId = String(p.id || '').trim().toLowerCase();
+      const pGroup = String(p.groupKey || '').trim().toLowerCase();
+      if (authorizedSet.has(pId) || authorizedSet.has(pGroup)) return true;
+      if (Array.isArray(p.variants) && p.variants.some(v => authorizedSet.has(String(v.code || '').trim().toLowerCase()))) {
+        return true;
+      }
+      return false;
+    });
   }
 
-  const authorizedSet = new Set((keyRecord?.selected_skus || []).map(s => String(s).trim().toLowerCase()).filter(Boolean));
-  return products.filter((p) => {
-    const pId = String(p.id || '').trim().toLowerCase();
-    const pGroup = String(p.groupKey || '').trim().toLowerCase();
-    if (authorizedSet.has(pId) || authorizedSet.has(pGroup)) return true;
-    if (Array.isArray(p.variants) && p.variants.some(v => authorizedSet.has(String(v.code || '').trim().toLowerCase()))) {
-      return true;
-    }
-    return false;
-  });
+  if (isSandboxKey(keyRecord)) {
+    return selectSandboxProductsPerCategory(filtered);
+  }
+
+  return filtered;
 }
 
 /**
@@ -2066,16 +2102,33 @@ export function formatForWooCommerceCsv(products, effectiveKey = null, markupOpt
  */
 export async function handleStockStatusRequest(request, supabase, auth, searchParams) {
   const cors = getCorsHeaders(request, auth?.keyRecord?.client_website);
-  const responseHeaders = { ...securePrivateHeaders, ...cors };
+  const envHeaders = getEnvironmentHeaders(auth?.keyRecord);
+  const isSandbox = isSandboxKey(auth?.keyRecord);
+  const responseHeaders = { ...securePrivateHeaders, ...cors, ...envHeaders };
 
   // 1. Fast path: Read decoupled lightweight stock_map (<0.5ms CPU)
   const rawStockMap = await getCachedStockMap(supabase);
 
   if (rawStockMap && typeof rawStockMap === 'object' && Object.keys(rawStockMap).length > 0) {
     const isCurated = auth?.keyRecord?.catalog_mode === 'curated' || (Array.isArray(auth?.keyRecord?.selected_skus) && auth.keyRecord.selected_skus.length > 0);
-    const authorizedSet = isCurated
+    let authorizedSet = isCurated
       ? new Set((auth.keyRecord.selected_skus || []).map((s) => String(s).trim().toLowerCase()).filter(Boolean))
       : null;
+
+    if (isSandbox) {
+      const products = await getCachedCatalogProducts(supabase);
+      const sandboxProducts = getAuthorizedProducts(products, auth.keyRecord);
+      authorizedSet = new Set();
+      sandboxProducts.forEach((p) => {
+        if (p?.id) authorizedSet.add(String(p.id).trim().toLowerCase());
+        if (p?.groupKey) authorizedSet.add(String(p.groupKey).trim().toLowerCase());
+        if (Array.isArray(p?.variants)) {
+          p.variants.forEach((v) => {
+            if (v?.code) authorizedSet.add(String(v.code).trim().toLowerCase());
+          });
+        }
+      });
+    }
 
     const isSkuAuthorized = (sku) => {
       if (!authorizedSet) return true;
@@ -2120,6 +2173,8 @@ export async function handleStockStatusRequest(request, supabase, auth, searchPa
 
     return Response.json({
       status: 'success',
+      environment: isSandbox ? 'sandbox' : 'production',
+      is_sandbox: isSandbox,
       timestamp: new Date().toISOString(),
       total_items: Object.keys(stockMap).length,
       stock_map: stockMap,
@@ -2288,6 +2343,8 @@ export async function handleStockStatusRequest(request, supabase, auth, searchPa
 
   return Response.json({
     status: 'success',
+    environment: isSandbox ? 'sandbox' : 'production',
+    is_sandbox: isSandbox,
     timestamp: new Date().toISOString(),
     total_items: Object.keys(stockMap).length,
     stock_map: stockMap,
@@ -2344,11 +2401,14 @@ export async function handleDeveloperApiGet(request, pathSegments) {
   // 2. Route: /api/v1/catalog (and aliases catalog-feed, reseller-pricing)
   if (endpoint === 'catalog' || endpoint === 'catalog-feed' || endpoint === 'reseller-pricing') {
     const cors = getCorsHeaders(request, auth.keyRecord?.client_website);
+    const isSandbox = isSandboxKey(auth.keyRecord);
+    const envHeaders = getEnvironmentHeaders(auth.keyRecord);
 
     // Common file download & live sync headers (guarantees Stock Sync auto-detects JSON without CSV fallback)
     const feedHeaders = {
       ...securePrivateHeaders,
       ...cors,
+      ...envHeaders,
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Disposition': 'inline; filename="catalog.json"',
       'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -2379,6 +2439,7 @@ export async function handleDeveloperApiGet(request, pathSegments) {
     const csvHeaders = {
       ...securePrivateHeaders,
       ...cors,
+      ...envHeaders,
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': isWooCsv
         ? 'attachment; filename="weave365-woocommerce-catalog.csv"'
@@ -2386,9 +2447,11 @@ export async function handleDeveloperApiGet(request, pathSegments) {
       'Cache-Control': 'no-cache, no-store, must-revalidate',
     };
 
-    const authScope = (auth.keyRecord?.catalog_mode === 'curated' || (Array.isArray(auth.keyRecord?.selected_skus) && auth.keyRecord.selected_skus.length > 0))
+    const isCuratedScope = auth.keyRecord?.catalog_mode === 'curated' || (Array.isArray(auth.keyRecord?.selected_skus) && auth.keyRecord.selected_skus.length > 0);
+    const baseScope = isCuratedScope
       ? `curated:${auth.keyRecord.id || auth.keyRecord.key_hash}`
       : 'all';
+    const authScope = isSandbox ? `sandbox:${baseScope}` : baseScope;
     const category = searchParams.get('category');
     const skusParam = searchParams.get('skus') || searchParams.get('ids');
     const pageParam = searchParams.get('page');
@@ -2562,13 +2625,15 @@ export async function handleDeveloperApiGet(request, pathSegments) {
     if (isRaw) {
       return Response.json(paginatedProducts.map(sanitizeRawProduct), {
         status: 200,
-        headers: isJsonExtension ? feedHeaders : { ...securePrivateHeaders, ...cors },
+        headers: isJsonExtension ? feedHeaders : { ...securePrivateHeaders, ...cors, ...envHeaders },
       });
     }
 
     // Standard B2B Reseller Catalog Feed (Strictly Reseller Price Only)
     return Response.json({
       status: 'success',
+      environment: isSandbox ? 'sandbox' : 'production',
+      is_sandbox: isSandbox,
       tier: auth.keyRecord.tier,
       client_name: auth.keyRecord.client_name,
       pagination: paginationMeta,
@@ -2578,7 +2643,7 @@ export async function handleDeveloperApiGet(request, pathSegments) {
       products: paginatedProducts.map(formatStandardProduct),
     }, {
       status: 200,
-      headers: isJsonExtension ? feedHeaders : { ...securePrivateHeaders, ...cors },
+      headers: isJsonExtension ? feedHeaders : { ...securePrivateHeaders, ...cors, ...envHeaders },
     });
   }
 
@@ -2590,13 +2655,15 @@ export async function handleDeveloperApiGet(request, pathSegments) {
   // 4. Route: /api/v1/products (Single or Batch product query - Reseller Price Only)
   if (endpoint === 'products' || endpoint === 'product') {
     const cors = getCorsHeaders(request, auth.keyRecord?.client_website);
+    const isSandbox = isSandboxKey(auth.keyRecord);
+    const envHeaders = getEnvironmentHeaders(auth.keyRecord);
     const skuParam = searchParams.get('sku') || searchParams.get('id') || searchParams.get('skus') || searchParams.get('ids') || pathSegments[2];
     if (!skuParam) {
       return Response.json({
         status: 'error',
         code: 'MISSING_SKU',
         message: 'Please provide product SKU(s) via /api/v1/products/:sku or ?sku=..., ?skus=SKU1,SKU2',
-      }, { status: 400, headers: cors });
+      }, { status: 400, headers: { ...cors, ...envHeaders } });
     }
 
     const products = await getCachedCatalogProducts(supabase);
@@ -2618,11 +2685,13 @@ export async function handleDeveloperApiGet(request, pathSegments) {
 
       return Response.json({
         status: 'success',
+        environment: isSandbox ? 'sandbox' : 'production',
+        is_sandbox: isSandbox,
         total_products: matchedList.length,
         products: matchedList.map(formatStandardProduct),
       }, {
         status: 200,
-        headers: { ...securePrivateHeaders, ...cors },
+        headers: { ...securePrivateHeaders, ...cors, ...envHeaders },
       });
     }
 
@@ -2640,22 +2709,28 @@ export async function handleDeveloperApiGet(request, pathSegments) {
       return Response.json({
         status: 'error',
         code: 'PRODUCT_NOT_FOUND',
-        message: 'Product not found.',
-      }, { status: 404, headers: cors });
+        message: isSandbox
+          ? 'Product not found in Sandbox sample catalog (Sandbox exposes 1 sample product per category).'
+          : 'Product not found.',
+      }, { status: 404, headers: { ...cors, ...envHeaders } });
     }
 
     return Response.json({
       status: 'success',
+      environment: isSandbox ? 'sandbox' : 'production',
+      is_sandbox: isSandbox,
       product: formatStandardProduct(matched),
     }, {
       status: 200,
-      headers: { ...securePrivateHeaders, ...cors },
+      headers: { ...securePrivateHeaders, ...cors, ...envHeaders },
     });
   }
 
   // 5. Route: /api/v1/me (Developer metrics & credentials - strictly sanitized, no secrets/internal IDs)
   if (endpoint === 'me') {
     const cors = getCorsHeaders(request, auth.keyRecord?.client_website);
+    const isSandbox = isSandboxKey(auth.keyRecord);
+    const envHeaders = getEnvironmentHeaders(auth.keyRecord);
 
     // Sanitize client_website: if it contains localhost, resolve base via configured siteUrl
     const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com';
@@ -2694,6 +2769,8 @@ export async function handleDeveloperApiGet(request, pathSegments) {
 
     return Response.json({
       status: 'success',
+      environment: isSandbox ? 'sandbox' : 'production',
+      is_sandbox: isSandbox,
       client_name: auth.keyRecord.client_name,
       client_website: clientWebsite,
       tier: auth.keyRecord.tier,
@@ -2703,16 +2780,23 @@ export async function handleDeveloperApiGet(request, pathSegments) {
       rate_limit_rps: auth.keyRecord.rate_limit_rps,
       is_active: auth.keyRecord.is_active,
       orders_enabled: Boolean(auth.keyRecord.orders_enabled),
+      sandbox_rules: isSandbox ? {
+        catalog_scope: '1_product_per_category',
+        orders_mode: 'simulated_dry_run',
+        expires_at: null,
+      } : undefined,
       usage_history: usageHistory || [],
     }, {
       status: 200,
-      headers: { ...securePrivateHeaders, ...cors },
+      headers: { ...securePrivateHeaders, ...cors, ...envHeaders },
     });
   }
 
   // 6. Route: /api/v1/orders (Fetch Reseller Orders & Live Fulfillment/Tracking Status)
   if (endpoint === 'orders' || endpoint === 'order') {
     const cors = getCorsHeaders(request, auth.keyRecord?.client_website);
+    const isSandbox = isSandboxKey(auth.keyRecord);
+    const envHeaders = getEnvironmentHeaders(auth.keyRecord);
 
     // Backend enforcement of Admin-Controlled Order API Access Toggle
     if (!auth.keyRecord.orders_enabled) {
@@ -2720,12 +2804,81 @@ export async function handleDeveloperApiGet(request, pathSegments) {
         status: 'error',
         code: 'FORBIDDEN',
         message: 'Order API access is not enabled for this API key.',
-      }, { status: 403, headers: cors });
+      }, { status: 403, headers: { ...cors, ...envHeaders } });
     }
 
     const singleOrderId = searchParams.get('id') || searchParams.get('order_id') || pathSegments[2];
     const resellerOrderId = searchParams.get('reseller_order_id');
     const statusFilter = searchParams.get('status');
+
+    if (isSandbox) {
+      const sampleOrder = {
+        id: singleOrderId || 'sandbox_ord_sample_01',
+        order_number: 'SANDBOX-ORD-1001',
+        reseller_order_id: resellerOrderId || 'TEST-1001',
+        status: statusFilter || 'sandbox_simulated',
+        payment_status: 'sandbox_simulated',
+        sandbox: true,
+        environment: 'sandbox',
+        created_at: new Date().toISOString(),
+        is_international: false,
+        destination_country: 'India',
+        destination_country_code: 'IN',
+        shipping_partner: 'Sandbox Courier',
+        shipping_zone: null,
+        billed_weight_kg: 1,
+        pricing: {
+          wholesale_subtotal_inr: 1500,
+          shipping_fee_inr: 0,
+          total_payable_inr: 1500,
+          billing_currency: 'INR',
+          customer_billed_price: 2299,
+          customer_currency: 'INR',
+        },
+        tracking: {
+          carrier: 'Delhivery (Sandbox)',
+          tracking_number: 'SANDBOX-AWB-0001',
+          tracking_message: 'Simulated sandbox order ready for testing.',
+          tracking_url: null,
+          is_dispatched: false,
+        },
+        customer: {
+          name: 'Sandbox Test Customer',
+          phone: '+919999999999',
+          email: 'sandbox-customer@example.com',
+          address: '123 Test Street',
+          full_address: '123 Test Street, Varanasi, Uttar Pradesh - PIN: 221001, India',
+          city: 'Varanasi',
+          state: 'Uttar Pradesh',
+          pincode: '221001',
+          country: 'India',
+          country_code: 'IN',
+        },
+        sender: {
+          name: auth.keyRecord.client_name || 'Sandbox Partner Store',
+          phone: null,
+        },
+        items: [],
+        notes: 'Simulated Sandbox Order (Dry-Run)',
+      };
+
+      if (singleOrderId) {
+        return Response.json({
+          status: 'success',
+          sandbox: true,
+          environment: 'sandbox',
+          order: sampleOrder,
+        }, { status: 200, headers: { ...securePrivateHeaders, ...cors, ...envHeaders } });
+      }
+
+      return Response.json({
+        status: 'success',
+        sandbox: true,
+        environment: 'sandbox',
+        total_orders: 1,
+        orders: [sampleOrder],
+      }, { status: 200, headers: { ...securePrivateHeaders, ...cors, ...envHeaders } });
+    }
     const parsedOrderLimit = parseInt(searchParams.get('limit') || '50', 10);
     const limit = Math.min(100, Math.max(1, Number.isFinite(parsedOrderLimit) ? parsedOrderLimit : 50));
     const parsedOrderOffset = parseInt(searchParams.get('offset') || '0', 10);
@@ -3098,10 +3251,10 @@ function sanitizeServerKeyRecord(record) {
   return safe;
 }
 
-function generateRawApiKeyServer() {
+function generateRawApiKeyServer(isSandbox = false) {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
-  return `w365_live_${bufToHex(bytes)}`;
+  return `${isSandbox ? 'w365_test_' : 'w365_live_'}${bufToHex(bytes)}`;
 }
 
 function normalizeAndValidateWebsiteUrl(rawUrl) {
@@ -3459,12 +3612,14 @@ export async function handleRequestDeveloperAccess(request, supabase) {
   };
 
   // Prevent duplicate active keys or silent bypass of suspended/rejected keys
-  const { data: existingKey } = await supabase
+  const { data: existingKeyRows } = await supabase
     .from('api_keys')
     .select('*')
     .eq('user_id', authUser.id)
+    .order('is_active', { ascending: false })
     .order('created_at', { ascending: false })
-    .maybeSingle();
+    .limit(1);
+  const existingKey = Array.isArray(existingKeyRows) ? (existingKeyRows[0] || null) : null;
 
   if (existingKey?.approval_status === 'rejected') {
     return Response.json({
@@ -3526,7 +3681,7 @@ export async function handleRequestDeveloperAccess(request, supabase) {
   }
 
   // Generate secret & hash exclusively server-side; raw key is vaulted & locked until payment succeeds
-  const rawKey = generateRawApiKeyServer();
+  const rawKey = generateRawApiKeyServer(false);
   const keyHash = await hashApiKey(rawKey);
   const maskedPrefix = `${rawKey.slice(0, 14)}...${rawKey.slice(-4)}`;
 
@@ -3610,7 +3765,7 @@ export async function handleRegenerateApiKey(request, supabase) {
     }, { status: 403, headers: cors });
   }
 
-  const rawKey = generateRawApiKeyServer();
+  const rawKey = generateRawApiKeyServer(isSandboxKey(keyRecord));
   const keyHash = await hashApiKey(rawKey);
   const maskedPrefix = `${rawKey.slice(0, 14)}...${rawKey.slice(-4)}`;
 
@@ -4086,6 +4241,14 @@ export async function handleVerifySubscription(request, supabase) {
     updated_at: now.toISOString(),
   };
 
+  // If upgrading from Sandbox (w365_test_... / tier === 'free'), rotate to a live production key
+  let upgradedRawKey = null;
+  if (isSandboxKey(keyRecord)) {
+    upgradedRawKey = generateRawApiKeyServer(false);
+    updatePayload.key_hash = await hashApiKey(upgradedRawKey);
+    updatePayload.key_prefix = `${upgradedRawKey.slice(0, 14)}...${upgradedRawKey.slice(-4)}`;
+  }
+
   let updatedKey = null;
   const { data: updatedData, error: updateErr } = await supabase
     .from('api_keys')
@@ -4112,6 +4275,14 @@ export async function handleVerifySubscription(request, supabase) {
     updatedKey = { ...fallbackUpdated, profiles: keyRecord.profiles || null };
   } else {
     updatedKey = updatedData || { ...updatePayload, id: keyId, profiles: keyRecord.profiles || null };
+  }
+
+  if (upgradedRawKey) {
+    try {
+      await vaultEncryptedApiKey(supabase, keyRecord.user_id, keyId, upgradedRawKey);
+    } catch (vaultErr) {
+      console.warn('[handleVerifySubscription] Live key vault notice:', vaultErr?.message);
+    }
   }
 
   // Record immutable transaction record into api_subscription_payments ledger table
@@ -4791,6 +4962,8 @@ export async function handleDeveloperApiPost(request, pathSegments) {
   }
 
   const cors = getCorsHeaders(request, auth.keyRecord?.client_website);
+  const isSandbox = isSandboxKey(auth.keyRecord);
+  const envHeaders = getEnvironmentHeaders(auth.keyRecord);
 
   // 2. Route: POST /api/v1/orders (Automated Reseller Order Placement & Payment Verification)
   if (endpoint === 'orders' || endpoint === 'order') {
@@ -4808,7 +4981,7 @@ export async function handleDeveloperApiPost(request, pathSegments) {
         status: 'error',
         code: 'FORBIDDEN',
         message: 'Order API access is not enabled for this API key.',
-      }, { status: 403, headers: cors });
+      }, { status: 403, headers: { ...cors, ...envHeaders } });
     }
 
     try {
@@ -4976,8 +5149,9 @@ export async function handleDeveloperApiPost(request, pathSegments) {
 
       // Enforce product authorization boundary: ensure all requested SKUs are authorized for this API key
       const isCurated = auth.keyRecord?.catalog_mode === 'curated' || (Array.isArray(auth.keyRecord?.selected_skus) && auth.keyRecord.selected_skus.length > 0);
+      const isRestrictedCatalog = isCurated || isSandbox;
       let authorizedSkuSet = null;
-      if (isCurated) {
+      if (isRestrictedCatalog) {
         const authorizedProducts = getAuthorizedProducts(catalogList, auth.keyRecord);
         authorizedSkuSet = new Set(authorizedProducts.map(p => String(p.id || p.groupKey || '').trim().toLowerCase()));
         authorizedProducts.forEach((p) => {
@@ -4997,8 +5171,10 @@ export async function handleDeveloperApiPost(request, pathSegments) {
               return Response.json({
                 status: 'error',
                 code: 'UNAUTHORIZED_PRODUCT',
-                message: `Product SKU '${item.sku || item.product_id || item.id}' is not authorized for this account.`,
-              }, { status: 403, headers: cors });
+                message: isSandbox
+                  ? `Product SKU '${item.sku || item.product_id || item.id}' is not in your Sandbox sample catalog (only 1 sample product per category is enabled in Sandbox).`
+                  : `Product SKU '${item.sku || item.product_id || item.id}' is not authorized for this account.`,
+              }, { status: 403, headers: { ...cors, ...envHeaders } });
             }
           }
         }
@@ -5012,8 +5188,8 @@ export async function handleDeveloperApiPost(request, pathSegments) {
         const itemColor = String(item.color || item.variant_title || item.title || '').trim();
         const itemColorLower = itemColor.toLowerCase();
 
-        // In curated catalog mode, ensure this SKU is in the reseller's authorized list
-        if (isCurated && authorizedSkuSet) {
+        // In curated or sandbox catalog mode, ensure this SKU is in the reseller's authorized list
+        if (isRestrictedCatalog && authorizedSkuSet) {
           if (!authorizedSkuSet.has(skuLower) && !authorizedSkuSet.has(baseSku)) {
             return null;
           }
@@ -5234,8 +5410,8 @@ export async function handleDeveloperApiPost(request, pathSegments) {
 
       const resolvedResellerOrderId = String(reseller_order_id || body?.order_number || body?.name || body?.id || '').trim() || null;
 
-      // Idempotency / Deduplication: Prevent duplicate orders from webhook retries (e.g. Shopify orders/create + orders/paid)
-      if (resolvedResellerOrderId) {
+      // Idempotency / Deduplication: Prevent duplicate orders from webhook retries (skipped in Sandbox so testers can replay payloads)
+      if (resolvedResellerOrderId && !isSandbox) {
         try {
           const cleanResellerId = resolvedResellerOrderId.replace(/^#/, '');
           const idVariants = Array.from(new Set([resolvedResellerOrderId, cleanResellerId, `#${cleanResellerId}`]));
@@ -5423,6 +5599,96 @@ export async function handleDeveloperApiPost(request, pathSegments) {
         resellerEmail = auth.keyRecord?.client_email || auth.keyRecord?.email || '';
       }
 
+      const pricingResponse = {
+        wholesale_subtotal_inr: totalWholesaleAmount,
+        shipping_fee_inr: shippingFeeInr,
+        total_payable_inr: totalPayableInr,
+        billing_currency: 'INR',
+        wholesale_amount: totalWholesaleAmount,
+        customer_billed_price: customerOrderAmount,
+        customer_currency: orderCurrency,
+        reseller_margin: resellerProfitMargin,
+        payment_mode: isCod ? 'COD' : 'PREPAID',
+        cod_amount_to_collect: codAmountToCollect,
+        currency: 'INR',
+      };
+
+      const completeCustomerResponse = {
+        name: customerName,
+        phone: customerPhone,
+        email: recipientEmail || null,
+        address: recipientAddress,
+        full_address: fullAddressStr,
+        city: recipientCity || null,
+        state: recipientState || null,
+        pincode: customerPincode || null,
+        country: countryDisplay,
+        country_code: recipientCountryCode || null,
+      };
+
+      // Sandbox Dry-Run Mode: Validate everything cleanly, never create real DB orders or dispatch invoices
+      if (isSandbox) {
+        const sandboxOrderId = `sandbox_ord_${crypto.randomUUID().slice(0, 8)}`;
+        const sandboxOrderNumber = resolvedResellerOrderId
+          ? `SANDBOX-${resolvedResellerOrderId}`
+          : `SANDBOX-ORD-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+
+        return Response.json({
+          status: 'success',
+          sandbox: true,
+          environment: 'sandbox',
+          order_id: sandboxOrderId,
+          order_number: sandboxOrderNumber,
+          reseller_order_id: resolvedResellerOrderId,
+          order_status: 'sandbox_simulated',
+          payment_status: awaitingQuote ? 'awaiting_quote' : 'sandbox_simulated',
+          payment_link: null,
+          is_international: isInternational,
+          destination_country: countryDisplay,
+          destination_country_code: recipientCountryCode || null,
+          shipping_partner: shippingPartner,
+          shipping_zone: shippingZone,
+          billed_weight_kg: effectiveBilledWeightKg,
+          invoice_email_sent_to: null,
+          email_dispatched: false,
+          pricing: pricingResponse,
+          items_filtered: isMixedOrder ? {
+            total_order_items: rawItems.length,
+            weave365_items_processed: normalizedItems.length,
+          } : undefined,
+          courier_slip: {
+            sender_name: senderName,
+            sender_phone: senderPhone,
+            recipient_name: customerName,
+            recipient_address: fullAddressStr,
+            parcel_declared_value: customerOrderAmount,
+            parcel_declared_currency: orderCurrency,
+            cod_amount_to_collect: codAmountToCollect,
+          },
+          message: 'Sandbox dry-run order validated successfully. No real warehouse order or invoice was created.',
+          tracking_url: null,
+          estimated_dispatch: 'Simulated (Sandbox Mode)',
+          order: {
+            id: sandboxOrderId,
+            order_number: sandboxOrderNumber,
+            status: 'sandbox_simulated',
+            status_label: 'Sandbox Simulated (Dry-Run)',
+            payment_status: awaitingQuote ? 'awaiting_quote' : 'sandbox_simulated',
+            payment_link: null,
+            sandbox: true,
+            is_international: isInternational,
+            destination_country: countryDisplay,
+            destination_country_code: recipientCountryCode || null,
+            shipping_partner: shippingPartner,
+            shipping_zone: shippingZone,
+            billed_weight_kg: effectiveBilledWeightKg,
+            pricing: pricingResponse,
+            items: normalizedItems,
+            customer: completeCustomerResponse,
+          },
+        }, { status: 201, headers: { ...cors, ...envHeaders } });
+      }
+
       // 1. Primary: Insert into dedicated api_orders table (strictly bound to authenticated key)
       const baseApiOrderPayload = {
         api_key_id: auth.keyRecord?.id || null,
@@ -5579,33 +5845,6 @@ export async function handleDeveloperApiPost(request, pathSegments) {
       } catch (eErr) {
         console.error('[developerApi POST /orders] Reseller invoice email dispatch error:', eErr);
       }
-
-      const pricingResponse = {
-        wholesale_subtotal_inr: totalWholesaleAmount,
-        shipping_fee_inr: shippingFeeInr,
-        total_payable_inr: totalPayableInr,
-        billing_currency: 'INR',
-        wholesale_amount: totalWholesaleAmount,
-        customer_billed_price: customerOrderAmount,
-        customer_currency: orderCurrency,
-        reseller_margin: resellerProfitMargin,
-        payment_mode: isCod ? 'COD' : 'PREPAID',
-        cod_amount_to_collect: codAmountToCollect,
-        currency: 'INR',
-      };
-
-      const completeCustomerResponse = {
-        name: customerName,
-        phone: customerPhone,
-        email: recipientEmail || null,
-        address: recipientAddress,
-        full_address: fullAddressStr,
-        city: recipientCity || null,
-        state: recipientState || null,
-        pincode: customerPincode || null,
-        country: countryDisplay,
-        country_code: recipientCountryCode || null,
-      };
 
       const orderStatusLabel = awaitingQuote ? 'Awaiting Shipping Quote' : 'Payment Pending';
 

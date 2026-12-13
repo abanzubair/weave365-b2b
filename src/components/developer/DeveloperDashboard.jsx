@@ -1268,10 +1268,16 @@ export function DeveloperDashboard({
         onConfirm: async () => {
           setAdminIsActive(true);
           try {
-            const { data, error } = await developerService.updateApiKey(apiKey.id, { is_active: true });
+            const activateFields = {
+              is_active: true,
+              approval_status: 'approved',
+              subscription_status: 'active',
+              ...(apiKey?.tier === 'free' ? { subscription_expires_at: null } : {}),
+            };
+            const { data, error } = await developerService.updateApiKey(apiKey.id, activateFields);
             if (error) throw error;
-            setApiKey(prev => ({ ...prev, is_active: true }));
-            if (onAdminUpdate) onAdminUpdate({ ...apiKey, is_active: true });
+            setApiKey(prev => ({ ...prev, ...activateFields }));
+            if (onAdminUpdate) onAdminUpdate({ ...apiKey, ...activateFields });
           } catch (e) {
             alert('Failed to update status: ' + e.message);
           }
@@ -1773,34 +1779,41 @@ export function DeveloperDashboard({
 
   const hasKey = Boolean(apiKey?.id);
   const isKeyActive = Boolean(apiKey?.is_active);
+  const isSandbox = Boolean(apiKey?.tier === 'free' || String(apiKey?.key_prefix || '').startsWith('w365_test_'));
   const approvalStatus = (apiKey?.approval_status === 'approved' || isKeyActive) ? 'approved' : (apiKey?.approval_status || 'none');
   const subscriptionStatus = apiKey?.subscription_status || (isKeyActive ? 'active' : 'inactive');
 
   const rawExpiresAt = apiKey?.subscription_expires_at
     ? new Date(apiKey.subscription_expires_at)
-    : apiKey?.subscription_started_at
-      ? new Date(new Date(apiKey.subscription_started_at).getTime() + 30 * 24 * 60 * 60 * 1000)
-      : apiKey?.created_at
-        ? new Date(new Date(apiKey.created_at).getTime() + 30 * 24 * 60 * 60 * 1000)
-        : null;
+    : isSandbox
+      ? null
+      : apiKey?.subscription_started_at
+        ? new Date(new Date(apiKey.subscription_started_at).getTime() + 30 * 24 * 60 * 60 * 1000)
+        : apiKey?.created_at
+          ? new Date(new Date(apiKey.created_at).getTime() + 30 * 24 * 60 * 60 * 1000)
+          : null;
 
-  const effectiveExpiryDate = (rawExpiresAt && !isNaN(rawExpiresAt.getTime()))
-    ? (isKeyActive && rawExpiresAt.getTime() < Date.now())
-      ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-      : rawExpiresAt
-    : (isKeyActive ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) : null);
+  const effectiveExpiryDate = isSandbox
+    ? (rawExpiresAt && !isNaN(rawExpiresAt.getTime()) ? rawExpiresAt : null)
+    : (rawExpiresAt && !isNaN(rawExpiresAt.getTime()))
+      ? (isKeyActive && rawExpiresAt.getTime() < Date.now())
+        ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        : rawExpiresAt
+      : (isKeyActive ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) : null);
 
   const expiresAtMs = effectiveExpiryDate ? effectiveExpiryDate.getTime() : null;
   const isSubscriptionExpired = Boolean(apiKey?.subscription_status === 'expired' || (expiresAtMs && expiresAtMs < Date.now() && !isKeyActive));
   const daysRemaining = expiresAtMs ? Math.max(0, Math.ceil((expiresAtMs - Date.now()) / (1000 * 60 * 60 * 24))) : null;
 
-  const formattedValidUntil = effectiveExpiryDate
-    ? effectiveExpiryDate.toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
-    : '30 Days from Activation';
+  const formattedValidUntil = isSandbox && !effectiveExpiryDate
+    ? 'No expiry (Sandbox)'
+    : effectiveExpiryDate
+      ? effectiveExpiryDate.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      : '30 Days from Activation';
 
   // Navigation Tabs for Google AI Studio Layout (ultra-minimal clean list without tags or subheadings)
   const devNavTabs = [
@@ -2342,13 +2355,17 @@ export function DeveloperDashboard({
             </span>
             {apiKey?.is_active && (
               <span className="dev-page-header-plan-pill">
-                {apiKey?.subscription_plan === 'pro' || apiKey?.orders_enabled ? 'Pro Scale' : 'Growth Partner'}
+                {isSandbox
+                  ? 'Sandbox (Free)'
+                  : (apiKey?.subscription_plan === 'pro' || apiKey?.orders_enabled ? 'Pro Scale' : 'Growth Partner')}
               </span>
             )}
           </div>
           <p className="dev-page-header-desc">
-            Production API credentials and live storefront catalog sync
-            {daysRemaining !== null && !isSubscriptionExpired && (
+            {isSandbox
+              ? 'Sandbox test environment • 1 sample product per category & simulated orders (No expiry)'
+              : 'Production API credentials and live storefront catalog sync'}
+            {!isSandbox && daysRemaining !== null && !isSubscriptionExpired && (
               <span className="dev-page-header-validity">
                 {' '}• Valid until <strong>{formattedValidUntil}</strong> ({daysRemaining}d left)
               </span>
@@ -2374,7 +2391,7 @@ export function DeveloperDashboard({
               onClick={() => setPlanModalOpen(true)}
             >
               <RefreshCw size={12} />
-              <span>{isSubscriptionExpired ? 'Renew Subscription' : 'Renew / Change Plan'}</span>
+              <span>{isSandbox ? 'Upgrade to Live Plan' : (isSubscriptionExpired ? 'Renew Subscription' : 'Renew / Change Plan')}</span>
             </button>
           )}
         </div>
@@ -2521,7 +2538,7 @@ export function DeveloperDashboard({
                 <div className="dev-cred-row">
                   <div className="dev-cred-info">
                     <span className="dev-cred-name">Base API URL</span>
-                    <span className="dev-cred-desc">Production Edge endpoint</span>
+                    <span className="dev-cred-desc">{isSandbox ? 'Sandbox Edge endpoint' : 'Production Edge endpoint'}</span>
                   </div>
                   <div className="dev-cred-input-wrap">
                     <input
@@ -2551,12 +2568,18 @@ export function DeveloperDashboard({
                     <CreditCard size={15} className="dev-stat-tile-icon" />
                   </div>
                   <div className="dev-stat-tile-value">
-                    {apiKey?.subscription_plan === 'pro' || apiKey?.orders_enabled
-                      ? 'Pro Scale'
-                      : 'Growth Partner'}
+                    {isSandbox
+                      ? 'Sandbox (Test)'
+                      : (apiKey?.subscription_plan === 'pro' || apiKey?.orders_enabled
+                        ? 'Pro Scale'
+                        : 'Growth Partner')}
                   </div>
                   <div className="dev-stat-tile-meta">
-                    <strong>{apiKey?.subscription_plan === 'pro' || apiKey?.orders_enabled ? '₹499/mo' : '₹299/mo'}</strong> • {isSubscriptionExpired ? 'Expired' : `Renews ${formattedValidUntil}`}
+                    {isSandbox ? (
+                      <><strong>Free</strong> • No expiry • 1 SKU/category</>
+                    ) : (
+                      <><strong>{apiKey?.subscription_plan === 'pro' || apiKey?.orders_enabled ? '₹499/mo' : '₹299/mo'}</strong> • {isSubscriptionExpired ? 'Expired' : `Renews ${formattedValidUntil}`}</>
+                    )}
                   </div>
                 </div>
 
@@ -2610,18 +2633,59 @@ export function DeveloperDashboard({
                   </div>
                   <div className="dev-stat-tile-value">
                     {apiKey?.orders_enabled && apiKey?.is_active
-                      ? 'Automated'
+                      ? (isSandbox ? 'Simulated (Dry-Run)' : 'Automated')
                       : !apiKey?.is_active
                         ? 'Suspended'
                         : 'Manual Only'}
                   </div>
                   <div className="dev-stat-tile-meta">
                     {apiKey?.orders_enabled && apiKey?.is_active
-                      ? 'POST /orders active (Pro)'
-                      : 'Upgrade to Pro for automated orders'}
+                      ? (isSandbox ? 'POST /orders simulated (no live orders)' : 'POST /orders active (Pro)')
+                      : (isSandbox ? 'Ask Admin or upgrade to Pro for live orders' : 'Upgrade to Pro for automated orders')}
                   </div>
                 </div>
               </div>
+
+              {isSandbox && (
+                <div className="dev-sandbox-strip" role="note" aria-label="Sandbox Environment Limits">
+                  <div className="dev-sandbox-strip-main">
+                    <div className="dev-sandbox-strip-icon" aria-hidden="true">
+                      <Code2 size={15} />
+                    </div>
+                    <div className="dev-sandbox-strip-body">
+                      <div className="dev-sandbox-strip-title-row">
+                        <span className="dev-sandbox-strip-title">Sandbox Environment Active</span>
+                      </div>
+                      <p className="dev-sandbox-strip-desc">
+                        Authenticate with the same <code className="dev-header-code-pill">X-API-Key:&nbsp;&lt;your_key&gt;</code> header. What changes between Sandbox and Live:
+                      </p>
+                      <ul className="dev-sandbox-diff-list">
+                        <li>
+                          <strong>Catalog &amp; Stock:</strong> Sandbox shows 1 sample product per category (1 Saree, 1 Suit, 1 Under 999); Live unlocks the full catalog &amp; stock.
+                        </li>
+                        <li>
+                          <strong>Orders:</strong> Sandbox only simulates order responses (no real orders created, no invoices emailed, and no warehouse dispatch); Live places real wholesale orders with payment links &amp; tracking.
+                        </li>
+                        <li>
+                          <strong>Quota &amp; Key:</strong> Sandbox includes {monthlyQuota.toLocaleString()} req/month with no expiry; upgrading switches you to a Live key (10,000–25,000 req/month).
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  {!isAdminMode && (
+                    <div className="dev-sandbox-strip-action">
+                      <button
+                        type="button"
+                        className="dev-quiet-action-btn support"
+                        onClick={() => setPlanModalOpen(true)}
+                      >
+                        <Zap size={13} />
+                        <span>Upgrade to Production</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Section 3: API Permissions & Endpoint Access */}
               <div className="dev-card-subhead">
@@ -2639,7 +2703,11 @@ export function DeveloperDashboard({
                   </div>
                   <div className="dev-permission-foot">
                     <span className="dev-permission-endpoint">GET /catalog, /products/:sku</span>
-                    {!apiKey?.is_active && <span className="dev-permission-note" style={{ color: '#dc2626' }}>403 Blocked</span>}
+                    {!apiKey?.is_active ? (
+                      <span className="dev-permission-note" style={{ color: '#dc2626' }}>403 Blocked</span>
+                    ) : isSandbox ? (
+                      <span className="dev-permission-note" style={{ color: '#92400e', fontWeight: '600' }}>1 sample SKU / category</span>
+                    ) : null}
                   </div>
                 </div>
 
@@ -2682,8 +2750,12 @@ export function DeveloperDashboard({
                     <span className="dev-permission-endpoint">POST /orders</span>
                     {!apiKey?.is_active ? (
                       <span className="dev-permission-note" style={{ color: '#dc2626' }}>API suspended</span>
+                    ) : isSandbox && apiKey?.orders_enabled ? (
+                      <span className="dev-permission-note" style={{ color: '#92400e', fontWeight: '600' }}>Simulated (Dry-Run only)</span>
                     ) : !apiKey?.orders_enabled && !isAdminMode ? (
-                      <span className="dev-permission-note" style={{ color: '#b45309', fontWeight: '600' }}>Requires Pro Plan (₹499)</span>
+                      <span className="dev-permission-note" style={{ color: '#b45309', fontWeight: '600' }}>
+                        {isSandbox ? 'Disabled (Admin toggle or Pro)' : 'Requires Pro Plan (₹499)'}
+                      </span>
                     ) : null}
                   </div>
                 </div>
@@ -4058,7 +4130,12 @@ fetchStockStatus();`}
           <div className="dev-card-head">
             <div className="dev-card-title">
               <Play size={18} />
-              <h3>Live API Test Console</h3>
+              <h3>{isSandbox ? 'Sandbox API Test Console' : 'Live API Test Console'}</h3>
+              {isSandbox && apiKey?.is_active && (
+                <span className="dev-page-header-plan-pill">
+                  Sandbox Mode
+                </span>
+              )}
               {!apiKey?.is_active && (
                 <span className="dev-metric-badge-suspended">
                   <AlertTriangle size={10} /> Suspended

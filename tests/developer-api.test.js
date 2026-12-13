@@ -1964,6 +1964,12 @@ describe('Weave365 B2B Developer API Verification', () => {
               const chain = {
                 eq: (col, val) => makeFilter({ ...filters, [col]: val }),
                 order: () => chain,
+                limit: async (n = 1) => {
+                  const matches = dbKeys.filter((k) =>
+                    Object.entries(filters).every(([c, v]) => k[c] === v)
+                  );
+                  return { data: matches.slice(0, n), error: null };
+                },
                 maybeSingle: async () => {
                   const found = dbKeys.find((k) =>
                     Object.entries(filters).every(([c, v]) => k[c] === v)
@@ -2208,6 +2214,12 @@ describe('Weave365 B2B Developer API Verification', () => {
               const chain = {
                 eq: (col, val) => makeFilter({ ...filters, [col]: val }),
                 order: () => chain,
+                limit: async (n = 1) => {
+                  const matches = dbKeys.filter((k) =>
+                    Object.entries(filters).every(([c, v]) => k[c] === v)
+                  );
+                  return { data: matches.slice(0, n), error: null };
+                },
                 maybeSingle: async () => {
                   const found = dbKeys.find((k) =>
                     Object.entries(filters).every(([c, v]) => k[c] === v)
@@ -3044,6 +3056,235 @@ describe('Weave365 B2B Developer API Verification', () => {
       assert.ok(fetched);
       assert.equal(fetched.pricing.customer_billed_price, 620);
       assert.equal(fetched.pricing.customer_currency, 'AED');
+    });
+  });
+
+  describe('14. Sandbox API Mode (1 Product/Category, Stock Isolation & Dry-Run Orders)', () => {
+    const TEST_KEY_SANDBOX = 'w365_test_sandbox_key_111122223333';
+    let hashSandbox;
+    const sandboxCatalog = [
+      {
+        id: 'SAREE-01',
+        title: 'Sandbox Saree 1',
+        price: 3500,
+        category: 'Saree',
+        isArchived: false,
+        variants: [{ code: 'SAREE-01-1', color: 'Red', price: 3500, quantity: 5 }],
+      },
+      {
+        id: 'SAREE-02',
+        title: 'Sandbox Saree 2 (Excluded)',
+        price: 4200,
+        category: 'Saree',
+        isArchived: false,
+        variants: [{ code: 'SAREE-02-1', color: 'Blue', price: 4200, quantity: 4 }],
+      },
+      {
+        id: 'SUIT-01',
+        title: 'Sandbox Suit 1',
+        price: 2200,
+        category: 'Suit',
+        isArchived: false,
+        variants: [{ code: 'SUIT-01-1', color: 'Green', price: 2200, quantity: 6 }],
+      },
+      {
+        id: 'SUIT-02',
+        title: 'Sandbox Suit 2 (Excluded)',
+        price: 2600,
+        category: 'Suit',
+        isArchived: false,
+        variants: [{ code: 'SUIT-02-1', color: 'Pink', price: 2600, quantity: 3 }],
+      },
+      {
+        id: 'U999-01',
+        title: 'Sandbox Under 999 Product 1',
+        price: 799,
+        category: 'Under 999',
+        isArchived: false,
+        variants: [{ code: 'U999-01-1', color: 'Gold', price: 799, quantity: 10 }],
+      },
+      {
+        id: 'U999-02',
+        title: 'Sandbox Under 999 Product 2 (Excluded)',
+        price: 899,
+        category: 'Under 999',
+        isArchived: false,
+        variants: [{ code: 'U999-02-1', color: 'Silver', price: 899, quantity: 7 }],
+      },
+    ];
+    const sandboxStockMap = {
+      'SAREE-01': { in_stock: true, quantity: 5 },
+      'SAREE-01-1': { in_stock: true, quantity: 5 },
+      'SAREE-02': { in_stock: true, quantity: 4 },
+      'SAREE-02-1': { in_stock: true, quantity: 4 },
+      'SUIT-01': { in_stock: true, quantity: 6 },
+      'SUIT-01-1': { in_stock: true, quantity: 6 },
+      'SUIT-02': { in_stock: true, quantity: 3 },
+      'U999-01': { in_stock: true, quantity: 10 },
+      'U999-01-1': { in_stock: true, quantity: 10 },
+      'U999-02': { in_stock: true, quantity: 7 },
+    };
+
+    beforeEach(async () => {
+      _clearCatalogDataCacheForTesting();
+      _clearKeyMemoryCacheForTesting();
+      _clearStockMapCacheForTesting();
+      _clearSyncFeedCacheForTesting();
+
+      _setCatalogProductsForTesting(sandboxCatalog);
+      _setStockMapForTesting(sandboxStockMap);
+      hashSandbox = await hashApiKey(TEST_KEY_SANDBOX);
+      mockKeys[hashSandbox] = {
+        id: 'key-sandbox-1',
+        user_id: 'user-sandbox-1',
+        key_hash: hashSandbox,
+        key_prefix: 'w365_test_sand...3333',
+        tier: 'free',
+        client_name: 'Sandbox Tester',
+        client_website: 'https://sandbox.example.com',
+        monthly_quota: 100,
+        rate_limit_rps: 1,
+        is_active: true,
+        orders_enabled: true,
+        catalog_mode: 'all',
+        selected_skus: [],
+        approval_status: 'approved',
+        subscription_status: 'active',
+        subscription_expires_at: null,
+      };
+    });
+
+    it('exposes exactly 1 product per category on /catalog, /stock-status, /products, and /me', async () => {
+      const catRes = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/catalog.json', { headers: { 'x-api-key': TEST_KEY_SANDBOX } }),
+        ['v1', 'catalog.json']
+      );
+      assert.equal(catRes.status, 200);
+      assert.equal(catRes.headers.get('x-weave365-environment'), 'sandbox');
+      const catJson = await catRes.json();
+      assert.equal(catJson.environment, 'sandbox');
+      assert.equal(catJson.is_sandbox, true);
+      assert.equal(catJson.total_products, 3);
+      assert.deepEqual(
+        catJson.products.map((p) => p.id),
+        ['SAREE-01', 'SUIT-01', 'U999-01']
+      );
+
+      // Stock status fast-path only returns the 3 sandbox products and their variants
+      const stockRes = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/stock-status', { headers: { 'x-api-key': TEST_KEY_SANDBOX } }),
+        ['v1', 'stock-status']
+      );
+      assert.equal(stockRes.status, 200);
+      const stockJson = await stockRes.json();
+      assert.equal(stockJson.is_sandbox, true);
+      assert.ok(stockJson.stock_map['SAREE-01']);
+      assert.ok(stockJson.stock_map['SUIT-01']);
+      assert.ok(stockJson.stock_map['U999-01']);
+      assert.equal(stockJson.stock_map['SAREE-02'], undefined);
+      assert.equal(stockJson.stock_map['SUIT-02'], undefined);
+      assert.equal(stockJson.stock_map['U999-02'], undefined);
+
+      // Single product query succeeds for SAREE-01 and returns 404 for excluded SAREE-02
+      const okProd = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/products/SAREE-01', { headers: { 'x-api-key': TEST_KEY_SANDBOX } }),
+        ['v1', 'products', 'SAREE-01']
+      );
+      assert.equal(okProd.status, 200);
+      const blockedProd = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/products/SAREE-02', { headers: { 'x-api-key': TEST_KEY_SANDBOX } }),
+        ['v1', 'products', 'SAREE-02']
+      );
+      assert.equal(blockedProd.status, 404);
+
+      // /me exposes sandbox metadata
+      const meRes = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/me', { headers: { 'x-api-key': TEST_KEY_SANDBOX } }),
+        ['v1', 'me']
+      );
+      assert.equal(meRes.status, 200);
+      const meJson = await meRes.json();
+      assert.equal(meJson.environment, 'sandbox');
+      assert.equal(meJson.is_sandbox, true);
+      assert.equal(meJson.monthly_quota, 100);
+      assert.equal(meJson.sandbox_rules?.catalog_scope, '1_product_per_category');
+    });
+
+    it('isolates Sandbox sync feed cache from Production sync feed cache', async () => {
+      const sbRes = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/catalog.json?format=shopify', { headers: { 'x-api-key': TEST_KEY_SANDBOX } }),
+        ['v1', 'catalog.json']
+      );
+      assert.equal(sbRes.status, 200);
+      const sbJson = await sbRes.json();
+      assert.equal(sbJson.total_products, 3);
+
+      const prodRes = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/catalog.json?format=shopify', { headers: { 'x-api-key': TEST_KEY_PRO } }),
+        ['v1', 'catalog.json']
+      );
+      assert.equal(prodRes.status, 200);
+      const prodJson = await prodRes.json();
+      assert.equal(prodJson.total_products, 6);
+    });
+
+    it('simulates POST /api/v1/orders and GET /api/v1/orders in dry-run mode without DB writes, and blocks non-sandbox SKUs', async () => {
+      // Restore mockCatalog/mockStockMap so products_json in mockSupabase aligns with catalog products
+      _clearCatalogDataCacheForTesting();
+      _clearStockMapCacheForTesting();
+      _setCatalogProductsForTesting(mockCatalog);
+      _setStockMapForTesting(mockStockMap);
+
+      // 1. Direct order using non-sandbox SKU (102002 is 2nd Saree, excluded by 1-per-category Sandbox rule) is rejected
+      const badOrderRes = await handleDeveloperApiPost(
+        new Request('https://www.weave365.com/api/v1/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': TEST_KEY_SANDBOX },
+          body: JSON.stringify({
+            reseller_order_id: 'SB-BAD-1',
+            customer: { name: 'Test Buyer', phone: '9876543210', address: '123 Main Rd', city: 'Varanasi', state: 'UP', pincode: '221001' },
+            items: [{ sku: '102002', quantity: 1 }],
+          }),
+        }),
+        ['v1', 'orders']
+      );
+      assert.equal(badOrderRes.status, 403);
+      const badJson = await badOrderRes.json();
+      assert.equal(badJson.code, 'UNAUTHORIZED_PRODUCT');
+
+      // 2. Valid order using sandbox SKU (102001) returns simulated 201 without inserting into api_orders
+      const beforeCount = insertedApiOrders.length;
+      const okOrderRes = await handleDeveloperApiPost(
+        new Request('https://www.weave365.com/api/v1/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': TEST_KEY_SANDBOX },
+          body: JSON.stringify({
+            reseller_order_id: 'SB-1001',
+            customer: { name: 'Test Buyer', phone: '9876543210', address: '123 Main Rd', city: 'Varanasi', state: 'UP', pincode: '221001' },
+            items: [{ sku: '102001', quantity: 1, selling_price: 5999 }],
+          }),
+        }),
+        ['v1', 'orders']
+      );
+      assert.equal(okOrderRes.status, 201);
+      assert.equal(okOrderRes.headers.get('x-weave365-environment'), 'sandbox');
+      const okJson = await okOrderRes.json();
+      assert.equal(okJson.sandbox, true);
+      assert.equal(okJson.environment, 'sandbox');
+      assert.equal(okJson.order_status, 'sandbox_simulated');
+      assert.equal(okJson.payment_link, null);
+      assert.equal(okJson.email_dispatched, false);
+      assert.equal(insertedApiOrders.length, beforeCount);
+
+      // 3. GET /api/v1/orders returns simulated sandbox order
+      const getOrdersRes = await handleDeveloperApiGet(
+        new Request('https://www.weave365.com/api/v1/orders', { headers: { 'x-api-key': TEST_KEY_SANDBOX } }),
+        ['v1', 'orders']
+      );
+      assert.equal(getOrdersRes.status, 200);
+      const getOrdersJson = await getOrdersRes.json();
+      assert.equal(getOrdersJson.sandbox, true);
+      assert.equal(getOrdersJson.orders[0].order_number, 'SANDBOX-ORD-1001');
     });
   });
 });

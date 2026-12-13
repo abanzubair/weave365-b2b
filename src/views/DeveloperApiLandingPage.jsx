@@ -290,7 +290,7 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
               </summary>
               <div className="api-min-faq-body">
                 <p>
-                  Sign up for a free Weave365 reseller account and navigate to the <strong>Developer</strong> tab in your account dashboard. You can generate both sandbox test credentials (<code>w365_test_...</code>) and live production keys (<code>w365_live_...</code>) immediately.
+                  Sign up for a free Weave365 reseller account and navigate to the <strong>Developer</strong> tab in your account dashboard. Production keys (<code>w365_live_...</code>) activate immediately upon choosing a Growth or Pro plan, and admin-provisioned Sandbox test keys (<code>w365_test_...</code>) are available on request for integration testing (100 req/month, 1 sample product per category, simulated orders).
                 </p>
               </div>
             </details>
