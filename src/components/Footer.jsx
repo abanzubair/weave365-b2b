@@ -253,13 +253,15 @@ export function Footer({ navigate }) {
       <div className="footer-watermark-wrap" aria-hidden="true">
         <svg
           className="footer-watermark-svg"
-          viewBox="0 0 1000 146"
+          viewBox="0 0 1000 156"
           preserveAspectRatio="xMidYMax meet"
         >
           <text
             x="500"
-            y="140"
+            y="142"
             textAnchor="middle"
+            textLength="996"
+            lengthAdjust="spacing"
             className="footer-watermark-text"
           >
             WEAVE 365

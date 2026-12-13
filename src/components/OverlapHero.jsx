@@ -10,8 +10,8 @@ const OVERLAP_HERO_CSS = `
   --hero-accent: #e6be82;
   --hero-desc: #ffffff;
   --hero-rule: rgba(255, 255, 255, 0.34);
-  --hero-bar-bg: rgba(6, 14, 13, 0.58);
-  --hero-bar-border: rgba(255, 255, 255, 0.22);
+  --hero-bar-bg: rgba(8, 18, 17, 0.34);
+  --hero-bar-border: rgba(255, 255, 255, 0.14);
   --hero-bar-check: #e6be82;
   --hero-trust: #ffffff;
   --hero-trust-link: #ffffff;
@@ -57,7 +57,7 @@ const OVERLAP_HERO_CSS = `
 .overlap-hero-overlay {
   position: absolute;
   inset: 0;
-  background-color: rgba(6, 14, 13, 0.46);
+  background-color: rgba(6, 14, 13, 0.28);
 }
 
 .overlap-hero-container {
@@ -288,8 +288,8 @@ const OVERLAP_HERO_CSS = `
   z-index: 1;
   width: 100%;
   background-color: var(--hero-bar-bg);
-  backdrop-filter: blur(12px) saturate(1.25);
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border-top: 1px solid var(--hero-bar-border);
   border-bottom: 1px solid var(--hero-bar-border);
   box-sizing: border-box;

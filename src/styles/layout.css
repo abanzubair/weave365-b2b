@@ -1297,12 +1297,16 @@
 /* Full-Bleed Architectural Watermark */
 .footer-watermark-wrap {
   width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--site-padding, 48px);
   flex-shrink: 0;
   overflow: clip;
   pointer-events: none;
   user-select: none;
   line-height: 0;
   margin-block-start: 0.25rem;
+  padding-block-end: clamp(1rem, 2.5vw, 2.25rem);
+  box-sizing: border-box;
 }
 
 .footer-watermark-svg {
@@ -1312,10 +1316,11 @@
 }
 
 .footer-watermark-text {
-  font-family: var(--font-modern-heading, 'Manrope', system-ui, sans-serif);
+  font-family: var(--font-cormorant, 'Cormorant Garamond', Georgia, serif);
   font-size: 184px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  font-variant-numeric: lining-nums;
   fill: var(--footer-watermark);
 }
 

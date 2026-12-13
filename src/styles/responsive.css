@@ -858,7 +858,8 @@
     }
 
     .footer-watermark-wrap {
-      padding-block-end: env(safe-area-inset-bottom, 0px);
+      padding-inline: var(--site-padding, 16px);
+      padding-block-end: calc(clamp(1rem, 2.5vw, 2.25rem) + env(safe-area-inset-bottom, 0px));
     }
   }
 
