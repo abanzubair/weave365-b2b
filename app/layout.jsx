@@ -92,6 +92,7 @@ export default function RootLayout({ children }) {
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        <link rel="preconnect" href="https://assets.weave365.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://assets.weave365.com" />
         <SchemaMarkup />
       </head>

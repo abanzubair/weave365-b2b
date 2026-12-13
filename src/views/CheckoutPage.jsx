@@ -5,7 +5,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowLeft,
-  CheckCircle,
   Truck,
   Package,
   ShieldCheck,
@@ -495,6 +494,34 @@ export function CheckoutPage({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const urlParams = new URLSearchParams(window.location.search);
+    const previewGateway = urlParams.get('preview_confirmed');
+    if (previewGateway && process.env.NODE_ENV === 'development') {
+      const gw = previewGateway.toLowerCase();
+      setCreatedOrder({
+        id: 'preview-order-0001',
+        orderNumber: 'W365-10482',
+        total: gw === 'paypal' ? 420 : 24850,
+        currency: gw === 'paypal' ? 'USD' : 'INR',
+        currencySymbol: gw === 'paypal' ? '$' : '₹',
+        paymentMethod: gw === 'phonepe' ? 'phonepe' : gw === 'paypal' ? 'paypal' : 'cashfree',
+        paymentStatus: 'COMPLETED',
+        createdAt: new Date().toISOString(),
+        deliveryDetails: {
+          full_name: 'Aarav Silk Emporium',
+          phone_number: '+91 98765 43210',
+          address_line1: '42 Zaveri Bazaar, Heritage Lane',
+          city: 'Mumbai',
+          state: 'Maharashtra',
+          pincode: '400002',
+          country: gw === 'paypal' ? 'United States' : 'India',
+        },
+        cfOrderId: gw === 'paypal' ? '8XY91420KL583910P' : gw === 'phonepe' ? 'OM26121300481923' : 'order_cf_992847102',
+        couponCode: 'WEAVE10',
+        couponDiscount: gw === 'paypal' ? 42 : 2485,
+      });
+      setOrderSuccess(true);
+      return;
+    }
     const paypalCancelled = urlParams.get('paypal_cancelled');
     const paypalDbOrderId = urlParams.get('paypal_order');
     const paypalToken = urlParams.get('token');
@@ -2291,12 +2318,32 @@ export function CheckoutPage({
             ? 'Manual Export Shipping Quote'
             : 'Cashfree Payment Gateway';
 
-    const statusBoxBg = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#fffbeb' : '#f0fdf4';
-    const statusBoxBorder = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#fde68a' : '#dcfce7';
-    const statusBoxText = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#92400e' : '#166534';
-    const statusBoxHeading = (isBankTransferOrder || isPendingClearance || isQuoteRequestOrder) ? '#78350f' : '#14532d';
-
     const trackingPath = `/order-tracking/${encodeURIComponent(orderRef || createdOrder?.id || '')}`;
+    const confirmedDate = createdOrder?.createdAt ? new Date(createdOrder.createdAt) : new Date();
+    const formattedDateTime = Number.isNaN(confirmedDate.getTime())
+      ? ''
+      : new Intl.DateTimeFormat('en-IN', {
+          day: '2-digit',
+          month: '2-digit',
+          year: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(confirmedDate).replace(',', '');
+    const recipientName = recipient.full_name || formName;
+    const recipientPhone = recipient.phone_number || formPhone;
+    const destinationParts = [
+      recipient.address_line1 || formAddr1,
+      recipient.city || formCity,
+      recipient.state || formState,
+    ].filter(Boolean).join(', ');
+    const destinationPincode = recipient.pincode || formPincode;
+    const destinationCountry = recipient.country || currentCountry?.name;
+    const destinationText = [
+      destinationParts ? `${destinationParts}${destinationPincode ? ` - ${destinationPincode}` : ''}` : destinationPincode,
+      destinationCountry,
+    ].filter(Boolean).join(', ');
+
     const handleViewOrderAction = () => {
       if (isQuoteRequestOrder && typeof window !== 'undefined') {
         window.location.assign(trackingPath);
@@ -2310,51 +2357,21 @@ export function CheckoutPage({
     };
 
     return (
-      <div
-        className="checkout-page-container"
-        style={{
-          minHeight: 'calc(100vh - 80px)',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '28px 16px 40px',
-        }}
-      >
-        <div
+      <div className="checkout-page-container checkout-success-page">
+        <article
           ref={successCardRef}
           tabIndex={-1}
-          style={{
-            maxWidth: '490px',
-            width: '100%',
-            backgroundColor: '#ffffff',
-            padding: '30px 24px',
-            borderRadius: '16px',
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.05)',
-            textAlign: 'center',
-            outline: 'none',
-            scrollMarginTop: '100px',
-          }}
+          className="checkout-success-card"
         >
           {/* Status Icon & Indicator */}
           <div
-            style={{
-              width: '52px',
-              height: '52px',
-              borderRadius: '50%',
-              background: isBankTransferOrder ? '#f8fafc' : isPendingClearance ? '#fffbeb' : '#f0fdf4',
-              border: `1px solid ${isBankTransferOrder ? '#e2e8f0' : isPendingClearance ? '#fde68a' : '#bbf7d0'}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 14px',
-            }}
+            className={`checkout-success-icon${isBankTransferOrder ? ' is-neutral' : isPendingClearance ? ' is-pending' : ''}`}
+            aria-hidden="true"
           >
-            <CheckCircle size={26} style={{ color: isBankTransferOrder ? '#0f172a' : isPendingClearance ? '#d97706' : '#16a34a' }} />
+            <Check size={24} strokeWidth={2.75} />
           </div>
 
-          <h1 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#0f172a', margin: '0 0 6px 0', letterSpacing: '-0.025em' }}>
+          <h1 className="checkout-success-title">
             {isQuoteRequestOrder
               ? 'Order Placed — Shipping Quote Requested'
               : isBankTransferOrder
@@ -2364,68 +2381,51 @@ export function CheckoutPage({
                   : 'Payment Confirmed & Order Placed!'}
           </h1>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '18px' }}>
-            <span style={{ color: '#64748b', fontSize: '0.86rem' }}>
-              Order Reference: <strong style={{ color: '#0f172a', letterSpacing: '0.5px' }}>#{orderRef}</strong>
-            </span>
-          </div>
+          {/* Clean Divided Summary Rows */}
+          <div className="checkout-success-rows">
+            <div className="checkout-success-row">
+              <span className="checkout-success-row-label">Order Reference</span>
+              <span className="checkout-success-row-value is-strong">#{orderRef}</span>
+            </div>
 
-          {/* Clean Flat Summary Rows */}
-          <div
-            style={{
-              textAlign: 'left',
-              padding: '14px 0',
-              borderTop: '1px solid #f1f5f9',
-              borderBottom: '1px solid #f1f5f9',
-              marginBottom: '16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              fontSize: '0.86rem',
-            }}
-          >
-            {(recipient.full_name || formName) && (
-              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
-                <span style={{ color: '#64748b' }}>Deliver To</span>
-                <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'left' }}>
-                  {recipient.full_name || formName} {(recipient.phone_number || formPhone) ? `(${recipient.phone_number || formPhone})` : ''}
+            <div className="checkout-success-row">
+              <span className="checkout-success-row-label">Payment Method</span>
+              <span className="checkout-success-row-value">{gatewayLabel}</span>
+            </div>
+
+            {formattedDateTime && (
+              <div className="checkout-success-row">
+                <span className="checkout-success-row-label">Date &amp; Time</span>
+                <span className="checkout-success-row-value">{formattedDateTime}</span>
+              </div>
+            )}
+
+            {createdOrder?.cfOrderId && (
+              <div className="checkout-success-row">
+                <span className="checkout-success-row-label">{isPayPalOrder ? 'PayPal Order ID' : 'PG Order ID'}</span>
+                <span className="checkout-success-row-value">{createdOrder.cfOrderId}</span>
+              </div>
+            )}
+
+            {recipientName && (
+              <div className="checkout-success-row">
+                <span className="checkout-success-row-label">Deliver To</span>
+                <span className="checkout-success-row-value is-strong">
+                  {recipientName}{recipientPhone ? ` (${recipientPhone})` : ''}
                 </span>
               </div>
             )}
 
             {(recipient.address_line1 || formAddr1) && (
-              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
-                <span style={{ color: '#64748b' }}>Destination</span>
-                <span style={{ color: '#0f172a', textAlign: 'left' }}>
-                  {[recipient.address_line1 || formAddr1, recipient.city || formCity, recipient.state || formState].filter(Boolean).join(', ')}
-                  {(recipient.pincode || formPincode) ? ` - ${recipient.pincode || formPincode}` : ''}
-                  {recipient.country || currentCountry?.name ? `, ${recipient.country || currentCountry?.name}` : ''}
-                </span>
+              <div className="checkout-success-row">
+                <span className="checkout-success-row-label">Destination</span>
+                <span className="checkout-success-row-value">{destinationText}</span>
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
-              <span style={{ color: '#64748b' }}>
-                {isQuoteRequestOrder ? 'Items Subtotal' : isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
-              </span>
-              <span style={{ fontWeight: '700', color: (isBankTransferOrder || isQuoteRequestOrder) ? '#0f172a' : isPendingClearance ? '#b45309' : '#166534', fontSize: '0.96rem', textAlign: 'left' }}>
-                {formatMoney(orderTotal, { currency: orderCurr, fractionDigits: orderCurrFrac })}
-                {isQuoteRequestOrder && <span style={{ fontWeight: '500', fontSize: '0.8rem', color: '#c2410c', marginLeft: '6px' }}>(+ Shipping Quote TBD)</span>}
-              </span>
-            </div>
-
-            {hasSeparateSettlement && (
-              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
-                <span style={{ color: '#64748b' }}>Settled in {settlementCurr} (PayPal)</span>
-                <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'left' }}>
-                  {formatMoney(settlementAmt, { currency: settlementCurr, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementCurr) ? 0 : 2 })}
-                </span>
-              </div>
-            )}
-
-            <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px' }}>
-              <span style={{ color: '#64748b' }}>Estimated Delivery</span>
-              <span style={{ color: '#0f172a', fontWeight: '500', textAlign: 'left' }}>
+            <div className="checkout-success-row">
+              <span className="checkout-success-row-label">Estimated Delivery</span>
+              <span className="checkout-success-row-value">
                 {isQuoteRequestOrder
                   ? 'Pending Manual Export Shipping Quote'
                   : (activeIntlQuote
@@ -2434,28 +2434,40 @@ export function CheckoutPage({
               </span>
             </div>
 
-            {createdOrder?.cfOrderId && (
-              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px', paddingTop: '2px' }}>
-                <span style={{ color: '#64748b' }}>{isPayPalOrder ? 'PayPal Order ID' : 'PG Order ID'}</span>
-                <span style={{ justifySelf: 'start', fontFamily: 'monospace', fontWeight: '600', color: '#166534', background: '#f0fdf4', padding: '2px 6px', borderRadius: '4px', border: '1px solid #bbf7d0', fontSize: '0.78rem' }}>
-                  {createdOrder.cfOrderId}
+            {hasSeparateSettlement && (
+              <div className="checkout-success-row">
+                <span className="checkout-success-row-label">Settled in {settlementCurr} (PayPal)</span>
+                <span className="checkout-success-row-value is-strong">
+                  {formatMoney(settlementAmt, { currency: settlementCurr, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementCurr) ? 0 : 2 })}
                 </span>
               </div>
             )}
 
             {createdOrder?.couponCode && (
-              <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', alignItems: 'baseline', gap: '12px', paddingTop: '2px' }}>
-                <span style={{ color: '#16a34a', fontWeight: '600' }}>Coupon Applied</span>
-                <span style={{ fontWeight: '600', color: '#16a34a', textAlign: 'left' }}>
+              <div className="checkout-success-row">
+                <span className="checkout-success-row-label" style={{ color: '#16a34a', fontWeight: 500 }}>Coupon Applied</span>
+                <span className="checkout-success-row-value is-coupon">
                   {createdOrder.couponCode} (-{formatMoney(createdOrder.couponDiscount, { currency: orderCurr, fractionDigits: orderCurrFrac })})
                 </span>
               </div>
             )}
+
+            <div className="checkout-success-total-row">
+              <span className="checkout-success-total-label">
+                {isQuoteRequestOrder ? 'Items Subtotal' : isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
+              </span>
+              <span className={`checkout-success-total-value${isPendingClearance ? ' is-pending' : ''}`}>
+                {formatMoney(orderTotal, { currency: orderCurr, fractionDigits: orderCurrFrac })}
+                {isQuoteRequestOrder && (
+                  <span className="checkout-success-total-note">(+ Shipping Quote TBD)</span>
+                )}
+              </span>
+            </div>
           </div>
 
           {/* Minimal Flat Bank Wire Details (no nested cards) */}
           {isBankTransferOrder && createdOrder?.bankDetails && (
-            <div style={{ textAlign: 'left', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #f1f5f9', fontSize: '0.84rem' }}>
+            <div style={{ textAlign: 'left', paddingTop: '14px', paddingBottom: '16px', marginBottom: '16px', borderTop: '1px solid #eef0f4', borderBottom: '1px solid #eef0f4', fontSize: '0.84rem' }}>
               <div style={{ fontWeight: '600', color: '#0f172a', marginBottom: '10px', fontSize: '0.86rem' }}>
                 {createdOrder.bankDetails.swiftCode ? 'Bank Transfer Details (IMPS / SWIFT)' : 'Bank Transfer Details (IMPS / NEFT)'}
               </div>
@@ -2543,62 +2555,52 @@ export function CheckoutPage({
             </div>
           )}
 
-          {/* Contextual Notice (omitted for Bank Transfer to keep confirmation minimal) */}
-          {!isBankTransferOrder && (
+          {/* Contextual Notice (only shown for pending quote or pending PayPal clearance) */}
+          {(isQuoteRequestOrder || isPendingClearance) && (
             <div
+              className="checkout-success-notice"
               style={{
-                background: statusBoxBg,
-                border: `1px solid ${statusBoxBorder}`,
-                borderRadius: '8px',
-                padding: '10px 14px',
-                marginBottom: '18px',
-                textAlign: 'left',
-                fontSize: '0.8rem',
-                color: statusBoxText,
-                lineHeight: '1.45',
+                background: '#fffbeb',
+                border: '1px solid #fde68a',
+                color: '#92400e',
               }}
             >
-              <div style={{ fontWeight: '600', color: statusBoxHeading, marginBottom: '2px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {isQuoteRequestOrder ? 'Export Shipping Quote Pending' : isPendingClearance ? 'Pending PayPal Clearance' : 'Order Confirmed'}
+              <div className="checkout-success-notice-heading" style={{ color: '#78350f' }}>
+                {isQuoteRequestOrder ? 'Export Shipping Quote Pending' : 'Pending PayPal Clearance'}
               </div>
               {isQuoteRequestOrder
                 ? `Your quote request #${orderRef} has been registered. Our export desk is confirming the best international courier rate for ${recipient.country || currentCountry?.name || 'your destination'} and will send your payment link shortly.`
-                : isPendingClearance
-                  ? `Your PayPal payment is pending clearance (${createdOrder?.paymentStatusReason || 'eCheck / bank review'}). Check Live Order Tracking for real-time confirmation once PayPal clears the funds.`
-                  : `Your payment was successfully received and verified via ${gatewayLabel}. Your order is registered and being prepared for packaging and dispatch from our Varanasi hub.`}
+                : `Your PayPal payment is pending clearance (${createdOrder?.paymentStatusReason || 'eCheck / bank review'}). Check Live Order Tracking for real-time confirmation once PayPal clears the funds.`}
             </div>
           )}
 
           {/* Primary & Secondary Actions */}
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+          <div className="checkout-success-actions">
             {isQuoteRequestOrder ? (
               <a
                 href={trackingPath}
-                className="checkout-submit-btn"
-                style={{ flex: 1, height: '42px', fontSize: '0.85rem', textDecoration: 'none' }}
+                className="checkout-success-primary-btn"
               >
                 Track Quote &amp; Order
               </a>
             ) : (
               <button
                 type="button"
-                className="checkout-submit-btn"
+                className="checkout-success-primary-btn"
                 onClick={handleViewOrderAction}
-                style={{ flex: 1, height: '42px', fontSize: '0.85rem' }}
               >
                 {user?.id ? 'View My Orders' : 'Track Order'}
               </button>
             )}
             <button
               type="button"
-              className="shipping-mode-btn"
+              className="checkout-success-secondary-btn"
               onClick={() => navigate('catalogue')}
-              style={{ flex: 1, height: '42px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
             >
               Continue Shopping
             </button>
           </div>
-        </div>
+        </article>
       </div>
     );
   }

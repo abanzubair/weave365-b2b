@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const firstHeroImage =
     heroSlides?.[0]?.image ||
     heroSlides?.[0]?.imageUrl ||
-    'https://assets.weave365.com/assets/banner/heroFreeWebsite.webp';
+    'https://assets.weave365.com/assets/banner/hero-green.avif';
 
   const defaultMeta = {
     title: 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365',
@@ -110,21 +110,12 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Preload Homepage LCP Hero Banner for Desktop & Mobile */}
+      {/* Preload Homepage LCP Hero Banner */}
       <link
         rel="preload"
         as="image"
-        href="/assets/banner/heroFreeWebsite.webp"
-        media="(min-width: 900px)"
-        type="image/webp"
-        fetchPriority="high"
-      />
-      <link
-        rel="preload"
-        as="image"
-        href="/assets/banner/heroFreeWebsite-600.webp"
-        media="(max-width: 899px)"
-        type="image/webp"
+        href="https://assets.weave365.com/assets/banner/hero-green.avif"
+        type="image/avif"
         fetchPriority="high"
       />
       <script

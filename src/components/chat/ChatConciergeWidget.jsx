@@ -154,6 +154,15 @@ const CHAT_WIDGET_STYLES = `
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.wc-root.wc-hidden-on-hero,
+.wc-root.wc-hidden-on-footer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px);
 }
 
 .wc-sr-only {
@@ -177,6 +186,7 @@ const CHAT_WIDGET_STYLES = `
 /* Floating Trigger Button */
 .wc-trigger {
   position: relative;
+  z-index: 1;
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -440,8 +450,7 @@ const CHAT_WIDGET_STYLES = `
     transform: translateY(-2px);
   }
 
-  .wc-teaser,
-  .wc-panel {
+  .wc-teaser {
     transition:
       opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
       transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -541,23 +550,36 @@ const CHAT_WIDGET_STYLES = `
   }
 }
 
+@keyframes wcPanelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 /* Non-modal Dialog Panel */
 .wc-panel {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   width: min(304px, calc(100vw - 32px));
   max-block-size: min(560px, calc(100dvh - 104px - env(safe-area-inset-bottom, 0px)));
   background: #ffffff;
-  border: none;
-  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
   box-shadow:
-    0 18px 40px -8px rgba(15, 23, 42, 0.16),
-    0 4px 12px -2px rgba(15, 23, 42, 0.08),
-    inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+    0 20px 44px -10px rgba(15, 23, 42, 0.16),
+    0 6px 16px -4px rgba(15, 23, 42, 0.07);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   transform-origin: bottom right;
+  will-change: opacity, transform;
+  animation: wcPanelEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: width 180ms ease;
 }
 
@@ -566,40 +588,19 @@ const CHAT_WIDGET_STYLES = `
   z-index: 2;
 }
 
-/* Static soft edge glow matching the teaser card palette */
+/* Subtle cool emerald-slate top highlight — clean, neutral, no amber/ivory */
 .wc-panel::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(ellipse 46% 32% at 10% 14%, rgba(253, 230, 138, 0.11), transparent),
-    radial-gradient(ellipse 52% 28% at 72% 0%, rgba(199, 210, 254, 0.12), transparent),
-    radial-gradient(ellipse 50% 30% at 88% 92%, rgba(221, 214, 254, 0.11), transparent),
-    radial-gradient(ellipse 42% 32% at 98% 28%, rgba(251, 207, 232, 0.11), transparent);
+  background: radial-gradient(ellipse 85% 36% at 50% 0%, rgba(15, 118, 110, 0.045), transparent);
   pointer-events: none;
   z-index: 1;
 }
 
 .wc-panel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background:
-    radial-gradient(ellipse 42% 38% at 12% 22%, rgba(245, 158, 11, 0.68), transparent),
-    radial-gradient(ellipse 50% 34% at 68% 0%, rgba(129, 140, 248, 0.72), transparent),
-    radial-gradient(ellipse 52% 36% at 74% 100%, rgba(192, 132, 252, 0.72), transparent),
-    radial-gradient(ellipse 38% 42% at 98% 32%, rgba(244, 114, 182, 0.68), transparent),
-    radial-gradient(ellipse 44% 38% at 30% 100%, rgba(251, 191, 36, 0.66), transparent);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0.55;
-  pointer-events: none;
-  z-index: 3;
+  content: none;
 }
 
 @media (forced-colors: active) {
@@ -607,8 +608,7 @@ const CHAT_WIDGET_STYLES = `
     border: 1px solid CanvasText;
   }
 
-  .wc-panel::before,
-  .wc-panel::after {
+  .wc-panel::before {
     display: none;
   }
 }
@@ -623,9 +623,9 @@ const CHAT_WIDGET_STYLES = `
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 13px 12px 10px 16px;
+  padding: 14px 12px 12px 16px;
   background: transparent;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   flex-shrink: 0;
 }
 
@@ -708,10 +708,10 @@ const CHAT_WIDGET_STYLES = `
 
 /* Initial Concierge View */
 .wc-home {
-  padding: 8px 10px 8px;
+  padding: 8px 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .wc-headline {
@@ -721,12 +721,12 @@ const CHAT_WIDGET_STYLES = `
   font-weight: 600;
   line-height: 1.3;
   text-wrap: balance;
-  color: #111827;
+  color: #0f172a;
   letter-spacing: -0.02em;
 }
 
 .wc-pdp-subcopy {
-  margin: 2px 6px 4px;
+  margin: 2px 8px 4px;
   font-size: 12.5px;
   line-height: 1.4;
   color: #64748b;
@@ -744,12 +744,12 @@ const CHAT_WIDGET_STYLES = `
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  min-block-size: 36px;
-  padding: 8px 10px;
+  min-block-size: 38px;
+  padding: 9px 12px;
   border-radius: 10px;
   border: none;
   background: transparent;
-  color: #1f2937;
+  color: #1e293b;
   font-family: inherit;
   font-size: 0.84375rem;
   font-weight: 500;
@@ -768,23 +768,23 @@ const CHAT_WIDGET_STYLES = `
 }
 
 .wc-quick-btn:hover {
-  background: #f4f5f7;
+  background: rgba(15, 118, 110, 0.06);
   color: #0f172a;
 }
 
 .wc-quick-btn:active {
-  background: #eceef2;
+  background: rgba(15, 118, 110, 0.11);
 }
 
 .wc-quick-btn-arrow {
-  color: #cbd5e1;
+  color: #94a3b8;
   flex-shrink: 0;
   transition: transform 140ms ease, color 140ms ease;
 }
 
 .wc-quick-btn:hover .wc-quick-btn-arrow {
-  color: #0f172a;
-  transform: translateX(2px);
+  color: #0f766e;
+  transform: translateX(3px);
 }
 
 /* Chat Thread */
@@ -1526,7 +1526,30 @@ const CHAT_WIDGET_STYLES = `
   }
 }
 
+.wc-mobile-backdrop {
+  display: none;
+}
+
+@keyframes wcBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 768px) {
+  .wc-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(15, 23, 42, 0.54);
+    will-change: opacity;
+    animation: wcBackdropFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .wc-root {
     bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--wc-vv-bottom, 0px));
     right: calc(16px + env(safe-area-inset-right, 0px));
@@ -1543,6 +1566,13 @@ const CHAT_WIDGET_STYLES = `
 
   .wc-textarea {
     font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-panel,
+  .wc-mobile-backdrop {
+    animation: none !important;
   }
 }
 `;
@@ -1597,9 +1627,70 @@ export function ChatConciergeWidget() {
     showTeaserRef.current = showTeaser;
   }, [showTeaser]);
 
+  const isHomePage = pathname === '/';
   const isProductPage = useMemo(() => isProductDetailPath(pathname), [pathname]);
   const isSuppressedRoute = useMemo(() => isSuppressedAutoOpenRoute(pathname), [pathname]);
   const isOverlayOpen = Boolean(cartOpen || searchActive || menuOpen);
+  const [pastHeroThreshold, setPastHeroThreshold] = useState(!isHomePage);
+  const [isOnFooter, setIsOnFooter] = useState(false);
+  const isOnFooterRef = useRef(isOnFooter);
+
+  useEffect(() => {
+    isOnFooterRef.current = isOnFooter;
+  }, [isOnFooter]);
+
+  // Hide WhatsApp & AI popup when the site footer occupies the bottom-right launcher area
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const checkFooterOverlap = () => {
+      const footerEl = document.querySelector('footer#contact');
+      if (!footerEl) {
+        setIsOnFooter(false);
+        return;
+      }
+      const rect = footerEl.getBoundingClientRect();
+      const onFooter = rect.top <= window.innerHeight - 96 && rect.bottom > 0;
+      setIsOnFooter(onFooter);
+    };
+
+    checkFooterOverlap();
+    window.addEventListener('scroll', checkFooterOverlap, { passive: true });
+    window.addEventListener('resize', checkFooterOverlap, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', checkFooterOverlap);
+      window.removeEventListener('resize', checkFooterOverlap);
+    };
+  }, [pathname]);
+
+  // On homepage, keep WhatsApp & AI popup hidden on hero until scrolled 20% past the hero section
+  useEffect(() => {
+    if (!isHomePage) {
+      setPastHeroThreshold(true);
+      return undefined;
+    }
+
+    const checkHeroScroll = () => {
+      const heroEl = document.querySelector('.overlap-hero') || document.querySelector('.premium-hero');
+      const heroHeight = heroEl ? heroEl.getBoundingClientRect().height : window.innerHeight;
+      const threshold = Math.max(heroHeight, window.innerHeight) * 0.2;
+      const passed = window.scrollY >= threshold;
+      setPastHeroThreshold(passed);
+      if (!passed && showTeaserRef.current && !isOpenRef.current) {
+        setShowTeaser(false);
+      }
+    };
+
+    checkHeroScroll();
+    window.addEventListener('scroll', checkHeroScroll, { passive: true });
+    window.addEventListener('resize', checkHeroScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', checkHeroScroll);
+      window.removeEventListener('resize', checkHeroScroll);
+    };
+  }, [isHomePage]);
 
   const primaryWaUrl = useMemo(
     () => buildStoreWhatsAppUrl(inputText.trim(), pathname, inputText.trim() ? 'chat_cta' : ''),
@@ -1653,6 +1744,7 @@ export function ChatConciergeWidget() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     if (isSuppressedRoute || isOverlayOpen) return undefined;
+    if (isHomePage && !pastHeroThreshold) return undefined;
     if (isOpenRef.current || showTeaserRef.current) return undefined;
     if (!isProductPage && (hasSessionAutoShown() || isDismissedWithinCooldown())) return undefined;
 
@@ -1665,7 +1757,7 @@ export function ChatConciergeWidget() {
 
     const triggerProactive = () => {
       if (fired) return;
-      if (isOpenRef.current || showTeaserRef.current) return;
+      if (isOpenRef.current || showTeaserRef.current || isOnFooterRef.current) return;
       if (!isProductPage && (hasSessionAutoShown() || isDismissedWithinCooldown())) return;
 
       const latestStore = useStorefront.getState();
@@ -1701,7 +1793,7 @@ export function ChatConciergeWidget() {
       if (timerId) clearTimeout(timerId);
       window.removeEventListener('scroll', handleScroll);
     };
-  }, [pathname, isProductPage, isSuppressedRoute, isOverlayOpen]);
+  }, [pathname, isHomePage, pastHeroThreshold, isProductPage, isSuppressedRoute, isOverlayOpen]);
 
   const handleDismiss = useCallback((returnFocus = false) => {
     if (!isProductPage) {
@@ -1937,10 +2029,25 @@ export function ChatConciergeWidget() {
   };
 
   const canSend = Boolean((inputText.trim() || attachment) && !isLoading);
+  const hideOnHero = isHomePage && !pastHeroThreshold && !isOpen;
+  const hideOnFooter = isOnFooter && !isOpen;
+  const isWidgetHidden = hideOnHero || hideOnFooter;
 
   return (
-    <div className="wc-root" ref={containerRef}>
+    <div
+      className={`wc-root${hideOnHero ? ' wc-hidden-on-hero' : ''}${hideOnFooter ? ' wc-hidden-on-footer' : ''}`}
+      ref={containerRef}
+      aria-hidden={isWidgetHidden ? 'true' : undefined}
+    >
       <style dangerouslySetInnerHTML={{ __html: CHAT_WIDGET_STYLES }} />
+
+      {isOpen && (
+        <div
+          className="wc-mobile-backdrop"
+          aria-hidden="true"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
 
       {isOpen && (
         <div
