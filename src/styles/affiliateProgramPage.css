@@ -1,6 +1,6 @@
 .affiliate-page-container {
-  background-color: var(--surface, #ffffff);
-  color: var(--ink, #1a1a1a);
+  background-color: var(--surface);
+  color: var(--ink);
   font-family: var(--font-body, 'Manrope', sans-serif);
 }
 
@@ -24,7 +24,7 @@
 
 .affiliate-page-container :where(a, button):focus-visible,
 .aff-table-wrapper:focus-visible {
-  outline: 2px solid var(--gold-dark, #805d31);
+  outline: 2px solid var(--gold-dark);
   outline-offset: 2px;
 }
 
@@ -67,7 +67,7 @@
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.75rem, 1.25rem + 2.5vw, 3rem);
   line-height: 1.14;
-  color: #1a1613;
+  color: var(--neutral-880);
   letter-spacing: -0.015em;
   margin: 0 0 1.1rem;
   font-weight: 500;
@@ -76,7 +76,7 @@
 .affiliate-hero-description {
   font-size: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
   line-height: 1.72;
-  color: #55483b;
+  color: var(--neutral-600);
   margin: 0 0 1.5rem;
   max-width: 650px;
   font-weight: 400;
@@ -88,7 +88,7 @@
 
 .affiliate-hero-emphasis {
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
 }
 
 .affiliate-proof-strip {
@@ -104,13 +104,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: #3b3025;
+  color: var(--neutral-750);
 }
 
 .affiliate-proof-pill svg {
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
 }
 
 .affiliate-hero-actions {
@@ -130,7 +130,7 @@
   padding: 0.65rem 1.75rem;
   border-radius: 4px;
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -141,9 +141,9 @@
 }
 
 .affiliate-btn-primary {
-  border: 1.5px solid #805d31;
-  background: #805d31;
-  color: #ffffff;
+  border: 1.5px solid var(--gold-900);
+  background: var(--gold-900);
+  color: var(--neutral-0);
   box-shadow: 0 4px 14px rgba(128, 93, 49, 0.15);
 }
 
@@ -152,8 +152,8 @@
 }
 
 .affiliate-btn-primary:hover {
-  background: #6b4d27;
-  border-color: #6b4d27;
+  background: var(--gold-900);
+  border-color: var(--gold-900);
   box-shadow: 0 6px 18px rgba(128, 93, 49, 0.22);
 }
 
@@ -163,14 +163,14 @@
 
 .affiliate-btn-secondary {
   border: 1.5px solid rgba(198, 158, 106, 0.55);
-  background: #ffffff;
-  color: #3b3025;
+  background: var(--neutral-0);
+  color: var(--neutral-750);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .affiliate-btn-secondary:hover {
-  border-color: #805d31;
-  color: #805d31;
+  border-color: var(--gold-900);
+  color: var(--gold-900);
   box-shadow: 0 4px 12px rgba(128, 93, 49, 0.08);
 }
 
@@ -192,7 +192,7 @@
   overflow: hidden;
   border: 1px solid rgba(198, 158, 106, 0.35);
   aspect-ratio: 4 / 3;
-  background: #faf7f2;
+  background: var(--gold-100);
 }
 
 .affiliate-hero-photo {
@@ -205,7 +205,7 @@
 
 /* 2. Verified Varanasi Credibility Strip */
 .affiliate-credibility-section {
-  background: #faf7f2;
+  background: var(--gold-100);
   border-top: 1px solid rgba(198, 158, 106, 0.28);
   border-bottom: 1px solid rgba(198, 158, 106, 0.28);
   padding: 1.5rem 0;
@@ -225,26 +225,26 @@
 }
 
 .credibility-icon {
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
   margin-top: 2px;
   flex-shrink: 0;
 }
 
 .credibility-label {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #665849;
+  color: var(--neutral-600);
   margin-bottom: 2px;
 }
 
 .credibility-value {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
-  color: #1a1613;
+  color: var(--neutral-880);
   font-weight: 600;
 }
 
@@ -259,13 +259,13 @@
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0 0 0.75rem;
 }
 
 .affiliate-section-header p {
-  color: var(--muted, #4a4a4a);
-  font-size: 1rem;
+  color: var(--muted);
+  font-size: var(--text-base);
   line-height: 1.6;
   margin: 0;
 }
@@ -273,7 +273,7 @@
 /* 3. Program Overview & Who Should Join */
 .affiliate-personas-section {
   padding-block: clamp(3.5rem, 6vw, 5.25rem);
-  background: var(--surface, #ffffff);
+  background: var(--surface);
 }
 
 .affiliate-steps-section .affiliate-section-header,
@@ -293,16 +293,16 @@
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0 0 0.85rem;
   line-height: 1.18;
   text-wrap: balance;
 }
 
 .affiliate-overview-head p {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.68;
-  color: #55483b;
+  color: var(--neutral-600);
   margin: 0;
   text-wrap: pretty;
 }
@@ -311,13 +311,13 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  background: #e8e2d8;
-  border-top: 1px solid #e8e2d8;
-  border-bottom: 1px solid #e8e2d8;
+  background: var(--gold-250);
+  border-top: 1px solid var(--gold-250);
+  border-bottom: 1px solid var(--gold-250);
 }
 
 .affiliate-persona-cell {
-  background: #ffffff;
+  background: var(--neutral-0);
   padding: 2rem 2rem 2rem 0;
   display: flex;
   flex-direction: column;
@@ -333,27 +333,27 @@
 }
 
 .persona-kicker {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
 }
 
 .affiliate-persona-cell h3 {
   font-family: var(--font-modern-heading, 'Manrope', sans-serif);
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0;
   line-height: 1.35;
 }
 
 .affiliate-persona-cell p {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.65;
-  color: #55483b;
+  color: var(--neutral-600);
   margin: 0;
   text-wrap: pretty;
 }
@@ -361,9 +361,9 @@
 /* 4. Tiered Commission Table + Examples */
 .affiliate-tiers-section {
   padding: 4.5rem 0;
-  background: var(--surface-soft, #f8f8f8);
-  border-top: 1px solid var(--line, #e5e5e5);
-  border-bottom: 1px solid var(--line, #e5e5e5);
+  background: var(--surface-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .aff-table-wrapper {
@@ -396,13 +396,13 @@
 
 .aff-data-table thead th {
   background: transparent;
-  color: #1a1613;
-  font-size: 0.875rem;
+  color: var(--neutral-880);
+  font-size: var(--text-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0.85rem 1.25rem 0.85rem 0;
-  border-bottom: 1.5px solid #1a1613;
+  border-bottom: 1.5px solid var(--neutral-880);
 }
 
 .aff-data-table thead th:last-child {
@@ -413,9 +413,9 @@
 .aff-data-table tbody td {
   padding: 1.1rem 1.25rem 1.1rem 0;
   border-bottom: 1px solid rgba(198, 158, 106, 0.25);
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.55;
-  color: #44372c;
+  color: var(--neutral-750);
   vertical-align: top;
   background: transparent;
 }
@@ -426,7 +426,7 @@
 
 .aff-data-table tbody th {
   font-weight: 600;
-  color: #1a1613;
+  color: var(--neutral-880);
 }
 
 .aff-matrix-table thead th,
@@ -438,7 +438,7 @@
 
 .aff-rate-cell {
   font-weight: 700;
-  color: #805d31 !important;
+  color: var(--gold-900) !important;
   white-space: nowrap;
 }
 
@@ -458,15 +458,15 @@
 
 .examples-block-head h3 {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: 1.75rem;
+  font-size: var(--text-2xl);
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0;
 }
 
 .examples-block-head span {
-  font-size: 1rem;
-  color: #665849;
+  font-size: var(--text-base);
+  color: var(--neutral-600);
 }
 
 .affiliate-examples-grid {
@@ -495,47 +495,47 @@
 }
 
 .example-label {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #665849;
+  color: var(--neutral-600);
 }
 
 .example-order-currency {
   font-family: var(--font-body, 'Manrope', sans-serif);
   font-weight: 400;
-  font-size: 1.75rem;
+  font-size: var(--text-2xl);
   margin-right: 1px;
 }
 
 .example-payout-value {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: 2.25rem;
+  font-size: var(--text-4xl);
   line-height: 1.15;
-  color: #805d31;
+  color: var(--gold-900);
   font-weight: 700;
   font-size-adjust: from-font;
   margin: 0.1rem 0;
 }
 
 .example-rate {
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
-  color: #1a1613;
+  color: var(--neutral-880);
 }
 
 .example-detail {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.5;
-  color: #55483b;
+  color: var(--neutral-600);
   margin: 0.2rem 0 0;
 }
 
 /* 5. How the Program Works */
 .affiliate-steps-section {
   padding: 4.5rem 0;
-  background: var(--surface, #ffffff);
+  background: var(--surface);
 }
 
 .affiliate-steps-grid {
@@ -556,49 +556,49 @@
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
   font-weight: 400;
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
   line-height: 1;
   margin-bottom: 0.75rem;
 }
 
 .affiliate-step-title {
   font-family: var(--font-modern-heading, 'Manrope', sans-serif);
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 700;
-  color: var(--ink, #1a1a1a);
+  color: var(--ink);
   margin: 0 0 0.55rem;
   line-height: 1.28;
 }
 
 .affiliate-step-desc {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.6;
-  color: var(--muted, #4a4a4a);
+  color: var(--muted);
   margin: 0;
 }
 
 /* 6. Differentiation Matrix */
 .affiliate-matrix-section {
   padding: 4.5rem 0;
-  background: var(--surface-soft, #f8f8f8);
-  border-top: 1px solid var(--line, #e5e5e5);
-  border-bottom: 1px solid var(--line, #e5e5e5);
+  background: var(--surface-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .aff-matrix-table thead th a {
-  color: #1a1613;
+  color: var(--neutral-880);
   text-decoration: underline;
   text-decoration-color: rgba(128, 93, 49, 0.4);
   text-underline-offset: 4px;
 }
 
 .aff-matrix-table thead th a:hover {
-  color: #805d31;
+  color: var(--gold-900);
 }
 
 .aff-col-highlight {
-  background: #fbf5ea !important;
-  color: #3b2a14 !important;
+  background: var(--gold-100) !important;
+  color: var(--neutral-750) !important;
 }
 
 .matrix-inline-btn {
@@ -608,16 +608,16 @@
   min-block-size: 40px;
   padding: 0.45rem 0.95rem;
   border-radius: 4px;
-  border: 1px solid #805d31;
-  background: #805d31;
-  color: #ffffff;
-  font-size: 0.875rem;
+  border: 1px solid var(--gold-900);
+  background: var(--gold-900);
+  color: var(--neutral-0);
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
 }
 
 .matrix-inline-btn:hover {
-  background: #6b4d27;
+  background: var(--gold-900);
 }
 
 .matrix-inline-link {
@@ -625,9 +625,9 @@
   align-items: center;
   gap: 5px;
   min-block-size: 40px;
-  color: #805d31;
+  color: var(--gold-900);
   font-weight: 700;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   text-decoration: none;
 }
 
@@ -638,7 +638,7 @@
 /* 7. Partner Enablement & Marketing Toolkit */
 .affiliate-toolkit-section {
   padding: 4.5rem 0;
-  background: var(--surface, #ffffff);
+  background: var(--surface);
 }
 
 .affiliate-toolkit-grid {
@@ -656,7 +656,7 @@
 }
 
 .toolkit-card-accent {
-  border-top-color: #805d31;
+  border-top-color: var(--gold-900);
 }
 
 .toolkit-card h3 {
@@ -664,31 +664,32 @@
   align-items: center;
   gap: 0.55rem;
   font-family: var(--font-modern-heading, 'Manrope', sans-serif);
-  font-size: 1.125rem;
+  font-size: var(--text-md);
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0;
 }
 
 .toolkit-card h3 svg {
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
   flex-shrink: 0;
 }
 
 .toolkit-card p {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.6;
-  color: #55483b;
+  color: var(--neutral-600);
   margin: 0;
 }
 
 .toolkit-card code {
-  background: #faf7f2;
+  background: var(--gold-100);
   border: 1px solid rgba(198, 158, 106, 0.3);
   padding: 1px 6px;
   border-radius: 4px;
-  font-size: 0.875rem;
-  color: #805d31;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  color: var(--gold-900);
   overflow-wrap: anywhere;
 }
 
@@ -705,9 +706,9 @@
   display: inline-flex;
   align-items: center;
   padding-block: 0.125rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: #805d31;
+  color: var(--gold-900);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -725,24 +726,24 @@
   min-block-size: 44px;
   padding: 0.65rem 1.25rem;
   border-radius: 4px;
-  background: #0e7266;
-  color: #ffffff;
-  font-size: 1rem;
+  background: var(--emerald-600);
+  color: var(--neutral-0);
+  font-size: var(--text-base);
   font-weight: 600;
   text-decoration: none;
   transition: background-color 0.2s ease;
 }
 
 .toolkit-wa-btn:hover {
-  background: #0a5950;
+  background: var(--green-700);
 }
 
 /* 8. Commission Eligibility & Payment Terms */
 .affiliate-terms-section {
-  background-color: var(--surface-soft, #f8f8f8);
+  background-color: var(--surface-soft);
   padding-block: clamp(3.5rem, 6vw, 5.25rem);
-  border-top: 1px solid var(--line, #e5e5e5);
-  border-bottom: 1px solid var(--line, #e5e5e5);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .affiliate-terms-head {
@@ -756,16 +757,16 @@
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0 0 0.85rem;
   line-height: 1.18;
   text-wrap: balance;
 }
 
 .affiliate-terms-head p {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.68;
-  color: var(--muted, #4a4a4a);
+  color: var(--muted);
   margin: 0;
   text-wrap: pretty;
 }
@@ -774,13 +775,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
-  background: #e5dfd5;
-  border-top: 1px solid #e5dfd5;
-  border-bottom: 1px solid #e5dfd5;
+  background: var(--neutral-200);
+  border-top: 1px solid var(--neutral-200);
+  border-bottom: 1px solid var(--neutral-200);
 }
 
 .term-cell {
-  background: var(--surface-soft, #f8f8f8);
+  background: var(--surface-soft);
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -796,47 +797,48 @@
 }
 
 .term-kicker {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
 }
 
 .term-cell h3 {
   font-family: var(--font-modern-heading, 'Manrope', sans-serif);
-  font-size: 1.125rem;
+  font-size: var(--text-md);
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0;
   line-height: 1.35;
 }
 
 .term-cell p {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.65;
-  color: #4a4a4a;
+  color: var(--neutral-600);
   margin: 0;
   max-inline-size: 58ch;
   text-wrap: pretty;
 }
 
 .term-cell code {
-  background: #ffffff;
+  background: var(--neutral-0);
   border: 1px solid rgba(198, 158, 106, 0.3);
   padding: 1px 6px;
   border-radius: 3px;
-  color: #805d31;
-  font-size: 0.875rem;
+  color: var(--gold-900);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
   overflow-wrap: anywhere;
 }
 
 .affiliate-payout-callout {
   margin-block-start: 2rem;
   padding: 0.25rem 0 0.25rem 1.25rem;
-  border-left: 2px solid #805d31;
+  border-left: 2px solid var(--gold-900);
   max-inline-size: 100%;
   display: flex;
   flex-direction: column;
@@ -845,102 +847,29 @@
 
 .affiliate-payout-callout h4 {
   font-family: var(--font-modern-heading, 'Manrope', sans-serif);
-  font-size: 1.125rem;
+  font-size: var(--text-md);
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0;
 }
 
 .affiliate-payout-callout p {
-  color: #55483b;
-  font-size: 1rem;
+  color: var(--neutral-600);
+  font-size: var(--text-base);
   line-height: 1.62;
   margin: 0;
   text-wrap: pretty;
 }
 
 .affiliate-payout-callout a {
-  color: #805d31;
-  font-size: 0.875rem;
+  color: var(--gold-900);
+  font-size: var(--text-sm);
   font-weight: 600;
-}
-
-/* 9. FAQ Section */
-.affiliate-faq-section {
-  padding: 4.5rem 2rem;
-  max-width: 1120px;
-  margin: 0 auto;
-}
-
-.affiliate-faq-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--line, #e5e5e5);
-}
-
-.affiliate-faq-item {
-  border-bottom: 1px solid var(--line, #e5e5e5);
-  transition: border-color 0.2s ease;
-}
-
-.affiliate-faq-item:hover,
-.affiliate-faq-item.active {
-  border-bottom-color: rgba(183, 134, 70, 0.55);
-}
-
-.affiliate-faq-heading {
-  margin: 0;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.affiliate-faq-trigger {
-  width: 100%;
-  min-block-size: 56px;
-  padding: 1.15rem 1.35rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  background: none;
-  border: none;
-  text-align: left;
-  cursor: pointer;
-  font-family: var(--font-modern-heading, 'Manrope', sans-serif);
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--ink, #1a1a1a);
-  line-height: 1.4;
-}
-
-.affiliate-faq-icon {
-  color: var(--gold-dark, #805d31);
-  transition: transform 0.2s ease;
-  flex-shrink: 0;
-}
-
-.affiliate-faq-item.active .affiliate-faq-icon {
-  transform: rotate(180deg);
-}
-
-.affiliate-faq-content[hidden] {
-  display: none;
-}
-
-.affiliate-faq-answer {
-  padding: 0 1.35rem 1.25rem;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--muted, #4a4a4a);
-}
-
-.affiliate-faq-answer p {
-  margin: 0;
 }
 
 /* 10. Bottom Dual CTA */
 .affiliate-bottom-cta {
-  background: #faf7f2;
+  background: var(--gold-100);
   border-top: 1px solid rgba(198, 158, 106, 0.35);
   padding: 3.5rem 0;
 }
@@ -954,11 +883,11 @@
 
 .bottom-cta-kicker {
   display: inline-block;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #805d31;
+  color: var(--gold-900);
   margin-bottom: 0.45rem;
 }
 
@@ -966,14 +895,14 @@
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
   font-weight: 700;
-  color: #1a1613;
+  color: var(--neutral-880);
   margin: 0 0 0.55rem;
 }
 
 .bottom-cta-copy p {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.6;
-  color: #55483b;
+  color: var(--neutral-600);
   margin: 0;
   max-width: 620px;
 }
@@ -1015,7 +944,7 @@
   }
 
   .aff-data-table tbody tr {
-    background: #ffffff;
+    background: var(--neutral-0);
     border: 1px solid rgba(198, 158, 106, 0.35);
     margin-bottom: 1rem;
   }
@@ -1025,26 +954,26 @@
   }
 
   .aff-data-table tbody th {
-    background: #faf7f2;
+    background: var(--gold-100);
     border-bottom: 1px solid rgba(198, 158, 106, 0.25);
     padding: 0.85rem 1rem;
-    font-size: 1.125rem;
+    font-size: var(--text-md);
   }
 
   .aff-data-table tbody td {
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid #f2ece3;
+    border-bottom: 1px solid var(--gold-250);
     white-space: normal;
   }
 
   .aff-data-table tbody td::before {
     content: attr(data-label) ": ";
     display: block;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #665849;
+    color: var(--neutral-600);
     margin-bottom: 2px;
   }
 }
@@ -1116,7 +1045,7 @@
   }
 
   .affiliate-hero-description {
-    font-size: 1rem;
+    font-size: var(--text-base);
     line-height: 1.65;
     margin-bottom: 1.25rem;
   }
@@ -1127,7 +1056,7 @@
   }
 
   .affiliate-proof-pill {
-    font-size: 1rem;
+    font-size: var(--text-base);
   }
 
   .affiliate-hero-actions,
@@ -1142,7 +1071,7 @@
     width: 100%;
     min-block-size: 46px;
     padding: 0.65rem 1rem;
-    font-size: 1rem;
+    font-size: var(--text-base);
   }
 
   .affiliate-credibility-grid,
@@ -1166,10 +1095,6 @@
   .affiliate-toolkit-section,
   .affiliate-terms-section {
     padding: 3rem 0;
-  }
-
-  .affiliate-faq-section {
-    padding: 3rem 1rem;
   }
 
   .affiliate-bottom-cta {
@@ -1203,14 +1128,15 @@
   }
 
   .mobile-sticky-summary strong {
-    font-size: 0.875rem;
-    color: #1a1613;
+    font-size: var(--text-sm);
+    color: var(--neutral-880);
     line-height: 1.2;
   }
 
   .mobile-sticky-summary span {
-    font-size: 0.875rem;
-    color: #665849;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
+    color: var(--neutral-600);
     line-height: 1.25;
   }
 
@@ -1219,7 +1145,8 @@
     flex-shrink: 0;
     min-block-size: 44px;
     padding: 0.55rem 1rem;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
   }
 
   /* Keep floating WhatsApp concierge clear of the sticky bottom bar */
@@ -1232,7 +1159,6 @@
   .affiliate-btn-primary,
   .affiliate-btn-secondary,
   .affiliate-btn-arrow,
-  .affiliate-faq-icon,
   .toolkit-wa-btn {
     transition: none;
   }

@@ -5,21 +5,21 @@ const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/hero-green.avi
 
 const OVERLAP_HERO_CSS = `
 .overlap-hero {
-  --hero-bg: #102423;
-  --hero-ink: #ffffff;
-  --hero-accent: #e6be82;
-  --hero-desc: #ffffff;
+  --hero-bg: var(--slate-900);
+  --hero-ink: var(--neutral-0);
+  --hero-accent: var(--gold-300);
+  --hero-desc: var(--neutral-0);
   --hero-rule: rgba(255, 255, 255, 0.34);
   --hero-bar-bg: rgba(8, 18, 17, 0.34);
   --hero-bar-border: rgba(255, 255, 255, 0.14);
-  --hero-bar-check: #e6be82;
-  --hero-trust: #ffffff;
-  --hero-trust-link: #ffffff;
-  --hero-primary-bg: #ffffff;
-  --hero-primary-ink: #141312;
+  --hero-bar-check: var(--gold-300);
+  --hero-trust: var(--neutral-0);
+  --hero-trust-link: var(--neutral-0);
+  --hero-primary-bg: var(--neutral-0);
+  --hero-primary-ink: var(--neutral-880);
   --hero-secondary-bg: rgba(10, 22, 21, 0.42);
   --hero-secondary-border: rgba(255, 255, 255, 0.72);
-  --hero-secondary-ink: #ffffff;
+  --hero-secondary-ink: var(--neutral-0);
 
   position: relative;
   width: 100%;
@@ -85,8 +85,8 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-description {
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
-  font-size: clamp(0.84rem, 3.6vw, 0.94rem);
-  font-weight: 500;
+  font-size: clamp(0.875rem, 3.6vw, 1rem);
+  font-weight: var(--fw-small);
   color: var(--hero-desc);
   line-height: 1.52;
   margin: 0;
@@ -97,8 +97,8 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-description strong {
-  color: #ffffff;
-  font-weight: 700;
+  color: var(--neutral-0);
+  font-weight: var(--fw-bold);
 }
 
 /* Full-Width Architectural Hairline Divider */
@@ -127,7 +127,7 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-tagline {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif) !important;
-  font-size: clamp(1.55rem, 6.2vw, 2.25rem) !important;
+  font-size: clamp(1.5rem, 6.2vw, 2.25rem) !important;
   font-weight: 800 !important;
   color: var(--hero-ink) !important;
   line-height: 1.08 !important;
@@ -193,7 +193,7 @@ const OVERLAP_HERO_CSS = `
   padding: 0 clamp(8px, 2.6vw, 18px);
   border-radius: 6px;
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
-  font-size: clamp(0.73rem, 3.35vw, 0.86rem);
+  font-size: clamp(0.75rem, 3.35vw, 0.875rem);
   font-weight: 600;
   letter-spacing: 0.005em;
   text-decoration: none;
@@ -241,7 +241,7 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-btn:focus-visible {
-  outline: 2px solid var(--gold, #b78646);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 
@@ -255,8 +255,8 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-micro-trust {
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
-  font-size: clamp(0.8rem, 0.88vw, 0.88rem);
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   line-height: 1.45;
   color: var(--hero-trust);
   margin: 0;
@@ -268,16 +268,16 @@ const OVERLAP_HERO_CSS = `
   color: var(--hero-trust-link);
   text-decoration: underline;
   text-underline-offset: 3px;
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   transition: color 0.2s ease;
 }
 
 .overlap-hero-micro-link:hover {
-  color: #f3d296;
+  color: var(--gold-200);
 }
 
 .overlap-hero-micro-link:focus-visible {
-  outline: 2px solid var(--gold, #b78646);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -398,8 +398,8 @@ const OVERLAP_HERO_CSS = `
   align-items: center;
   color: var(--hero-ink);
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   letter-spacing: 0.012em;
   white-space: nowrap;
 }
@@ -427,12 +427,12 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-description {
-    font-size: 0.94rem;
+    font-size: var(--text-base);
     max-width: 390px;
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(1.75rem, 3.8vw, 2.35rem) !important;
+    font-size: clamp(1.75rem, 3.8vw, 2.25rem) !important;
   }
 
   .overlap-hero-actions {
@@ -451,7 +451,7 @@ const OVERLAP_HERO_CSS = `
     min-height: 46px;
     padding: 0 24px;
     gap: 8px;
-    font-size: 0.86rem;
+    font-size: var(--text-sm);
   }
 }
 
@@ -468,7 +468,7 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-description {
-    font-size: clamp(0.95rem, 1.04vw, 1.06rem);
+    font-size: clamp(0.875rem, 1.04vw, 1rem);
     line-height: 1.58;
     max-width: 440px;
     margin-right: clamp(0rem, 4vw, 4.5rem);
@@ -488,7 +488,7 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(1.8rem, 2.95vw, 3.1rem) !important;
+    font-size: clamp(1.75rem, 2.95vw, 3rem) !important;
     line-height: 1.06 !important;
     letter-spacing: -0.025em !important;
   }
@@ -510,11 +510,11 @@ const OVERLAP_HERO_CSS = `
     height: 48px;
     min-height: 48px;
     padding: 0 26px;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
   }
 
   .overlap-hero-micro-trust {
-    font-size: 0.86rem;
+    font-size: var(--text-sm);
     text-align: right;
   }
 
@@ -528,7 +528,7 @@ const OVERLAP_HERO_CSS = `
 
   .overlap-hero-feature-item {
     gap: 10px;
-    font-size: clamp(0.92rem, 1.02vw, 1.06rem);
+    font-size: clamp(0.875rem, 1.02vw, 1rem);
   }
 }
 

@@ -134,25 +134,25 @@ export default async function StorefrontHostPage({ params }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#f8fafc',
-        fontFamily: 'Outfit, system-ui, -apple-system, sans-serif',
+        background: 'var(--slate-50)',
+        fontFamily: 'var(--font-body)',
         padding: '2rem',
         textAlign: 'center'
       }}>
         <div style={{
           maxWidth: '480px',
-          background: '#ffffff',
+          background: 'var(--color-bg-surface)',
           padding: '2.5rem 2rem',
           borderRadius: '16px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.05)'
+          border: '1px solid var(--color-border-default)',
+          boxShadow: 'var(--shadow-sm)'
         }}>
           <div style={{
             width: '56px',
             height: '56px',
             borderRadius: '50%',
-            background: '#fef2f2',
-            color: '#dc2626',
+            background: 'var(--color-danger-soft)',
+            color: 'var(--color-danger)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -164,23 +164,23 @@ export default async function StorefrontHostPage({ params }) {
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
           </div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem 0' }}>
+          <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 700, color: 'var(--slate-900)', margin: '0 0 0.5rem 0' }}>
             Storefront Not Found
           </h1>
-          <p style={{ color: '#64748b', fontSize: '0.9375rem', lineHeight: '1.5', margin: '0 0 1.75rem 0' }}>
-            The boutique handle <strong style={{ color: '#0f172a' }}>"{storeSlug}"</strong> has not been registered or is currently inactive.
+          <p style={{ color: 'var(--slate-500)', fontSize: 'var(--text-base)', lineHeight: '1.5', margin: '0 0 1.75rem 0' }}>
+            The boutique handle <strong style={{ color: 'var(--slate-900)' }}>"{storeSlug}"</strong> has not been registered or is currently inactive.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <Link
               href="/wholesale-catalogue"
               style={{
                 display: 'inline-block',
-                background: '#0f172a',
-                color: '#ffffff',
+                background: 'var(--slate-900)',
+                color: 'var(--neutral-0)',
                 padding: '0.75rem 1.25rem',
                 borderRadius: '8px',
                 fontWeight: 600,
-                fontSize: '0.875rem',
+                fontSize: 'var(--text-sm)',
                 textDecoration: 'none'
               }}
             >
@@ -191,11 +191,11 @@ export default async function StorefrontHostPage({ params }) {
               style={{
                 display: 'inline-block',
                 background: 'transparent',
-                color: '#64748b',
+                color: 'var(--slate-500)',
                 padding: '0.6rem 1.25rem',
                 borderRadius: '8px',
                 fontWeight: 500,
-                fontSize: '0.875rem',
+                fontSize: 'var(--text-sm)',
                 textDecoration: 'none'
               }}
             >
@@ -234,7 +234,7 @@ export default async function StorefrontHostPage({ params }) {
       margin: 0,
       padding: 0,
       overflow: 'hidden',
-      background: '#ffffff',
+      background: 'var(--color-bg-surface)',
       zIndex: 999999
     }}>
       <iframe

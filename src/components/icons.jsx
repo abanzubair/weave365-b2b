@@ -109,7 +109,6 @@ import {
   ShieldCheckIcon as Hero_ShieldCheckIcon,
   ShieldExclamationIcon as Hero_ShieldExclamationIcon,
   ShoppingBagIcon as Hero_ShoppingBagIcon,
-  SparklesIcon as Hero_SparklesIcon,
   SpeakerWaveIcon as Hero_SpeakerWaveIcon,
   Square3Stack3DIcon as Hero_Square3Stack3DIcon,
   Squares2X2Icon as Hero_Squares2X2Icon,
@@ -333,7 +332,7 @@ export const Compass = wrapIcon(Hero_GlobeAltIcon, 'Compass');
 export const Copy = wrapIcon(Hero_DocumentDuplicateIcon, 'Copy');
 export const Cpu = wrapIcon(Hero_CpuChipIcon, 'Cpu');
 export const CreditCard = wrapIcon(Hero_CreditCardIcon, 'CreditCard');
-export const Crown = wrapIcon(Hero_SparklesIcon, 'Crown');
+export const Crown = wrapIcon(Hero_TrophyIcon, 'Crown');
 export const Cube = wrapIcon(Hero_CubeIcon, 'Cube');
 export const Database = wrapIcon(Hero_CircleStackIcon, 'Database');
 export const DollarSign = wrapIcon(Hero_CurrencyDollarIcon, 'DollarSign');
@@ -349,7 +348,7 @@ export const FileCode2 = wrapIcon(Hero_CodeBracketIcon, 'FileCode2');
 export const FileSpreadsheet = wrapIcon(Hero_TableCellsIcon, 'FileSpreadsheet');
 export const FileText = wrapIcon(Hero_DocumentTextIcon, 'FileText');
 export const Filter = wrapIcon(Hero_FunnelIcon, 'Filter');
-export const Gem = wrapIcon(Hero_SparklesIcon, 'Gem');
+export const Gem = wrapIcon(Hero_StarIcon, 'Gem');
 export const Gift = wrapIcon(Hero_GiftIcon, 'Gift');
 export const Globe = wrapIcon(Hero_GlobeAltIcon, 'Globe');
 export const Grid = wrapIcon(Hero_Squares2X2Icon, 'Grid');
@@ -425,7 +424,7 @@ export const ShoppingBag = wrapIcon(Hero_ShoppingBagIcon, 'ShoppingBag');
 export const Sliders = wrapIcon(Hero_AdjustmentsHorizontalIcon, 'Sliders');
 export const SlidersHorizontal = wrapIcon(Hero_AdjustmentsHorizontalIcon, 'SlidersHorizontal');
 export const Smartphone = wrapIcon(Hero_DevicePhoneMobileIcon, 'Smartphone');
-export const Sparkles = wrapIcon(Hero_SparklesIcon, 'Sparkles');
+export const Sparkles = wrapIcon(Hero_SwatchIcon, 'Sparkles');
 export const Square = wrapIcon(Hero_StopIcon, 'Square');
 export const Star = wrapIcon(Hero_StarIcon, 'Star');
 export const Store = wrapIcon(Hero_BuildingStorefrontIcon, 'Store');
@@ -550,7 +549,7 @@ export const ShareIcon = wrapIcon(Hero_ShareIcon, 'ShareIcon');
 export const ShieldCheckIcon = wrapIcon(Hero_ShieldCheckIcon, 'ShieldCheckIcon');
 export const ShieldExclamationIcon = wrapIcon(Hero_ShieldExclamationIcon, 'ShieldExclamationIcon');
 export const ShoppingBagIcon = wrapIcon(Hero_ShoppingBagIcon, 'ShoppingBagIcon');
-export const SparklesIcon = wrapIcon(Hero_SparklesIcon, 'SparklesIcon');
+export const SparklesIcon = wrapIcon(Hero_SwatchIcon, 'SparklesIcon');
 export const SpeakerWaveIcon = wrapIcon(Hero_SpeakerWaveIcon, 'SpeakerWaveIcon');
 export const Square3Stack3DIcon = wrapIcon(Hero_Square3Stack3DIcon, 'Square3Stack3DIcon');
 export const Squares2X2Icon = wrapIcon(Hero_Squares2X2Icon, 'Squares2X2Icon');

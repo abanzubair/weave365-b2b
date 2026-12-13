@@ -3,7 +3,7 @@
 .profile-completion-card {
   padding: 20px 0;
   margin-bottom: 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border-default);
 }
 
 .profile-completion-header {
@@ -21,30 +21,31 @@
 
 .profile-completion-title {
   margin: 0;
-  font-family: var(--font-body, system-ui, sans-serif);
-  font-size: 1rem;
-  font-weight: 600;
-  color: #0f172a;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-heading);
   line-height: 1.35;
 }
 
 .profile-completion-subtitle {
   margin: 2px 0 0;
-  font-size: 0.875rem;
-  color: #64748b;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  color: var(--color-text-secondary);
   line-height: 1.45;
 }
 
 .profile-completion-badge {
   flex-shrink: 0;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #9a6d33;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--gold-750);
   font-variant-numeric: tabular-nums;
 }
 
 .profile-completion-card.is-complete .profile-completion-badge {
-  color: #059669;
+  color: var(--emerald-600);
 }
 
 .profile-completion-steps {
@@ -58,12 +59,13 @@
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border-radius: 999px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-full);
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
   font: inherit;
-  font-size: 0.75rem;
-  color: #0f172a;
+  font-size: var(--text-xs);
+  font-weight: var(--fw-small);
+  color: var(--slate-900);
 }
 
 button.profile-completion-step {
@@ -71,30 +73,30 @@ button.profile-completion-step {
 }
 
 button.profile-completion-step:hover {
-  border-color: #b78646;
+  border-color: var(--color-brand);
 }
 
 .profile-completion-step.done {
   background: transparent;
-  border-color: #e2e8f0;
-  color: #64748b;
+  border-color: var(--slate-200);
+  color: var(--color-text-secondary);
 }
 
 .profile-completion-step-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #9a6d33;
-  font-weight: 700;
+  color: var(--gold-750);
+  font-weight: var(--fw-bold);
 }
 
 .profile-completion-step.done .profile-completion-step-icon {
-  color: #059669;
+  color: var(--emerald-600);
 }
 
 .profile-completion-step-pts {
-  font-weight: 600;
-  color: #9a6d33;
+  font-weight: var(--fw-semibold);
+  color: var(--gold-750);
 }
 
 .profile-completion-actions {
@@ -110,19 +112,19 @@ button.profile-completion-step:hover {
   align-items: center;
   gap: 6px;
   padding: 10px 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: none;
-  background: #111827;
-  color: #ffffff;
+  background: var(--neutral-900);
+  color: var(--color-text-inverse);
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   cursor: pointer;
   min-height: 42px;
 }
 
 .profile-completion-primary-btn:hover {
-  background: #1f2937;
+  background: var(--slate-800);
 }
 
 .profile-completion-secondary-btn {
@@ -130,19 +132,19 @@ button.profile-completion-step:hover {
   align-items: center;
   gap: 6px;
   padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--slate-700);
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   cursor: pointer;
   min-height: 42px;
 }
 
 .profile-completion-secondary-btn:hover {
-  background: #f8fafc;
+  background: var(--slate-50);
 }
 
 .profile-completion-sr-only {

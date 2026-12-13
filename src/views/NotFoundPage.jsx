@@ -15,7 +15,7 @@ const NOT_FOUND_STYLES = `
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--cream, #fbf6ee);
+  background: var(--cream);
   position: relative;
   overflow: hidden;
   padding: 2rem;
@@ -51,8 +51,10 @@ const NOT_FOUND_STYLES = `
   width: 100%;
 }
 .nf-code {
-  font-family: var(--font-hero-heading, 'Playfair Display', Georgia, serif);
-  font-size: clamp(120px, 20vw, 200px);
+  font-family: var(--font-hero-heading);
+  font-size: var(--text-6xl);
+  transform: scale(2.4);
+  transform-origin: center bottom;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -61,7 +63,7 @@ const NOT_FOUND_STYLES = `
   background: linear-gradient(135deg, rgba(183, 134, 70, 0.12) 0%, rgba(183, 134, 70, 0.04) 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  margin-bottom: -1rem;
+  margin-bottom: 0.75rem;
   user-select: none;
 }
 .nf-content {
@@ -77,26 +79,26 @@ const NOT_FOUND_STYLES = `
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  color: var(--gold, #b78646);
+  color: var(--gold);
   padding: 0.45rem 1.25rem;
   background: rgba(183, 134, 70, 0.08);
   border: 1px solid rgba(183, 134, 70, 0.2);
   border-radius: 100px;
 }
 .nf-heading {
-  font-family: var(--font-hero-heading, 'Marcellus', Georgia, serif);
-  font-size: clamp(24px, 5.5vw, var(--h1-size, 44px));
+  font-family: var(--font-hero-heading);
+  font-size: var(--h1-size);
   font-weight: 700;
-  color: var(--ink, #241912);
+  color: var(--ink);
   line-height: 1.2;
   letter-spacing: -0.02em;
   margin: 0;
 }
 .nf-body {
-  font-family: var(--font-hero-body, 'Inter', sans-serif);
+  font-family: var(--font-hero-body);
   font-size: var(--body-large-size);
   line-height: 1.7;
-  color: var(--muted, #6d5946);
+  color: var(--muted);
   max-width: 440px;
   margin: 0;
   font-weight: 400;
@@ -124,34 +126,34 @@ const NOT_FOUND_STYLES = `
   border: none;
 }
 .nf-btn-primary {
-  background: var(--gold, #b78646);
-  color: #fff;
+  background: var(--gold);
+  color: var(--neutral-0);
   box-shadow: 0 4px 16px rgba(183, 134, 70, 0.3);
 }
 .nf-btn-primary:hover {
-  background: var(--gold-dark, #805d31);
+  background: var(--gold-dark);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(183, 134, 70, 0.35);
 }
 .nf-btn-secondary {
-  background: var(--white, #ffffff);
-  color: var(--gold-dark, #805d31);
+  background: var(--white);
+  color: var(--gold-dark);
   border: 1px solid rgba(183, 134, 70, 0.25);
 }
 .nf-btn-secondary:hover {
-  border-color: var(--gold, #b78646);
-  background: var(--surface-soft, #faf2e8);
+  border-color: var(--gold);
+  background: var(--surface-soft);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(183, 134, 70, 0.1);
 }
 .nf-btn-ghost {
   background: transparent;
-  color: var(--muted, #6d5946);
+  color: var(--muted);
   border: 1px solid rgba(109, 89, 70, 0.2);
 }
 .nf-btn-ghost:hover {
   background: rgba(109, 89, 70, 0.06);
-  color: var(--ink, #241912);
+  color: var(--ink);
   transform: translateY(-2px);
 }
 @media (max-width: 480px) {

@@ -1185,7 +1185,7 @@ export function Admin({
             <img
               src={assetSrc(brandLogo)}
               alt={storeConfig.name}
-              style={{ height: 'var(--admin-space-6, 1.5rem)', width: 'auto', objectFit: 'contain' }}
+              style={{ height: 'var(--admin-space-6)', width: 'auto', objectFit: 'contain' }}
             />
           </a>
           {/* Desktop minimize button */}
@@ -1284,7 +1284,7 @@ export function Admin({
             <img
               src={assetSrc(brandLogo)}
               alt={storeConfig.name}
-              style={{ height: 'var(--admin-font-size-18, 1.125rem)', width: 'auto', objectFit: 'contain' }}
+              style={{ height: 'var(--text-md)', width: 'auto', objectFit: 'contain' }}
             />
             <span className="admin-mobile-tab-badge">
               {activeTabItem?.label || 'Admin'}

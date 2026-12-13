@@ -46,7 +46,7 @@ export const DEFAULT_DIRECTORY_CONFIG = {
     {
       id: 'col_reseller',
       title: 'Reseller & Dropshipping Hub',
-      icon: 'Sparkles',
+      icon: 'Award',
       links: [
         { label: 'Saree Reselling from Home', type: 'route', target: 'resell-sarees-online', path: '/resell-sarees-online' },
         { label: 'Start Saree Business from Home', type: 'blog-guide', target: 'how-to-start-a-saree-reselling-business-from-home-in-india', path: '/blog/how-to-start-a-saree-reselling-business-from-home-in-india' },

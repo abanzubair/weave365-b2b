@@ -12,7 +12,6 @@ import { useState } from 'react';
 import { 
   ArrowRight, 
   CheckCircle, 
-  Sparkles, 
   Building2, 
   Globe, 
   ShieldCheck, 
@@ -135,7 +134,7 @@ export function WholesaleSareesPage({ navigate }) {
       perk: 'Bespoke Captive Weaving'
     },
     {
-      icon: Sparkles,
+      icon: Globe,
       title: 'Online Brands & Social Resellers',
       desc: 'Scale your ethnic wear e-commerce brand with white-label catalogues, high-resolution product images, and zero-inventory dropshipping with on-demand fulfilment.',
       perk: 'Digital Asset Support & Fast Dispatch'
@@ -485,33 +484,39 @@ export function WholesaleSareesPage({ navigate }) {
       <div className="ws-section-divider" />
 
       {/* 7. IN-DEPTH FAQ ACCORDION (AEO & SEO Grounding) */}
-      <section className="ws-faq-section">
-        <div className="ws-section-header">
-          <h2 className="ws-section-title">Frequently Asked B2B Sourcing Questions</h2>
-          <p className="ws-section-desc">
-            Direct answers for wholesalers, retailers, boutiques, and global exporters on captive manufacturing, trial packs, <br />quality verification, and international logistics.
-          </p>
-        </div>
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 className="w365-faq-title">Frequently Asked B2B Sourcing Questions</h2>
+            <p className="w365-faq-subtitle">
+              Direct answers for wholesalers, retailers, boutiques, and global exporters on captive manufacturing, trial packs, quality verification, and international logistics.
+            </p>
+          </div>
 
-        <div className="ws-faq-list">
-          {faqs.map((faq, idx) => (
-            <div className={`ws-faq-item ${openFaq === idx ? 'active' : ''}`} key={idx}>
-              <button 
-                type="button" 
-                className="ws-faq-trigger"
-                onClick={() => toggleFaq(idx)}
-                aria-expanded={openFaq === idx}
-              >
-                <span className="ws-faq-question">{faq.q}</span>
-                <ChevronDown size={18} className="ws-faq-chevron" />
-              </button>
-              {openFaq === idx && (
-                <div className="ws-faq-answer">
-                  <p>{faq.a}</p>
+          <div className="w365-faq-list">
+            {faqs.map((faq, idx) => (
+              <div className={`w365-faq-item ${openFaq === idx ? 'is-open' : ''}`} key={idx}>
+                <button
+                  type="button"
+                  className="w365-faq-trigger"
+                  onClick={() => toggleFaq(idx)}
+                  aria-expanded={openFaq === idx}
+                >
+                  <span className="w365-faq-q-wrap">
+                    <span className="w365-faq-question">{faq.q}</span>
+                  </span>
+                  <span className="w365-faq-icon" aria-hidden="true">
+                    <ChevronDown size={18} />
+                  </span>
+                </button>
+                <div className="w365-faq-panel">
+                  <div className="w365-faq-answer">
+                    <p>{faq.a}</p>
+                  </div>
                 </div>
-              )}
-            </div>
-          ))}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -126,7 +126,7 @@
 }
 
 .admin-sidebar-brand-text {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -251,7 +251,7 @@
 }
 
 .admin-sidebar-brand h2 {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-primary); /* Clean charcoal color matching screenshot */
   margin: 0;
@@ -280,7 +280,7 @@
 }
 
 .sidebar-group-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-dim);
   text-transform: uppercase;
@@ -313,7 +313,7 @@
   background: transparent;
   border-radius: var(--admin-radius-md);
   color: var(--admin-text-secondary); /* gray-600 */
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -375,7 +375,7 @@
 .admin-sidebar-badge {
   background-color: var(--admin-danger);
   color: var(--admin-text-inverse) !important;
-  font-size: var(--admin-font-size-10);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   line-height: 1;
   min-width: 18px;
@@ -424,7 +424,7 @@
   right: -7px;
   background-color: var(--admin-danger);
   color: var(--admin-text-inverse) !important;
-  font-size: var(--admin-font-size-10);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   line-height: 1;
   min-width: 16px;
@@ -502,7 +502,7 @@
 }
 
 .admin-user-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-primary);
   white-space: nowrap;
@@ -511,7 +511,8 @@
 }
 
 .admin-user-sub {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -606,7 +607,8 @@
   height: 100%;
   border: none;
   background: transparent;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   outline: none;
 }
@@ -617,7 +619,7 @@
 
 .header-search-shortcut {
   font-family: inherit;
-  font-size: var(--admin-font-size-10);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
   background-color: var(--admin-surface-muted);
   border: 1px solid var(--admin-border-subtle);
@@ -627,7 +629,7 @@
 }
 
 .header-lang-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -658,7 +660,7 @@
   right: -6px;
   background-color: var(--admin-danger);
   color: var(--admin-text-inverse);
-  font-size: var(--admin-font-size-10);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 2px 4px;
   border-radius: var(--admin-radius-full);
@@ -734,21 +736,22 @@
   }
 
   .gradient-card-large-val {
-    font-size: var(--admin-font-size-20, 1.25rem);
+    font-size: var(--admin-text-lg);
     font-weight: var(--admin-font-bold, 700);
   }
 
   .dashtar-gradient-card:last-child:nth-child(odd) .gradient-card-large-val {
-    font-size: var(--admin-font-size-22, 1.375rem);
+    font-size: var(--admin-text-xl);
     font-weight: var(--admin-font-bold, 700);
   }
 
   .gradient-card-label-span {
-    font-size: var(--admin-font-size-12, 0.75rem);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   .outline-card-info strong {
-    font-size: var(--admin-font-size-18, 1.125rem);
+    font-size: var(--admin-text-md);
     font-weight: var(--admin-font-bold, 700);
   }
 }
@@ -903,7 +906,7 @@ button.card-gradient-purple:hover,
 }
 
 .gradient-card-large-val {
-  font-size: var(--admin-font-size-20, 1.25rem);
+  font-size: var(--admin-text-lg);
   font-weight: var(--admin-font-bold, 700);
   color: var(--admin-text-heading);
   line-height: 1.2;
@@ -912,7 +915,7 @@ button.card-gradient-purple:hover,
 }
 
 .gradient-card-label-span {
-  font-size: var(--admin-font-size-12, 0.75rem);
+  font-size: var(--admin-text-xs);
   font-weight: var(--admin-font-medium, 500);
   color: var(--admin-text-muted);
   letter-spacing: 0.01em;
@@ -934,13 +937,14 @@ button.card-gradient-purple:hover,
 }
 
 .breakdown-col span {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   text-transform: capitalize;
 }
 
 .breakdown-col strong {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-secondary);
 }
@@ -961,7 +965,8 @@ button.card-gradient-purple:hover,
 .gradient-card-footer {
   display: flex;
   gap: 12px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   border-top: 1.5px solid rgba(229, 231, 235, 0.5);
   padding-top: 8px;
@@ -972,7 +977,8 @@ button.card-gradient-purple:hover,
 }
 
 .gradient-single-desc {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -1059,14 +1065,14 @@ button.card-gradient-purple:hover,
 }
 
 .outline-card-info span {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   line-height: 1.2;
 }
 
 .outline-card-info strong {
-  font-size: var(--admin-font-size-20, 1.25rem);
+  font-size: var(--admin-text-lg);
   font-weight: var(--admin-font-bold, 700);
   color: var(--admin-text-heading);
   line-height: 1.2;
@@ -1094,7 +1100,7 @@ button.card-gradient-purple:hover,
   background-color: var(--admin-warning-bg);
   color: var(--admin-warning-text);
   border: 1px solid var(--admin-warning-border);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 2px 7px;
   border-radius: var(--admin-radius-full);
@@ -1137,7 +1143,7 @@ button.card-gradient-purple:hover,
 }
 
 .chart-panel-header h3 {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: var(--admin-font-semibold);
   color: var(--admin-text-primary);
   margin: 0;
@@ -1145,14 +1151,15 @@ button.card-gradient-purple:hover,
 }
 
 .chart-panel-header small {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   display: block;
   margin-top: 2px;
 }
 
 .chart-metric-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: var(--admin-font-semibold);
   padding: 2.5px 8px;
   border-radius: var(--admin-radius-full);
@@ -1177,7 +1184,7 @@ button.card-gradient-purple:hover,
   border: none;
   background: transparent;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 5px 12px;
   border-radius: var(--admin-radius-sm);
@@ -1226,7 +1233,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   padding: 6px 12px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -1254,7 +1261,7 @@ button.card-gradient-purple:hover,
 
 /* ── Modern Minimal Donut Chart & Legend ── */
 .pie-header-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-metric-purple);
   background-color: var(--admin-metric-purple-bg);
@@ -1327,14 +1334,14 @@ button.card-gradient-purple:hover,
 }
 
 .donut-center-val {
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 800;
   line-height: 1.1;
   transition: color 0.2s ease;
 }
 
 .donut-center-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -1405,7 +1412,7 @@ button.card-gradient-purple:hover,
 }
 
 .legend-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   white-space: nowrap;
@@ -1422,14 +1429,14 @@ button.card-gradient-purple:hover,
 }
 
 .legend-count {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   white-space: nowrap;
 }
 
 .legend-badge {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 2px 6px;
   border-radius: var(--admin-radius-sm);
@@ -1463,14 +1470,15 @@ button.card-gradient-purple:hover,
 }
 
 .donut-empty-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   margin: 0 0 4px 0;
 }
 
 .donut-empty-sub {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   max-width: 260px;
   line-height: 1.4;
@@ -1486,7 +1494,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   padding: 6px 12px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   pointer-events: none;
   z-index: 99999;
@@ -1525,7 +1533,7 @@ button.card-gradient-purple:hover,
 
 /* 7. Tables, CRM Overrides and print icons */
 .dashtar-title {
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0;
@@ -1549,7 +1557,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-10);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -1600,7 +1608,8 @@ button.card-gradient-purple:hover,
 @media (max-width: 640px) {
   .admin-sync-sheets-btn {
     padding: 6px 11px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     gap: 5px;
     border-radius: var(--admin-radius-md);
   }
@@ -1632,13 +1641,13 @@ button.card-gradient-purple:hover,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
 
 .admin-panel-head small {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-muted);
   font-weight: 500;
 }
@@ -1662,7 +1671,7 @@ button.card-gradient-purple:hover,
 
 .admin-table thead th {
   background-color: var(--admin-surface-subtle) !important;
-  font-size: var(--admin-font-size-12) !important;
+  font-size: var(--admin-text-xs) !important;
   font-weight: 700 !important;
   color: var(--admin-text-secondary) !important;
   text-transform: uppercase !important;
@@ -1684,7 +1693,8 @@ button.card-gradient-purple:hover,
   padding: 14px 14px;
   border-bottom: 1px solid var(--admin-surface-muted);
   vertical-align: middle;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
 }
 
@@ -1702,18 +1712,19 @@ button.card-gradient-purple:hover,
   text-align: center !important;
   padding: 36px 16px !important;
   color: var(--admin-text-dim) !important;
-  font-size: var(--admin-font-size-14) !important;
+  font-size: var(--admin-text-sm) !important;
+  font-weight: var(--admin-font-medium);
 }
 
 .table-row-meta-email {
   display: block;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-dim);
-  font-weight: 400;
+  font-weight: var(--admin-font-medium);
 }
 
 .method-label-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-secondary);
   background-color: var(--admin-surface-muted);
@@ -1726,7 +1737,7 @@ button.card-gradient-purple:hover,
   background-color: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
   outline: none;
@@ -1769,7 +1780,7 @@ button.card-gradient-purple:hover,
 .pagination-btn {
   background: transparent;
   border: none;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-secondary);
   cursor: pointer;
   padding: 6px 12px;
@@ -1787,7 +1798,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border-radius: var(--admin-radius-sm);
   padding: 6px 12px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1847,7 +1858,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-loading-title {
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 6px 0;
@@ -1855,7 +1866,8 @@ button.card-gradient-purple:hover,
 }
 
 .admin-loading-desc {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
   line-height: 1.4;
@@ -1956,7 +1968,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-modern-loading-title {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0 0 6px 0;
@@ -1965,7 +1977,8 @@ button.card-gradient-purple:hover,
 }
 
 .admin-modern-loading-subtitle {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
   line-height: 1.45;
@@ -2011,7 +2024,7 @@ button.card-gradient-purple:hover,
 
 .admin-locked-page h1 {
   margin: 0;
-  font-size: var(--admin-font-size-28);
+  font-size: var(--admin-text-2xl);
   font-weight: 800;
   color: var(--admin-text-heading);
 }
@@ -2019,7 +2032,7 @@ button.card-gradient-purple:hover,
 .admin-locked-page p {
   margin: 0;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
 }
 
 .admin-locked-page .primary-button {
@@ -2028,7 +2041,7 @@ button.card-gradient-purple:hover,
   background-color: var(--admin-primary);
   color: var(--admin-text-inverse);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   border: none;
@@ -2050,7 +2063,7 @@ button.card-gradient-purple:hover,
 .admin-badge-status {
   padding: 6px 14px;
   border-radius: var(--admin-radius-10);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-inverse) !important;
   background-color: var(--admin-text-muted);
@@ -2132,14 +2145,15 @@ button.card-gradient-purple:hover,
 }
 
 .pipeline-page-title {
-  font-size: clamp(1.25rem, 2.5vw, 1.625rem);
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 4px 0;
   line-height: 1.2;
 }
 .pipeline-page-subtitle {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
 }
@@ -2157,7 +2171,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -2183,7 +2197,7 @@ button.card-gradient-purple:hover,
   gap: 5px;
 }
 .pipeline-field-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2218,7 +2232,8 @@ button.card-gradient-purple:hover,
   border: 1px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -2265,7 +2280,7 @@ button.card-gradient-purple:hover,
   border: 1px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -2309,7 +2324,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   cursor: pointer;
   transition: all 0.15s ease;
   box-sizing: border-box;
@@ -2328,7 +2343,7 @@ button.card-gradient-purple:hover,
   border: 1px solid var(--admin-border-subtle);
   background: var(--admin-surface);
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -2368,7 +2383,7 @@ button.card-gradient-purple:hover,
   flex-wrap: wrap;
 }
 .pipeline-active-filter-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -2383,7 +2398,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface-muted);
   border: 1px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius-14);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-secondary);
   font-weight: 500;
 }
@@ -2404,7 +2419,7 @@ button.card-gradient-purple:hover,
   background: none;
   border: none;
   padding: 0 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-danger);
   font-weight: 600;
   cursor: pointer;
@@ -2432,13 +2447,14 @@ button.card-gradient-purple:hover,
   margin-bottom: 4px;
 }
 .pipeline-empty-title {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0;
 }
 .pipeline-empty-hint {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0 0 8px 0;
 }
@@ -2451,7 +2467,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   border: none;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -2515,7 +2531,7 @@ button.card-gradient-purple:hover,
 
 /* S.No tabular figures */
 .pipeline-sno-num {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -2537,21 +2553,21 @@ button.card-gradient-purple:hover,
   line-height: 1.25;
 }
 .pipeline-timing-primary {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-heading);
   font-weight: 600;
   white-space: nowrap;
 }
 .pipeline-timing-secondary {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
-  font-weight: 400;
+  font-weight: var(--admin-font-medium);
   white-space: nowrap;
 }
 .pipeline-joined-sub {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
-  font-weight: 400;
+  font-weight: var(--admin-font-medium);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -2566,7 +2582,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-success-bg);
   color: var(--admin-success);
   border: 1px solid var(--admin-success-border);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -2612,7 +2628,7 @@ button.card-gradient-purple:hover,
   white-space: nowrap;
 }
 .pipeline-buyer-name {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   overflow: hidden;
@@ -2622,7 +2638,7 @@ button.card-gradient-purple:hover,
   max-width: 260px;
 }
 .pipeline-buyer-biz-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-warning-hover);
   overflow: hidden;
@@ -2634,7 +2650,8 @@ button.card-gradient-purple:hover,
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.3;
   overflow: hidden;
@@ -2664,7 +2681,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-border-strong);
   font-weight: 700;
   flex-shrink: 0;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
 }
 .pipeline-buyer-sub-text {
   overflow: hidden;
@@ -2680,7 +2697,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   padding: 2px 7.5px;
   border-radius: var(--admin-radius-full);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -2723,7 +2740,7 @@ button.card-gradient-purple:hover,
 /* Items Column - Minimal Dash & Chips */
 .pipeline-empty-dash {
   color: var(--admin-border-strong);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   padding-left: 6px;
   user-select: none;
@@ -2734,7 +2751,7 @@ button.card-gradient-purple:hover,
   gap: 4px;
   padding: 2.5px 7px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
@@ -2792,7 +2809,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface) !important;
   border: 1px solid var(--admin-border) !important;
   color: var(--admin-text-secondary) !important;
-  font-size: var(--admin-font-size-12) !important;
+  font-size: var(--admin-text-xs) !important;
   font-weight: 600 !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
@@ -2923,7 +2940,7 @@ button.card-gradient-purple:hover,
 }
 
 .pipeline-action-row-inline .pipeline-switch-label {
-  font-size: var(--admin-font-size-12) !important;
+  font-size: var(--admin-text-xs) !important;
   font-weight: 600 !important;
   color: var(--admin-text-muted) !important;
   line-height: 1 !important;
@@ -2965,7 +2982,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface) !important;
   border: 1px solid var(--admin-border) !important;
   color: var(--admin-text-secondary) !important;
-  font-size: var(--admin-font-size-12) !important;
+  font-size: var(--admin-text-xs) !important;
   font-weight: 600 !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
@@ -3107,7 +3124,7 @@ button.card-gradient-purple:hover,
 }
 
 .pipeline-action-sub-row .pipeline-switch-label {
-  font-size: var(--admin-font-size-12) !important;
+  font-size: var(--admin-text-xs) !important;
   font-weight: 600 !important;
   color: var(--admin-text-muted) !important;
   line-height: 1 !important;
@@ -3129,7 +3146,7 @@ button.card-gradient-purple:hover,
   top: 0 !important;
   z-index: 10 !important;
   background-color: var(--admin-surface) !important;
-  font-size: var(--admin-font-size-12) !important;
+  font-size: var(--admin-text-xs) !important;
   font-weight: 700 !important;
   color: var(--admin-text-muted) !important;
   text-transform: uppercase !important;
@@ -3148,7 +3165,8 @@ button.card-gradient-purple:hover,
   padding: 9.5px 12px !important;
   vertical-align: middle !important;
   border-bottom: 1px solid var(--admin-surface-muted) !important;
-  font-size: var(--admin-font-size-14) !important;
+  font-size: var(--admin-text-sm) !important;
+  font-weight: var(--admin-font-medium);
 }
 
 /* First and last column padding alignment for pipeline tables */
@@ -3184,7 +3202,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-success-text);
   border: 1px solid var(--admin-success-border);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-decoration: none;
   max-width: 200px;
@@ -3222,7 +3240,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   padding: 5px 12px;
   border-radius: var(--admin-radius-10) !important;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -3245,7 +3263,7 @@ button.card-gradient-purple:hover,
   justify-content: center;
   padding: 5px 12px;
   border-radius: var(--admin-radius-10) !important;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -3284,7 +3302,7 @@ button.card-gradient-purple:hover,
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--admin-radius-10) !important;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -3343,7 +3361,8 @@ button.card-gradient-purple:hover,
 
 .pipeline-items-cell .admin-list-link-btn {
   padding: 4px 10px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   gap: 5px;
   line-height: 1.25;
 }
@@ -3380,7 +3399,7 @@ button.card-gradient-purple:hover,
   gap: 5px;
   padding: 3.5px 8px;
   border-radius: var(--admin-radius-10) !important;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-decoration: none;
   max-width: 190px;
@@ -3466,7 +3485,7 @@ button.card-gradient-purple:hover,
 
 .pipeline-no-social {
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   padding-left: 2px;
 }
@@ -3486,7 +3505,7 @@ button.card-gradient-purple:hover,
   gap: 4px;
   padding: 2.5px 7px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -3497,7 +3516,8 @@ button.card-gradient-purple:hover,
 }
 
 .acquisition-badge .attr-icon {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   flex-shrink: 0;
 }
 
@@ -3538,7 +3558,8 @@ button.card-gradient-purple:hover,
 }
 
 .acquisition-landing-path {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   overflow: hidden;
@@ -3612,7 +3633,8 @@ button.card-gradient-purple:hover,
 }
 
 .admin-user-list-modal .admin-modal-header-meta {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   display: flex;
   align-items: center;
@@ -3631,7 +3653,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border);
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   line-height: 1;
   width: 28px;
   height: 28px;
@@ -3663,7 +3685,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-user-list-count {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-dim);
   letter-spacing: 0.02em;
@@ -3682,7 +3704,7 @@ button.card-gradient-purple:hover,
   gap: 5px;
   padding: 5px 10px;
   font-family: inherit;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   border-radius: var(--admin-radius-sm);
   cursor: pointer;
@@ -3765,7 +3787,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-user-list-modal .admin-user-item-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   line-height: 1.35;
@@ -3795,7 +3817,8 @@ button.card-gradient-purple:hover,
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   flex-wrap: wrap;
 }
@@ -3831,11 +3854,12 @@ button.card-gradient-purple:hover,
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-pricing-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -3866,11 +3890,12 @@ button.card-gradient-purple:hover,
   }
 
   .admin-user-list-modal .admin-modal-title {
-    font-size: var(--admin-font-size-16);
+    font-size: var(--admin-text-base);
   }
 
   .admin-user-list-modal .admin-modal-header-meta {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     gap: 4px;
     line-height: 1.35;
   }
@@ -3878,7 +3903,7 @@ button.card-gradient-purple:hover,
   .admin-user-list-modal .admin-modal-close-btn {
     width: 30px;
     height: 30px;
-    font-size: var(--admin-font-size-18);
+    font-size: var(--admin-text-md);
   }
 
   .admin-user-list-modal .admin-user-list-toolbar {
@@ -3888,12 +3913,14 @@ button.card-gradient-purple:hover,
   }
 
   .admin-user-list-count {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   .admin-user-list-btn {
     padding: 6px 9px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     min-height: 32px;
   }
 
@@ -3929,7 +3956,8 @@ button.card-gradient-purple:hover,
   }
 
   .admin-user-list-modal .admin-user-item-title {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
     line-height: 1.35;
     white-space: normal;
     display: -webkit-box;
@@ -3941,14 +3969,16 @@ button.card-gradient-purple:hover,
   }
 
   .admin-user-list-modal .admin-user-item-meta {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     gap: 5px;
     flex-wrap: wrap;
   }
 
   .admin-meta-code {
     white-space: nowrap;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     background: var(--admin-surface-muted);
     padding: 1px 5px;
     border-radius: var(--admin-radius-xs);
@@ -3970,18 +4000,19 @@ button.card-gradient-purple:hover,
     display: flex;
     align-items: baseline;
     gap: 4px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .admin-pricing-label {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
     color: var(--admin-text-dim);
     text-transform: uppercase;
     font-weight: 500;
   }
 
   .admin-pricing-val {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
     font-weight: 700;
     color: var(--admin-text-heading);
   }
@@ -3992,7 +4023,8 @@ button.card-gradient-purple:hover,
   text-align: center;
   padding: 32px 0;
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   margin: 0;
 }
 
@@ -4046,7 +4078,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-user-item-title {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0;
@@ -4067,7 +4099,8 @@ button.card-gradient-purple:hover,
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   flex-wrap: wrap;
 }
@@ -4078,7 +4111,8 @@ button.card-gradient-purple:hover,
   padding: 2px 6px;
   border-radius: var(--admin-radius-xs);
   font-family: monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-user-item-qty {
@@ -4093,7 +4127,8 @@ button.card-gradient-purple:hover,
   display: flex;
   align-items: center;
   gap: 18px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   margin-top: 2px;
   padding-top: 6px;
@@ -4118,7 +4153,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   padding: 8px 18px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -4138,7 +4173,7 @@ button.card-gradient-purple:hover,
   max-width: 215px;
 }
 .pipeline-buyer-cell strong {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.25;
@@ -4147,7 +4182,7 @@ button.card-gradient-purple:hover,
   white-space: nowrap;
 }
 .pipeline-buyer-business {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-warning-hover);
   line-height: 1.25;
@@ -4156,7 +4191,8 @@ button.card-gradient-purple:hover,
   white-space: nowrap;
 }
 .pipeline-buyer-location {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.3;
   overflow: hidden;
@@ -4164,7 +4200,7 @@ button.card-gradient-purple:hover,
   white-space: nowrap;
 }
 .pipeline-buyer-email {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-info);
   font-weight: 500;
   text-decoration: none;
@@ -4177,7 +4213,7 @@ button.card-gradient-purple:hover,
   text-decoration: underline;
 }
 .pipeline-buyer-phone {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-success);
   text-decoration: none;
   font-weight: 600;
@@ -4192,7 +4228,7 @@ button.card-gradient-purple:hover,
 
 /* Date cell */
 .pipeline-date-cell {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-secondary);
   font-weight: 500;
   white-space: nowrap;
@@ -4200,7 +4236,7 @@ button.card-gradient-purple:hover,
 
 /* Type label */
 .pipeline-type-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-secondary);
   text-transform: capitalize;
   font-weight: 500;
@@ -4209,7 +4245,8 @@ button.card-gradient-purple:hover,
 /* Muted placeholder */
 .pipeline-muted {
   color: var(--admin-border-strong);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 /* Action cell */
@@ -4244,7 +4281,8 @@ button.card-gradient-purple:hover,
   border: none;
   border-radius: var(--admin-radius-none);
   box-shadow: none;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 .pipeline-pagination-info {
@@ -4275,7 +4313,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-sm);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -4295,7 +4333,8 @@ button.card-gradient-purple:hover,
 .pipeline-page-ellipsis {
   padding: 0 4px;
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   user-select: none;
 }
 .pipeline-page-nav-btn {
@@ -4305,7 +4344,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-sm);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -4335,7 +4374,8 @@ button.card-gradient-purple:hover,
 }
 .pipeline-footer-summary {
   padding: 14px 16px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   border-top: 1px solid var(--admin-surface-muted);
 }
@@ -4372,12 +4412,13 @@ button.card-gradient-purple:hover,
 }
 .admin-blog-setup-title {
   margin: 0 0 8px 0;
-  font-size: var(--admin-font-size-16) !important;
+  font-size: var(--admin-text-base) !important;
   font-weight: 700 !important;
   color: var(--admin-warning-text) !important;
 }
 .admin-blog-setup-desc {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-warning-hover);
   margin: 0 0 14px 0;
   line-height: 1.5;
@@ -4392,7 +4433,8 @@ button.card-gradient-purple:hover,
   padding: 14px;
   border-radius: var(--admin-radius-md);
   font-family: 'Fira Code', monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   overflow-x: auto;
   max-height: 220px;
   margin: 0;
@@ -4402,7 +4444,7 @@ button.card-gradient-purple:hover,
   top: 10px;
   right: 10px;
   padding: 5px 12px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   background: var(--admin-info);
   color: var(--admin-text-inverse);
   border: none;
@@ -4428,7 +4470,8 @@ button.card-gradient-purple:hover,
 }
 .admin-blog-setup-small {
   color: var(--admin-warning-text);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 .admin-blog-setup-success {
   display: flex;
@@ -4441,7 +4484,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-success-text);
 }
 .admin-blog-setup-success-text {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
 }
 
@@ -4455,7 +4498,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-info-hover);
   padding: 4px 10px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -4474,7 +4517,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   border: none;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -4491,7 +4534,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   border: none;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -4508,7 +4551,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   text-decoration: none;
   transition: all 0.15s ease;
@@ -4572,7 +4615,7 @@ button.card-gradient-purple:hover,
   padding-bottom: 16px;
 }
 .admin-editor-title {
-  font-size: var(--admin-font-size-16) !important;
+  font-size: var(--admin-text-base) !important;
   font-weight: 700 !important;
   color: var(--admin-text-heading) !important;
 }
@@ -4581,7 +4624,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-warning-text);
   padding: 4px 10px;
   border-radius: var(--admin-radius-lg);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   letter-spacing: 0.05em;
 }
@@ -4611,7 +4654,7 @@ button.card-gradient-purple:hover,
   animation: fadeIn 0.2s ease;
 }
 .admin-field-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
 }
@@ -4619,7 +4662,8 @@ button.card-gradient-purple:hover,
   padding: 10px 14px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   background: var(--admin-surface);
   outline: none;
@@ -4637,7 +4681,8 @@ button.card-gradient-purple:hover,
   padding: 10px 14px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: 'Inter', system-ui, sans-serif;
   box-sizing: border-box;
 }
@@ -4649,7 +4694,8 @@ button.card-gradient-purple:hover,
   padding: 10px 14px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   background: var(--admin-surface);
   outline: none;
@@ -4665,7 +4711,8 @@ button.card-gradient-purple:hover,
   padding: 14px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: 'Fira Code', 'Consolas', monospace;
   color: var(--admin-text-heading);
   background: var(--admin-surface-subtle);
@@ -4692,7 +4739,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -4729,7 +4776,7 @@ button.card-gradient-purple:hover,
   gap: 12px;
 }
 .admin-editor-image-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-primary);
 }
@@ -4742,13 +4789,14 @@ button.card-gradient-purple:hover,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-secondary);
   cursor: pointer;
   font-weight: 500;
 }
 .admin-file-input {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
 }
 
@@ -4759,7 +4807,7 @@ button.card-gradient-purple:hover,
   align-items: center;
 }
 .admin-markdown-badge {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   background: var(--admin-metric-purple-border);
   color: var(--admin-metric-purple);
   padding: 2px 8px;
@@ -4783,7 +4831,7 @@ button.card-gradient-purple:hover,
   align-items: center;
 }
 .admin-faq-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-primary);
 }
@@ -4796,7 +4844,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   border: none;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -4836,7 +4884,8 @@ button.card-gradient-purple:hover,
   padding: 8px 12px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: inherit;
   width: 100%;
   box-sizing: border-box;
@@ -4845,7 +4894,8 @@ button.card-gradient-purple:hover,
   padding: 8px 12px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: inherit;
   resize: vertical;
   width: 100%;
@@ -4853,7 +4903,8 @@ button.card-gradient-purple:hover,
 }
 .admin-faq-empty {
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   font-style: italic;
 }
 
@@ -4871,7 +4922,8 @@ button.card-gradient-purple:hover,
   padding: 10px 14px;
   border: 1px solid var(--admin-success-border);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: inherit;
   width: 100%;
   box-sizing: border-box;
@@ -4885,7 +4937,8 @@ button.card-gradient-purple:hover,
   padding: 10px 14px;
   border: 1px solid var(--admin-success-border);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: inherit;
   width: 100%;
   box-sizing: border-box;
@@ -4899,7 +4952,7 @@ button.card-gradient-purple:hover,
 .admin-seo-count-warn {
   color: var(--admin-danger);
   font-weight: 700;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
 }
 
 /* Form Actions */
@@ -4915,7 +4968,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -4932,7 +4985,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   border: none;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
@@ -4969,7 +5022,8 @@ button.card-gradient-purple:hover,
   gap: 4px;
 }
 .admin-serp-url-row {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   display: flex;
   gap: 4px;
@@ -4978,7 +5032,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-muted);
 }
 .admin-serp-title {
-  font-size: var(--admin-font-size-18) !important;
+  font-size: var(--admin-text-md) !important;
   color: var(--admin-info) !important;
   margin: 0 !important;
   font-weight: 400 !important;
@@ -4991,7 +5045,8 @@ button.card-gradient-purple:hover,
   text-decoration: underline;
 }
 .admin-serp-desc {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   margin: 2px 0 0 0;
   line-height: 1.4;
@@ -4999,7 +5054,8 @@ button.card-gradient-purple:hover,
 }
 .admin-serp-date {
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 .admin-blog-card-preview {
   background: var(--admin-surface);
@@ -5026,7 +5082,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   justify-content: center;
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
 }
 .admin-blog-card-info-pane {
@@ -5040,7 +5096,8 @@ button.card-gradient-purple:hover,
   align-items: center;
   gap: 6px;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 .admin-blog-card-meta-divider {
   width: 4px;
@@ -5049,14 +5106,15 @@ button.card-gradient-purple:hover,
   background: var(--admin-text-dim);
 }
 .admin-blog-card-title {
-  font-size: var(--admin-font-size-16) !important;
+  font-size: var(--admin-text-base) !important;
   font-weight: 700 !important;
   color: var(--admin-text-heading) !important;
   margin: 0 !important;
   line-height: 1.3 !important;
 }
 .admin-blog-card-desc {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   margin: 0;
   line-height: 1.4;
@@ -5072,7 +5130,7 @@ button.card-gradient-purple:hover,
   background: none;
   border: none;
   color: var(--admin-info);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0;
   cursor: pointer;
@@ -5094,7 +5152,8 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   cursor: pointer;
   text-align: left;
@@ -5109,7 +5168,7 @@ button.card-gradient-purple:hover,
 }
 .admin-custom-select-value {
   font-weight: 500;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-heading);
 }
 .admin-custom-select-icon {
@@ -5138,7 +5197,8 @@ button.card-gradient-purple:hover,
   width: 100%;
   text-align: left;
   padding: 9px 12px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   background: none;
   border: none;
@@ -5175,14 +5235,15 @@ button.card-gradient-purple:hover,
 }
 .admin-current-meta-kicker {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--admin-text-muted);
   font-weight: 700;
 }
 .admin-current-meta-head strong {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
 }
 .admin-current-meta-copy {
@@ -5193,7 +5254,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -5218,7 +5279,7 @@ button.card-gradient-purple:hover,
   }
 }
 .admin-current-meta-grid small {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-dim);
   text-transform: uppercase;
@@ -5227,14 +5288,16 @@ button.card-gradient-purple:hover,
 }
 .admin-current-meta-grid p {
   margin: 0;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.4;
   word-break: break-word;
 }
 .admin-current-meta-empty {
   margin: 0;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   font-style: italic;
 }
@@ -5268,11 +5331,13 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface-subtle);
 }
 .admin-seo-page-row strong {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-info);
 }
 .admin-seo-page-row span {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -5294,13 +5359,14 @@ button.card-gradient-purple:hover,
 }
 .admin-reviews-title {
   margin: 0 0 4px 0 !important;
-  font-size: var(--admin-font-size-20) !important;
+  font-size: var(--admin-text-lg) !important;
   font-weight: 700 !important;
   color: var(--admin-text-heading) !important;
 }
 .admin-reviews-subtitle {
   margin: 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.4;
 }
@@ -5322,7 +5388,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   text-transform: capitalize;
@@ -5348,7 +5414,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   margin-left: auto;
@@ -5366,7 +5432,7 @@ button.card-gradient-purple:hover,
   border: 1px solid var(--admin-danger-border);
   border-radius: var(--admin-radius-md);
   color: var(--admin-danger);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
 }
 .admin-reviews-loading, .admin-reviews-empty {
@@ -5383,7 +5449,7 @@ button.card-gradient-purple:hover,
 }
 .admin-reviews-empty p {
   margin: 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-muted);
   font-weight: 500;
 }
@@ -5427,12 +5493,12 @@ button.card-gradient-purple:hover,
   flex-wrap: wrap;
 }
 .admin-review-author-name {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
 .admin-review-status-badge {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -5448,7 +5514,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-success);
 }
 .admin-review-guest-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 3px 8px;
   background: var(--admin-metric-purple-border);
@@ -5456,7 +5522,8 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-xs);
 }
 .admin-review-meta {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin-bottom: 8px;
 }
@@ -5466,13 +5533,14 @@ button.card-gradient-purple:hover,
   margin-bottom: 10px;
 }
 .admin-review-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin-bottom: 6px;
 }
 .admin-review-comment {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.6;
   color: var(--admin-text-secondary);
   margin: 0;
@@ -5490,7 +5558,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-success);
   color: var(--admin-text-inverse);
@@ -5513,7 +5581,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-danger-bg);
   color: var(--admin-danger);
@@ -5561,7 +5629,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
 }
 .admin-spinner-text {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-inverse);
 }
@@ -5597,7 +5665,7 @@ button.card-gradient-purple:hover,
 
 .admin-partners-banner-title {
   margin: 0 !important;
-  font-size: var(--admin-font-size-20) !important;
+  font-size: var(--admin-text-lg) !important;
   font-weight: 700 !important;
   color: var(--admin-text-heading) !important;
   line-height: 1.25;
@@ -5606,7 +5674,8 @@ button.card-gradient-purple:hover,
 
 .admin-partners-banner-desc {
   margin: 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.45;
   max-width: 640px;
@@ -5629,7 +5698,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -5662,10 +5731,11 @@ button.card-gradient-purple:hover,
     align-items: flex-start;
   }
   .admin-partners-banner-title {
-    font-size: var(--admin-font-size-20) !important;
+    font-size: var(--admin-text-lg) !important;
   }
   .admin-partners-banner-desc {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     line-height: 1.4;
   }
   .admin-partners-banner-actions {
@@ -5679,7 +5749,8 @@ button.card-gradient-purple:hover,
   .admin-btn-refresh-vendors {
     justify-content: center;
     padding: 7px 10px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 }
 
@@ -5699,7 +5770,7 @@ button.card-gradient-purple:hover,
   border: none;
   background: transparent;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   padding: 10px 14px;
   border-radius: var(--admin-radius-md);
@@ -5726,7 +5797,8 @@ button.card-gradient-purple:hover,
 
 @media (max-width: 500px) {
   .admin-partners-subtab-item {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     padding: 8px 6px;
     gap: 6px;
   }
@@ -5824,7 +5896,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-partner-sort-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500 !important;
   color: var(--admin-text-muted) !important;
 }
@@ -5833,7 +5905,7 @@ button.card-gradient-purple:hover,
   padding: 0 12px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-heading);
   background: var(--admin-surface);
@@ -5859,7 +5931,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -5883,7 +5955,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -5921,7 +5993,8 @@ button.card-gradient-purple:hover,
   .admin-search-input {
     width: 100% !important;
     height: 38px !important;
-    font-size: var(--admin-font-size-14) !important;
+    font-size: var(--admin-text-sm) !important;
+    font-weight: var(--admin-font-medium);
   }
 
   .admin-partners-filter-selects {
@@ -5935,7 +6008,8 @@ button.card-gradient-purple:hover,
     width: 100% !important;
     min-width: 0 !important;
     height: 38px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
     padding: 0 8px !important;
   }
 
@@ -5964,21 +6038,24 @@ button.card-gradient-purple:hover,
     min-width: 0 !important;
     width: 100% !important;
     height: 38px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
     padding: 0 8px !important;
   }
 
   .admin-btn-toggle {
     height: 38px !important;
     padding: 0 10px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
     flex-shrink: 0 !important;
   }
 
   .admin-btn-export-csv {
     height: 38px !important;
     padding: 0 10px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
     flex-shrink: 0 !important;
   }
 }
@@ -5988,7 +6065,8 @@ button.card-gradient-purple:hover,
   padding: 8px 12px 8px 34px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   outline: none;
   box-sizing: border-box;
   font-family: 'Inter', system-ui, sans-serif;
@@ -6005,7 +6083,8 @@ button.card-gradient-purple:hover,
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   pointer-events: none;
 }
@@ -6017,14 +6096,15 @@ button.card-gradient-purple:hover,
   background: none;
   border: none;
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   cursor: pointer;
 }
 
 /* Table Elements */
 .admin-proprietor-label {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin-top: 2px;
 }
@@ -6043,26 +6123,28 @@ button.card-gradient-purple:hover,
 }
 .admin-email-label {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-info);
   margin-top: 2px;
 }
 .admin-display-block-fs12 {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-secondary);
   font-weight: 500;
 }
 .admin-pan-label {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin-top: 2px;
   font-family: monospace;
 }
 .admin-btn-doc-badge {
   padding: 5px 12px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-info-bg);
   color: var(--admin-info-hover);
@@ -6086,7 +6168,7 @@ button.card-gradient-purple:hover,
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
-  font-size: var(--admin-font-size-12) !important;
+  font-size: var(--admin-text-xs) !important;
   font-weight: 600 !important;
   padding: 4px 10px !important;
   border-radius: var(--admin-radius-sm) !important;
@@ -6109,7 +6191,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   gap: 6px;
   padding: 7px 14px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
@@ -6129,7 +6211,7 @@ button.card-gradient-purple:hover,
 }
 .admin-btn-save-drive {
   padding: 8px 16px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   background: var(--admin-info);
   color: var(--admin-text-inverse);
@@ -6175,7 +6257,7 @@ button.card-gradient-purple:hover,
   align-items: flex-start;
 }
 .admin-modal-subtitle {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--admin-text-muted);
@@ -6183,26 +6265,27 @@ button.card-gradient-purple:hover,
 }
 .admin-modal-title {
   margin: 4px 0 0 0 !important;
-  font-size: var(--admin-font-size-20) !important;
+  font-size: var(--admin-text-lg) !important;
   font-weight: 700 !important;
   color: var(--admin-text-heading) !important;
 }
 .admin-modal-title-fs24 {
   margin: 4px 0 0 0 !important;
-  font-size: var(--admin-font-size-20) !important;
+  font-size: var(--admin-text-lg) !important;
   font-weight: 700 !important;
   color: var(--admin-text-heading) !important;
 }
 .admin-modal-header-meta {
   display: block;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin-top: 4px;
 }
 .admin-modal-close-btn, .admin-modal-close-btn-lg {
   background: none;
   border: none;
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   color: var(--admin-text-dim);
   cursor: pointer;
   padding: 0 4px;
@@ -6231,7 +6314,8 @@ button.card-gradient-purple:hover,
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.5;
   margin-bottom: 24px;
@@ -6253,13 +6337,14 @@ button.card-gradient-purple:hover,
 }
 .admin-agreement-title {
   display: block;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-info);
   font-weight: 700;
 }
 .admin-agreement-desc {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-info);
 }
 .admin-btn-view-agreement {
@@ -6268,7 +6353,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   border: none;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -6281,13 +6366,14 @@ button.card-gradient-purple:hover,
 }
 .admin-review-control-title {
   margin: 0 0 6px 0;
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
 .admin-review-control-desc {
   margin: 0 0 16px 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.5;
 }
@@ -6297,7 +6383,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-inverse);
   border: none;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -6307,7 +6393,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-danger);
   border: 1px solid var(--admin-danger-border);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -6324,12 +6410,12 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
 }
 .admin-modal-section-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 12px 0;
@@ -6340,7 +6426,8 @@ button.card-gradient-purple:hover,
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
 }
 .admin-doc-card, .admin-doc-card-agreement {
@@ -6364,12 +6451,13 @@ button.card-gradient-purple:hover,
   color: var(--admin-info);
 }
 .admin-doc-card-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
 .admin-doc-card-muted {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 .admin-doc-card-empty {
@@ -6378,7 +6466,8 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface-subtle);
   border: 1px dashed var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   text-align: center;
 }
@@ -6397,7 +6486,7 @@ button.card-gradient-purple:hover,
   align-items: center;
 }
 .admin-bank-card-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -6407,7 +6496,7 @@ button.card-gradient-purple:hover,
   background: none;
   border: none;
   color: var(--admin-info);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   padding: 2px 6px;
@@ -6417,14 +6506,14 @@ button.card-gradient-purple:hover,
   background: var(--admin-info-bg);
 }
 .admin-bank-card-val {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-heading);
   font-weight: 600;
   margin-bottom: 6px;
 }
 .admin-bank-card-val-mono, .admin-bank-card-val-mono-fs14 {
   font-family: monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-heading);
   font-weight: 700;
   margin-bottom: 6px;
@@ -6439,7 +6528,7 @@ button.card-gradient-purple:hover,
   gap: 12px;
 }
 .admin-modal-status-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
 }
@@ -6450,7 +6539,7 @@ button.card-gradient-purple:hover,
 }
 .admin-btn-status-approve {
   padding: 9px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-success);
   color: var(--admin-text-inverse);
@@ -6460,7 +6549,7 @@ button.card-gradient-purple:hover,
 }
 .admin-btn-status-flag {
   padding: 9px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-metric-orange-bg);
   color: var(--admin-warning-hover);
@@ -6485,7 +6574,7 @@ button.card-gradient-purple:hover,
 }
 .admin-btn-disburse-wholesale, .admin-btn-disburse-reseller {
   padding: 9px 12px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-info);
   color: var(--admin-text-inverse);
@@ -6501,7 +6590,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-md);
   font-weight: 600;
   text-decoration: none;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
 }
 
 /* ==============================
@@ -6539,14 +6628,14 @@ button.card-gradient-purple:hover,
   align-items: center;
 }
 .admin-lightbox-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
 .admin-lightbox-close-btn {
   background: none;
   border: none;
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   color: var(--admin-text-muted);
   cursor: pointer;
   line-height: 1;
@@ -6651,7 +6740,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-order-kpi-label {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-muted);
   letter-spacing: 0.5px;
@@ -6662,7 +6751,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-order-kpi-value {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.2;
@@ -6696,7 +6785,7 @@ button.card-gradient-purple:hover,
 
 .admin-channel-pill {
   padding: 6px 13px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-muted);
   background: transparent;
@@ -6738,7 +6827,7 @@ button.card-gradient-purple:hover,
 .admin-select-refined {
   padding: 0 12px;
   height: 38px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
   background: var(--admin-surface);
@@ -6772,7 +6861,8 @@ button.card-gradient-purple:hover,
   width: 100%;
   height: 38px;
   padding: 0 30px 0 32px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
@@ -6809,7 +6899,7 @@ button.card-gradient-purple:hover,
   gap: 4px;
   padding: 0 12px;
   height: 38px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   background: var(--admin-surface-subtle);
@@ -6847,7 +6937,8 @@ button.card-gradient-purple:hover,
   .admin-channel-pill {
     text-align: center;
     padding: 7px 8px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .admin-toolbar-right {
@@ -6865,7 +6956,8 @@ button.card-gradient-purple:hover,
 
   .admin-input-refined {
     height: 38px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
     border-radius: var(--admin-radius-md);
   }
 
@@ -6884,7 +6976,8 @@ button.card-gradient-purple:hover,
   .admin-select-refined {
     width: 100%;
     height: 38px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
     border-radius: var(--admin-radius-md);
   }
 
@@ -6892,7 +6985,8 @@ button.card-gradient-purple:hover,
     height: 38px;
     padding: 0 12px;
     border-radius: var(--admin-radius-md);
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 }
 
@@ -6917,7 +7011,8 @@ button.card-gradient-purple:hover,
   border-collapse: collapse;
   table-layout: fixed;
   text-align: left;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-orders-table thead tr {
@@ -6927,7 +7022,7 @@ button.card-gradient-purple:hover,
 
 .admin-orders-table th {
   padding: 10px 12px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -6984,7 +7079,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-order-sno-num {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-muted);
   font-variant-numeric: tabular-nums;
@@ -7003,13 +7098,13 @@ button.card-gradient-purple:hover,
 .admin-date-primary {
   font-weight: 600;
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   white-space: nowrap;
   line-height: 1.25;
 }
 
 .admin-date-time {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
   font-weight: 500;
   white-space: nowrap;
@@ -7029,7 +7124,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   justify-content: center;
   height: 20px;
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0 6px;
   border-radius: var(--admin-radius-xs);
@@ -7042,9 +7137,9 @@ button.card-gradient-purple:hover,
 }
 
 .badge-api {
-  background: #f5f4f8;
-  color: #5b4b8a;
-  border: 1px solid #e2deed;
+  background: var(--indigo-50);
+  color: var(--indigo-600);
+  border: 1px solid var(--indigo-100);
 }
 
 .badge-api-mini {
@@ -7052,21 +7147,21 @@ button.card-gradient-purple:hover,
   align-items: center;
   padding: 0.125rem 0.5rem;
   border-radius: var(--admin-radius-xs);
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: #f5f4f8;
-  color: #5b4b8a;
-  border: 1px solid #e2deed;
+  background: var(--indigo-50);
+  color: var(--indigo-600);
+  border: 1px solid var(--indigo-100);
 }
 
 .admin-reseller-ref-subtext {
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  color: #5b4b8a;
-  background: #f5f4f8;
-  border: 1px solid #e2deed;
+  color: var(--indigo-600);
+  background: var(--indigo-50);
+  border: 1px solid var(--indigo-100);
   padding: 1px 5px;
   border-radius: var(--admin-radius-xs);
   font-weight: 500;
@@ -7077,21 +7172,21 @@ button.card-gradient-purple:hover,
 }
 
 .badge-dropship {
-  background: #faf6ee;
-  color: #8c6222;
-  border: 1px solid #eadcc2;
+  background: var(--gold-100);
+  color: var(--gold-850);
+  border: 1px solid var(--gold-300);
 }
 
 .badge-direct {
-  background: #f2f7f4;
-  color: #2f6b4e;
-  border: 1px solid #cfe3d7;
+  background: var(--emerald-50);
+  color: var(--green-700);
+  border: 1px solid var(--green-200);
 }
 
 .badge-international {
-  background: #f2f4fa;
-  color: #3b4f8a;
-  border: 1px solid #d4dcf0;
+  background: var(--blue-50);
+  color: var(--blue-800);
+  border: 1px solid var(--blue-100);
   font-weight: 700;
 }
 
@@ -7134,7 +7229,7 @@ button.card-gradient-purple:hover,
 
 .admin-order-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   background: var(--admin-surface-subtle);
@@ -7170,7 +7265,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-reseller-ref {
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
   font-weight: 500;
   white-space: nowrap;
@@ -7198,7 +7293,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-recipient-name {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   white-space: nowrap;
@@ -7228,7 +7323,8 @@ button.card-gradient-purple:hover,
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   min-width: 0;
   overflow: hidden;
@@ -7257,7 +7353,8 @@ button.card-gradient-purple:hover,
 }
 
 .admin-sender-subtext {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -7346,7 +7443,7 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-sm);
   background: var(--admin-border);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   border: 1.5px solid var(--admin-surface);
   margin-right: -4px;
@@ -7363,7 +7460,7 @@ button.card-gradient-purple:hover,
 
 .admin-item-sku {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   white-space: nowrap;
@@ -7372,7 +7469,8 @@ button.card-gradient-purple:hover,
 }
 
 .admin-item-desc {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -7380,14 +7478,15 @@ button.card-gradient-purple:hover,
 }
 
 .admin-item-total-qty {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   white-space: nowrap;
 }
 
 .admin-item-styles-count {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
 }
@@ -7413,7 +7512,7 @@ button.card-gradient-purple:hover,
 .admin-slip-price-pill {
   display: inline-block;
   height: 22px;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0 6px;
   border-radius: var(--admin-radius-xs);
@@ -7425,16 +7524,16 @@ button.card-gradient-purple:hover,
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: #f4f6f8;
-  color: #475569;
-  border: 1px solid #dce2e8;
+  background: var(--slate-100);
+  color: var(--admin-text-secondary);
+  border: 1px solid var(--slate-200);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .admin-markup-pill {
   display: inline-block;
   height: 22px;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0 6px;
   border-radius: var(--admin-radius-xs);
@@ -7450,19 +7549,20 @@ button.card-gradient-purple:hover,
 }
 
 .admin-markup-pill.is-positive {
-  background: #f1f8f4;
-  color: #276749;
-  border: 1px solid #cce3d5;
+  background: var(--emerald-50);
+  color: var(--green-700);
+  border: 1px solid var(--green-200);
 }
 
 .admin-markup-pill.is-negative {
-  background: #fbf3f3;
-  color: #9b3b3b;
-  border: 1px solid #ecd2d2;
+  background: var(--red-50);
+  color: var(--red-800);
+  border: 1px solid var(--red-200);
 }
 
 .admin-text-muted-subtle {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
 }
 
@@ -7476,7 +7576,7 @@ button.card-gradient-purple:hover,
 }
 
 .admin-carrier-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   white-space: nowrap;
@@ -7494,7 +7594,8 @@ button.card-gradient-purple:hover,
 
 .admin-carrier-awb {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7504,7 +7605,7 @@ button.card-gradient-purple:hover,
 
 .admin-unassigned-badge {
   display: inline-block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
   background: var(--admin-surface-muted);
   padding: 2px 7px;
@@ -7520,7 +7621,7 @@ button.card-gradient-purple:hover,
   gap: 5px;
   padding: 3px 8px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.15px;
   width: fit-content;
@@ -7665,7 +7766,7 @@ button.card-gradient-purple:hover,
   max-width: 86px;
   height: 25px;
   padding: 0 6px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-primary);
   background: var(--admin-surface);
@@ -7716,7 +7817,7 @@ button.card-gradient-purple:hover,
   flex: 1;
   height: 25px;
   padding: 0 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   background: var(--admin-surface);
@@ -7805,14 +7906,15 @@ button.card-gradient-purple:hover,
 }
 
 .admin-empty-title {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 4px;
 }
 
 .admin-empty-sub {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
 }
@@ -7823,11 +7925,11 @@ button.card-gradient-purple:hover,
 .admin-modal-dialog {
   padding: 0;
   margin: auto;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--admin-border);
   border-radius: 16px;
   width: min(50rem, calc(100vw - 2rem));
   max-height: 90vh;
-  background: #ffffff;
+  background: var(--admin-surface);
   color: var(--admin-text-primary);
   box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.14), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
   overflow: hidden;
@@ -7854,8 +7956,8 @@ dialog.admin-modal-dialog::backdrop {
   justify-content: space-between;
   align-items: flex-start;
   padding: 1.125rem 1.375rem 0.875rem;
-  border-bottom: 1px solid #f1f5f9;
-  background: #ffffff;
+  border-bottom: 1px solid var(--admin-surface-muted);
+  background: var(--admin-surface);
   gap: 1rem;
   flex-shrink: 0;
 }
@@ -7876,9 +7978,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-modal-title {
-  font-size: 1.125rem;
+  font-size: var(--admin-text-md);
   font-weight: 700;
-  color: #0f172a;
+  color: var(--admin-text-heading);
   margin: 0;
   line-height: 1.3;
   letter-spacing: -0.015em;
@@ -7893,7 +7995,8 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   height: 24px;
   padding: 0 8px;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   line-height: 1;
   border-radius: 6px;
   box-sizing: border-box;
@@ -7903,17 +8006,17 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-modal-ref-inline {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
-  color: #64748b;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  color: var(--admin-text-muted);
+  background: var(--admin-surface-subtle);
+  border: 1px solid var(--admin-border);
   padding: 0 8px;
   border-radius: 6px;
 }
 
 .admin-order-num-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   background: var(--admin-surface-muted);
@@ -7926,44 +8029,47 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
-  font-size: 0.825rem;
-  color: #64748b;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-muted);
 }
 
 .admin-modal-meta-text {
-  font-size: 0.825rem;
-  color: #64748b;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-muted);
   line-height: 1.4;
 }
 
 .admin-modal-meta-text strong {
-  color: #334155;
+  color: var(--admin-text-primary);
   font-weight: 600;
 }
 
 .admin-modal-date-text {
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .badge-dropship-mini {
-  background: #faf6ee;
-  color: #8c6222;
-  border: 1px solid #eadcc2;
+  background: var(--gold-100);
+  color: var(--gold-850);
+  border: 1px solid var(--gold-300);
   padding: 0.125rem 0.45rem;
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
 .badge-reseller-ref-modal {
-  background: #f5f4f8;
-  color: #5b4b8a;
-  border: 1px solid #e2deed;
+  background: var(--indigo-50);
+  color: var(--indigo-600);
+  border: 1px solid var(--indigo-100);
   padding: 0.125rem 0.45rem;
   border-radius: 6px;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -7976,9 +8082,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-modal-close-btn {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #64748b;
+  background: var(--admin-surface-subtle);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text-muted);
   width: 2rem;
   height: 2rem;
   border-radius: 999px;
@@ -7990,9 +8096,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-modal-close-btn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-heading);
+  border-color: var(--admin-border-strong);
 }
 
 /* Modal Tab Strip (houses shared .w365-seg-track spring-sliding pill) */
@@ -8000,8 +8106,8 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   padding: 0.625rem 1.375rem;
-  background: #ffffff;
-  border-bottom: 1px solid #eef2f6;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--slate-100);
   flex-shrink: 0;
 }
 
@@ -8011,7 +8117,7 @@ dialog.admin-modal-dialog::backdrop {
   overflow-x: hidden;
   flex: 1;
   box-sizing: border-box;
-  background: #ffffff;
+  background: var(--admin-surface);
 }
 
 /* Modal Context Strip (legacy hidden) */
@@ -8030,8 +8136,8 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
-  background: #f8fafc;
-  border: 1px solid #eef2f6;
+  background: var(--admin-surface-subtle);
+  border: 1px solid var(--slate-100);
   border-radius: 12px;
   padding: 0.875rem 1rem;
   box-sizing: border-box;
@@ -8056,9 +8162,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-section-title {
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 700;
-  color: #64748b;
+  color: var(--admin-text-muted);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -8078,8 +8184,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 0 11px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
   cursor: pointer;
   text-align: center;
   transition: all 0.15s ease;
@@ -8088,8 +8194,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-status-card-opt:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+  background: var(--admin-surface-muted);
+  border-color: var(--admin-border-strong);
 }
 
 .admin-status-card-top {
@@ -8107,9 +8213,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-status-card-name {
-  font-size: 0.8rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
-  color: #475569;
+  color: var(--admin-text-secondary);
   white-space: nowrap;
 }
 
@@ -8122,64 +8228,64 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 /* Sober muted status dots & selected tints */
-.admin-status-card-opt.opt-amber .admin-status-dot-sm { background: #c27822; }
-.admin-status-card-opt.opt-blue .admin-status-dot-sm { background: #3b5ba5; }
-.admin-status-card-opt.opt-purple .admin-status-dot-sm { background: #5b4b8a; }
-.admin-status-card-opt.opt-pink .admin-status-dot-sm { background: #a84b76; }
-.admin-status-card-opt.opt-green .admin-status-dot-sm { background: #2f6b4e; }
-.admin-status-card-opt.opt-red .admin-status-dot-sm { background: #9b3b3b; }
+.admin-status-card-opt.opt-amber .admin-status-dot-sm { background: var(--amber-700); }
+.admin-status-card-opt.opt-blue .admin-status-dot-sm { background: var(--blue-700); }
+.admin-status-card-opt.opt-purple .admin-status-dot-sm { background: var(--indigo-600); }
+.admin-status-card-opt.opt-pink .admin-status-dot-sm { background: var(--pink-600); }
+.admin-status-card-opt.opt-green .admin-status-dot-sm { background: var(--green-700); }
+.admin-status-card-opt.opt-red .admin-status-dot-sm { background: var(--red-800); }
 
 .admin-status-card-opt.opt-amber.selected {
-  background: #faf6ee;
-  border-color: #dec9a0;
+  background: var(--gold-100);
+  border-color: var(--gold-300);
 }
 .admin-status-card-opt.opt-amber.selected .admin-status-card-name {
-  color: #8c6222;
+  color: var(--gold-850);
   font-weight: 600;
 }
 
 .admin-status-card-opt.opt-blue.selected {
-  background: #f2f4fa;
-  border-color: #c2cde8;
+  background: var(--blue-50);
+  border-color: var(--blue-200);
 }
 .admin-status-card-opt.opt-blue.selected .admin-status-card-name {
-  color: #3b4f8a;
+  color: var(--blue-800);
   font-weight: 600;
 }
 
 .admin-status-card-opt.opt-purple.selected {
-  background: #f5f4f8;
-  border-color: #d4cee3;
+  background: var(--indigo-50);
+  border-color: var(--indigo-100);
 }
 .admin-status-card-opt.opt-purple.selected .admin-status-card-name {
-  color: #5b4b8a;
+  color: var(--indigo-600);
   font-weight: 600;
 }
 
 .admin-status-card-opt.opt-pink.selected {
-  background: #faf2f6;
-  border-color: #e4c6d5;
+  background: var(--pink-50);
+  border-color: var(--pink-100);
 }
 .admin-status-card-opt.opt-pink.selected .admin-status-card-name {
-  color: #8e3b62;
+  color: var(--pink-600);
   font-weight: 600;
 }
 
 .admin-status-card-opt.opt-green.selected {
-  background: #f2f7f4;
-  border-color: #bfe0cd;
+  background: var(--emerald-50);
+  border-color: var(--green-200);
 }
 .admin-status-card-opt.opt-green.selected .admin-status-card-name {
-  color: #276749;
+  color: var(--green-700);
   font-weight: 600;
 }
 
 .admin-status-card-opt.opt-red.selected {
-  background: #fbf3f3;
-  border-color: #e6c1c1;
+  background: var(--red-50);
+  border-color: var(--red-200);
 }
 .admin-status-card-opt.opt-red.selected .admin-status-card-name {
-  color: #9b3b3b;
+  color: var(--red-800);
   font-weight: 600;
 }
 
@@ -8195,20 +8301,20 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   height: 24px;
   padding: 0 9px;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
-  background: #ffffff;
-  color: #475569;
-  border: 1px solid #e2e8f0;
+  background: var(--admin-surface);
+  color: var(--admin-text-secondary);
+  border: 1px solid var(--admin-border);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.12s ease;
 }
 
 .admin-template-btn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-heading);
+  border-color: var(--admin-border-strong);
 }
 
 /* 2-Column Form Grid */
@@ -8225,19 +8331,20 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-field-label {
-  font-size: 0.78rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
-  color: #334155;
+  color: var(--admin-text-primary);
 }
 
 .admin-form-input {
   width: 100%;
   height: 38px;
   padding: 0 11px;
-  font-size: 0.84rem;
-  color: #0f172a;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-heading);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
   outline: none;
   box-sizing: border-box;
@@ -8245,14 +8352,14 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-form-input:focus {
-  border-color: #94a3b8;
+  border-color: var(--admin-border-strong);
   box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
 }
 
 .admin-preview-track-link {
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
-  color: #3b4f8a;
+  color: var(--blue-800);
   text-decoration: none;
 }
 
@@ -8269,9 +8376,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-carrier-group-label {
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
-  color: #64748b;
+  color: var(--admin-text-muted);
   letter-spacing: 0.02em;
 }
 
@@ -8285,46 +8392,46 @@ dialog.admin-modal-dialog::backdrop {
 .admin-tag-pill {
   height: 26px;
   padding: 0 9px;
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
-  background: #ffffff;
-  color: #475569;
-  border: 1px solid #e2e8f0;
+  background: var(--admin-surface);
+  color: var(--admin-text-secondary);
+  border: 1px solid var(--admin-border);
   border-radius: 7px;
   cursor: pointer;
   transition: all 0.12s ease;
 }
 
 .admin-tag-pill:hover {
-  background: #f1f5f9;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-heading);
+  border-color: var(--admin-border-strong);
 }
 
 .admin-tag-pill.active {
-  background: #1e293b;
-  color: #ffffff;
-  border-color: #1e293b;
+  background: var(--slate-800);
+  color: var(--neutral-0);
+  border-color: var(--slate-800);
   font-weight: 600;
 }
 
 .admin-tag-pill-toggle {
   height: 26px;
   padding: 0 8px;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: transparent;
-  color: #64748b;
-  border: 1px dashed #cbd5e1;
+  color: var(--admin-text-muted);
+  border: 1px dashed var(--admin-border-strong);
   border-radius: 7px;
   cursor: pointer;
   transition: all 0.12s ease;
 }
 
 .admin-tag-pill-toggle:hover {
-  color: #0f172a;
-  border-color: #94a3b8;
-  background: #ffffff;
+  color: var(--admin-text-heading);
+  border-color: var(--admin-border-strong);
+  background: var(--admin-surface);
 }
 
 .admin-form-hint {
@@ -8341,11 +8448,12 @@ dialog.admin-modal-dialog::backdrop {
 .admin-form-textarea {
   width: 100%;
   padding: 9px 11px;
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.5;
-  color: #0f172a;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  color: var(--admin-text-heading);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
   outline: none;
   font-family: inherit;
@@ -8355,7 +8463,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-form-textarea:focus {
-  border-color: #94a3b8;
+  border-color: var(--admin-border-strong);
   box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
 }
 
@@ -8367,7 +8475,7 @@ dialog.admin-modal-dialog::backdrop {
   margin-top: 0.375rem;
   padding: 0.875rem 0 0;
   background: transparent;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--slate-100);
   flex-wrap: nowrap;
   width: 100%;
   box-sizing: border-box;
@@ -8394,10 +8502,10 @@ dialog.admin-modal-dialog::backdrop {
   gap: 0.375rem;
   padding: 0 0.75rem;
   height: 2.25rem;
-  font-size: 0.825rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
-  color: #475569;
-  background: #f8fafc;
+  color: var(--admin-text-secondary);
+  background: var(--admin-surface-subtle);
   border: 1px solid transparent;
   border-radius: 9px;
   cursor: pointer;
@@ -8408,8 +8516,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-btn-ghost:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-heading);
 }
 
 .admin-btn-secondary {
@@ -8418,11 +8526,11 @@ dialog.admin-modal-dialog::backdrop {
   gap: 0.375rem;
   padding: 0 0.875rem;
   height: 2.25rem;
-  font-size: 0.825rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
-  color: #334155;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  color: var(--admin-text-primary);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -8432,9 +8540,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-btn-secondary:hover {
-  background: #f8fafc;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background: var(--admin-surface-subtle);
+  color: var(--admin-text-heading);
+  border-color: var(--admin-border-strong);
 }
 
 .admin-btn-action-primary {
@@ -8443,11 +8551,11 @@ dialog.admin-modal-dialog::backdrop {
   gap: 0.375rem;
   padding: 0 0.95rem;
   height: 2.25rem;
-  font-size: 0.825rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
-  color: #ffffff;
-  background: #1e293b;
-  border: 1px solid #1e293b;
+  color: var(--neutral-0);
+  background: var(--slate-800);
+  border: 1px solid var(--slate-800);
   border-radius: 9px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   cursor: pointer;
@@ -8458,8 +8566,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-btn-action-primary:hover {
-  background: #334155;
-  border-color: #334155;
+  background: var(--admin-text-primary);
+  border-color: var(--admin-text-primary);
 }
 
 .admin-btn-action-wa {
@@ -8468,11 +8576,11 @@ dialog.admin-modal-dialog::backdrop {
   gap: 0.375rem;
   padding: 0 0.875rem;
   height: 2.25rem;
-  font-size: 0.825rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
-  color: #276749;
-  background: #f2f7f4;
-  border: 1px solid #cfe3d7;
+  color: var(--green-700);
+  background: var(--emerald-50);
+  border: 1px solid var(--green-200);
   border-radius: 9px;
   cursor: pointer;
   text-decoration: none;
@@ -8482,9 +8590,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-btn-action-wa:hover {
-  background: #e5f1ea;
-  border-color: #b7d6c3;
-  color: #1f533b;
+  background: var(--emerald-50);
+  border-color: var(--green-200);
+  color: var(--green-700);
 }
 
 .admin-btn-save-primary {
@@ -8493,11 +8601,11 @@ dialog.admin-modal-dialog::backdrop {
   gap: 0.375rem;
   padding: 0 1rem;
   height: 2.25rem;
-  font-size: 0.825rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
-  color: #ffffff;
-  background: #1e293b;
-  border: 1px solid #1e293b;
+  color: var(--neutral-0);
+  background: var(--slate-800);
+  border: 1px solid var(--slate-800);
   border-radius: 9px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   cursor: pointer;
@@ -8507,8 +8615,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-btn-save-primary:hover:not(:disabled) {
-  background: #334155;
-  border-color: #334155;
+  background: var(--admin-text-primary);
+  border-color: var(--admin-text-primary);
 }
 
 .admin-btn-save-primary:disabled {
@@ -8561,7 +8669,7 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .admin-modal-title {
-    font-size: 1rem;
+    font-size: var(--admin-text-base);
     margin-right: 0.25rem;
   }
 
@@ -8572,11 +8680,13 @@ dialog.admin-modal-dialog::backdrop {
   .admin-modal-header .admin-status-pill {
     height: 21px;
     padding: 0 6px;
-    font-size: 0.68rem;
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .admin-modal-meta-text {
-    font-size: 0.78rem;
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   .admin-modal-header-right {
@@ -8607,7 +8717,8 @@ dialog.admin-modal-dialog::backdrop {
     justify-content: center;
     padding-inline: 0.5rem;
     min-block-size: 34px;
-    font-size: 0.8rem;
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .admin-modal-body {
@@ -8675,7 +8786,7 @@ dialog.admin-modal-dialog::backdrop {
     grid-template-columns: 56px minmax(0, 1fr);
     gap: 0;
     padding: 0.75rem 0;
-    border-bottom: 1px solid #eef2f6;
+    border-bottom: 1px solid var(--slate-100);
   }
 
   .admin-inspect-table tbody tr:has(.admin-inspect-td-customer) {
@@ -8708,9 +8819,9 @@ dialog.admin-modal-dialog::backdrop {
   .admin-inspect-table tbody td.admin-inspect-td-qty,
   .admin-inspect-table tbody td.admin-inspect-td-wholesale,
   .admin-inspect-table tbody td.admin-inspect-td-customer {
-    background: #f8fafc;
-    border-top: 1px solid #eef2f6;
-    border-bottom: 1px solid #eef2f6;
+    background: var(--admin-surface-subtle);
+    border-top: 1px solid var(--slate-100);
+    border-bottom: 1px solid var(--slate-100);
     padding: 0.45rem 0.6rem;
     text-align: left !important;
     align-items: flex-start !important;
@@ -8718,35 +8829,35 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .admin-inspect-table tbody td.admin-inspect-td-qty {
-    border-left: 1px solid #eef2f6;
+    border-left: 1px solid var(--slate-100);
     border-top-left-radius: 8px;
     border-bottom-left-radius: 8px;
   }
 
   .admin-inspect-table tbody td.admin-inspect-td-wholesale {
-    border-left: 1px solid #e8edf3;
+    border-left: 1px solid var(--slate-200);
   }
 
   .admin-inspect-table tbody tr:not(:has(.admin-inspect-td-customer)) td.admin-inspect-td-wholesale {
-    border-right: 1px solid #eef2f6;
+    border-right: 1px solid var(--slate-100);
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
   }
 
   .admin-inspect-table tbody td.admin-inspect-td-customer {
-    border-left: 1px solid #e8edf3;
-    border-right: 1px solid #eef2f6;
+    border-left: 1px solid var(--slate-200);
+    border-right: 1px solid var(--slate-100);
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
   }
 
   .admin-inspect-table tbody td[data-label]::before {
     content: attr(data-label);
-    font-size: 0.625rem;
+    font-size: var(--admin-text-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #94a3b8;
+    color: var(--admin-text-muted);
     line-height: 1.2;
   }
 
@@ -8755,7 +8866,8 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .admin-inspect-total-row {
-    font-size: 0.82rem;
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   }
 
   .admin-modal-footer {
@@ -8791,8 +8903,8 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-inspect-card {
   padding: 0.875rem 1rem;
-  background: #f8fafc;
-  border: 1px solid #eef2f6;
+  background: var(--admin-surface-subtle);
+  border: 1px solid var(--slate-100);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -8800,8 +8912,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-card.highlighted {
-  background: #ffffff;
-  border-color: #e2e8f0;
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
@@ -8811,15 +8923,17 @@ dialog.admin-modal-dialog::backdrop {
   gap: 0.4rem;
   flex-wrap: wrap;
   margin-top: 0.15rem;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-muted);
 }
 
 .admin-inspect-sku-inline {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.72rem;
-  color: #475569;
-  background: #f1f5f9;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-secondary);
+  background: var(--admin-surface-muted);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -8832,8 +8946,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-totals-card {
-  background: #f8fafc;
-  border: 1px solid #eef2f6;
+  background: var(--admin-surface-subtle);
+  border: 1px solid var(--slate-100);
   border-radius: 12px;
   padding: 0.75rem 1rem;
   display: flex;
@@ -8846,20 +8960,21 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.85rem;
-  color: #475569;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-secondary);
 }
 
 .admin-inspect-total-row.grand {
   margin-top: 0.25rem;
   padding-top: 0.625rem;
-  border-top: 1px solid #e2e8f0;
-  font-size: 0.95rem;
-  color: #0f172a;
+  border-top: 1px solid var(--admin-border);
+  font-size: var(--admin-text-base);
+  color: var(--admin-text-heading);
 }
 
 .admin-inspect-total-row.grand strong {
-  font-size: 1.075rem;
+  font-size: var(--admin-text-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -8876,45 +8991,46 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface-subtle);
 }
 
 .admin-dropship-stat-card.is-profit {
-  background: #f3f9f5;
-  border-color: #d2e7da;
+  background: var(--emerald-50);
+  border-color: var(--green-200);
 }
 
 .admin-dropship-stat-card.is-loss {
-  background: #fbf4f4;
-  border-color: #ecd4d4;
+  background: var(--red-50);
+  border-color: var(--red-200);
 }
 
 .admin-dropship-stat-label {
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
-  color: #64748b;
+  color: var(--admin-text-muted);
   letter-spacing: 0.02em;
 }
 
 .admin-dropship-stat-value {
-  font-size: 1rem;
+  font-size: var(--admin-text-base);
   font-weight: 700;
-  color: #0f172a;
+  color: var(--admin-text-heading);
   font-variant-numeric: tabular-nums;
 }
 
 .admin-dropship-stat-card.is-profit .admin-dropship-stat-value {
-  color: #276749;
+  color: var(--green-700);
 }
 
 .admin-dropship-stat-card.is-loss .admin-dropship-stat-value {
-  color: #9b3b3b;
+  color: var(--red-800);
 }
 
 .admin-dropship-stat-sub {
-  font-size: 0.74rem;
-  color: #64748b;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-muted);
 }
 
 .admin-inspect-card-top-row {
@@ -8930,7 +9046,7 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-muted);
   letter-spacing: 0.05em;
@@ -8946,7 +9062,7 @@ dialog.admin-modal-dialog::backdrop {
 .admin-inspect-pack-badge {
   display: inline-flex;
   align-items: center;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   background: var(--admin-surface-muted);
@@ -8961,11 +9077,11 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
-  color: #276749;
-  background: #f2f7f4;
-  border: 1px solid #cfe3d7;
+  color: var(--green-700);
+  background: var(--emerald-50);
+  border: 1px solid var(--green-200);
   padding: 0.15rem 0.5rem;
   border-radius: 6px;
   text-decoration: none;
@@ -8973,19 +9089,20 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-wa-icon-link-sm:hover {
-  background: #e5f1ea;
-  border-color: #b7d6c3;
+  background: var(--emerald-50);
+  border-color: var(--green-200);
 }
 
 .admin-inspect-name {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.3;
 }
 
 .admin-inspect-detail {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   margin: 0;
   line-height: 1.45;
@@ -9009,12 +9126,12 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-xs);
   color: var(--admin-text-primary);
   font-weight: 600;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
 .admin-inspect-pin {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0.25rem 0 0;
@@ -9035,7 +9152,8 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-success-text);
 }
 
@@ -9047,7 +9165,8 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-heading);
   padding-top: 0.125rem;
   border-top: 1px solid var(--admin-surface-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-inspect-slip-price-label {
@@ -9056,7 +9175,8 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-inspect-slip-price-val {
   font-family: ui-monospace, monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 /* Items Wrap & Header */
@@ -9064,8 +9184,8 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  background: #ffffff;
-  border: 1px solid #eef2f6;
+  background: var(--admin-surface);
+  border: 1px solid var(--slate-100);
   border-radius: 12px;
   padding: 0.875rem 1rem;
 }
@@ -9077,7 +9197,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-items-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-muted);
   letter-spacing: 0.05em;
@@ -9092,7 +9212,8 @@ dialog.admin-modal-dialog::backdrop {
 .admin-inspect-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-inspect-table thead tr {
@@ -9101,7 +9222,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-inspect-table th {
   padding: 0.5rem 0.75rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -9147,7 +9268,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-item-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   line-height: 1.35;
@@ -9155,7 +9276,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-sku-code {
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   background: var(--admin-surface-muted);
@@ -9165,7 +9286,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-color-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-info);
   font-weight: 600;
 }
@@ -9179,7 +9300,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-subtotal-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
 }
@@ -9187,13 +9308,13 @@ dialog.admin-modal-dialog::backdrop {
 .admin-inspect-subtotal-units {
   display: inline-block;
   margin-left: 0.375rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-dim);
 }
 
 .admin-inspect-subtotal-amount {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-primary);
   font-variant-numeric: tabular-nums;
@@ -9220,19 +9341,19 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid var(--admin-success-border);
   padding: 0.125rem 0.5rem;
   border-radius: var(--admin-radius-xs);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
 .admin-inspect-coupon-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-success);
 }
 
 .admin-inspect-coupon-amount {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-success);
   font-variant-numeric: tabular-nums;
@@ -9245,13 +9366,13 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-shipping-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
 }
 
 .admin-inspect-shipping-amount {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-primary);
   font-variant-numeric: tabular-nums;
@@ -9271,7 +9392,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-total-label {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
@@ -9281,7 +9402,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   padding: 0.125rem 0.5rem;
   border-radius: var(--admin-radius-xs);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -9297,7 +9418,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-total-amount {
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   font-weight: 800;
   color: var(--admin-text-heading);
   font-variant-numeric: tabular-nums;
@@ -9318,13 +9439,13 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-slip-heading {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-success-text);
 }
 
 .admin-slip-price-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-success-hover);
   background: var(--admin-success-bg);
@@ -9340,13 +9461,14 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-inspect-slip-amount {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   color: var(--admin-success-text);
   font-family: ui-monospace, monospace;
 }
 
 .admin-inspect-slip-subtext {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-success-hover);
 }
 
@@ -9403,7 +9525,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-enq-title,
 .admin-ea-title {
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 4px 0;
@@ -9413,8 +9535,8 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-enq-subtitle,
 .admin-ea-subtitle {
-  font-size: 0.84rem !important;
-  font-weight: 400 !important;
+  font-size: var(--admin-text-sm) !important;
+  font-weight: var(--admin-font-medium) !important;
   color: var(--admin-text-muted) !important;
   margin: 0;
   display: flex;
@@ -9430,7 +9552,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-info-hover);
   border: 1px solid var(--admin-info-border);
   font-weight: 600;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   padding: 1px 7px;
   border-radius: var(--admin-radius-full);
 }
@@ -9457,7 +9579,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 5px;
   padding: 5px 11px;
-  font-size: 0.8rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   background: transparent;
@@ -9485,7 +9607,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 6px;
   padding: 7px 14px;
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
@@ -9545,7 +9667,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 8px 32px 8px 36px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   outline: none;
   background: var(--admin-surface);
   color: var(--admin-text-heading);
@@ -9568,7 +9691,7 @@ dialog.admin-modal-dialog::backdrop {
   background: transparent;
   border: none;
   color: var(--admin-text-dim);
-  font-size: 1.1rem;
+  font-size: var(--admin-text-md);
   cursor: pointer;
   padding: 0;
   width: 20px;
@@ -9602,7 +9725,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 6px;
   padding: 5px 12px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-muted);
   background: transparent;
@@ -9630,7 +9753,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-enq-tab-badge {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0.5px 6px;
   border-radius: var(--admin-radius-full);
@@ -9652,7 +9775,8 @@ dialog.admin-modal-dialog::backdrop {
   gap: 10px;
   padding: 10px 16px;
   border-radius: var(--admin-radius-md);
-  font-size: 0.85rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   border: 1px solid;
 }
 
@@ -9700,14 +9824,15 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-enq-empty-state h3 {
-  font-size: 1.05rem;
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0;
 }
 
 .admin-enq-empty-state p {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
   max-width: 360px;
@@ -9717,7 +9842,7 @@ dialog.admin-modal-dialog::backdrop {
 .admin-enq-empty-reset-btn {
   margin-top: 6px;
   padding: 6px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
@@ -9771,7 +9896,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .directory-title-row h2 {
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0;
@@ -9779,7 +9904,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .directory-header-desc {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
   line-height: 1.5;
@@ -9798,7 +9924,7 @@ dialog.admin-modal-dialog::backdrop {
   justify-content: center;
   gap: 8px;
   padding: 10px 18px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   border-radius: var(--admin-radius-md);
   cursor: pointer;
@@ -9841,7 +9967,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 12px;
   padding: 14px 18px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
 }
 
@@ -9872,7 +9998,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .directory-card-title {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 16px 0;
@@ -9883,7 +10009,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .directory-card-subtitle {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
 }
@@ -9912,7 +10039,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .directory-form-group label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
 }
@@ -9920,7 +10047,8 @@ dialog.admin-modal-dialog::backdrop {
 .directory-input, .directory-select {
   width: 100%;
   padding: 10px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
@@ -9969,7 +10097,7 @@ dialog.admin-modal-dialog::backdrop {
 .dir-col-badge {
   background: var(--admin-border-subtle);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 4px 8px;
   border-radius: var(--admin-radius-sm);
@@ -10028,7 +10156,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .dir-icon-select-row label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   white-space: nowrap;
@@ -10044,7 +10172,7 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-secondary);
   text-transform: uppercase;
@@ -10055,7 +10183,7 @@ dialog.admin-modal-dialog::backdrop {
   background: none;
   border: none;
   color: var(--admin-info);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -10093,7 +10221,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .dir-link-input {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   padding: 8px 12px;
 }
@@ -10141,7 +10269,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .dir-type-select, .dir-target-input {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   padding: 7px 10px;
 }
 
@@ -10151,7 +10280,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 16px;
   border-radius: var(--admin-radius-md);
   font-family: 'Fira Code', monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   white-space: pre-wrap;
   word-break: break-all;
   max-height: 250px;
@@ -10183,7 +10313,7 @@ dialog.admin-modal-dialog::backdrop {
   border-bottom: 2px solid transparent;
   color: var(--admin-text-secondary);
   font-weight: 500;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   padding: 12px 20px;
   cursor: pointer;
   margin-bottom: -1px;
@@ -10211,7 +10341,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-success);
   border: 1px solid var(--admin-success);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -10413,7 +10543,7 @@ dialog.admin-modal-dialog::backdrop {
 .admin-enq-buyer-name,
 .admin-enquiry-buyer-info h4 {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   letter-spacing: -0.015em;
@@ -10427,13 +10557,14 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-enq-business {
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
-  font-weight: 450;
+  font-weight: var(--admin-font-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -10442,14 +10573,16 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-enq-muted-type {
   color: var(--admin-text-dim);
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-enq-date {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   white-space: nowrap;
   flex-shrink: 0;
@@ -10463,7 +10596,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-secondary);
   padding: 1.5px 6px;
   border-radius: var(--admin-radius-full);
-  font-size: 0.68rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   border: 1px solid var(--admin-border);
   width: fit-content;
@@ -10476,7 +10609,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   padding: 1px 6px;
   border-radius: var(--admin-radius-full);
-  font-size: 0.65rem;
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -10514,7 +10647,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 7px 9px;
   border-radius: var(--admin-radius-md);
   border: 1px solid var(--admin-surface-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-enq-contact-row-top {
@@ -10547,13 +10681,15 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 3px;
   color: var(--admin-text-muted);
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   flex-shrink: 0;
 }
 
 .admin-enq-email-link {
   color: var(--admin-text-muted);
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   overflow: hidden;
 }
 
@@ -10598,7 +10734,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-enq-feed-badge {
-  font-size: 0.65rem;
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-secondary);
   background: var(--admin-border);
@@ -10610,14 +10746,15 @@ dialog.admin-modal-dialog::backdrop {
 .admin-enq-feed-desc {
   color: var(--admin-text-primary);
   font-weight: 500;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .admin-enq-feed-time {
-  font-size: 0.68rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -10636,7 +10773,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-info);
   background: var(--admin-info-bg);
@@ -10656,7 +10793,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-enq-mini-status {
-  font-size: 0.62rem;
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   padding: 1px 5px;
@@ -10699,7 +10836,7 @@ dialog.admin-modal-dialog::backdrop {
   height: 28px;
   padding: 0 9px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   cursor: pointer;
   border: 1px solid transparent;
   transition: all 0.15s ease;
@@ -10739,7 +10876,8 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-enq-actions-secondary .admin-enq-btn {
   flex: 1;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   padding: 0 5px;
   height: 26px;
   white-space: nowrap;
@@ -10840,7 +10978,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-page-title {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0;
@@ -10848,7 +10986,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-page-subtitle {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 4px 0 0 0;
 }
@@ -10861,7 +11000,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -10899,7 +11038,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-2xl);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -10937,7 +11076,7 @@ dialog.admin-modal-dialog::backdrop {
 .dot-high-activity { background: var(--admin-metric-orange); }
 
 .filter-strip-pill .pill-count {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 1px 7px;
   border-radius: var(--admin-radius-10);
@@ -10987,7 +11126,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 6px 32px 6px 36px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   background: var(--admin-surface);
   outline: none;
@@ -11049,7 +11189,7 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-sm);
   background: transparent;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -11087,7 +11227,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .toolbar-control-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -11101,7 +11241,7 @@ dialog.admin-modal-dialog::backdrop {
   padding: 4px 12px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-heading);
   background-color: var(--admin-surface);
@@ -11139,13 +11279,14 @@ dialog.admin-modal-dialog::backdrop {
   border-collapse: collapse;
   table-layout: fixed;
   text-align: left;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .buyer-activity-table th {
   background: var(--admin-surface-subtle);
   padding: 10px 14px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -11159,7 +11300,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 10px 14px;
   border-bottom: 1px solid var(--admin-surface-muted);
   vertical-align: middle;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   box-sizing: border-box;
 }
 
@@ -11198,7 +11340,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .buyer-name {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   white-space: nowrap;
@@ -11207,7 +11349,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .badge-buyer-tier {
-  font-size: var(--admin-font-size-10);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 1px 5px;
   border-radius: var(--admin-radius-xs);
@@ -11236,7 +11378,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .buyer-secondary-row {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -11274,7 +11417,7 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 3.5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   padding: 2px 6px;
   border-radius: var(--admin-radius-xs);
@@ -11382,7 +11525,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .compact-prod-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-heading);
   text-decoration: none;
@@ -11398,7 +11541,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .compact-prod-meta {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   display: flex;
   align-items: center;
@@ -11407,7 +11551,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .compact-more-pill {
-  font-size: var(--admin-font-size-10);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
@@ -11416,7 +11560,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .compact-total-cart-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-metric-orange-bg);
   color: var(--admin-warning-hover);
@@ -11428,7 +11572,8 @@ dialog.admin-modal-dialog::backdrop {
 /* Time Cell */
 .col-time,
 .cell-date {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
   vertical-align: middle;
@@ -11437,7 +11582,7 @@ dialog.admin-modal-dialog::backdrop {
 .time-relative {
   font-weight: 500;
   color: var(--admin-text-primary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
 }
 
 /* Actions Cluster */
@@ -11463,7 +11608,7 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-sm);
   background: var(--admin-success-bg);
   color: var(--admin-success-text);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   text-decoration: none;
   border: 1px solid var(--admin-success-border);
@@ -11509,7 +11654,7 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid var(--admin-border);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.12s ease;
@@ -11551,7 +11696,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .drawer-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-primary);
   text-transform: uppercase;
@@ -11559,7 +11704,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .drawer-subtitle {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -11574,7 +11720,8 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
@@ -11600,7 +11747,8 @@ dialog.admin-modal-dialog::backdrop {
   border-left: 3.5px solid var(--admin-metric-purple);
   padding: 6px 12px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 
@@ -11612,7 +11760,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .acquisition-route {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   background: var(--admin-surface-muted);
   padding: 1.5px 6px;
@@ -11624,13 +11773,13 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .acquisition-narrative {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-secondary);
   font-weight: 500;
 }
 
 .acquisition-time {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
   font-weight: 500;
   margin-left: auto;
@@ -11654,7 +11803,8 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-sm);
   padding: 7px 12px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .timeline-badge-col {
@@ -11664,7 +11814,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .timeline-date {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
 }
@@ -11695,7 +11846,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-primary);
   text-decoration: none;
   font-weight: 500;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
 }
 
 .timeline-prod-link:hover {
@@ -11704,21 +11855,23 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .timeline-prod-qty {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
 }
 
 .timeline-pid {
   font-family: monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
 }
 
 .timeline-enquiry-msg {
   font-style: italic;
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   background: var(--admin-warning-bg);
   padding: 2px 6px;
   border-radius: var(--admin-radius-xs);
@@ -11747,7 +11900,7 @@ dialog.admin-modal-dialog::backdrop {
 .badge-activity {
   display: inline-flex;
   align-items: center;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 2.5px 7px;
   border-radius: var(--admin-radius-sm);
@@ -11790,7 +11943,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 10px;
   padding: 9px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
   text-decoration: none;
@@ -11812,7 +11965,7 @@ dialog.admin-modal-dialog::backdrop {
   text-align: center;
   padding: 36px;
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
 }
 
 /* ───────────────────────────────────────────────────────────────────
@@ -11890,7 +12043,7 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   letter-spacing: -0.01em;
@@ -11909,7 +12062,7 @@ dialog.admin-modal-dialog::backdrop {
 .dot-emerald { background: var(--admin-success); }
 
 .overview-metric-number {
-  font-size: var(--admin-font-size-32);
+  font-size: var(--admin-text-3xl);
   font-weight: 800;
   color: var(--admin-text-heading);
   line-height: 1;
@@ -11918,7 +12071,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .overview-sub-caption {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
   font-weight: 500;
   white-space: nowrap;
@@ -11960,21 +12113,22 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   letter-spacing: -0.01em;
 }
 
 .breakdown-header-meta {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .breakdown-empty-text {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   font-style: italic;
   padding: 12px 0;
@@ -12010,7 +12164,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .traffic-breakdown-item-name {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   white-space: nowrap;
@@ -12024,7 +12178,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .traffic-breakdown-item-count {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   font-variant-numeric: tabular-nums;
@@ -12087,7 +12241,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 9px 34px 9px 36px;
   border-radius: var(--admin-radius-sm);
   border: 1px solid var(--admin-border-strong);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   outline: none;
   box-sizing: border-box;
 }
@@ -12147,7 +12302,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .traffic-cell-date {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   white-space: nowrap;
 }
@@ -12156,12 +12312,13 @@ dialog.admin-modal-dialog::backdrop {
   display: block;
   font-weight: 500;
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
 }
 
 .traffic-date-relative {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   margin-top: 1px;
 }
@@ -12174,7 +12331,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .traffic-page-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.3;
@@ -12191,7 +12348,8 @@ dialog.admin-modal-dialog::backdrop {
 
 .traffic-path-subtle {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   word-break: break-all;
   overflow-wrap: anywhere;
@@ -12217,7 +12375,8 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   margin-top: 2px;
 }
@@ -12244,7 +12403,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 6px;
   padding: 4px 10px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   width: fit-content;
   white-space: nowrap;
@@ -12264,7 +12423,7 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
   white-space: nowrap;
@@ -12286,7 +12445,7 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-heading);
 }
@@ -12357,7 +12516,8 @@ dialog.admin-modal-dialog::backdrop {
     flex: 1;
     justify-content: center;
     padding: 8px 10px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .admin-refresh-btn {
@@ -12376,7 +12536,8 @@ dialog.admin-modal-dialog::backdrop {
   .filter-strip-pill {
     height: 34px;
     padding: 0 11px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   /* 3. Toolbar */
@@ -12409,7 +12570,8 @@ dialog.admin-modal-dialog::backdrop {
     justify-content: center;
     text-align: center;
     height: 36px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .toolbar-filters-row {
@@ -12435,7 +12597,8 @@ dialog.admin-modal-dialog::backdrop {
   .toolbar-select-dropdown {
     width: 100%;
     height: 36px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     padding: 4px 8px;
   }
 
@@ -12499,7 +12662,7 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .buyer-name {
-    font-size: var(--admin-font-size-14) !important;
+    font-size: var(--admin-text-sm) !important;
     font-weight: 700 !important;
     color: var(--admin-text-heading) !important;
     max-width: 180px !important;
@@ -12511,14 +12674,15 @@ dialog.admin-modal-dialog::backdrop {
   .mobile-time-badge {
     display: inline-block !important;
     margin-left: auto !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
     color: var(--admin-text-muted) !important;
     font-weight: 600 !important;
     white-space: nowrap !important;
   }
 
   .buyer-secondary-row {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
     color: var(--admin-text-muted) !important;
     display: flex !important;
     align-items: center !important;
@@ -12538,7 +12702,8 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .intent-badge {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
     padding: 2.5px 7px !important;
   }
 
@@ -12561,7 +12726,8 @@ dialog.admin-modal-dialog::backdrop {
 
   .compact-prod-title {
     max-width: calc(100vw - 120px) !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
   }
 
   .col-actions {
@@ -12580,7 +12746,7 @@ dialog.admin-modal-dialog::backdrop {
     flex: 1 !important;
     height: 36px !important;
     justify-content: center !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
     font-weight: 600 !important;
   }
 
@@ -12593,7 +12759,7 @@ dialog.admin-modal-dialog::backdrop {
   .btn-expand-trigger {
     height: 36px !important;
     padding: 0 10px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
     font-weight: 600 !important;
     flex-shrink: 0 !important;
   }
@@ -12616,7 +12782,8 @@ dialog.admin-modal-dialog::backdrop {
 
   .contact-pill {
     padding: 3px 8px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .timeline-item {
@@ -12684,7 +12851,8 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .overview-header-label {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
     gap: 5px !important;
   }
 
@@ -12694,12 +12862,13 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .overview-metric-number {
-    font-size: var(--admin-font-size-24) !important;
+    font-size: var(--admin-text-xl) !important;
     margin: 8px 0 4px !important;
   }
 
   .overview-sub-caption {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
   }
 
   .traffic-breakdown-grid {
@@ -12722,11 +12891,13 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .traffic-breakdown-item-name {
-    font-size: var(--admin-font-size-14) !important;
+    font-size: var(--admin-text-sm) !important;
+  font-weight: var(--admin-font-medium);
   }
 
   .traffic-breakdown-item-count {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
   }
 
   .traffic-toolbar {
@@ -12763,7 +12934,8 @@ dialog.admin-modal-dialog::backdrop {
     width: 100% !important;
     height: 36px !important;
     padding: 6px 26px 6px 10px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
   }
 
   /* Traffic Table -> Clean Minimal Unified Card Row Layout */
@@ -12830,7 +13002,7 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .traffic-row .traffic-page-title {
-    font-size: var(--admin-font-size-14) !important;
+    font-size: var(--admin-text-sm) !important;
     font-weight: 700 !important;
     color: var(--admin-text-heading) !important;
     line-height: 1.3 !important;
@@ -12846,14 +13018,16 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .traffic-row .traffic-path-subtle {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
     color: var(--admin-text-muted) !important;
     word-break: break-all !important;
     overflow-wrap: anywhere !important;
   }
 
   .traffic-row .traffic-referrer-subtle {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
     color: var(--admin-text-dim) !important;
     margin-top: 2px !important;
   }
@@ -12880,7 +13054,7 @@ dialog.admin-modal-dialog::backdrop {
     background: var(--admin-surface) !important;
     border: 1px solid var(--admin-border) !important;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
     padding: 3px 9px !important;
     border-radius: var(--admin-radius-full) !important;
     gap: 5px !important;
@@ -12892,7 +13066,7 @@ dialog.admin-modal-dialog::backdrop {
     display: inline-flex !important;
     align-items: center !important;
     gap: 3px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
     color: var(--admin-text-dim) !important;
     font-weight: 500 !important;
     white-space: nowrap !important;
@@ -12912,7 +13086,8 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .traffic-row .traffic-device-primary {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+  font-weight: var(--admin-font-medium);
     color: var(--admin-text-muted) !important;
     gap: 5px !important;
   }
@@ -12936,7 +13111,7 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .traffic-row .traffic-location-cell-inner {
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
     color: var(--admin-text-secondary) !important;
     font-weight: 500 !important;
     justify-content: flex-end !important;
@@ -12946,7 +13121,8 @@ dialog.admin-modal-dialog::backdrop {
 
   .traffic-row .traffic-loc-name {
     max-width: 150px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
     text-align: right !important;
   }
 }
@@ -13015,7 +13191,7 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -13027,7 +13203,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-page-title {
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 800;
   color: var(--admin-text-heading);
   margin: 4px 0 2px 0;
@@ -13035,7 +13211,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-page-subtitle {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
 }
@@ -13054,7 +13231,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 7px;
   padding: 9px 16px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -13114,7 +13291,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-kpi-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -13126,7 +13303,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-kpi-val {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 800;
   color: var(--admin-text-heading);
   line-height: 1.1;
@@ -13138,13 +13315,13 @@ dialog.admin-modal-dialog::backdrop {
 .admin-stock-kpi-val.backsoon { color: var(--admin-metric-purple); }
 
 .admin-stock-kpi-sub {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
   font-weight: 500;
 }
 
 .admin-stock-kpi-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 2px 7px;
   border-radius: var(--admin-radius-lg);
@@ -13214,7 +13391,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 8px 32px 8px 36px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   background: var(--admin-surface-subtle);
   color: var(--admin-text-heading);
   outline: none;
@@ -13233,7 +13411,7 @@ dialog.admin-modal-dialog::backdrop {
   background: transparent;
   border: none;
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   cursor: pointer;
   line-height: 1;
 }
@@ -13245,7 +13423,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-select-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   white-space: nowrap;
@@ -13257,7 +13435,7 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   outline: none;
   cursor: pointer;
@@ -13322,7 +13500,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 6px;
   padding: 6px 14px;
   border-radius: var(--admin-radius-2xl);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
@@ -13349,7 +13527,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-stock-pills-group .admin-pill-count {
   background: rgba(0, 0, 0, 0.08);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 1px 6px;
   border-radius: var(--admin-radius-10);
@@ -13385,7 +13563,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 5px;
   padding: 6px 12px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -13435,13 +13613,13 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-warning);
   color: var(--admin-text-primary);
   font-weight: 800;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   padding: 2px 8px;
   border-radius: var(--admin-radius-lg);
 }
 
 .admin-stock-batch-text {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
 }
 
@@ -13453,7 +13631,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-batch-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
   font-weight: 600;
 }
@@ -13464,7 +13642,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   border: 1px solid transparent;
   cursor: pointer;
@@ -13488,7 +13666,7 @@ dialog.admin-modal-dialog::backdrop {
   border: none;
   padding: 6px 12px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -13507,7 +13685,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-success-hover);
   padding: 10px 16px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
 }
 
@@ -13575,7 +13753,7 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   max-width: 230px;
@@ -13591,7 +13769,7 @@ dialog.admin-modal-dialog::backdrop {
   font-weight: 700;
   padding: 1px 5px;
   border-radius: var(--admin-radius-xs);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
 }
 
 .admin-card-partner-name {
@@ -13647,7 +13825,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-card-sku-code {
   font-family: monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 800;
   color: var(--admin-text-heading);
   text-decoration: none;
@@ -13661,7 +13839,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-card-category-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   background: var(--admin-surface-muted);
@@ -13673,18 +13851,19 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .admin-card-cost-label { color: var(--admin-text-muted); }
 .admin-card-cost-val {
   font-weight: 800;
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
 }
 
 .admin-card-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   margin: 0;
@@ -13704,7 +13883,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .spec-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border-subtle);
@@ -13721,7 +13901,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-options-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -13742,7 +13922,7 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-sm);
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border-subtle);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -13823,7 +14003,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-timestamp-text {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   display: flex;
   align-items: center;
@@ -13841,7 +14022,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-saved-feedback {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-success-hover);
   display: flex;
@@ -13867,7 +14048,8 @@ dialog.admin-modal-dialog::backdrop {
 .admin-stock-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   text-align: left;
 }
 
@@ -13878,7 +14060,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-stock-table th {
   padding: 12px 14px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -13943,7 +14125,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .admin-table-sku {
   font-family: monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   text-decoration: none;
@@ -13963,7 +14145,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-table-partner {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   overflow: hidden;
@@ -13994,7 +14176,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .spec-badge {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   background: var(--admin-surface-muted);
   padding: 1px 5px;
@@ -14019,7 +14202,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 5px;
   padding: 4px 8px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border-subtle);
@@ -14089,7 +14272,8 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .table-timestamp-val {
@@ -14099,7 +14283,8 @@ dialog.admin-modal-dialog::backdrop {
 
 .table-updater-val {
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .table-default-text {
@@ -14113,7 +14298,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 3px;
   color: var(--admin-success-hover);
   font-weight: 700;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
 }
 
 /* 7. Pagination Bar */
@@ -14127,7 +14312,8 @@ dialog.admin-modal-dialog::backdrop {
   padding: 14px 20px;
   border-radius: var(--admin-radius-lg);
   border: 1px solid var(--admin-border-subtle);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -14150,7 +14336,7 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-sm);
   background: var(--admin-surface);
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   outline: none;
 }
@@ -14167,7 +14353,7 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-sm);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -14195,7 +14381,7 @@ dialog.admin-modal-dialog::backdrop {
   border-radius: var(--admin-radius-sm);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -14227,14 +14413,15 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .admin-stock-empty-box h3 {
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 6px 0;
 }
 
 .admin-stock-empty-box p {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   max-width: 480px;
   margin: 0 auto 16px;
   line-height: 1.5;
@@ -14246,7 +14433,7 @@ dialog.admin-modal-dialog::backdrop {
   border: none;
   padding: 8px 18px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -14481,7 +14668,7 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .admin-mobile-tab-badge {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
     font-weight: 600;
     color: var(--admin-text-secondary);
     background: var(--admin-surface-muted);
@@ -14527,14 +14714,14 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .dashtar-title {
-    font-size: var(--admin-font-size-16);
+    font-size: var(--admin-text-base);
     font-weight: 600;
     line-height: 1.2;
   }
 
   .pipeline-header-btn {
     padding: 7px 11px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
     font-weight: 500;
     gap: 5px;
     border-radius: var(--admin-radius-md);
@@ -14591,7 +14778,7 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .gradient-card-large-val {
-    font-size: var(--admin-font-size-20, 1.25rem);
+    font-size: var(--admin-text-lg);
     font-weight: var(--admin-font-bold, 700);
     color: var(--admin-text-heading);
     line-height: 1.2;
@@ -14600,12 +14787,12 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .dashtar-gradient-card:last-child:nth-child(odd) .gradient-card-large-val {
-    font-size: var(--admin-font-size-22, 1.375rem);
+    font-size: var(--admin-text-xl);
     font-weight: var(--admin-font-bold, 700);
   }
 
   .gradient-card-label-span {
-    font-size: var(--admin-font-size-12, 0.75rem);
+    font-size: var(--admin-text-xs);
     font-weight: var(--admin-font-medium, 500);
     color: var(--admin-text-muted);
     line-height: 1.25;
@@ -14631,14 +14818,14 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .outline-card-info span {
-    font-size: var(--admin-font-size-12, 0.75rem);
+    font-size: var(--admin-text-xs);
     line-height: 1.2;
     color: var(--admin-text-muted);
     font-weight: var(--admin-font-medium, 500);
   }
 
   .outline-card-info strong {
-    font-size: var(--admin-font-size-18, 1.125rem);
+    font-size: var(--admin-text-md);
     font-weight: var(--admin-font-bold, 700);
     color: var(--admin-text-heading);
     line-height: 1.2;
@@ -14652,14 +14839,14 @@ dialog.admin-modal-dialog::backdrop {
   }
 
   .outline-highlight-badge {
-    font-size: var(--admin-font-size-10, 0.625rem);
+    font-size: var(--admin-text-xs);
     font-weight: var(--admin-font-bold, 700);
     padding: 2px 6px;
     font-variant-numeric: tabular-nums;
   }
 
   .chart-panel-header h3 {
-    font-size: var(--admin-font-size-16, 1rem);
+    font-size: var(--admin-text-base);
     font-weight: var(--admin-font-bold, 700);
   }
 
@@ -14673,19 +14860,20 @@ dialog.admin-modal-dialog::backdrop {
 
 @media (max-width: 380px) {
   .gradient-card-large-val {
-    font-size: var(--admin-font-size-18, 1.125rem);
+    font-size: var(--admin-text-md);
   }
 
   .dashtar-gradient-card:last-child:nth-child(odd) .gradient-card-large-val {
-    font-size: var(--admin-font-size-20, 1.25rem);
+    font-size: var(--admin-text-lg);
   }
 
   .gradient-card-label-span {
-    font-size: var(--admin-font-size-12, 0.75rem);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   .outline-card-info strong {
-    font-size: var(--admin-font-size-16, 1rem);
+    font-size: var(--admin-text-base);
   }
 }
 
@@ -14705,7 +14893,8 @@ dialog.admin-modal-dialog::backdrop {
     font-size: clamp(1.25rem, 4vw, 1.5rem);
   }
   .pipeline-page-subtitle {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   }
   .pipeline-header-actions {
     width: 100%;
@@ -14716,7 +14905,8 @@ dialog.admin-modal-dialog::backdrop {
     flex: 1;
     justify-content: center;
     padding: 8px 10px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   /* 3. Toolbar & Filters on mobile */
@@ -14732,7 +14922,8 @@ dialog.admin-modal-dialog::backdrop {
     flex: 1 1 100% !important;
   }
   .pipeline-search-input {
-    font-size: var(--admin-font-size-14) !important; /* Prevents auto-zoom on iOS */
+    font-size: var(--admin-text-sm) !important;
+  font-weight: var(--admin-font-medium); /* Prevents auto-zoom on iOS */
     height: 40px !important;
   }
   .pipeline-filters {
@@ -14751,7 +14942,8 @@ dialog.admin-modal-dialog::backdrop {
   .pipeline-filter-select {
     width: 100%;
     min-width: 0;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     height: 38px;
     padding: 0 8px;
   }
@@ -14772,7 +14964,8 @@ dialog.admin-modal-dialog::backdrop {
     width: 100%;
     justify-content: center;
     height: 36px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   /* 4. Active Filter Badges */
@@ -14781,7 +14974,8 @@ dialog.admin-modal-dialog::backdrop {
     margin-bottom: 10px;
   }
   .pipeline-active-filter-pill {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     padding: 3px 8px;
   }
 
@@ -14796,12 +14990,14 @@ dialog.admin-modal-dialog::backdrop {
     min-width: 880px;
   }
   .pipeline-table thead th {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     padding: 8px 10px !important;
   }
   .pipeline-table tbody td {
     padding: 8px 10px !important;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
   .pipeline-table th:first-child,
   .pipeline-table td:first-child {
@@ -14824,18 +15020,22 @@ dialog.admin-modal-dialog::backdrop {
     min-width: 110px;
   }
   .pipeline-buyer-name {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
     max-width: 180px;
   }
   .pipeline-buyer-sub-row {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
   .pipeline-timing-primary {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
   .pipeline-timing-secondary,
   .pipeline-joined-sub {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   /* 6. Pagination Bar on mobile */
@@ -14846,7 +15046,8 @@ dialog.admin-modal-dialog::backdrop {
     padding: 12px 2px 6px 2px;
   }
   .pipeline-pagination-info {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     text-align: center;
     justify-content: center;
   }
@@ -14861,13 +15062,15 @@ dialog.admin-modal-dialog::backdrop {
   .pipeline-page-number {
     min-width: 28px;
     height: 28px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     padding: 0 4px;
   }
   .pipeline-page-nav-btn {
     height: 28px;
     padding: 0 8px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   /* 7. Account Detail Modal on mobile */
@@ -14882,7 +15085,7 @@ dialog.admin-modal-dialog::backdrop {
     gap: 10px;
   }
   .pipeline-modal-title {
-    font-size: var(--admin-font-size-16);
+    font-size: var(--admin-text-base);
   }
   .pipeline-modal-body {
     padding: 12px 14px 16px;
@@ -14924,7 +15127,7 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid var(--admin-danger-border);
   color: var(--admin-danger);
   border-radius: var(--admin-radius-full);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
 }
 
@@ -14984,7 +15187,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-role-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 2.5px 8.5px;
   border-radius: var(--admin-radius-full);
@@ -15010,7 +15213,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-active-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-success-hover);
   background: var(--admin-success-bg);
@@ -15023,7 +15226,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-locked-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-danger-hover);
   background: var(--admin-danger-bg);
@@ -15036,7 +15239,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-modal-meta {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
   display: flex;
@@ -15052,7 +15256,8 @@ dialog.admin-modal-dialog::backdrop {
 
 .pipeline-modal-meta code {
   font-family: inherit;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -15101,7 +15306,7 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   height: 30px;
   padding: 0 11px;
@@ -15175,7 +15380,7 @@ dialog.admin-modal-dialog::backdrop {
 
 .pipeline-detail-card-title {
   margin: 0;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -15186,9 +15391,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-detail-card-sub {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
-  font-weight: 400;
+  font-weight: var(--admin-font-medium);
 }
 
 .pipeline-detail-grid {
@@ -15210,7 +15415,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-detail-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -15218,7 +15423,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-detail-val {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-heading);
   word-break: break-word;
@@ -15244,7 +15449,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-modal-acq-path {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   font-family: monospace;
   background: var(--admin-surface-subtle);
@@ -15278,7 +15484,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-switch-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   text-transform: uppercase;
@@ -15286,7 +15492,8 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-switch-hint {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
 }
 
@@ -15328,13 +15535,14 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .role-chip-name {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-primary);
 }
 
 .role-chip-sub {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.2;
 }
@@ -15356,7 +15564,7 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -15374,7 +15582,7 @@ dialog.admin-modal-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-warning-hover);
   background: var(--admin-warning-bg);
@@ -15395,7 +15603,7 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .pipeline-switch-inline-msg {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
 }
 
@@ -15419,7 +15627,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -15441,7 +15649,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-primary);
   color: var(--admin-text-inverse);
   border: none;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   border-radius: var(--admin-radius-sm);
   cursor: pointer;

@@ -155,87 +155,63 @@ export function ResellerFaqsPage({ navigate }) {
               Welcome to the Weave 365 Reseller &amp; Dropshipping Help Desk. Find clear answers about onboarding, order placement, white-label packaging, customer pricing, NDR/RTO responsibilities, and fulfillment operations.
             </p>
 
-            {/* Quick Search */}
-            <div style={{
-              margin: '24px 0',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '10px 16px',
-              background: '#f8f8f8',
-              borderRadius: '8px',
-              border: '1px solid #e5e5e5'
-            }}>
-              <Search size={16} style={{ color: 'var(--muted)', flexShrink: 0 }} />
-              <input
-                type="text"
-                placeholder="Search reseller questions (e.g., dropshipping, branding, GST, RTO)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  width: '100%',
-                  outline: 'none',
-                  fontSize: '14px',
-                  color: 'var(--ink)'
-                }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  style={{
-                    border: 'none',
-                    background: 'transparent',
-                    cursor: 'pointer',
-                    fontSize: '12px',
-                    color: 'var(--muted)'
-                  }}
-                >
-                  Clear
-                </button>
-              )}
-            </div>
+            <div className="w365-faq w365-faq--compact">
+              {/* Quick Search */}
+              <div className="w365-faq-search">
+                <Search size={16} className="w365-faq-search-icon" aria-hidden="true" />
+                <input
+                  type="text"
+                  className="w365-faq-search-input"
+                  placeholder="Search reseller questions (e.g., dropshipping, branding, GST, RTO)..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
 
-            {/* FAQ Accordion List */}
-            <div className="legal-faq-container" style={{ marginTop: '20px' }}>
-              {filteredFaqs.map((faq, index) => {
-                const isOpen = openFaq === index;
-                return (
-                  <details
-                    key={index}
-                    className="legal-faq-item"
-                    open={isOpen}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      toggleFaq(index);
-                    }}
-                  >
-                    <summary className="legal-faq-summary">
-                      <span style={{ fontWeight: '600', color: 'var(--ink)' }}>{index + 1}. {faq.q}</span>
-                      <ChevronDown size={16} />
-                    </summary>
-                    <div className="legal-faq-content">
-                      <p style={{ margin: 0, lineHeight: '1.65', color: '#333' }}>{faq.a}</p>
-                    </div>
-                  </details>
-                );
-              })}
+              {/* FAQ Accordion List */}
+              <div className="w365-faq-list">
+                {filteredFaqs.map((faq, index) => {
+                  const isOpen = openFaq === index;
+                  return (
+                    <details
+                      key={index}
+                      className="w365-faq-item"
+                      open={isOpen}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        toggleFaq(index);
+                      }}
+                    >
+                      <summary className="w365-faq-trigger">
+                        <span className="w365-faq-q-wrap">
+                          <span className="w365-faq-num">{index + 1}.</span>
+                          <span className="w365-faq-question">{faq.q}</span>
+                        </span>
+                        <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
+                      </summary>
+                      <div className="w365-faq-panel">
+                        <div className="w365-faq-answer">
+                          <p>{faq.a}</p>
+                        </div>
+                      </div>
+                    </details>
+                  );
+                })}
 
-              {filteredFaqs.length === 0 && (
-                <p style={{ color: 'var(--muted)', padding: '24px 0', textAlign: 'center' }}>
-                  No questions match "{searchQuery}". Please check your search term or contact our reseller support desk.
-                </p>
-              )}
+                {filteredFaqs.length === 0 && (
+                  <p className="w365-faq-empty">
+                    No questions match "{searchQuery}". Please check your search term or contact our reseller support desk.
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="legal-highlight-box" style={{ marginTop: '40px' }}>
-              <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', fontWeight: '700', color: 'var(--ink)' }}>Need Dedicated Reseller Assistance?</h3>
-              <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.6' }}>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: 'var(--text-base)', fontWeight: '700', color: 'var(--ink)' }}>Need Dedicated Reseller Assistance?</h3>
+              <p style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', lineHeight: '1.6' }}>
                 For custom business inquiries, white-label catalogs, bulk sourcing agreements, or WhatsApp broadcast access, reach out through the official contact desk on weave365.com.
               </p>
-              <p style={{ margin: '8px 0 0 0', fontSize: '12.5px', color: 'var(--muted)' }}>
+              <p style={{ margin: '8px 0 0 0', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--muted)' }}>
                 Last Updated: 25 August 2026
               </p>
             </div>

@@ -174,12 +174,12 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
         right: '20px',
         zIndex: 1050,
         width: 'min(292px, calc(100vw - 32px))',
-        background: '#ffffff',
-        border: '1px solid #e7dfd1',
+        background: 'var(--color-bg-surface)',
+        border: '1px solid var(--gold-250)',
         borderRadius: '14px',
         padding: '14px 16px',
-        boxShadow: '0 12px 32px rgb(15 23 42 / 0.12)',
-        fontFamily: 'var(--font-body, system-ui, sans-serif)',
+        boxShadow: 'var(--shadow-lg)',
+        fontFamily: 'var(--font-body)',
       }}
     >
       {/* Speech-bubble pointer arrow pointing up to the profile pill */}
@@ -192,9 +192,9 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
             right: `${arrowRight}px`,
             width: '12px',
             height: '12px',
-            background: '#ffffff',
-            borderTop: '1px solid #e7dfd1',
-            borderLeft: '1px solid #e7dfd1',
+            background: 'var(--color-bg-surface)',
+            borderTop: '1px solid var(--gold-250)',
+            borderLeft: '1px solid var(--gold-250)',
             transform: 'rotate(45deg)',
           }}
         />
@@ -205,23 +205,23 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
           {/* Completion badge */}
           <span style={{
             display: 'inline-block',
-            fontSize: '0.6875rem',
+            fontSize: 'var(--text-xs)',
             fontWeight: 700,
             letterSpacing: '0.06em',
             textTransform: 'uppercase',
-            color: '#b78646',
+            color: 'var(--gold-700)',
             marginBottom: '5px',
           }}>
             {completion.percentage}% complete
           </span>
 
           {/* Headline */}
-          <p style={{ margin: 0, fontSize: '0.9375rem', fontWeight: 600, color: '#0f172a', lineHeight: 1.35 }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--slate-900)', lineHeight: 1.35 }}>
             {headline}
           </p>
 
           {/* Sub-copy */}
-          <p style={{ margin: '5px 0 0', fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}>
+          <p style={{ margin: '5px 0 0', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', lineHeight: 1.5 }}>
             {sub}
           </p>
 
@@ -233,10 +233,10 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
               padding: '7px 12px',
               borderRadius: '8px',
               border: 'none',
-              background: '#0f172a',
-              color: '#ffffff',
+              background: 'var(--slate-900)',
+              color: 'var(--neutral-0)',
               fontFamily: 'inherit',
-              fontSize: '0.75rem',
+              fontSize: 'var(--text-xs)',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -255,7 +255,7 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
             padding: '2px',
             marginTop: '1px',
             cursor: 'pointer',
-            color: '#94a3b8',
+            color: 'var(--slate-500)',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',

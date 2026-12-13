@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Weave 365 Design Token Kit — Colors
+   Primitives + WCAG AA Semantic Tokens
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — Brand Gold Scale
+     ------------------------------------------------------------------------ */
+  --gold-900: #805d31;
+  --gold-850: #8c6b3e;
+  --gold-800: #926b38;
+  --gold-750: #9e7239;
+  --gold-700: #b78646;
+  --gold-600: #bf9258;
+  --gold-500: #c69e6a;
+  --gold-400: #cdaa7c;
+  --gold-300: #ead8bf;
+  --gold-250: #f3e9dc;
+  --gold-200: #f3dfbe;
+  --gold-100: #fbf6ee;
+
+  /* ------------------------------------------------------------------------
+     2. PRIMITIVES — Slate / Navy Scale
+     ------------------------------------------------------------------------ */
+  --slate-900: #0f172a;
+  --slate-800: #1e293b;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748b;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-150: #e5e7eb;
+  --slate-100: #f1f5f9;
+  --slate-75: #f4f5f7;
+  --slate-50: #f8fafc;
+
+  /* ------------------------------------------------------------------------
+     3. PRIMITIVES — Warm Neutrals
+     ------------------------------------------------------------------------ */
+  --neutral-950: #000000;
+  --neutral-940: #12110f;
+  --neutral-930: #121212;
+  --neutral-900: #171717;
+  --neutral-880: #1a1613;
+  --neutral-860: #1c1917;
+  --neutral-850: #1a1a1a;
+  --neutral-800: #262626;
+  --neutral-750: #2c2b29;
+  --neutral-600: #4a4a4a;
+  --olive-600: #736d52;
+  --neutral-400: #a3a3a3;
+  --neutral-350: #d8c7b3;
+  --neutral-300: #d4d4d4;
+  --neutral-200: #e5e5e5;
+  --neutral-100: #f8f8f8;
+  --neutral-75: #fafafa;
+  --neutral-50: #fbfaf7;
+  --neutral-25: #fcfbfa;
+  --neutral-0: #ffffff;
+
+  /* ------------------------------------------------------------------------
+     4. PRIMITIVES — Status & Metric Palette
+     ------------------------------------------------------------------------ */
+  --green-700: #166534;
+  --green-650: #15803d;
+  --green-600: #16a34a;
+  --green-200: #bbf7d0;
+  --green-50: #f0fdf4;
+
+  --emerald-600: #059669;
+  --emerald-100: #d1fae5;
+  --emerald-75: #f4fbf7;
+  --emerald-50: #ecfdf5;
+
+  --amber-800: #92400e;
+  --amber-700: #b45309;
+  --amber-600: #d97706;
+  --amber-200: #fde68a;
+  --amber-100: #fef3c7;
+  --amber-75: #fefcf5;
+  --amber-50: #fffbeb;
+
+  --red-800: #991b1b;
+  --red-700: #b91c1c;
+  --red-600: #dc2626;
+  --red-200: #fecaca;
+  --red-50: #fef2f2;
+
+  --blue-800: #1e40af;
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-200: #bfdbfe;
+  --blue-100: #dbeafe;
+  --blue-75: #f8faff;
+  --blue-50: #eff6ff;
+
+  --sky-700: #0369a1;
+
+  --pink-600: #db2777;
+  --pink-100: #fce7f3;
+  --pink-75: #fcf6fa;
+  --pink-50: #fdf2f8;
+
+  --teal-600: #0d9488;
+  --teal-100: #ccfbf1;
+  --teal-75: #f7fdfc;
+  --teal-50: #f0fdfa;
+
+  --indigo-600: #4f46e5;
+  --indigo-100: #e0e7ff;
+  --indigo-75: #f5f4fe;
+  --indigo-50: #eef2ff;
+
+  --orange-600: #ea580c;
+  --orange-100: #ffedd5;
+  --orange-75: #fffbf5;
+  --orange-50: #fff7ed;
+
+  /* ------------------------------------------------------------------------
+     5. SEMANTIC TOKENS
+     ------------------------------------------------------------------------ */
+  /* Backgrounds */
+  --color-bg-page: var(--neutral-0);
+  --color-bg-surface: var(--neutral-0);
+  --color-bg-subtle: var(--neutral-100);
+  --color-bg-muted: var(--neutral-200);
+  --color-bg-admin: var(--slate-75);
+
+  /* Text (WCAG AA >= 4.5:1 on white) */
+  --color-text-heading: var(--neutral-950);
+  --color-text-primary: var(--neutral-850);
+  --color-text-secondary: var(--slate-600);
+  --color-text-muted: var(--neutral-600);
+  --color-text-inverse: var(--neutral-0);
+
+  /* Borders */
+  --color-border-default: var(--neutral-200);
+  --color-border-subtle: var(--slate-150);
+  --color-border-strong: var(--slate-300);
+
+  /* Brand & Accent */
+  --color-brand: var(--gold-700);
+  --color-brand-hover: var(--gold-900);
+  --color-brand-soft: var(--gold-100);
+  --color-brand-border: var(--gold-200);
+  --color-accent: var(--gold-500);
+
+  /* Status */
+  --color-danger: var(--red-600);
+  --color-danger-hover: var(--red-700);
+  --color-danger-soft: var(--red-50);
+  --color-danger-border: var(--red-200);
+  --color-danger-text: var(--red-800);
+
+  --color-success: var(--green-600);
+  --color-success-hover: var(--green-650);
+  --color-success-soft: var(--green-50);
+  --color-success-border: var(--green-200);
+  --color-success-text: var(--green-700);
+
+  --color-warning: var(--amber-600);
+  --color-warning-hover: var(--amber-700);
+  --color-warning-soft: var(--amber-50);
+  --color-warning-border: var(--amber-200);
+  --color-warning-text: var(--amber-800);
+
+  --color-info: var(--blue-600);
+  --color-info-hover: var(--blue-700);
+  --color-info-soft: var(--blue-50);
+  --color-info-border: var(--blue-200);
+  --color-info-text: var(--blue-800);
+
+  /* Editorial, Blog & Luxury Showcase Tokens (absorbed from scoped stylesheets) */
+  --blog-gold-light: var(--gold-600);
+  --blog-gold: var(--gold-700);
+  --blog-gold-dark: var(--gold-900);
+  --blog-dark: var(--neutral-930);
+  --blog-light-grey: var(--neutral-75);
+  --blog-border-color: var(--neutral-200);
+
+  --color-gold-light: var(--gold-250);
+  --color-gold-med: var(--gold-500);
+  --color-gold-dark: var(--gold-850);
+  --color-charcoal-lux: var(--neutral-940);
+  --color-cream-lux: var(--neutral-50);
+
+  --editorial-bg: var(--neutral-25);
+  --editorial-text: var(--neutral-750);
+  --editorial-gold: var(--gold-500);
+  --editorial-gold-dark: var(--gold-900);
+}

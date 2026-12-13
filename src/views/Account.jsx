@@ -85,41 +85,41 @@ function getStatusBadgeStyle(status) {
     case 'delivered':
     case 'done':
     case 'completed':
-      return { backgroundColor: '#eafaf1', color: '#2e7d32', border: '1px solid rgba(46, 125, 50, 0.2)' };
+      return { backgroundColor: 'var(--green-50)', color: 'var(--green-700)', border: '1px solid var(--green-200)' };
     case 'dispatched':
     case 'in_transit':
     case 'shipped':
-      return { backgroundColor: '#fdf2f8', color: '#be185d', border: '1px solid #fbcfe8' };
+      return { backgroundColor: 'var(--pink-50)', color: 'var(--pink-600)', border: '1px solid var(--pink-100)' };
     case 'order_confirmed':
     case 'confirmed':
-      return { backgroundColor: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' };
+      return { backgroundColor: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)' };
     case 'paid':
     case 'payment_received':
     case 'payment received':
-      return { backgroundColor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' };
+      return { backgroundColor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)' };
     case 'in_process':
     case 'verified':
     case 'processing':
     case 'qc':
     case 'in_fulfillment':
     case 'active':
-      return { backgroundColor: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe' };
+      return { backgroundColor: 'var(--indigo-50)', color: 'var(--indigo-600)', border: '1px solid var(--indigo-100)' };
     case 'awaiting_shipping_quote':
     case 'awaiting_bank_transfer':
-      return { backgroundColor: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa' };
+      return { backgroundColor: 'var(--orange-50)', color: 'var(--orange-600)', border: '1px solid var(--orange-100)' };
     case 'pending_payment':
     case 'payment_pending':
     case 'partially_refunded':
-      return { backgroundColor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' };
+      return { backgroundColor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)' };
     case 'cancelled':
     case 'rejected':
     case 'refunded':
     case 'reversed':
     case 'disputed':
     case 'expired':
-      return { backgroundColor: '#ffebee', color: '#c62828', border: '1px solid rgba(198, 40, 40, 0.2)' };
+      return { backgroundColor: 'var(--red-50)', color: 'var(--red-700)', border: '1px solid var(--red-200)' };
     default:
-      return { backgroundColor: '#f5f5f5', color: '#616161', border: '1px solid rgba(97, 97, 97, 0.2)' };
+      return { backgroundColor: 'var(--slate-100)', color: 'var(--slate-600)', border: '1px solid var(--slate-200)' };
   }
 }
 
@@ -1329,7 +1329,7 @@ export function Account({
                                         {priceAccess.canViewPrices ? (
                                           formatMoney(unitPrice * item.quantity, { currency: currentCountry?.currency })
                                         ) : (
-                                          <span style={{ fontSize: '12px', color: '#6b7280' }}>Verified Only</span>
+                                          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--color-text-secondary)' }}>Verified Only</span>
                                         )}
                                       </div>
                                     </div>
@@ -1344,8 +1344,8 @@ export function Account({
 
                     <div className="draft-cart-footer">
                       <div className="draft-cart-total-summary">
-                        <span style={{ fontSize: '14px', color: '#6b7280' }}>Draft Subtotal:</span>
-                        <strong style={{ fontSize: '20px', color: 'var(--ink)' }}>
+                        <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--color-text-secondary)' }}>Draft Subtotal:</span>
+                        <strong style={{ fontSize: 'var(--text-lg)', color: 'var(--ink)' }}>
                           {total != null ? formatMoney(total, { currency: currentCountry?.currency }) : priceNoticeForAccess(priceAccess)}
                         </strong>
                       </div>
@@ -1376,7 +1376,7 @@ export function Account({
             ) : (
               <div className="placed-orders-container">
                 {ordersLoading ? (
-                  <p style={{ textAlign: 'center', padding: '36px', color: '#6b7280' }}>Loading orders...</p>
+                  <p style={{ textAlign: 'center', padding: '36px', color: 'var(--color-text-secondary)' }}>Loading orders...</p>
                 ) : (
                   (() => {
                     const currentList = orderSubTab === 'enquiry'
@@ -1539,7 +1539,7 @@ export function Account({
                                           {intlMeta.isInternational && (
                                             <span
                                               className="order-badge-dropship"
-                                              style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', padding: '1px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.04em', marginLeft: '4px' }}
+                                              style={{ background: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)', padding: '1px 6px', borderRadius: '4px', fontSize: 'var(--text-xs)', fontWeight: 700, letterSpacing: '0.04em', marginLeft: '4px' }}
                                             >
                                               INTERNATIONAL
                                             </span>
@@ -1624,12 +1624,12 @@ export function Account({
                                             : (orderTotal > 0 ? formatMoney(orderTotal, { currency: intlMeta.billingCurrency, fractionDigits: intlMeta.billingFractionDigits }) : 'Price on request')}
                                         </span>
                                         {intlMeta.settlementCurrency && intlMeta.settlementCurrency !== intlMeta.billingCurrency && intlMeta.settlementAmount > 0 && (
-                                          <span style={{ fontSize: '11px', color: '#475569', display: 'block' }}>
+                                          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', display: 'block' }}>
                                             PayPal: {formatMoney(intlMeta.settlementAmount, { currency: intlMeta.settlementCurrency, fractionDigits: intlMeta.settlementFractionDigits })}
                                           </span>
                                         )}
                                         {intlMeta.isInternational && intlMeta.isApiWholesale && (intlMeta.shippingFeeInr > 0 || intlMeta.billedWeightKg > 0 || intlMeta.isAwaitingQuote) && (
-                                          <span style={{ fontSize: '11px', color: intlMeta.isAwaitingQuote ? '#c2410c' : '#475569', display: 'block' }}>
+                                          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: intlMeta.isAwaitingQuote ? 'var(--orange-600)' : 'var(--slate-600)', display: 'block' }}>
                                             {intlMeta.isAwaitingQuote
                                               ? `${intlMeta.wholesaleSubtotalInr > 0 ? `Items ${formatMoney(intlMeta.wholesaleSubtotalInr, { currency: 'INR' })} · ` : ''}Ship Quote Pending`
                                               : `Ship ${formatMoney(intlMeta.shippingFeeInr, { currency: 'INR' })}${intlMeta.billedWeightKg > 0 ? ` · ${intlMeta.billedWeightKg} kg` : ''}`}
@@ -1657,8 +1657,8 @@ export function Account({
                                             >
                                               {copiedTrackingId === displayRef ? (
                                                 <>
-                                                  <Check size={13} style={{ color: '#059669' }} />
-                                                  <span style={{ color: '#059669' }}>Copied</span>
+                                                  <Check size={13} style={{ color: 'var(--emerald-600)' }} />
+                                                  <span style={{ color: 'var(--emerald-600)' }}>Copied</span>
                                                 </>
                                               ) : (
                                                 <>
@@ -1807,7 +1807,7 @@ export function Account({
                                         {intlMeta.isInternational && (
                                           <span
                                             className="order-badge-dropship"
-                                            style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', padding: '1px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.04em', marginLeft: '4px' }}
+                                            style={{ background: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)', padding: '1px 6px', borderRadius: '4px', fontSize: 'var(--text-xs)', fontWeight: 700, letterSpacing: '0.04em', marginLeft: '4px' }}
                                           >
                                             INTERNATIONAL
                                           </span>
@@ -1945,12 +1945,12 @@ export function Account({
                                           : (orderTotal > 0 ? formatMoney(orderTotal, { currency: intlMeta.billingCurrency, fractionDigits: intlMeta.billingFractionDigits }) : 'Price on request')}
                                       </span>
                                       {intlMeta.settlementCurrency && intlMeta.settlementCurrency !== intlMeta.billingCurrency && intlMeta.settlementAmount > 0 && (
-                                        <span style={{ fontSize: '11px', color: '#475569', display: 'block' }}>
+                                        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', display: 'block' }}>
                                           PayPal: {formatMoney(intlMeta.settlementAmount, { currency: intlMeta.settlementCurrency, fractionDigits: intlMeta.settlementFractionDigits })}
                                         </span>
                                       )}
                                       {intlMeta.isInternational && intlMeta.isApiWholesale && (intlMeta.shippingFeeInr > 0 || intlMeta.billedWeightKg > 0 || intlMeta.isAwaitingQuote) && (
-                                        <span style={{ fontSize: '11px', color: intlMeta.isAwaitingQuote ? '#c2410c' : '#475569', display: 'block' }}>
+                                        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: intlMeta.isAwaitingQuote ? 'var(--orange-600)' : 'var(--slate-600)', display: 'block' }}>
                                           {intlMeta.isAwaitingQuote
                                             ? `${intlMeta.wholesaleSubtotalInr > 0 ? `Items ${formatMoney(intlMeta.wholesaleSubtotalInr, { currency: 'INR' })} · ` : ''}Ship Quote Pending`
                                             : `Ship ${formatMoney(intlMeta.shippingFeeInr, { currency: 'INR' })}${intlMeta.billedWeightKg > 0 ? ` · ${intlMeta.billedWeightKg} kg` : ''}`}
@@ -1968,8 +1968,8 @@ export function Account({
                                         >
                                           {copiedTrackingId === displayRef ? (
                                             <>
-                                              <Check size={13} style={{ color: '#059669' }} />
-                                              <span style={{ color: '#059669' }}>Copied</span>
+                                              <Check size={13} style={{ color: 'var(--emerald-600)' }} />
+                                              <span style={{ color: 'var(--emerald-600)' }}>Copied</span>
                                             </>
                                           ) : (
                                             <>
@@ -2139,7 +2139,7 @@ export function Account({
               </form>
             ) : (
               <div>
-                {addressLoading && <p style={{ textAlign: 'center', padding: '36px', color: '#6b7280' }}>Loading saved addresses...</p>}
+                {addressLoading && <p style={{ textAlign: 'center', padding: '36px', color: 'var(--color-text-secondary)' }}>Loading saved addresses...</p>}
                 {!addressLoading && addresses.length === 0 && (
                   <div className="account-empty-state">
                     <MapPin size={36} strokeWidth={1.5} />
@@ -2272,7 +2272,7 @@ export function Account({
             </div>
 
             {influencerLoading ? (
-              <div style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>
+              <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-text-secondary)' }}>
                 <RefreshCw size={24} className="spin" style={{ margin: '0 auto 10px' }} />
                 <p>Loading partner dashboard...</p>
               </div>
@@ -2285,9 +2285,9 @@ export function Account({
                 onSubmit={handleApplyInfluencer}
               />
             ) : !influencerProfile.is_approved ? (
-              <div style={{ maxWidth: '500px', margin: '1rem auto', padding: '24px', border: '1px solid #fed7aa', borderRadius: '10px', background: '#fffdf7', textAlign: 'center' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#9a3412', marginBottom: '6px' }}>Application Under Review (24–48 Business Hours)</h3>
-                <p style={{ fontSize: '13px', color: '#6b7280', lineHeight: '1.5' }}>
+              <div style={{ maxWidth: '500px', margin: '1rem auto', padding: '24px', border: '1px solid var(--orange-100)', borderRadius: '10px', background: 'var(--orange-75)', textAlign: 'center' }}>
+                <h3 style={{ fontSize: 'var(--text-base)', fontWeight: 700, color: 'var(--amber-800)', marginBottom: '6px' }}>Application Under Review (24–48 Business Hours)</h3>
+                <p style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--color-text-secondary)', lineHeight: '1.5' }}>
                   Your referral code <strong>{influencerProfile.referral_code}</strong> is being validated by our partner team. Once approved, your dashboard and deep-link tracking URLs will activate automatically.
                 </p>
               </div>
@@ -2317,7 +2317,7 @@ export function Account({
                   </div>
                   <div className="affiliate-stat-box">
                     <span className="affiliate-stat-label">Settled Payouts</span>
-                    <div className="affiliate-stat-value" style={{ color: '#2e7d32' }}>
+                    <div className="affiliate-stat-value" style={{ color: 'var(--green-700)' }}>
                       {formatMoney(
                         influencerStats.referrals
                           .filter(r => r.status === 'paid')
@@ -2336,10 +2336,10 @@ export function Account({
 
                 <div className="affiliate-share-box-minimal">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                    <label htmlFor="aff-primary-share-link" style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--ink)' }}>
+                    <label htmlFor="aff-primary-share-link" style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--ink)' }}>
                       Your Unique Partner Link &amp; Quick-Copy Deep Links
                     </label>
-                    <span style={{ fontSize: '12px', color: '#6b7280' }}>
+                    <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--color-text-secondary)' }}>
                       30-day attribution · Monthly payout 1st–7th (₹2,000 min)
                     </span>
                   </div>
@@ -2356,7 +2356,7 @@ export function Account({
                       type="button"
                       className="primary-button"
                       aria-label="Copy primary partner referral link"
-                      style={{ padding: '0 16px', whiteSpace: 'nowrap', fontSize: '12.5px', minHeight: '36px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                      style={{ padding: '0 16px', whiteSpace: 'nowrap', fontSize: 'var(--text-xs)', fontWeight: 600, minHeight: '36px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                       onClick={() => {
                         const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.weave365.com';
                         void copyAffiliateLink('primary', `${origin}/?ref=${influencerProfile.referral_code}`);
@@ -2365,13 +2365,13 @@ export function Account({
                       {copiedAffKey === 'primary' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                       <span>{copiedAffKey === 'primary' ? 'Copied' : 'Copy Link'}</span>
                     </button>
-                    <span role="status" style={{ fontSize: '12px', fontWeight: 600, color: copyAffStatus.ok ? '#2e7d32' : '#dc2626', alignSelf: 'center', minWidth: copyAffStatus.key === 'primary' ? '52px' : '0' }}>
+                    <span role="status" style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: copyAffStatus.ok ? 'var(--green-700)' : 'var(--red-600)', alignSelf: 'center', minWidth: copyAffStatus.key === 'primary' ? '52px' : '0' }}>
                       {copyAffStatus.key === 'primary' ? copyAffStatus.text : ''}
                     </span>
                   </div>
 
                   <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--line)', display: 'grid', gap: '8px' }}>
-                    <span style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#4b5563' }}>
+                    <span style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--slate-600)' }}>
                       Deep-Link Quick Copy
                     </span>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
@@ -2393,14 +2393,14 @@ export function Account({
                               justifyContent: 'space-between',
                               gap: '8px',
                               padding: '8px 10px',
-                              background: '#ffffff',
+                              background: 'var(--color-bg-surface)',
                               border: '1px solid var(--line)',
                               borderRadius: '6px',
                             }}
                           >
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--ink)' }}>{item.label}</div>
-                              <div style={{ fontSize: '11px', color: '#6b7280', fontFamily: 'ui-monospace, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--ink)' }}>{item.label}</div>
+                              <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {item.path}
                               </div>
                             </div>
@@ -2417,9 +2417,9 @@ export function Account({
                                   minHeight: '30px',
                                   borderRadius: '5px',
                                   border: '1px solid var(--line)',
-                                  background: isCopied ? '#eafaf1' : '#f9fafb',
-                                  color: isCopied ? '#2e7d32' : 'var(--ink)',
-                                  fontSize: '11.5px',
+                                  background: isCopied ? 'var(--green-50)' : 'var(--slate-50)',
+                                  color: isCopied ? 'var(--green-700)' : 'var(--ink)',
+                                  fontSize: 'var(--text-xs)',
                                   fontWeight: 600,
                                   cursor: 'pointer',
                                 }}
@@ -2431,7 +2431,7 @@ export function Account({
                                 role="status"
                                 style={
                                   copyAffStatus.key === item.key && !copyAffStatus.ok
-                                    ? { fontSize: '11.5px', fontWeight: 600, color: '#dc2626' }
+                                    ? { fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--red-600)' }
                                     : {
                                         position: 'absolute',
                                         clipPath: 'inset(50%)',
@@ -2456,18 +2456,18 @@ export function Account({
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', display: 'block', marginBottom: '10px' }}>
+                  <span style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--ink)', display: 'block', marginBottom: '10px' }}>
                     Referred Conversion History
                   </span>
                   {influencerStats.referrals.length === 0 ? (
-                    <p style={{ textAlign: 'center', padding: '24px', border: '1px dashed var(--line)', borderRadius: '8px', color: '#6b7280', fontSize: '13px' }}>
+                    <p style={{ textAlign: 'center', padding: '24px', border: '1px dashed var(--line)', borderRadius: '8px', color: 'var(--color-text-secondary)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
                       No referred orders yet. Share your partner link to start earning commissions.
                     </p>
                   ) : (
                     <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: '8px' }}>
-                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--text-sm)' }}>
                         <thead>
-                          <tr style={{ background: '#f9fafb', borderBottom: '1px solid var(--line)' }}>
+                          <tr style={{ background: 'var(--slate-50)', borderBottom: '1px solid var(--line)' }}>
                             <th style={{ padding: '8px 12px' }}>Date</th>
                             <th style={{ padding: '8px 12px' }}>Reference</th>
                             <th style={{ padding: '8px 12px' }}>Buyer</th>
@@ -2485,7 +2485,7 @@ export function Account({
                               <td style={{ padding: '8px 12px', fontWeight: 600 }}>{formatMoney(ref.sale_amount)}</td>
                               <td style={{ padding: '8px 12px', fontWeight: 700, color: 'var(--gold-dark)' }}>{formatMoney(ref.commission_amount)}</td>
                               <td style={{ padding: '8px 12px' }}>
-                                <span style={{ textTransform: 'uppercase', fontSize: '10px', fontWeight: 700, padding: '2px 6px', borderRadius: '4px', background: ref.status === 'paid' ? '#eafaf1' : '#fff8e1', color: ref.status === 'paid' ? '#2e7d32' : '#b78646' }}>
+                                <span style={{ textTransform: 'uppercase', fontSize: 'var(--text-xs)', fontWeight: 700, padding: '2px 6px', borderRadius: '4px', background: ref.status === 'paid' ? 'var(--green-50)' : 'var(--amber-50)', color: ref.status === 'paid' ? 'var(--green-700)' : 'var(--gold-700)' }}>
                                   {ref.status}
                                 </span>
                               </td>
@@ -2537,22 +2537,22 @@ export function Account({
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: 'var(--gold-dark, #805d31)',
+                  color: 'var(--gold-dark)',
                   margin: '0 auto 12px'
                 }}>
                   <Code2 size={22} strokeWidth={1.8} />
                 </div>
-                <h3 className="account-empty-title" style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--ink, #1a1a1a)', margin: '0 0 8px' }}>
+                <h3 className="account-empty-title" style={{ fontSize: 'var(--text-md)', fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
                   Developer API
                 </h3>
-                <p className="account-empty-desc" style={{ fontSize: '0.875rem', color: '#6b7280', margin: '0 0 20px', lineHeight: '1.6' }}>
+                <p className="account-empty-desc" style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--color-text-secondary)', margin: '0 0 20px', lineHeight: '1.6' }}>
                   Developer API keys, webhooks, and catalogue endpoints are available exclusively for Business & Reseller accounts.
                 </p>
                 <div style={{ display: 'inline-flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
                   <button
                     type="button"
                     className="primary-button"
-                    style={{ padding: '10px 24px', fontSize: '0.875rem', borderRadius: '8px', fontWeight: 600 }}
+                    style={{ padding: '10px 24px', fontSize: 'var(--text-sm)', borderRadius: '8px', fontWeight: 600 }}
                     onClick={() => handleSelectTab('profile')}
                   >
                     Switch to Business Account
@@ -2565,8 +2565,8 @@ export function Account({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px',
-                      fontSize: '0.75rem',
-                      color: 'var(--gold-dark, #805d31)',
+                      fontSize: 'var(--text-xs)',
+                      color: 'var(--gold-dark)',
                       textDecoration: 'none',
                       fontWeight: 500,
                     }}
@@ -2587,21 +2587,21 @@ export function Account({
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: 'var(--gold-dark, #805d31)',
+                  color: 'var(--gold-dark)',
                   margin: '0 auto 12px'
                 }}>
                   <Lock size={22} strokeWidth={1.8} />
                 </div>
-                <h3 className="account-empty-title" style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--ink, #1a1a1a)', margin: '0 0 8px' }}>
+                <h3 className="account-empty-title" style={{ fontSize: 'var(--text-md)', fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
                   Complete Profile to Unlock Developer API
                 </h3>
-                <p className="account-empty-desc" style={{ fontSize: '0.875rem', color: '#6b7280', margin: '0 0 20px', lineHeight: '1.6' }}>
+                <p className="account-empty-desc" style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--color-text-secondary)', margin: '0 0 20px', lineHeight: '1.6' }}>
                   Finish your business profile ({profileCompletion.percentage}% complete) to generate API keys and access bulk catalogue endpoints.
                 </p>
                 <button
                   type="button"
                   className="primary-button"
-                  style={{ padding: '10px 24px', fontSize: '0.875rem', borderRadius: '8px', fontWeight: 600 }}
+                  style={{ padding: '10px 24px', fontSize: 'var(--text-sm)', borderRadius: '8px', fontWeight: 600 }}
                   onClick={() => {
                     if (navigate) navigate('account', null, null, { tab: 'profile' });
                     else handleSelectTab('profile');

@@ -5,7 +5,7 @@
 
 .legal-page-container {
   min-height: 100vh;
-  background-color: var(--white, #ffffff);
+  background-color: var(--white);
   padding: 0 0 80px 0;
   display: flex;
   flex-direction: column;
@@ -60,12 +60,12 @@
 }
 
 .legal-sidebar-kicker {
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
 }
 
 .legal-sidebar-menu {
@@ -88,47 +88,47 @@
   border: none;
   border-left: 2px solid transparent;
   margin-left: -1px;
-  border-radius: 0 6px 6px 0;
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #574c43;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  color: var(--color-text-muted);
   text-align: left;
   cursor: pointer;
   box-shadow: none !important;
-  transition: all 0.18s ease;
+  transition: all var(--transition-fast);
 }
 
 .legal-menu-icon {
-  color: #9e8e80;
+  color: var(--slate-500);
   flex-shrink: 0;
-  transition: color 0.18s ease, transform 0.18s ease;
+  transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
 .legal-menu-label {
   line-height: 1.35;
-  transition: color 0.18s ease;
+  transition: color var(--transition-fast);
 }
 
 .legal-menu-btn:hover {
   background: rgba(183, 134, 70, 0.04);
-  color: var(--ink, #1f140d);
+  color: var(--ink);
 }
 
 .legal-menu-btn:hover .legal-menu-icon {
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
   transform: scale(1.05);
 }
 
 .legal-menu-btn.active {
   background: rgba(183, 134, 70, 0.08);
-  border-left-color: var(--gold-dark, #805d31);
-  color: var(--gold-dark, #805d31);
-  font-weight: 600;
+  border-left-color: var(--gold-dark);
+  color: var(--gold-dark);
+  font-weight: var(--fw-semibold);
 }
 
 .legal-menu-btn.active .legal-menu-icon {
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
 }
 
 /* MAIN CONTENT (Editorial Document, No Floating Card Box) */
@@ -144,29 +144,30 @@
 }
 
 .legal-brand-kicker {
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 11px;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #8c7b6e;
+  color: var(--color-text-muted);
   margin-bottom: 6px;
 }
 
 .legal-h1 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(28px, 3.5vw, 38px);
-  font-weight: 600;
-  color: var(--ink, #1f140d);
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
   margin: 0 0 8px 0;
   letter-spacing: -0.015em;
   line-height: 1.25;
 }
 
 .legal-updated-date {
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 12.5px;
-  color: #786a60;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  color: var(--color-text-muted);
   margin-bottom: 24px;
   display: block;
   font-style: normal;
@@ -176,10 +177,10 @@
 
 /* POLICY CONTENT TYPOGRAPHY (Quiet, Calm & Highly Legible) */
 .legal-text-content {
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 14.5px;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
   line-height: 1.7;
-  color: #38312b;
+  color: var(--neutral-750);
 }
 
 .legal-text-content p {
@@ -187,18 +188,18 @@
 }
 
 .legal-text-content p.lead {
-  font-size: 15px;
-  font-weight: 500;
-  color: #221c17;
+  font-size: var(--text-base);
+  font-weight: var(--fw-medium);
+  color: var(--neutral-850);
   line-height: 1.65;
   margin-bottom: 16px;
 }
 
 .legal-text-content h2 {
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink, #1f140d);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--fw-bold);
+  color: var(--ink);
   margin-top: 32px;
   margin-bottom: 10px;
   letter-spacing: -0.01em;
@@ -207,10 +208,10 @@
 }
 
 .legal-text-content h3 {
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--ink, #1f140d);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
   margin-top: 20px;
   margin-bottom: 8px;
 }
@@ -224,20 +225,20 @@
 .legal-text-content li {
   margin-bottom: 6px;
   line-height: 1.65;
-  color: #38312b;
+  color: var(--neutral-750);
 }
 
 .legal-text-content strong {
-  color: var(--ink, #1f140d);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
 }
 
 /* HIGHLIGHT BOX (Refined Ivory Accent) */
 .legal-highlight-box {
-  background: #faf8f5;
+  background: var(--neutral-50);
   border: 1px solid rgba(183, 134, 70, 0.18);
-  border-left: 3px solid var(--gold-dark, #805d31);
-  border-radius: 6px;
+  border-left: 3px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
   padding: 16px 20px;
   margin: 28px 0;
   box-sizing: border-box;
@@ -245,89 +246,10 @@
 
 .legal-highlight-box p {
   margin-bottom: 0;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
   line-height: 1.6;
-  color: #403831;
-}
-
-/* FAQ ACCORDION (Flat Minimal Lines, No Box) */
-.legal-faq-section {
-  margin-top: 40px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  padding-top: 28px;
-}
-
-.legal-faq-section-title {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--ink, #1f140d);
-  margin: 0 0 16px 0;
-  letter-spacing: -0.01em;
-}
-
-.legal-faq-container {
-  display: flex;
-  flex-direction: column;
-}
-
-.legal-faq-item {
-  border: none !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  transition: border-color 0.2s ease;
-  overflow: hidden;
-}
-
-.legal-faq-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 0;
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink, #1f140d);
-  cursor: pointer;
-  user-select: none;
-  list-style: none;
-  transition: color 0.18s ease;
-}
-
-.legal-faq-summary::-webkit-details-marker {
-  display: none;
-}
-
-.legal-faq-summary:hover {
-  color: var(--gold-dark, #805d31);
-}
-
-.legal-faq-summary svg {
-  color: #8c7b6e;
-  transition: transform 0.2s ease;
-  flex-shrink: 0;
-}
-
-.legal-faq-item[open] .legal-faq-summary {
-  color: var(--gold-dark, #805d31);
-}
-
-.legal-faq-item[open] .legal-faq-summary svg {
-  transform: rotate(180deg);
-  color: var(--gold-dark, #805d31);
-}
-
-.legal-faq-content {
-  padding: 0 0 14px 0;
-  font-family: var(--font-body, 'Manrope', -apple-system, sans-serif);
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: #574c43;
-}
-
-.legal-faq-content p:last-child {
-  margin-bottom: 0;
+  color: var(--neutral-750);
 }
 
 /* RESPONSIVE DESIGN */
@@ -358,9 +280,10 @@
   
   .legal-menu-btn {
     width: auto;
-    font-size: 13px;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
     padding: 6px 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border-left: none;
     margin-left: 0;
     background: rgba(0, 0, 0, 0.025);
@@ -390,16 +313,14 @@
 
 /* DARK MODE */
 .dark-mode .legal-page-container {
-  background-color: #171615;
+  background-color: var(--neutral-850);
 }
 
 .dark-mode .legal-h1,
-.dark-mode .legal-faq-section-title,
 .dark-mode .legal-text-content h2,
 .dark-mode .legal-text-content h3,
-.dark-mode .legal-text-content strong,
-.dark-mode .legal-faq-summary {
-  color: #ffffff;
+.dark-mode .legal-text-content strong {
+  color: var(--color-text-inverse);
 }
 
 .dark-mode .legal-text-content,
@@ -410,13 +331,12 @@
 }
 
 .dark-mode .legal-brand-kicker,
-.dark-mode .legal-updated-date,
-.dark-mode .legal-faq-content {
+.dark-mode .legal-updated-date {
   color: rgba(255, 255, 255, 0.6);
 }
 
 .dark-mode .legal-sidebar-kicker {
-  color: var(--gold, #b78646);
+  color: var(--gold);
 }
 
 .dark-mode .legal-sidebar-menu {
@@ -429,25 +349,21 @@
 
 .dark-mode .legal-menu-btn:hover {
   background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
+  color: var(--color-text-inverse);
 }
 
 .dark-mode .legal-menu-btn.active {
   background: rgba(183, 134, 70, 0.18);
-  border-left-color: var(--gold, #b78646);
-  color: var(--gold, #b78646);
+  border-left-color: var(--gold);
+  color: var(--gold);
 }
 
 .dark-mode .legal-highlight-box {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(183, 134, 70, 0.3);
-  border-left-color: var(--gold, #b78646);
+  border-left-color: var(--gold);
 }
 
 .dark-mode .legal-highlight-box p {
   color: rgba(255, 255, 255, 0.8);
-}
-
-.dark-mode .legal-faq-item {
-  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
 }

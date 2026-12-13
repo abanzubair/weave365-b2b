@@ -16,7 +16,6 @@ import {
   Search, 
   Globe, 
   Code, 
-  Sparkles, 
   Package, 
   ArrowRight,
   Phone,
@@ -865,7 +864,7 @@ function StorefrontSetupPanel({
                 href={`/store/${encodeURIComponent(formData.slug || 'my-boutique')}`} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                style={{ color: 'var(--gold-dark, #805d31)', fontWeight: 600, textDecoration: 'underline' }}
+                style={{ color: 'var(--gold-dark)', fontWeight: 600, textDecoration: 'underline' }}
               >
                 {getBoutiqueStoreUrl(formData.slug || 'my-boutique')}
               </a>

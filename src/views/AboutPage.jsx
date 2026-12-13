@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Scale,
   Truck,
-  Sparkles,
+  Compass,
   Layers,
   Globe,
   Percent,
@@ -158,7 +158,7 @@ export function AboutPage({ navigate }) {
 
           <div className="story-text-block">
             <h2>About the Founder</h2>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--ink)', marginBottom: '0.75rem' }}>Zubair Ahmad</h3>
+            <h3 style={{ fontSize: 'var(--text-lg)', fontWeight: '700', color: 'var(--ink)', marginBottom: '0.75rem' }}>Zubair Ahmad</h3>
             <p>Zubair Ahmad is the founder of Weave 365.</p>
             <p>His work is focused on Banarasi textiles, sourcing and the business side of the Varanasi weaving market. According to Weave 365, he started the platform after seeing a practical gap between Varanasi’s weaving network and buyers outside the city.</p>
             <p>His approach is to make traditional Banarasi textiles easier to source, understand and sell through a modern business model. This includes structured product catalogues, sourcing coordination, quality checks, logistics and white-label programmes.</p>
@@ -220,7 +220,7 @@ export function AboutPage({ navigate }) {
               role="tab"
               aria-selected={sourcingMode === 'direct'}
             >
-              <Sparkles size={16} /> Direct Sourcing Model
+              <Compass size={16} /> Direct Sourcing Model
             </button>
             <button type="button"
               className={`flow-tab-btn traditional-tab ${sourcingMode === 'traditional' ? 'active' : ''}`}
@@ -349,35 +349,42 @@ export function AboutPage({ navigate }) {
       {/* 6. Section Removed (Founder content moved to Brand Story) */}
 
       {/* 7. FAQ Accordions */}
-      <section className="about-section about-faq">
-        <div className="faq-container-box">
-          <h2>FAQ</h2>
-          <p className="faq-header-lead">
-            Frequently asked questions regarding order minimums, fabric checks, and packaging options.
-          </p>
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 className="w365-faq-title">FAQ</h2>
+            <p className="w365-faq-subtitle">
+              Frequently asked questions regarding order minimums, fabric checks, and packaging options.
+            </p>
+          </div>
 
-          <div className="faq-accordion-list-block">
-            {faqs.map((faq, index) => (
-              <div
-                key={index}
-                className={`faq-accordion-card ${activeFaqIndex === index ? 'expanded' : ''}`}
-              >
-                <button
-                  type="button"
-                  className="faq-question-trigger"
-                  onClick={() => toggleFaq(index)}
-                  aria-expanded={activeFaqIndex === index ? 'true' : 'false'}
+          <div className="w365-faq-list">
+            {faqs.map((faq, index) => {
+              const isOpen = activeFaqIndex === index;
+              return (
+                <div
+                  key={index}
+                  className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}
                 >
-                  <span>{faq.question}</span>
-                  <ChevronDown size={18} className="faq-trigger-icon" />
-                </button>
-                <div className="faq-answer-collapse-panel">
-                  <div className="faq-answer-content-inner">
-                    <p>{faq.answer}</p>
+                  <button
+                    type="button"
+                    className="w365-faq-trigger"
+                    onClick={() => toggleFaq(index)}
+                    aria-expanded={isOpen ? 'true' : 'false'}
+                  >
+                    <span className="w365-faq-q-wrap">
+                      <span className="w365-faq-question">{faq.question}</span>
+                    </span>
+                    <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
+                  </button>
+                  <div className="w365-faq-panel">
+                    <div className="w365-faq-answer">
+                      <p>{faq.answer}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

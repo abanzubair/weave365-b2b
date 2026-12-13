@@ -1308,11 +1308,11 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
       {error && (
         <div className="order-tracking-card" style={{ padding: '3rem 2rem', textAlign: 'center' }}>
-          <div style={{ color: '#ef4444', display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+          <div style={{ color: 'var(--color-danger)', display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
             <AlertCircle size={40} />
           </div>
-          <h3 style={{ color: 'var(--ink)', fontSize: '1.125rem', marginBottom: '0.75rem', fontWeight: 600 }}>Tracking Unavailable</h3>
-          <p style={{ color: 'var(--muted)', fontSize: '0.875rem', maxWidth: '460px', margin: '0 auto 1.5rem', lineHeight: 1.6, fontWeight: 400 }}>{error}</p>
+          <h3 style={{ color: 'var(--ink)', fontSize: 'var(--text-md)', marginBottom: '0.75rem', fontWeight: 600 }}>Tracking Unavailable</h3>
+          <p style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)', maxWidth: '460px', margin: '0 auto 1.5rem', lineHeight: 1.6, fontWeight: 'var(--fw-small)' }}>{error}</p>
           <form onSubmit={handleLookupSubmit} className="lookup-form-wrap" style={{ maxWidth: '400px' }}>
             <div className="lookup-input-group">
               <input 
@@ -1357,7 +1357,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                     {isInternationalOrder && (
                       <span
                         className="tracking-dropship-tag"
-                        style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', fontWeight: 700, letterSpacing: '0.04em' }}
+                        style={{ background: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)', fontWeight: 700, letterSpacing: '0.04em' }}
                       >
                         INTERNATIONAL
                       </span>
@@ -1370,7 +1370,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                     {currentStatus === 'awaiting_shipping_quote' && (
                       <span
                         className="tracking-dropship-tag"
-                        style={{ background: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', fontWeight: 600 }}
+                        style={{ background: 'var(--orange-50)', color: 'var(--orange-600)', border: '1px solid var(--orange-100)', fontWeight: 600 }}
                       >
                         Awaiting Shipping Quote
                       </span>
@@ -1480,8 +1480,8 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                 className="order-payment-pending-panel"
                 role="status"
                 style={{
-                  background: '#fff7ed',
-                  border: '1px solid #fed7aa',
+                  background: 'var(--orange-50)',
+                  border: '1px solid var(--orange-100)',
                   borderRadius: '0.625rem',
                   padding: '1rem 1.25rem',
                   marginBottom: '1.25rem',
@@ -1493,15 +1493,15 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#c2410c' }}>
+                  <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--orange-600)' }}>
                     International Shipping Quote Pending
                   </div>
-                  <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#7c2d12', marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--amber-800)', marginTop: '0.25rem' }}>
                     Our export team is confirming the courier quote for {destinationCountry || 'your destination'}
                     {amountBreakdown.billedWeightKg > 0 ? ` (${amountBreakdown.billedWeightKg} kg)` : ''}. Your {billingCurrency} payment link will be sent shortly.
                   </div>
                   {amountBreakdown.itemsSubtotal > 0 && (
-                    <div style={{ fontSize: '0.8125rem', color: '#9a3412', marginTop: '0.25rem' }}>
+                    <div style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--amber-800)', marginTop: '0.25rem' }}>
                       {isApiWholesaleBilling ? 'Items Wholesale Subtotal' : 'Items Subtotal'}:{' '}
                       <strong>{formatMoney(amountBreakdown.itemsSubtotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}</strong> + International Shipping (Pending Quote)
                     </div>
@@ -1513,19 +1513,19 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
             {/* Payment Pending / Bank Wire / PayPal Status Action Card */}
             {currentStatus === 'awaiting_bank_transfer' && (
               <div className="order-payment-pending-panel" role="status" style={{
-                background: '#fffbeb',
-                border: '1px solid #fde68a',
+                background: 'var(--amber-50)',
+                border: '1px solid var(--amber-200)',
                 borderRadius: '0.625rem',
                 padding: '1rem 1.25rem',
                 marginBottom: '1.25rem',
               }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#92400e' }}>
+                <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--amber-800)' }}>
                   Awaiting SBI International Wire (SWIFT)
                 </div>
-                <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#78350f', marginTop: '0.25rem' }}>
+                <div style={{ fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--amber-800)', marginTop: '0.25rem' }}>
                   Amount Due: {formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                 </div>
-                <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: '0.25rem' }}>
+                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--amber-800)', marginTop: '0.25rem' }}>
                   Dispatch begins automatically once your SWIFT wire transfer is confirmed by our finance desk.
                 </div>
               </div>
@@ -1533,8 +1533,8 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
             {currentStatus !== 'awaiting_shipping_quote' && currentStatus !== 'awaiting_bank_transfer' && (currentStatus === 'payment_pending' || currentStatus === 'pending_payment' || currentStatus === 'new') && (
               <div className="order-payment-pending-panel" style={{
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--slate-50)',
+                border: '1px solid var(--slate-200)',
                 borderRadius: '0.625rem',
                 padding: '1rem 1.25rem',
                 marginBottom: '1.25rem',
@@ -1545,19 +1545,19 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                 gap: '0.75rem'
               }}>
                 <div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#334155' }}>
+                  <div style={{ fontSize: 'var(--text-xs)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--slate-700)' }}>
                     {paymentMethodKey === 'paypal' ? 'PayPal Payment Pending' : (isInternationalOrder && amountBreakdown.shippingFee > 0 ? 'Shipping Quote Finalized — Payment Ready' : 'Action Required')}
                   </div>
-                  <div style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: 'var(--text-md)', fontWeight: 800, color: 'var(--slate-900)', marginTop: '0.25rem' }}>
                     Amount Due: {formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                     {settlementInfo && settlementInfo.currency !== billingCurrency && (
-                      <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#475569', marginLeft: '0.5rem' }}>
+                      <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--slate-600)', marginLeft: '0.5rem' }}>
                         (PayPal: {formatMoney(settlementInfo.amount, { currency: settlementInfo.currency, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(settlementInfo.currency) ? 0 : 2 })})
                       </span>
                     )}
                   </div>
                   {isInternationalOrder && (order.shipping_partner || amountBreakdown.shippingFee > 0) && (
-                    <div style={{ fontSize: '0.8125rem', color: '#475569', marginTop: '0.25rem' }}>
+                    <div style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', marginTop: '0.25rem' }}>
                       {order.shipping_partner ? <>Courier: <strong>{order.shipping_partner}</strong></> : null}
                       {order.shipping_partner && amountBreakdown.shippingFee > 0 ? ' · ' : ''}
                       {amountBreakdown.shippingFee > 0 ? <>Quoted Shipping: <strong>{formatMoney(amountBreakdown.shippingFee, { currency: billingCurrency, fractionDigits: billingFractionDigits })}</strong></> : null}
@@ -1571,13 +1571,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                     disabled={isProcessingPayment}
                     onClick={handleRefreshPayPalStatus}
                     style={{
-                      background: '#0f172a',
-                      color: '#ffffff',
+                      background: 'var(--slate-900)',
+                      color: 'var(--neutral-0)',
                       border: 'none',
                       padding: '0 1.25rem',
                       height: '2.25rem',
                       borderRadius: '0.5rem',
-                      fontSize: '0.875rem',
+                      fontSize: 'var(--text-sm)',
                       fontWeight: 600,
                       cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
                       display: 'inline-flex',
@@ -1594,13 +1594,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                     disabled={isProcessingPayment}
                     onClick={handlePayWholesaleOrder}
                     style={{
-                      background: '#0f172a',
-                      color: '#ffffff',
+                      background: 'var(--slate-900)',
+                      color: 'var(--neutral-0)',
                       border: 'none',
                       padding: '0 1.25rem',
                       height: '2.25rem',
                       borderRadius: '0.5rem',
-                      fontSize: '0.875rem',
+                      fontSize: 'var(--text-sm)',
                       fontWeight: 600,
                       cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
                       display: 'inline-flex',
@@ -1619,13 +1619,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                         disabled={isProcessingPayment}
                         onClick={() => handlePayQuotedInternationalOrder('paypal')}
                         style={{
-                          background: '#0f172a',
-                          color: '#ffffff',
+                          background: 'var(--slate-900)',
+                          color: 'var(--neutral-0)',
                           border: 'none',
                           padding: '0 1.25rem',
                           height: '2.25rem',
                           borderRadius: '0.5rem',
-                          fontSize: '0.875rem',
+                          fontSize: 'var(--text-sm)',
                           fontWeight: 600,
                           cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
                           display: 'inline-flex',
@@ -1643,13 +1643,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                         disabled={isProcessingPayment}
                         onClick={() => handlePayQuotedInternationalOrder('bank_transfer')}
                         style={{
-                          background: '#ffffff',
-                          color: '#0f172a',
-                          border: '1px solid #cbd5e1',
+                          background: 'var(--neutral-0)',
+                          color: 'var(--slate-900)',
+                          border: '1px solid var(--slate-300)',
                           padding: '0 1rem',
                           height: '2.25rem',
                           borderRadius: '0.5rem',
-                          fontSize: '0.8125rem',
+                          fontSize: 'var(--text-sm)',
                           fontWeight: 600,
                           cursor: isProcessingPayment ? 'not-allowed' : 'pointer',
                         }}
@@ -1664,13 +1664,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
             {paymentErrorMsg && (
               <div role="alert" style={{
-                background: '#fff7ed',
-                border: '1px solid #fed7aa',
+                background: 'var(--orange-50)',
+                border: '1px solid var(--orange-100)',
                 borderRadius: '0.625rem',
                 padding: '0.875rem 1.125rem',
                 marginBottom: '1.25rem',
-                color: '#9a3412',
-                fontSize: '0.875rem',
+                color: 'var(--amber-800)',
+                fontSize: 'var(--text-sm)',
                 fontWeight: 600,
               }}>
                 {paymentErrorMsg}
@@ -1679,13 +1679,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
             {paymentSuccessMsg && (
               <div role="status" style={{
-                background: '#f0fdf4',
-                border: '1px solid #bbf7d0',
+                background: 'var(--green-50)',
+                border: '1px solid var(--green-200)',
                 borderRadius: '0.625rem',
                 padding: '1rem 1.25rem',
                 marginBottom: '1.25rem',
-                color: '#166534',
-                fontSize: '0.875rem',
+                color: 'var(--green-700)',
+                fontSize: 'var(--text-sm)',
                 fontWeight: 600,
               }}>
                 ✓ {paymentSuccessMsg}
@@ -1746,7 +1746,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                       <div style={{ marginBottom: '0.375rem' }}>
                         <span className="carrier-name-tag">{order.shipping_partner}</span>
                         {order.shipping_zone && (
-                          <span style={{ fontSize: '0.75rem', color: '#475569', marginLeft: '0.5rem' }}>
+                          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', marginLeft: '0.5rem' }}>
                             ({order.shipping_zone})
                           </span>
                         )}
@@ -1794,7 +1794,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                     </p>
                   )}
                   {(isInternationalOrder || (destinationCountry && destinationCountry !== 'India')) && (
-                    <p className="recipient-pin-row" style={{ fontWeight: 600, color: '#1d4ed8' }}>
+                    <p className="recipient-pin-row" style={{ fontWeight: 600, color: 'var(--blue-700)' }}>
                       Country: {destinationCountry}{destinationCountryCode ? ` (${destinationCountryCode})` : ''}
                       {amountBreakdown.billedWeightKg > 0 ? ` · Billed Weight: ${amountBreakdown.billedWeightKg} kg` : ''}
                     </p>
@@ -1887,11 +1887,11 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                         </span>
                       </div>
 
-                      <div className="tracking-breakup-row" style={{ color: '#166534' }}>
+                      <div className="tracking-breakup-row" style={{ color: 'var(--green-700)' }}>
                         <span className="tracking-breakup-label">
                           Reseller Margin
                         </span>
-                        <span className="tracking-breakup-val" style={{ fontWeight: 600, color: '#166534' }}>
+                        <span className="tracking-breakup-val" style={{ fontWeight: 600, color: 'var(--green-700)' }}>
                           +{formatMoney(amountBreakdown.resellerMargin, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
                         </span>
                       </div>
@@ -1925,7 +1925,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                     </span>
                     <span
                       className={`tracking-breakup-val ${!isInternationalOrder && amountBreakdown.shippingFee === 0 ? 'tracking-free-shipping' : ''}`}
-                      style={currentStatus === 'awaiting_shipping_quote' ? { color: '#c2410c', fontWeight: 600 } : undefined}
+                      style={currentStatus === 'awaiting_shipping_quote' ? { color: 'var(--orange-600)', fontWeight: 600 } : undefined}
                     >
                       {currentStatus === 'awaiting_shipping_quote'
                         ? 'Pending Quote'
@@ -1969,7 +1969,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
                   )}
 
                   {Number(order?.refunded_amount || 0) > 0 && (
-                    <div className="tracking-breakup-row" style={{ color: '#b91c1c' }}>
+                    <div className="tracking-breakup-row" style={{ color: 'var(--red-700)' }}>
                       <span className="tracking-breakup-label">
                         Refunded via PayPal
                       </span>

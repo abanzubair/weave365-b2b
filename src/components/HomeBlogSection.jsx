@@ -73,7 +73,7 @@ export function HomeBlogSection({ blogs = [], navigate, scrollProductRail, isMou
                     <Clock size={12} style={{ marginRight: '4px', display: 'inline', verticalAlign: 'middle' }} /> {post.readTime}
                   </span>
                 </div>
-                <h3 style={{ fontSize: 'var(--h5-size)', fontWeight: 600, minHeight: '3.4rem' }}>{post.title}</h3>
+                <h3 style={{ fontWeight: 600, minHeight: '3.4rem' }}>{post.title}</h3>
                 <p style={{ fontSize: 'var(--body-size)', fontWeight: 400 }}>{post.intro}</p>
                 <span
                   className="read-more-link"

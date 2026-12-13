@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Weave 365 Design Token Kit — Typography
+   Base: 1rem = 16px | Strict rem scale (multiples of 4px + 14px + 18px)
+   Minimum body/caption/small weight: 400 (body), 500 (small/caption)
+   ========================================================================== */
+
+html {
+  font-size: 100%;
+}
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. FONT FAMILIES
+     ------------------------------------------------------------------------ */
+  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-ui: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  /* Existing Family Aliases */
+  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+  --font-manrope-google: 'Manrope', system-ui, sans-serif;
+  --font-modern-heading: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-hero-heading: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  --font-hero-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-modern-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-inter: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-footer: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* ------------------------------------------------------------------------
+     2. STRICT REM SCALE (Zero px font sizes, 12px / 0.75rem floor)
+     ------------------------------------------------------------------------ */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-md: 1.125rem;    /* 18px */
+  --text-lg: 1.25rem;     /* 20px */
+  --text-xl: 1.5rem;      /* 24px */
+  --text-2xl: 1.75rem;    /* 28px */
+  --text-3xl: 2rem;       /* 32px */
+  --text-4xl: 2.25rem;    /* 36px */
+  --text-5xl: 2.5rem;     /* 40px */
+  --text-6xl: 3rem;       /* 48px */
+
+  /* ------------------------------------------------------------------------
+     3. FONT WEIGHTS (Minimum 400; small/caption minimum 500)
+     ------------------------------------------------------------------------ */
+  --fw-regular: 400;
+  --fw-small: 500;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  /* ------------------------------------------------------------------------
+     4. FLUID HEADING & UI TYPOGRAPHY TOKENS
+     All clamp() min/max bounds strictly use values from the rem scale above.
+     ------------------------------------------------------------------------ */
+  --h1-size: clamp(1.5rem, 3.1vw, 3rem);
+  --h1-weight: var(--fw-bold);
+
+  --h2-size: clamp(1.25rem, 3.8vw, 2rem);
+  --h2-weight: var(--fw-bold);
+
+  --h3-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  --h3-weight: var(--fw-semibold);
+
+  --h4-size: clamp(1rem, 2vw, 1.25rem);
+  --h4-weight: var(--fw-semibold);
+
+  --h5-size: clamp(0.875rem, 1.4vw, 1.125rem);
+  --h5-weight: var(--fw-semibold);
+
+  --h6-size: clamp(0.875rem, 1.1vw, 1rem);
+  --h6-weight: var(--fw-semibold);
+
+  --body-large-size: clamp(1rem, 1.3vw, 1.125rem);
+  --body-large-weight: var(--fw-regular);
+
+  --body-size: clamp(0.875rem, 1.1vw, 1rem);
+  --body-weight: var(--fw-regular);
+
+  --small-size: clamp(0.75rem, 0.95vw, 0.875rem);
+  --small-weight: var(--fw-small);
+
+  --caption-size: var(--text-xs);
+  --caption-weight: var(--fw-small);
+
+  --button-size: clamp(0.875rem, 1.1vw, 1rem);
+  --button-weight: var(--fw-semibold);
+
+  --nav-size: clamp(0.75rem, 1vw, 0.875rem);
+  --nav-weight: var(--fw-medium);
+
+  /* ------------------------------------------------------------------------
+     5. LINE HEIGHTS & LETTER SPACING
+     ------------------------------------------------------------------------ */
+  --leading-none: 1;
+  --leading-tight: 1.18;
+  --leading-snug: 1.28;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --leading-loose: 1.8;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.08em;
+  --tracking-widest: 0.16em;
+}

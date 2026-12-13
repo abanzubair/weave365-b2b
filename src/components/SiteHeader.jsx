@@ -515,7 +515,7 @@ export function SiteHeader(props) {
           {(() => {
             const pct = profileCompletion ? profileCompletion.percentage : 100;
             const isDone = pct >= 100;
-            const ringColor = '#b78646';
+            const ringColor = 'var(--brand-primary)';
             const pillStyle = activeUser
               ? {
                   '--profile-pct': `${pct}%`,
@@ -597,7 +597,7 @@ export function SiteHeader(props) {
                     else window.location.href = '/account?tab=profile';
                     setDropdownOpen(null);
                   }}
-                  style={{ color: '#b45309', fontWeight: 600 }}
+                  style={{ color: 'var(--amber-700)', fontWeight: 600 }}
                 >
                   Complete Profile ({profileCompletion?.percentage ?? 0}%)
                 </button>

@@ -12,7 +12,7 @@ import {
   PackageCheck,
   Phone,
   Send,
-  Sparkles,
+  Layers,
   Truck,
 } from '../components/icons.jsx';
 import { storeConfig } from '../config.js';
@@ -124,7 +124,7 @@ export function BulkInquiry({ navigate }) {
         <aside className="bulk-response-card">
           <strong>How bulk inquiry works</strong>
           <span><PackageCheck size={18} /> Send your requirement</span>
-          <span><Sparkles size={18} /> We shortlist matching designs</span>
+          <span><Layers size={18} /> We shortlist matching designs</span>
           <span><Phone size={18} /> Team confirms pricing and availability</span>
           <span><Truck size={18} /> Dispatch plan is shared after confirmation</span>
         </aside>

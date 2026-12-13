@@ -56,7 +56,6 @@ import {
   CreditCard,
   Lock,
   ArrowRight,
-  Sparkles,
 } from '../icons.jsx';
 import { load as loadCashfree } from '@cashfreepayments/cashfree-js';
 import { developerService, TIER_CONFIGS } from '../../services/developerService.js';
@@ -238,16 +237,16 @@ function UserActivationInfoCard({ apiKey, user, buyerProfile, isAdminMode, copie
           </div>
           <div className="dev-activation-title-group">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#0f172a' }}>
+              <h3 style={{ margin: 0, fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--slate-900)' }}>
                 Storefront &amp; Registration Profile
               </h3>
               {clientName !== 'N/A' && (
-                <span className="dev-tier-tag" style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '6px', background: '#f1f5f9', border: '1px solid #e2e8f0', color: '#334155', fontWeight: 600 }}>
+                <span className="dev-tier-tag" style={{ fontSize: 'var(--text-xs)', padding: '2px 8px', borderRadius: '6px', background: 'var(--slate-100)', border: '1px solid var(--slate-200)', color: 'var(--slate-700)', fontWeight: 600 }}>
                   {clientName}
                 </span>
               )}
             </div>
-            <p style={{ margin: '3px 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>
+            <p style={{ margin: '3px 0 0 0', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-500)' }}>
               {clientWebsite ? `${clientWebsite.replace(/^https?:\/\//, '')} • ` : ''}
               {email !== 'N/A' ? `${email} • ` : ''}
               {gstNumber ? `GSTIN: ${gstNumber} • ` : ''}
@@ -263,7 +262,7 @@ function UserActivationInfoCard({ apiKey, user, buyerProfile, isAdminMode, copie
               target="_blank"
               rel="noopener noreferrer"
               className="dev-quiet-wa-btn"
-              style={{ height: '30px', fontSize: '0.75rem' }}
+              style={{ height: '30px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}
               title="Message reseller on WhatsApp"
             >
               <MessageCircle size={13} />
@@ -277,13 +276,13 @@ function UserActivationInfoCard({ apiKey, user, buyerProfile, isAdminMode, copie
             className="dev-action-chip"
             style={{
               height: '30px',
-              fontSize: '0.75rem',
+              fontSize: 'var(--text-xs)',
               fontWeight: 500,
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
               cursor: 'pointer',
-              background: isCollapsed ? '#ffffff' : '#f1f5f9',
+              background: isCollapsed ? 'var(--neutral-0)' : 'var(--slate-100)',
             }}
             title={isCollapsed ? 'Expand Storefront Profile' : 'Collapse Storefront Profile'}
             aria-label={isCollapsed ? 'Expand Storefront Profile' : 'Collapse Storefront Profile'}
@@ -1857,11 +1856,11 @@ export function DeveloperDashboard({
   if (verifyingSub) {
     return (
       <div className="dev-dashboard-loading" style={{ minHeight: '340px' }}>
-        <RefreshCw size={36} className="spin-icon" style={{ color: '#0284c7' }} />
-        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: '#0f172a', margin: '14px 0 4px' }}>
+        <RefreshCw size={36} className="spin-icon" style={{ color: 'var(--sky-700)' }} />
+        <h3 style={{ fontSize: 'var(--text-md)', fontWeight: 600, color: 'var(--slate-900)', margin: '14px 0 4px' }}>
           Confirming Subscription Payment...
         </h3>
-        <p style={{ color: '#64748b', fontSize: '0.875rem', maxWidth: '380px', textAlign: 'center' }}>
+        <p style={{ color: 'var(--slate-500)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', maxWidth: '380px', textAlign: 'center' }}>
           Verifying your transaction with the payment gateway. Your developer credentials and dashboard will unlock immediately.
         </p>
       </div>
@@ -1880,10 +1879,10 @@ export function DeveloperDashboard({
     return (
       <div className="dev-after-submission-container">
         <div className="dev-after-submission-card">
-          <div className="dev-after-icon-wrap" style={{ background: '#fee2e2', color: '#dc2626' }}>
+          <div className="dev-after-icon-wrap" style={{ background: 'var(--red-50)', color: 'var(--red-600)' }}>
             <AlertTriangle size={32} />
           </div>
-          <div className="dev-after-status-tag" style={{ background: '#fef2f2', color: '#b91c1c', borderColor: '#fecaca' }}>
+          <div className="dev-after-status-tag" style={{ background: 'var(--red-50)', color: 'var(--red-700)', borderColor: 'var(--red-200)' }}>
             <AlertTriangle size={14} />
             <span>{isRejectedRequest ? 'Status: Access Declined' : 'Status: Key Suspended'}</span>
           </div>
@@ -2121,7 +2120,7 @@ export function DeveloperDashboard({
           <button
             type="button"
             onClick={() => setSubNotice(null)}
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '1rem', color: 'inherit', display: 'inline-flex', alignItems: 'center' }}
+            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 'var(--text-base)', color: 'inherit', display: 'inline-flex', alignItems: 'center' }}
             aria-label="Dismiss message"
           >
             <X size={14} />
@@ -2183,7 +2182,7 @@ export function DeveloperDashboard({
             <div className="dev-expired-callout-text">
               <div className="dev-expired-callout-title-row">
                 <h4 className="dev-expired-callout-title">Subscription Expired</h4>
-                <span className="dev-status-pill disabled" style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5' }}>
+                <span className="dev-status-pill disabled" style={{ background: 'var(--red-50)', color: 'var(--red-700)', border: '1px solid var(--red-200)' }}>
                   HTTP 403 Forbidden
                 </span>
               </div>
@@ -2301,19 +2300,19 @@ export function DeveloperDashboard({
           justifyContent: 'space-between',
           gap: '1rem',
           padding: '1rem 1.25rem',
-          background: '#fef2f2',
-          border: '1px solid #fecaca',
+          background: 'var(--red-50)',
+          border: '1px solid var(--red-200)',
           borderRadius: '12px',
           marginBottom: '0.5rem',
           flexWrap: 'wrap',
         }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
-            <AlertTriangle size={20} color="#dc2626" style={{ marginTop: '2px', flexShrink: 0 }} />
+            <AlertTriangle size={20} style={{ color: 'var(--red-600)', marginTop: '2px', flexShrink: 0 }} />
             <div>
-              <div style={{ fontWeight: 600, color: '#991b1b', fontSize: '1rem' }}>
+              <div style={{ fontWeight: 600, color: 'var(--red-800)', fontSize: 'var(--text-base)' }}>
                 Monthly API Quota Reached ({monthlyQuota.toLocaleString()} requests)
               </div>
-              <p style={{ margin: '3px 0 0', fontSize: '0.875rem', color: '#7f1d1d', lineHeight: '1.4' }}>
+              <p style={{ margin: '3px 0 0', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--red-800)', lineHeight: '1.4' }}>
                 Storefront API requests are currently paused and returning HTTP 429 rate limits. Quota resets in {daysInMonthLeft} {daysInMonthLeft === 1 ? 'day' : 'days'} (1st of next month), or contact support to upgrade to Growth Partner (10,000 req/mo) or Pro Scale (25,000 req/mo).
               </p>
             </div>
@@ -2324,9 +2323,9 @@ export function DeveloperDashboard({
             rel="noopener noreferrer"
             className="dev-action-chip"
             style={{
-              background: '#25D366',
-              color: '#ffffff',
-              borderColor: '#25D366',
+              background: 'var(--green-650)',
+              color: 'var(--neutral-0)',
+              borderColor: 'var(--green-650)',
               fontWeight: 600,
               padding: '8px 14px',
               textDecoration: 'none',
@@ -2489,7 +2488,7 @@ export function DeveloperDashboard({
                     <span className="dev-cred-name">API Secret Key</span>
                     <span className="dev-cred-desc">
                       {!apiKey?.is_active ? (
-                        <span style={{ color: '#dc2626', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <span style={{ color: 'var(--red-600)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
                           <AlertTriangle size={13} /> Inactive: Incoming requests with this key will return 403 Forbidden
                         </span>
                       ) : (
@@ -2590,14 +2589,14 @@ export function DeveloperDashboard({
                     <Activity size={15} className="dev-stat-tile-icon" />
                   </div>
                   <div className="dev-stat-tile-value">
-                    {currentMonthUsed.toLocaleString()} <span style={{ fontSize: '0.875rem', fontWeight: 500, color: '#64748b' }}>/ {monthlyQuota.toLocaleString()} req</span>
+                    {currentMonthUsed.toLocaleString()} <span style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--slate-500)' }}>/ {monthlyQuota.toLocaleString()} req</span>
                   </div>
                   <div className="dev-progress-bar-wrap" style={{ margin: '2px 0' }}>
                     <div
                       className={`dev-progress-bar ${!apiKey?.is_active ? 'disabled' : usagePercent > 85 ? 'danger' : usagePercent > 60 ? 'warning' : 'good'}`}
                       style={{
                         transform: `scaleX(${usagePercent / 100})`,
-                        background: !apiKey?.is_active ? '#cbd5e1' : undefined,
+                        background: !apiKey?.is_active ? 'var(--slate-300)' : undefined,
                       }}
                     />
                   </div>
@@ -2614,7 +2613,7 @@ export function DeveloperDashboard({
                   </div>
                   <div className="dev-stat-tile-value">
                     {!apiKey?.is_active ? 0 : (apiKey?.rate_limit_rps || 1)}{' '}
-                    <span style={{ fontSize: '0.875rem', fontWeight: 500, color: '#64748b' }}>
+                    <span style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--slate-500)' }}>
                       {!apiKey?.is_active ? 'req/s (Blocked)' : 'req / sec'}
                     </span>
                   </div>
@@ -2689,7 +2688,7 @@ export function DeveloperDashboard({
 
               {/* Section 3: API Permissions & Endpoint Access */}
               <div className="dev-card-subhead">
-                <Shield size={15} style={{ color: apiKey?.is_active ? '#64748b' : '#ef4444' }} />
+                <Shield size={15} style={{ color: apiKey?.is_active ? 'var(--slate-500)' : 'var(--red-600)' }} />
                 <span className="dev-card-subhead-title">API Permissions &amp; Endpoint Access</span>
               </div>
               <div className="dev-permissions-grid in-card">
@@ -2704,9 +2703,9 @@ export function DeveloperDashboard({
                   <div className="dev-permission-foot">
                     <span className="dev-permission-endpoint">GET /catalog, /products/:sku</span>
                     {!apiKey?.is_active ? (
-                      <span className="dev-permission-note" style={{ color: '#dc2626' }}>403 Blocked</span>
+                      <span className="dev-permission-note" style={{ color: 'var(--red-600)' }}>403 Blocked</span>
                     ) : isSandbox ? (
-                      <span className="dev-permission-note" style={{ color: '#92400e', fontWeight: '600' }}>1 sample SKU / category</span>
+                      <span className="dev-permission-note" style={{ color: 'var(--amber-800)', fontWeight: '600' }}>1 sample SKU / category</span>
                     ) : null}
                   </div>
                 </div>
@@ -2721,7 +2720,7 @@ export function DeveloperDashboard({
                   </div>
                   <div className="dev-permission-foot">
                     <span className="dev-permission-endpoint">GET /stock-status</span>
-                    {!apiKey?.is_active && <span className="dev-permission-note" style={{ color: '#dc2626' }}>403 Blocked</span>}
+                    {!apiKey?.is_active && <span className="dev-permission-note" style={{ color: 'var(--red-600)' }}>403 Blocked</span>}
                   </div>
                 </div>
 
@@ -2749,11 +2748,11 @@ export function DeveloperDashboard({
                   <div className="dev-permission-foot">
                     <span className="dev-permission-endpoint">POST /orders</span>
                     {!apiKey?.is_active ? (
-                      <span className="dev-permission-note" style={{ color: '#dc2626' }}>API suspended</span>
+                      <span className="dev-permission-note" style={{ color: 'var(--red-600)' }}>API suspended</span>
                     ) : isSandbox && apiKey?.orders_enabled ? (
-                      <span className="dev-permission-note" style={{ color: '#92400e', fontWeight: '600' }}>Simulated (Dry-Run only)</span>
+                      <span className="dev-permission-note" style={{ color: 'var(--amber-800)', fontWeight: '600' }}>Simulated (Dry-Run only)</span>
                     ) : !apiKey?.orders_enabled && !isAdminMode ? (
-                      <span className="dev-permission-note" style={{ color: '#b45309', fontWeight: '600' }}>
+                      <span className="dev-permission-note" style={{ color: 'var(--amber-700)', fontWeight: '600' }}>
                         {isSandbox ? 'Disabled (Admin toggle or Pro)' : 'Requires Pro Plan (₹499)'}
                       </span>
                     ) : null}
@@ -2784,14 +2783,14 @@ export function DeveloperDashboard({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '0.75rem',
-            borderBottom: isCuratorGridOpen ? '1px solid #f1f5f9' : 'none',
+            borderBottom: isCuratorGridOpen ? '1px solid var(--slate-100)' : 'none',
           }}
         >
           <div className="dev-card-title">
-            <ShoppingBag size={16} style={{ color: '#64748b' }} />
+            <ShoppingBag size={16} style={{ color: 'var(--slate-500)' }} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#0f172a' }}>
+                <h3 style={{ margin: 0, fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--slate-900)' }}>
                   Curated Catalog Sync
                 </h3>
                 <span className={`dev-quiet-status-tag ${selectedSkus.length > 0 ? 'active' : 'inactive'}`}>
@@ -2801,7 +2800,7 @@ export function DeveloperDashboard({
                     : 'No products selected'}
                 </span>
               </div>
-              <p className="dev-card-subtitle" style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>
+              <p className="dev-card-subtitle" style={{ margin: '2px 0 0 0', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-500)' }}>
                 Select the specific products you want to sync with your Shopify or WooCommerce storefront.
               </p>
             </div>
@@ -2812,13 +2811,13 @@ export function DeveloperDashboard({
             className="dev-action-chip"
             style={{
               height: '30px',
-              fontSize: '0.75rem',
+              fontSize: 'var(--text-xs)',
               fontWeight: 500,
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
               cursor: 'pointer',
-              background: isCuratorGridOpen ? '#f1f5f9' : '#ffffff',
+              background: isCuratorGridOpen ? 'var(--slate-100)' : 'var(--neutral-0)',
             }}
             onClick={() => {
               if (!isCuratorGridOpen) {
@@ -3083,7 +3082,7 @@ export function DeveloperDashboard({
                       <span className="dev-endpoint-tag" style={{ display: 'block', marginBottom: '0.25rem' }}>
                         WordPress · WooCommerce Plugin
                       </span>
-                      <h4 className="dev-plat-title" style={{ margin: 0, fontSize: '1.125rem' }}>
+                      <h4 className="dev-plat-title" style={{ margin: 0, fontSize: 'var(--text-md)' }}>
                         Weave365 Live Stock Sync
                       </h4>
                     </div>
@@ -3095,9 +3094,9 @@ export function DeveloperDashboard({
                       style={{
                         height: '2rem',
                         padding: '0 0.875rem',
-                        background: '#0f172a',
-                        color: '#ffffff',
-                        borderColor: '#0f172a',
+                        background: 'var(--slate-900)',
+                        color: 'var(--neutral-0)',
+                        borderColor: 'var(--slate-900)',
                         fontWeight: 600,
                         textDecoration: 'none',
                         display: 'inline-flex',
@@ -3118,8 +3117,9 @@ export function DeveloperDashboard({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '12px',
-                    fontSize: '0.75rem',
-                    color: 'var(--admin-text-muted, #64748b)',
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 'var(--fw-small)',
+                    color: 'var(--admin-text-muted)',
                     flexWrap: 'wrap'
                   }}>
                     <span>v1.2.0</span>
@@ -3171,9 +3171,9 @@ export function DeveloperDashboard({
                 <section className="dev-guide-section dev-woo-csv-section">
                   <style>{`
                     .dev-woo-csv-meta {
-                      font-size: 0.75rem;
+                      font-size: var(--text-xs);
                       font-weight: 500;
-                      color: var(--admin-text-muted, #64748b);
+                      color: var(--admin-text-muted);
                       white-space: nowrap;
                     }
                     .dev-woo-csv-controls {
@@ -3190,9 +3190,9 @@ export function DeveloperDashboard({
                       min-inline-size: 0;
                     }
                     .dev-woo-csv-label {
-                      font-size: 0.75rem;
+                      font-size: var(--text-xs);
                       font-weight: 600;
-                      color: var(--admin-text-secondary, #475569);
+                      color: var(--admin-text-secondary);
                       margin: 0;
                       padding: 0;
                       line-height: 1.35;
@@ -3205,8 +3205,9 @@ export function DeveloperDashboard({
                       min-block-size: calc(0.75rem * 1.35);
                     }
                     .dev-woo-csv-range-hint {
-                      font-size: 0.75rem;
-                      color: var(--admin-text-muted, #64748b);
+                      font-size: var(--text-xs);
+                      font-weight: 500;
+                      color: var(--admin-text-muted);
                       line-height: 1.35;
                       white-space: nowrap;
                     }
@@ -3225,24 +3226,24 @@ export function DeveloperDashboard({
                       block-size: 40px;
                       min-block-size: 40px;
                       padding-inline: 0.625rem;
-                      border: 1px solid var(--admin-border-strong, #cbd5e1);
-                      border-radius: var(--admin-radius-md, 0.5rem);
-                      background: var(--admin-surface, #ffffff);
+                      border: 1px solid var(--admin-border-strong);
+                      border-radius: var(--admin-radius-md);
+                      background: var(--admin-surface);
                       box-sizing: border-box;
                       transition: border-color 0.15s ease, box-shadow 0.15s ease;
                     }
                     .dev-woo-csv-input-wrap:focus-within {
-                      border-color: var(--admin-primary, #0f172a);
+                      border-color: var(--admin-primary);
                       box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.05);
                     }
                     .dev-woo-csv-input-wrap:has(.dev-woo-csv-input:focus-visible) {
-                      border-color: var(--admin-primary, #0f172a);
-                      outline: 2px solid var(--admin-primary, #0f172a);
+                      border-color: var(--admin-primary);
+                      outline: 2px solid var(--admin-primary);
                       outline-offset: 2px;
                     }
                     .dev-woo-csv-input-wrap:has(.dev-woo-csv-input:user-invalid),
                     .dev-woo-csv-input-wrap.has-error {
-                      border-color: var(--admin-danger, #dc2626);
+                      border-color: var(--admin-danger);
                     }
                     .dev-woo-csv-input {
                       flex: 1;
@@ -3253,7 +3254,7 @@ export function DeveloperDashboard({
                       font: inherit;
                       font-size: max(1rem, 1em);
                       line-height: 1.25;
-                      color: var(--admin-text-heading, #0f172a);
+                      color: var(--admin-text-heading);
                       padding-block: 0;
                       box-sizing: border-box;
                     }
@@ -3263,9 +3264,9 @@ export function DeveloperDashboard({
                       }
                     }
                     .dev-woo-csv-affix {
-                      font-size: 0.8125rem;
+                      font-size: var(--text-sm);
                       font-weight: 500;
-                      color: var(--admin-text-muted, #64748b);
+                      color: var(--admin-text-muted);
                       user-select: none;
                       flex-shrink: 0;
                     }
@@ -3273,19 +3274,20 @@ export function DeveloperDashboard({
                       display: inline-flex;
                       align-items: center;
                       gap: 0.375rem;
-                      font-size: 0.75rem;
+                      font-size: var(--text-xs);
                       font-weight: 500;
-                      color: var(--admin-danger-text, #991b1b);
+                      color: var(--admin-danger-text);
                       line-height: 1.4;
                     }
                     .dev-woo-csv-summary {
                       margin: 0;
-                      font-size: 0.75rem;
-                      color: var(--admin-text-muted, #64748b);
+                      font-size: var(--text-xs);
+                      font-weight: 500;
+                      color: var(--admin-text-muted);
                       line-height: 1.45;
                     }
                     .dev-woo-csv-section .dev-endpoint-bar:has(.dev-endpoint-url:focus-visible) {
-                      outline: 2px solid var(--admin-primary, #0f172a);
+                      outline: 2px solid var(--admin-primary);
                       outline-offset: 2px;
                     }
                     .dev-woo-csv-actions {
@@ -3297,7 +3299,7 @@ export function DeveloperDashboard({
                     .dev-woo-csv-actions .dev-btn {
                       min-block-size: 36px;
                       padding-inline: 0.875rem;
-                      font-size: 0.8125rem;
+                      font-size: var(--text-sm);
                     }
                     .dev-woo-csv-actions .dev-btn:disabled {
                       cursor: not-allowed;
@@ -3306,32 +3308,33 @@ export function DeveloperDashboard({
                     .dev-woo-csv-btn-disabled,
                     .dev-woo-csv-btn-disabled:disabled {
                       opacity: 1;
-                      background: var(--admin-surface-subtle, #f8fafc);
-                      color: var(--admin-text-muted, #64748b);
-                      border: 1px solid var(--admin-border, #e2e8f0);
+                      background: var(--admin-surface-subtle);
+                      color: var(--admin-text-muted);
+                      border: 1px solid var(--admin-border);
                       cursor: not-allowed;
                       box-shadow: none;
                     }
                     .dev-woo-csv-btn-disabled:hover {
-                      background: var(--admin-surface-subtle, #f8fafc);
-                      color: var(--admin-text-muted, #64748b);
-                      border-color: var(--admin-border, #e2e8f0);
+                      background: var(--admin-surface-subtle);
+                      color: var(--admin-text-muted);
+                      border-color: var(--admin-border);
                     }
                     .dev-woo-csv-section a:focus-visible,
                     .dev-woo-csv-section button:focus-visible {
-                      outline: 2px solid var(--admin-primary, #0f172a);
+                      outline: 2px solid var(--admin-primary);
                       outline-offset: 2px;
                     }
                     .dev-woo-csv-note {
                       margin: 0;
-                      font-size: 0.75rem;
-                      color: var(--admin-text-muted, #64748b);
+                      font-size: var(--text-xs);
+                      font-weight: 500;
+                      color: var(--admin-text-muted);
                       line-height: 1.5;
                     }
                     .dev-woo-csv-note code {
                       font-size: inherit;
                       font-weight: 500;
-                      color: var(--admin-text-secondary, #475569);
+                      color: var(--admin-text-secondary);
                     }
                     .dev-woo-csv-steps {
                       list-style: none;
@@ -3385,7 +3388,7 @@ export function DeveloperDashboard({
                     @media (prefers-contrast: more) {
                       .dev-woo-csv-input-wrap,
                       .dev-woo-csv-btn-disabled {
-                        border-color: var(--admin-text-muted, #64748b);
+                        border-color: var(--admin-text-muted);
                       }
                     }
                     @media (forced-colors: active) {

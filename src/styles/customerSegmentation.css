@@ -11,7 +11,7 @@
   position: relative;
   width: 100%;
   height: calc(100vh + var(--seg-travel, 0px));
-  background-color: #ffffff;
+  background-color: var(--neutral-0);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
@@ -45,9 +45,9 @@
 
 .segmentation-heading {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-size: clamp(2rem, 3.6vw, 3rem);
   font-weight: 600;
-  color: var(--heading, #171513);
+  color: var(--heading);
   line-height: 1.12;
   margin: 0 0 0.5rem 0;
   letter-spacing: -0.015em;
@@ -55,9 +55,9 @@
 
 .segmentation-subtitle {
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: clamp(0.92rem, 1.2vw, 1.02rem);
-  font-weight: 400;
-  color: #4b4b4b;
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+  font-weight: var(--fw-small);
+  color: var(--neutral-600);
   line-height: 1.5;
   margin: 0;
   max-width: 600px;
@@ -125,7 +125,7 @@
   height: clamp(330px, 50vh, 480px);
   border-radius: 22px;
   overflow: hidden;
-  background-color: #161412;
+  background-color: var(--neutral-880);
   box-shadow: 0 8px 20px -8px rgba(18, 15, 12, 0.14);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -148,13 +148,13 @@
   padding: clamp(22px, 2.3vw, 30px);
   box-sizing: border-box;
   text-decoration: none;
-  color: #ffffff;
+  color: var(--neutral-0);
   border-radius: 22px;
   outline: none;
 }
 
 .segment-card-link:focus-visible {
-  box-shadow: inset 0 0 0 2px #ffffff, inset 0 0 0 5px var(--gold, #b78646);
+  box-shadow: inset 0 0 0 2px var(--neutral-0), inset 0 0 0 5px var(--gold);
 }
 
 /* Full-Bleed Background Media & Scrim */
@@ -179,37 +179,37 @@
   width: 100%;
   height: 100%;
   background: radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.14), transparent 55%),
-    linear-gradient(155deg, #1b1917 0%, #2b251f 100%);
+    linear-gradient(155deg, var(--neutral-860) 0%, var(--neutral-750) 100%);
 }
 
 .segment-card.tone-obsidian .segment-card-placeholder {
   background: radial-gradient(circle at 72% 72%, rgba(198, 158, 106, 0.24), transparent 58%),
-    linear-gradient(160deg, #121110 0%, #241f1a 100%);
+    linear-gradient(160deg, var(--neutral-940) 0%, var(--neutral-800) 100%);
 }
 
 .segment-card.tone-charcoal .segment-card-placeholder {
   background: radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.18), transparent 56%),
-    linear-gradient(160deg, #272727 0%, #141414 100%);
+    linear-gradient(160deg, var(--neutral-800) 0%, var(--neutral-930) 100%);
 }
 
 .segment-card.tone-slate .segment-card-placeholder {
   background: radial-gradient(circle at 70% 70%, rgba(145, 185, 224, 0.28), transparent 60%),
-    linear-gradient(160deg, #1d354d 0%, #111b27 100%);
+    linear-gradient(160deg, var(--slate-800) 0%, var(--slate-900) 100%);
 }
 
 .segment-card.tone-umber .segment-card-placeholder {
   background: radial-gradient(circle at 70% 70%, rgba(214, 169, 108, 0.26), transparent 58%),
-    linear-gradient(160deg, #332518 0%, #17110b 100%);
+    linear-gradient(160deg, var(--neutral-750) 0%, var(--neutral-940) 100%);
 }
 
 .segment-card.tone-indigo .segment-card-placeholder {
   background: radial-gradient(circle at 70% 70%, rgba(154, 168, 214, 0.24), transparent 58%),
-    linear-gradient(160deg, #1d2236 0%, #0f121d 100%);
+    linear-gradient(160deg, var(--slate-800) 0%, var(--slate-900) 100%);
 }
 
 .segment-card.tone-garnet .segment-card-placeholder {
   background: radial-gradient(circle at 70% 70%, rgba(206, 134, 134, 0.24), transparent 58%),
-    linear-gradient(160deg, #3b191e 0%, #190b0d 100%);
+    linear-gradient(160deg, var(--neutral-750) 0%, var(--neutral-940) 100%);
 }
 
 .segment-card-scrim {
@@ -235,7 +235,7 @@
 
 .segment-card-eyebrow {
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: rgba(255, 255, 255, 0.94);
@@ -245,9 +245,9 @@
 
 .segment-card-title {
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: clamp(1.25rem, 1.6vw, 1.52rem);
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
   font-weight: 600;
-  color: #ffffff;
+  color: var(--neutral-0);
   line-height: 1.24;
   margin: 0;
   letter-spacing: -0.02em;
@@ -268,7 +268,7 @@
 
 .segment-card-cta-label {
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.92);
   letter-spacing: 0.01em;
@@ -280,8 +280,8 @@
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  background-color: #ffffff;
-  color: #171513;
+  background-color: var(--neutral-0);
+  color: var(--neutral-880);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -294,8 +294,8 @@
 @media (hover: hover) {
   .segment-card:hover .segment-card-circle-btn {
     transform: scale(1.08);
-    background-color: var(--gold-pale, #e6be82);
-    color: #141210;
+    background-color: var(--gold-pale);
+    color: var(--neutral-940);
   }
 
   .segment-card:hover .segment-card-circle-btn svg {
@@ -330,9 +330,9 @@
 
 .segmentation-step-count {
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  color: #5b5752;
+  color: var(--color-text-muted);
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
 }
@@ -349,7 +349,7 @@
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background-color: var(--gold-dark, #805d31);
+  background-color: var(--gold-dark);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
@@ -367,8 +367,8 @@
   height: 40px;
   border-radius: 999px;
   border: 1px solid rgba(23, 21, 19, 0.16);
-  background-color: #ffffff;
-  color: #171513;
+  background-color: var(--neutral-0);
+  color: var(--neutral-880);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -380,9 +380,9 @@
 }
 
 .segmentation-nav-btn:hover:not(:disabled) {
-  border-color: #171513;
-  background-color: #171513;
-  color: #ffffff;
+  border-color: var(--neutral-880);
+  background-color: var(--neutral-880);
+  color: var(--neutral-0);
 }
 
 .segmentation-nav-btn:active:not(:disabled) {
@@ -395,7 +395,7 @@
 }
 
 .segmentation-nav-btn:focus-visible {
-  outline: 2px solid var(--gold, #b78646);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 

@@ -40,7 +40,7 @@
 
 .cpa-title {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--admin-text-lg);
   font-weight: 600;
   color: var(--admin-text-heading);
   letter-spacing: -0.02em;
@@ -56,7 +56,8 @@
 
 .cpa-subtitle {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.45;
 }
@@ -74,7 +75,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.65rem;
-  font-size: var(--admin-font-size-12, 0.75rem);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   border-radius: var(--admin-radius-sm, 6px);
   transition: all 0.2s ease;
@@ -94,16 +95,16 @@
 }
 
 .cpa-autosave-unsaved {
-  color: var(--admin-warning-text, #b45309);
-  background: var(--admin-warning-bg, #fffbeb);
-  border: 1px solid var(--admin-warning-border, #fef3c7);
+  color: var(--admin-warning-text);
+  background: var(--admin-warning-bg);
+  border: 1px solid var(--admin-warning-border);
 }
 
 .cpa-autosave-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--admin-warning-text, #d97706);
+  background: var(--admin-warning-text);
   flex-shrink: 0;
   animation: cpaPulse 1.2s infinite ease-in-out;
 }
@@ -137,7 +138,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.45rem 0.85rem;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   border-radius: var(--admin-radius-md);
   cursor: pointer;
@@ -187,7 +188,8 @@
   gap: 0.6rem;
   padding: 0.65rem 1rem;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.4;
   animation: cpaFadeIn 0.2s ease-out;
 }
@@ -243,7 +245,7 @@
 
 .cpa-card-title {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
   display: flex;
@@ -260,7 +262,7 @@
   align-items: center;
   padding: 0.2rem 0.55rem;
   border-radius: var(--admin-radius-full);
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   background: var(--admin-success-bg);
   color: var(--admin-success-text);
@@ -273,7 +275,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  font-size: 0.78rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -315,13 +318,13 @@
 }
 
 .cpa-rate-chip-pair {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
 }
 
 .cpa-rate-chip-val {
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   font-variant-numeric: tabular-nums;
@@ -342,7 +345,7 @@
 }
 
 .cpa-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
 }
@@ -350,7 +353,8 @@
 .cpa-input {
   width: 100%;
   padding: 0.45rem 0.65rem;
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: inherit;
   color: var(--admin-text-heading);
   background: var(--admin-surface);
@@ -387,7 +391,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -407,13 +412,13 @@
 }
 
 .cpa-sim-total-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
 
 .cpa-sim-total-val {
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 600;
   color: var(--admin-text-heading);
   font-variant-numeric: tabular-nums;
@@ -421,7 +426,8 @@
 }
 
 .cpa-sim-footnote {
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   margin: 0;
   line-height: 1.4;
@@ -455,14 +461,15 @@
 
 .cpa-table-title {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
 
 .cpa-table-subtitle {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -475,13 +482,14 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .cpa-table thead th {
   background: var(--admin-surface-subtle);
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -533,24 +541,24 @@
 }
 
 .cpa-table tbody tr.cpa-row-grabbed td {
-  box-shadow: inset 0 1px 0 0 var(--admin-primary, #0f172a), inset 0 -1px 0 0 var(--admin-primary, #0f172a);
+  box-shadow: inset 0 1px 0 0 var(--admin-primary), inset 0 -1px 0 0 var(--admin-primary);
 }
 
 .cpa-table tbody tr.cpa-row-dragging {
   position: relative;
   z-index: 20;
-  background-color: var(--admin-surface, #ffffff);
+  background-color: var(--admin-surface);
   box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.08);
   opacity: 0.96;
   pointer-events: none;
 }
 
 .cpa-table tbody tr[data-drop-edge="before"] td {
-  box-shadow: inset 0 2.5px 0 0 var(--admin-primary, #0f172a);
+  box-shadow: inset 0 2.5px 0 0 var(--admin-primary);
 }
 
 .cpa-table tbody tr[data-drop-edge="after"] td {
-  box-shadow: inset 0 -2.5px 0 0 var(--admin-primary, #0f172a);
+  box-shadow: inset 0 -2.5px 0 0 var(--admin-primary);
 }
 
 .cpa-is-dragging,
@@ -575,14 +583,15 @@
 .cpa-flag-icon {
   width: 1.35em;
   height: 1em;
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   border-radius: 2px;
   flex-shrink: 0;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
 }
 
 .cpa-country-code {
-  font-size: var(--admin-font-size-12, 0.75rem);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   letter-spacing: 0.03em;
@@ -613,7 +622,7 @@
   gap: 0.25rem;
   padding: 0.15rem 0.45rem;
   border-radius: var(--admin-radius-xs);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
@@ -630,7 +639,7 @@
 .cpa-markup-input {
   width: 100%;
   padding: 0.35rem 1.5rem 0.35rem 0.5rem;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-family: inherit;
   font-weight: 500;
   color: var(--admin-text-heading);
@@ -659,7 +668,7 @@
 .cpa-markup-suffix {
   position: absolute;
   right: 0.5rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
   pointer-events: none;
   font-weight: 500;
@@ -688,7 +697,7 @@
 .cpa-shipping-prefix {
   position: absolute;
   left: 0.45rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
   pointer-events: none;
   font-weight: 500;
@@ -697,7 +706,7 @@
 .cpa-shipping-input {
   width: 100%;
   padding: 0.35rem 0.45rem 0.35rem 1.15rem;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-family: inherit;
   font-weight: 500;
   color: var(--admin-text-heading);
@@ -713,7 +722,7 @@
 
 .cpa-shipping-unit-select {
   padding: 0.35rem 1.25rem 0.35rem 0.45rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-family: inherit;
   font-weight: 600;
   color: var(--admin-text-secondary);
@@ -737,7 +746,8 @@
 }
 
 .cpa-shipping-converted {
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -745,7 +755,8 @@
 /* Rate Cell */
 .cpa-fx-rate-cell {
   font-variant-numeric: tabular-nums;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
 }
 
@@ -809,7 +820,7 @@
 }
 
 .cpa-switch-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
   font-weight: 500;
   user-select: none;
@@ -965,7 +976,7 @@
 
 .cpa-modal-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
 }

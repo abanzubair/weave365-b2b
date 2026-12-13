@@ -22,7 +22,6 @@ import {
   Tag,
   Store,
   Layers,
-  Sparkles,
   ExternalLink,
   Lock,
 } from './icons.jsx';
@@ -703,20 +702,20 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
           </div>
 
           {loadingSubmissions ? (
-            <div style={{ textAlign: 'center', padding: '32px 0', color: '#78716c' }}>
+            <div style={{ textAlign: 'center', padding: '32px 0', color: 'var(--color-text-muted)' }}>
               Loading submissions...
             </div>
           ) : mySubmissions.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '48px 0', color: '#78716c' }}>
+            <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--color-text-muted)' }}>
               <Boxes size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
               <p style={{ margin: 0, fontWeight: 600 }}>No designs uploaded yet</p>
-              <p style={{ margin: '4px 0 16px 0', fontSize: 13 }}>
+              <p style={{ margin: '4px 0 16px 0', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
                 Click "Upload New Design" to upload your first single-design collection.
               </p>
               <button
                 type="button"
                 className="seller-submit-btn"
-                style={{ fontSize: 13, padding: '10px 20px' }}
+                style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-semibold)', padding: '10px 20px' }}
                 onClick={() => setActiveTab('upload')}
               >
                 Upload First Design
@@ -745,7 +744,7 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
                     <div className="submission-card-body">
                       <div className="submission-sku-title">
                         <span>SKU: {item.sku}</span>
-                        <span style={{ fontSize: 12, color: '#0284c7' }}>{item.category}</span>
+                        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--sky-700)' }}>{item.category}</span>
                       </div>
                       <p className="submission-meta-line">
                         <strong>Fabric:</strong> {item.fabric} • <strong>Work:</strong> {item.work}
@@ -754,7 +753,7 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
                         <strong>Weave:</strong> {item.weave} • <strong>Pattern:</strong> {item.pattern}
                       </p>
                       {item.wholesale_price && (
-                        <p className="submission-meta-line" style={{ color: '#059669', fontWeight: 600 }}>
+                        <p className="submission-meta-line" style={{ color: 'var(--emerald-600)', fontWeight: 600 }}>
                           Wholesale: ₹{Number(item.wholesale_price).toLocaleString('en-IN')}
                         </p>
                       )}
@@ -779,8 +778,8 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
           {submitSuccess && (
             <div
               style={{
-                background: '#ecfdf5',
-                color: '#065f46',
+                background: 'var(--color-success-soft)',
+                color: 'var(--color-success-text)',
                 padding: '14px 18px',
                 borderRadius: '8px',
                 display: 'flex',
@@ -790,10 +789,10 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
             >
               <CheckCircle2 size={22} style={{ flexShrink: 0 }} />
               <div>
-                <strong style={{ display: 'block', fontSize: 14 }}>
+                <strong style={{ display: 'block', fontSize: 'var(--text-sm)' }}>
                   Design {submitSuccess.sku} Submitted!
                 </strong>
-                <span style={{ fontSize: 13 }}>{submitSuccess.message}</span>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>{submitSuccess.message}</span>
               </div>
             </div>
           )}
@@ -801,8 +800,8 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
           {submitError && (
             <div
               style={{
-                background: '#fef2f2',
-                color: '#991b1b',
+                background: 'var(--color-danger-soft)',
+                color: 'var(--color-danger-text)',
                 padding: '14px 18px',
                 borderRadius: '8px',
                 display: 'flex',
@@ -812,8 +811,8 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
             >
               <AlertCircle size={22} style={{ flexShrink: 0 }} />
               <div>
-                <strong style={{ display: 'block', fontSize: 14 }}>Upload Error</strong>
-                <span style={{ fontSize: 13 }}>{submitError}</span>
+                <strong style={{ display: 'block', fontSize: 'var(--text-sm)' }}>Upload Error</strong>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>{submitError}</span>
               </div>
             </div>
           )}
@@ -935,7 +934,7 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
                           <span className="seller-color-sku-muted">SKU: {variantSku}</span>
 
                           {row.uploadError && (
-                            <span style={{ fontSize: 11.5, color: '#ef4444', fontWeight: 500, display: 'block', marginTop: 2 }}>
+                            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-danger)', fontWeight: 500, display: 'block', marginTop: 2 }}>
                               {row.uploadError}
                             </span>
                           )}

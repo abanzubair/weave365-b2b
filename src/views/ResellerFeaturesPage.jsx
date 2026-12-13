@@ -456,7 +456,7 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                             <div className="demo-wa-product-img" style={{ backgroundImage: 'url(https://assets.weave365.com/assets/banner/dropshipping-hero.jpg)' }} />
                             <div className="demo-wa-product-desc">
                               <div className="demo-wa-product-title">Varanasi Katan Silk Saree</div>
-                              <p style={{ margin: '2px 0 0', color: '#666', fontSize: 'var(--small-size)' }}>Pure mulberry silk weave with gold zari work.</p>
+                              <p style={{ margin: '2px 0 0', color: 'var(--color-text-muted)', fontSize: 'var(--small-size)', fontWeight: 'var(--fw-small)' }}>Pure mulberry silk weave with gold zari work.</p>
                               <div className="demo-wa-product-price">₹2,800</div>
                             </div>
                           </div>
@@ -537,7 +537,7 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                       </div>
                       <div className="demo-pr-row">
                         <span>Your Estimated Profit</span>
-                        <span style={{ color: '#25d366', fontWeight: 600 }}>+ ₹{markupAmount.toLocaleString('en-IN')}</span>
+                        <span style={{ color: 'var(--green-600)', fontWeight: 600 }}>+ ₹{markupAmount.toLocaleString('en-IN')}</span>
                       </div>
                       <div className="demo-pr-row total">
                         <span>Customer Retail Price</span>
@@ -803,32 +803,33 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
       </section>
 
       {/* 9. FAQs Section */}
-      <section className="rf-faq">
-        <div className="rf-faq-inner">
-          <div className="rf-section-header">
-            <h2>Frequently Asked Questions</h2>
-            <p>Clear, direct answers about catalog distribution, customer ownership, and order logistics.</p>
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+            <p className="w365-faq-subtitle">Clear, direct answers about catalog distribution, customer ownership, and order logistics.</p>
           </div>
 
-          <div className="rf-faq-list">
+          <div className="w365-faq-list">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index;
               return (
-                <div key={index} className={`rf-faq-item ${isOpen ? 'active' : ''}`}>
-                  <button 
-                    type="button" 
-                    className="rf-faq-trigger" 
+                <div key={index} className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="w365-faq-trigger"
                     onClick={() => toggleFaq(index)}
                     aria-expanded={isOpen}
                   >
-                    <h3>{faq.q}</h3>
-                    <ChevronDown size={18} className="rf-faq-icon" />
+                    <span className="w365-faq-q-wrap">
+                      <h3 className="w365-faq-question">{faq.q}</h3>
+                    </span>
+                    <span className="w365-faq-icon" aria-hidden="true">
+                      <ChevronDown size={18} />
+                    </span>
                   </button>
-                  <div 
-                    className="rf-faq-content"
-                    style={{ maxHeight: isOpen ? '600px' : '0px' }}
-                  >
-                    <div className="rf-faq-answer">
+                  <div className="w365-faq-panel">
+                    <div className="w365-faq-answer">
                       <p>{faq.a}</p>
                     </div>
                   </div>

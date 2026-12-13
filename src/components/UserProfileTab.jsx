@@ -730,7 +730,7 @@ export function UserProfileTab({
       <span
         id={`error-${field}`}
         className="account-field-error"
-        style={{ display: 'block', marginTop: '4px', fontSize: '0.75rem', color: '#dc2626' }}
+        style={{ display: 'block', marginTop: '4px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--color-danger)' }}
         role="alert"
       >
         {fieldErrors[field]}

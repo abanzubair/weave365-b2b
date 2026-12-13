@@ -551,39 +551,40 @@ export function DropshippingPage({ navigate, openAuth }) {
       </section>
 
       {/* FAQ Section */}
-      <section className="dropshipping-faqs">
-        <div className="dropshipping-section-header">
-          <h2>Frequently Asked Questions</h2>
-          <p>Got questions about saree & suit dropshipping? Find quick answers below.</p>
-        </div>
-        <div className="faq-list">
-          {faqs.map((faq, index) => {
-            const isOpen = openFaq === index;
-            return (
-              <div 
-                key={index} 
-                className={`faq-item ${isOpen ? 'active' : ''}`}
-              >
-                <button 
-                  type="button" 
-                  className="faq-question" 
-                  onClick={() => toggleFaq(index)}
-                  aria-expanded={isOpen}
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+            <p className="w365-faq-subtitle">Got questions about saree & suit dropshipping? Find quick answers below.</p>
+          </div>
+          <div className="w365-faq-list">
+            {faqs.map((faq, index) => {
+              const isOpen = openFaq === index;
+              return (
+                <div
+                  key={index}
+                  className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}
                 >
-                  <span>{faq.q}</span>
-                  <ChevronDown size={18} className="faq-chevron" />
-                </button>
-                <div 
-                  className="faq-answer"
-                  style={{ maxHeight: isOpen ? '300px' : '0' }}
-                >
-                  <div className="faq-answer-inner">
-                    <p>{faq.a}</p>
+                  <button
+                    type="button"
+                    className="w365-faq-trigger"
+                    onClick={() => toggleFaq(index)}
+                    aria-expanded={isOpen}
+                  >
+                    <span className="w365-faq-q-wrap">
+                      <span className="w365-faq-question">{faq.q}</span>
+                    </span>
+                    <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
+                  </button>
+                  <div className="w365-faq-panel">
+                    <div className="w365-faq-answer">
+                      <p>{faq.a}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 

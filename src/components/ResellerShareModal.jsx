@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import '../styles/resellerShareModal.css';
 import { createPortal } from 'react-dom';
-import { X, Copy, Check, Calculator, IndianRupee, Percent, ExternalLink, Store, Sparkles, Globe } from './icons.jsx';
+import { X, Copy, Check, Calculator, IndianRupee, Percent, ExternalLink, Store, Globe } from './icons.jsx';
 import { resellerService, normalizeWebsiteUrl } from '../services/resellerService';
 import { supabase } from '../supabaseClient';
 import { formatMoney, customerPrice } from '../utils/priceUtils';
@@ -212,17 +212,17 @@ export function ResellerShareModal({ product, variant, user, priceAccess, onClos
                   </div>
                 </>
               ) : (
-                <div style={{ background: '#f8fafc', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.875rem', color: '#475569' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: 600, color: '#0f172a' }}>
+                <div style={{ background: 'var(--slate-50)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--slate-200)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', fontWeight: 600, color: 'var(--slate-900)' }}>
                     <Globe size={16} /> Set Your Website Link
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.8125rem', lineHeight: '1.4' }}>
+                  <p style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', lineHeight: '1.4' }}>
                     You can link your external store in <strong>Account → Build Your Own Website</strong> to enable instant website previews and automatic share links.
                   </p>
                 </div>
               )}
               
-              <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#64748b', fontWeight: '600', cursor: 'pointer', fontSize: 'var(--button-size)', marginTop: '0.5rem' }}>
+              <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--slate-500)', fontWeight: '600', cursor: 'pointer', fontSize: 'var(--button-size)', marginTop: '0.5rem' }}>
                 Done
               </button>
             </div>

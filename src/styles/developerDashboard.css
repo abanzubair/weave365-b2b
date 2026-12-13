@@ -135,7 +135,7 @@
 }
 
 .dev-dashboard-empty h2 {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--ink, var(--admin-text-heading));
   margin-bottom: 0.5rem;
@@ -146,7 +146,8 @@
   color: var(--admin-text-muted);
   max-width: 520px;
   margin: 0 auto 1.5rem auto;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.6;
 }
 
@@ -168,7 +169,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
 }
@@ -208,7 +209,7 @@
 }
 
 .dev-form-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   display: flex;
@@ -225,7 +226,7 @@
   padding: 10px 14px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-family: inherit;
   color: var(--admin-text-heading);
   background: var(--admin-surface);
@@ -245,7 +246,7 @@
   justify-content: center;
   gap: 8px;
   padding: 12px 24px;
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   border-radius: var(--admin-radius-md);
   background: var(--admin-primary);
@@ -267,7 +268,8 @@
 
 .dev-form-footnote {
   text-align: center;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
 }
@@ -283,7 +285,8 @@
   justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
 }
 
@@ -308,7 +311,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-accent-hover);
   text-decoration: none;
@@ -337,7 +340,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
 }
 
@@ -353,7 +357,8 @@
 
 .dev-admin-email {
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .dev-admin-quick-toggles {
@@ -366,13 +371,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   cursor: pointer;
 }
 
 .dev-status-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--admin-radius-xs);
@@ -431,7 +437,7 @@
 }
 
 .dev-header-title {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   margin: 0;
   color: var(--ink, var(--admin-text-heading));
@@ -444,7 +450,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 3px 9px;
   border-radius: var(--admin-radius-2xl);
@@ -473,7 +479,7 @@
 }
 
 .dev-tier-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   background: var(--admin-surface-subtle);
@@ -497,7 +503,8 @@
   align-items: center;
   gap: 5px;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   text-decoration: none;
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-surface-muted);
@@ -544,7 +551,7 @@
   height: 36px;
   box-sizing: border-box;
   padding: 0 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   border-radius: var(--admin-radius-md);
   cursor: pointer;
@@ -637,13 +644,14 @@
 
 .dev-alert-content strong {
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
 }
 
 .dev-alert-content p {
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   margin: 0;
   line-height: 1.5;
 }
@@ -667,7 +675,8 @@
   border-radius: var(--admin-radius-md);
   padding: 0 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   outline: none;
   transition: border-color 0.15s ease;
@@ -684,7 +693,7 @@
   right: 12px;
   background: none;
   border: none;
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   color: var(--admin-text-muted);
   cursor: pointer;
   padding: 4px 6px;
@@ -741,7 +750,7 @@
 
 .dev-page-header-title {
   margin: 0;
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 600;
   color: var(--admin-text-heading);
   letter-spacing: -0.02em;
@@ -752,7 +761,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   padding: 2px 7px;
   border-radius: var(--admin-radius-sm);
@@ -774,7 +783,7 @@
 .dev-page-header-plan-pill {
   display: inline-flex;
   align-items: center;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   padding: 2px 8px;
   border-radius: var(--admin-radius-sm);
@@ -796,7 +805,8 @@
 
 .dev-page-header-desc {
   margin: 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.4;
 }
@@ -815,7 +825,7 @@
   height: 32px;
   padding: 0 12px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
@@ -839,7 +849,7 @@
   height: 32px;
   padding: 0 13px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   background: var(--admin-primary);
   color: var(--admin-text-inverse);
@@ -893,7 +903,7 @@
 }
 
 .dev-stat-tile-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -905,7 +915,7 @@
 }
 
 .dev-stat-tile-value {
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.2;
@@ -915,7 +925,8 @@
 }
 
 .dev-stat-tile-meta {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
   line-height: 1.4;
@@ -978,7 +989,7 @@
 }
 
 .dev-metric-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -990,7 +1001,7 @@
 }
 
 .dev-metric-value {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--ink, var(--admin-text-heading));
   line-height: 1.2;
@@ -1000,7 +1011,7 @@
 
 .dev-metric-total,
 .dev-metric-unit {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-muted);
 }
@@ -1032,12 +1043,14 @@
 .dev-metric-footer {
   display: flex;
   justify-content: space-between;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
 .dev-metric-subtext {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0.5rem 0 0 0;
 }
@@ -1080,7 +1093,7 @@
 }
 
 .dev-card-subhead-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   letter-spacing: -0.01em;
@@ -1093,8 +1106,8 @@
 
 .dev-sandbox-strip {
   padding: 0.875rem 1.5rem;
-  background: var(--admin-surface-subtle, #f8fafc);
-  border-bottom: 1px solid var(--admin-surface-muted, #f1f5f9);
+  background: var(--admin-surface-subtle);
+  border-bottom: 1px solid var(--admin-surface-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1114,9 +1127,9 @@
   width: 30px;
   height: 30px;
   border-radius: var(--admin-radius-md, 8px);
-  background: var(--admin-surface, #ffffff);
-  border: 1px solid var(--admin-border, #e2e8f0);
-  color: var(--admin-text-secondary, #334155);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1139,27 +1152,28 @@
 }
 
 .dev-sandbox-strip-title {
-  font-size: var(--admin-font-size-14, 0.875rem);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
-  color: var(--admin-text-heading, #0f172a);
+  color: var(--admin-text-heading);
   line-height: 1.3;
 }
 
 .dev-sandbox-strip-pill {
-  font-size: 11px;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: var(--amber-100);
+  color: var(--amber-800);
+  border: 1px solid var(--amber-200);
   line-height: 1.4;
   white-space: nowrap;
 }
 
 .dev-sandbox-strip-desc {
-  font-size: var(--admin-font-size-12, 0.78rem);
-  color: var(--admin-text-muted, #64748b);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-muted);
   line-height: 1.5;
   margin: 0;
 }
@@ -1171,13 +1185,14 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: var(--admin-font-size-12, 0.78rem);
-  color: var(--admin-text-secondary, #334155);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
+  color: var(--admin-text-secondary);
   line-height: 1.45;
 }
 
 .dev-sandbox-diff-list li strong {
-  color: var(--admin-text-heading, #0f172a);
+  color: var(--admin-text-heading);
   font-weight: 600;
 }
 
@@ -1186,7 +1201,7 @@
 }
 
 .dev-studio-brand-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   background: var(--admin-surface-subtle);
@@ -1226,7 +1241,7 @@
   gap: 5px;
   height: 30px;
   padding: 0 10px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   border-radius: var(--admin-radius-sm);
   border: 1px solid var(--admin-border-strong);
@@ -1268,7 +1283,7 @@
 }
 
 .dev-card-title h3 {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   margin: 0;
   color: var(--admin-text-heading);
@@ -1301,13 +1316,14 @@
 }
 
 .dev-cred-name {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
 
 .dev-cred-desc {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.5;
 }
@@ -1320,7 +1336,8 @@
   border-radius: var(--admin-radius-xs);
   color: var(--admin-text-heading);
   border: 1px solid var(--admin-border);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   overflow-wrap: anywhere;
   display: inline-block;
   vertical-align: middle;
@@ -1346,7 +1363,8 @@
   border-radius: var(--admin-radius-md);
   padding: 0 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   outline: none;
   transition: border-color 0.15s ease;
@@ -1389,7 +1407,7 @@
   border: none;
   border-radius: var(--admin-radius-md);
   padding: 0 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -1493,7 +1511,7 @@
   border: none;
   border-bottom: 2px solid transparent;
   padding: 10px 14px;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-muted);
   cursor: pointer;
@@ -1534,7 +1552,7 @@
 }
 
 .dev-plat-title {
-  font-size: 1rem;
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0 0 0.35rem 0;
@@ -1542,7 +1560,8 @@
 }
 
 .dev-plat-intro p {
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   margin: 0;
   line-height: 1.6;
@@ -1556,7 +1575,7 @@
   border-radius: 0 !important;
   border: none !important;
   box-shadow: none !important;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
@@ -1595,14 +1614,15 @@
 }
 
 .dev-guide-section-title {
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0;
 }
 
 .dev-guide-section-desc {
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   margin: 0;
   line-height: 1.55;
@@ -1613,7 +1633,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0;
   background: transparent;
@@ -1625,13 +1645,13 @@
 
 .dev-pill-recommended {
   background: transparent;
-  color: #059669;
+  color: var(--emerald-600);
   border: none;
 }
 
 .dev-pill-info {
   background: transparent;
-  color: #0284c7;
+  color: var(--sky-700);
   border: none;
 }
 
@@ -1662,7 +1682,7 @@
 
 .dev-endpoint-tag {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1678,7 +1698,8 @@
   flex: 1;
   min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-primary);
   background: transparent;
   border: none;
@@ -1696,7 +1717,7 @@
   height: 1.875rem;
   padding: 0 0.6875rem;
   border-radius: var(--admin-radius-sm);
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   border: 1px solid var(--admin-border);
   background: var(--admin-surface);
@@ -1716,9 +1737,9 @@
 }
 
 .dev-endpoint-copy-btn.copied {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background: var(--emerald-50);
+  border-color: var(--green-200);
+  color: var(--green-700);
   font-weight: 600;
 }
 
@@ -1740,7 +1761,7 @@
 
 .dev-guide-step-badge {
   color: var(--admin-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   display: inline;
   flex-shrink: 0;
@@ -1757,7 +1778,8 @@
 .dev-guide-step-body {
   flex: 1;
   min-width: 0;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.55;
   overflow-wrap: break-word;
@@ -1788,7 +1810,8 @@
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.5;
   color: var(--admin-text-secondary);
   flex-wrap: wrap;
@@ -1835,7 +1858,7 @@
   border-radius: 0 !important;
   padding: 0 !important;
   box-shadow: none !important;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   overflow-wrap: anywhere;
@@ -1843,11 +1866,13 @@
 
 .dev-mapping-bullet {
   color: var(--admin-text-dim);
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .dev-mapping-hint {
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   font-style: normal;
 }
@@ -1862,7 +1887,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-heading);
   text-decoration: none;
@@ -1887,8 +1912,8 @@
 /* Polished Code Blocks */
 .dev-code-block-wrap {
   position: relative;
-  background: #0b1120;
-  border: 1px solid #1e293b;
+  background: var(--slate-900);
+  border: 1px solid var(--slate-800);
   border-radius: var(--admin-radius-md);
   overflow: hidden;
   width: 100%;
@@ -1904,25 +1929,25 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 8px 14px;
-  background: #111827;
+  background: var(--slate-900);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .dev-code-lang {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--slate-300);
   letter-spacing: 0.03em;
 }
 
 .dev-code-copy-btn {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f1f5f9;
+  color: var(--admin-surface-muted);
   border-radius: 4px;
   padding: 4px 10px;
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -1935,21 +1960,22 @@
 
 .dev-code-copy-btn:hover {
   background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  color: var(--neutral-0);
 }
 
 .dev-code-copy-btn.copied {
   background: rgba(16, 185, 129, 0.2);
   border-color: rgba(16, 185, 129, 0.4);
-  color: #34d399;
+  color: var(--green-200);
 }
 
 .dev-code-block-wrap pre {
   margin: 0;
   padding: 1rem 1.25rem;
-  color: #e2e8f0;
+  color: var(--admin-border);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.6;
   overflow-x: auto;
   max-height: 400px;
@@ -1966,7 +1992,7 @@
 }
 
 .dev-shopify-label {
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-primary);
   display: block;
@@ -1989,7 +2015,8 @@
   border-radius: var(--admin-radius-md);
   padding: 0 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -2003,7 +2030,7 @@
   border: none;
   border-radius: var(--admin-radius-md);
   padding: 0 14px;
-  font-size: 0.875rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -2059,7 +2086,7 @@
   color: var(--admin-success);
   border-right: 1px solid var(--admin-success-border);
   font-weight: 700;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   padding: 0 12px;
   letter-spacing: 0.05em;
   flex-shrink: 0;
@@ -2076,7 +2103,7 @@
   border: none !important;
   background: var(--admin-surface) !important;
   padding: 0 10px !important;
-  font-size: var(--admin-font-size-14) !important;
+  font-size: var(--admin-text-sm) !important;
   font-weight: 500;
   color: var(--admin-text-heading) !important;
   outline: none !important;
@@ -2089,7 +2116,7 @@
   max-height: 42px !important;
   box-sizing: border-box;
   padding: 0 18px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -2131,14 +2158,16 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding-bottom: 8px;
   margin-bottom: 8px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
 }
 
 .dev-test-output pre {
   margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.6;
   max-height: 280px;
   overflow-y: auto;
@@ -2162,7 +2191,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
 }
@@ -2172,7 +2201,8 @@
   padding: 8px 12px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   background: white;
 }
 
@@ -2213,7 +2243,7 @@
 
 .api-manager-title {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0;
@@ -2222,7 +2252,8 @@
 
 .api-manager-subtitle {
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   margin: 0;
   max-width: 650px;
   line-height: 1.45;
@@ -2241,7 +2272,7 @@
   border: 1px solid var(--admin-primary);
   border-radius: var(--admin-radius-md);
   padding: 8px 16px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -2262,7 +2293,7 @@
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
   padding: 8px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -2305,7 +2336,7 @@
 }
 
 .admin-stat-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -2325,7 +2356,7 @@
 }
 
 .admin-stat-value {
-  font-size: var(--admin-font-size-28);
+  font-size: var(--admin-text-2xl);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.2;
@@ -2335,7 +2366,7 @@
 }
 
 .admin-stat-value span {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-muted);
 }
@@ -2356,7 +2387,8 @@
 }
 
 .admin-stat-subtext {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin-top: 0.25rem;
 }
@@ -2387,7 +2419,8 @@
   border: none;
   outline: none;
   width: 100%;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   background: transparent;
 }
@@ -2407,7 +2440,8 @@
   padding: 6px 12px;
   border-radius: var(--admin-radius-sm);
   border: 1px solid var(--admin-border-strong);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -2444,14 +2478,15 @@
 }
 
 .api-table-wrapper:focus-visible {
-  outline: 2px solid var(--admin-primary, #0f172a);
+  outline: 2px solid var(--admin-primary);
   outline-offset: 2px;
 }
 
 .api-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   text-align: left;
 }
 
@@ -2462,7 +2497,7 @@
 
 .api-table th {
   padding: 10px 14px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -2494,7 +2529,7 @@
 }
 
 .api-sno-num {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-dim);
   display: inline-block;
@@ -2518,7 +2553,7 @@
 .api-client-title {
   display: block;
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   line-height: 1.3;
   max-width: 220px;
@@ -2532,7 +2567,8 @@
   align-items: center;
   gap: 3px;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   text-decoration: none;
   transition: color 0.15s ease;
   max-width: 220px;
@@ -2548,7 +2584,8 @@
 
 .api-no-website {
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .api-client-subtag {
@@ -2559,7 +2596,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 3px 8px;
   border-radius: var(--admin-radius-full);
@@ -2611,14 +2648,15 @@
   display: block;
   color: var(--admin-text-primary);
   font-weight: 500;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   line-height: 1.3;
 }
 
 .api-user-name {
   display: block;
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   margin-top: 1px;
 }
 
@@ -2629,7 +2667,7 @@
 
 .api-tier-tag {
   display: inline-block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--admin-radius-full);
@@ -2656,7 +2694,8 @@
 }
 
 .api-tier-price {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin-top: 2px;
 }
@@ -2675,7 +2714,7 @@
 }
 
 .api-expiry-date {
-  font-size: var(--admin-font-size-13, 0.8125rem);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   font-variant-numeric: tabular-nums;
@@ -2691,7 +2730,7 @@
 }
 
 .api-expiry-sub {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   font-variant-numeric: tabular-nums;
@@ -2727,7 +2766,8 @@
 .api-usage-nums {
   display: flex;
   align-items: baseline;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   font-feature-settings: 'tnum';
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -2764,7 +2804,7 @@
 }
 
 .api-rps-clean {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   font-feature-settings: 'tnum';
@@ -2773,12 +2813,13 @@
 
 .api-rps-unit {
   color: var(--admin-text-muted);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .api-rps-badge {
   display: inline-block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   background: var(--admin-surface-subtle);
@@ -2810,7 +2851,7 @@
   height: 23px;
   padding: 0 7px;
   border-radius: var(--admin-radius-full);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   cursor: pointer;
   border: 1px solid transparent;
@@ -2938,7 +2979,7 @@
   gap: 8px;
   width: 100%;
   padding: 7px 10px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   background: transparent;
@@ -3000,7 +3041,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   text-decoration: none;
@@ -3091,7 +3132,7 @@
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
   padding: 7px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   color: var(--admin-text-secondary);
@@ -3118,7 +3159,7 @@
 }
 
 .api-inspect-select-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-muted);
   white-space: nowrap;
@@ -3130,7 +3171,7 @@
   padding: 7px 12px;
   border-radius: var(--admin-radius-md);
   border: 1px solid var(--admin-border-strong);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   background: var(--admin-surface);
   color: var(--admin-text-heading);
   font-weight: 600;
@@ -3144,7 +3185,7 @@
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
   padding: 6px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   color: var(--admin-text-secondary);
@@ -3181,10 +3222,10 @@
 }
 
 .dev-card-subtitle {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-muted);
   margin: 3px 0 0 0;
-  font-weight: 400;
+  font-weight: var(--admin-font-medium);
   line-height: 1.4;
 }
 
@@ -3202,7 +3243,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   border-radius: var(--admin-radius-sm);
   border: none;
@@ -3238,7 +3279,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.4;
   flex: 1;
@@ -3270,7 +3312,7 @@
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   cursor: pointer;
@@ -3290,7 +3332,7 @@
   background: var(--admin-surface-muted);
   border: 1px solid var(--admin-border-strong);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   padding: 6px 14px;
   border-radius: var(--admin-radius-2xl);
@@ -3338,7 +3380,8 @@
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -3359,7 +3402,8 @@
   border: none;
   color: var(--admin-text-dim);
   cursor: pointer;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   padding: 2px 4px;
 }
 
@@ -3374,7 +3418,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -3386,7 +3430,7 @@
   height: 34px;
   box-sizing: border-box;
   padding: 0 12px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
@@ -3429,7 +3473,7 @@
 
 .dev-cat-chip {
   padding: 6px 14px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   border-radius: var(--admin-radius-2xl);
   border: 1px solid var(--admin-border);
@@ -3547,7 +3591,7 @@
   position: absolute;
   bottom: 8px;
   right: 8px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 3px 8px;
   border-radius: var(--admin-radius-sm);
@@ -3582,18 +3626,18 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   color: var(--admin-text-muted);
   font-weight: 600;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
 }
 
 .dev-item-price {
   font-weight: 700;
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
 }
 
 .dev-item-title {
   margin: 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   line-height: 1.35;
@@ -3605,7 +3649,8 @@
 }
 
 .dev-item-meta {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -3634,7 +3679,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   flex-wrap: wrap;
 }
@@ -3648,7 +3694,7 @@
   border: 1px solid var(--admin-success-border);
   padding: 4px 10px;
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   animation: fadeIn 0.2s ease;
 }
@@ -3656,7 +3702,7 @@
 .dev-save-selection-btn {
   height: 38px;
   padding: 0 20px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   border-radius: var(--admin-radius-md);
 }
@@ -3691,7 +3737,7 @@
   }
 
   .dev-header-title {
-    font-size: var(--admin-font-size-18);
+    font-size: var(--admin-text-md);
     line-height: 1.25;
   }
 
@@ -3718,7 +3764,8 @@
     width: 100%;
     height: 40px;
     padding: 0 10px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     justify-content: center;
   }
 
@@ -3733,7 +3780,7 @@
   }
 
   .dev-metric-value {
-    font-size: var(--admin-font-size-24);
+    font-size: var(--admin-text-xl);
   }
 
   /* Credentials List */
@@ -3744,7 +3791,7 @@
   }
 
   .dev-card-title h3 {
-    font-size: var(--admin-font-size-16);
+    font-size: var(--admin-text-base);
   }
 
   .dev-credentials-list {
@@ -3764,7 +3811,8 @@
   }
 
   .dev-cred-name {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   }
 
   .dev-cred-input-wrap {
@@ -3777,7 +3825,8 @@
 
   .dev-cred-input {
     height: 42px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
     padding: 0 10px;
   }
 
@@ -3789,7 +3838,8 @@
   .dev-copy-btn {
     height: 42px;
     padding: 0 12px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   /* Curated Catalog Selection */
@@ -3802,7 +3852,8 @@
 
   .dev-curator-all-status {
     min-width: 0;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .dev-curate-btn {
@@ -3820,7 +3871,8 @@
     flex: 1;
     justify-content: center;
     padding: 8px 10px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .dev-curator-body {
@@ -3859,7 +3911,8 @@
   .dev-curator-actions .dev-action-chip {
     height: 38px;
     padding: 0 8px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     justify-content: center;
     width: 100%;
   }
@@ -3883,13 +3936,15 @@
   }
 
   .dev-item-title {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
     min-height: 2.4em;
     line-clamp: 2;
   }
 
   .dev-item-price {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   }
 
   .dev-curator-save-bar {
@@ -3903,13 +3958,15 @@
   .dev-save-bar-info {
     justify-content: space-between;
     width: 100%;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .dev-save-selection-btn {
     width: 100%;
     height: 42px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
     justify-content: center;
   }
 
@@ -3931,7 +3988,8 @@
 
   .dev-plat-tab {
     padding: 10px 12px;
-    font-size: 0.8125rem;
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .dev-platform-content {
@@ -3947,7 +4005,7 @@
   }
 
   .dev-page-header-title {
-    font-size: 1.125rem;
+    font-size: var(--admin-text-md);
   }
 
   .dev-page-header-actions {
@@ -3965,12 +4023,14 @@
     padding: 0.5rem 0.625rem;
     justify-content: center;
     box-sizing: border-box;
-    font-size: 0.8125rem;
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .dev-code-block-wrap pre {
     padding: 0.875rem 1rem;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     max-height: 300px;
   }
 
@@ -3982,7 +4042,8 @@
 
   .dev-feed-input {
     height: 42px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .dev-feed-copy-btn {
@@ -4016,7 +4077,8 @@
   .dev-http-badge {
     height: 42px !important;
     max-height: 42px !important;
-    font-size: var(--admin-font-size-12) !important;
+    font-size: var(--admin-text-xs) !important;
+    font-weight: var(--admin-font-medium);
     padding: 0 12px !important;
     box-sizing: border-box !important;
   }
@@ -4026,7 +4088,8 @@
     width: 100% !important;
     height: 42px !important;
     max-height: 42px !important;
-    font-size: var(--admin-font-size-14) !important;
+    font-size: var(--admin-text-sm) !important;
+    font-weight: var(--admin-font-medium);
     padding: 0 10px !important;
     box-sizing: border-box !important;
   }
@@ -4035,7 +4098,8 @@
     width: 100% !important;
     height: 42px !important;
     max-height: 42px !important;
-    font-size: var(--admin-font-size-14) !important;
+    font-size: var(--admin-text-sm) !important;
+    font-weight: var(--admin-font-medium);
     justify-content: center !important;
     box-sizing: border-box !important;
   }
@@ -4052,11 +4116,12 @@
   }
 
   .api-manager-title {
-    font-size: var(--admin-font-size-20);
+    font-size: var(--admin-text-lg);
   }
 
   .api-manager-subtitle {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   }
 
   .api-header-actions {
@@ -4070,7 +4135,8 @@
   .api-btn-secondary {
     justify-content: center;
     padding: 9px 12px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .admin-stats-grid {
@@ -4083,7 +4149,7 @@
   }
 
   .admin-stat-value {
-    font-size: var(--admin-font-size-24);
+    font-size: var(--admin-text-xl);
   }
 
   .api-filter-bar {
@@ -4122,7 +4188,8 @@
 
   .api-action-btn {
     height: 32px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .api-wa-btn,
@@ -4195,7 +4262,8 @@
   .api-inspect-back-btn {
     height: 34px;
     padding: 0 12px;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
   }
 
   .mobile-only-inspect-close {
@@ -4220,13 +4288,15 @@
   }
 
   .api-inspect-select-label {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   .api-inspect-select {
     width: 100%;
     height: 38px;
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
   }
 
   .dev-admin-banner {
@@ -4238,7 +4308,8 @@
 
   .dev-admin-banner-info {
     width: 100%;
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     flex-wrap: wrap;
   }
 
@@ -4252,7 +4323,8 @@
   }
 
   .dev-test-output pre {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
     max-height: 240px;
   }
 }
@@ -4277,15 +4349,18 @@
   }
 
   .dev-item-title {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   .dev-item-sku {
-    font-size: var(--admin-font-size-12);
+    font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   }
 
   .dev-item-price {
-    font-size: var(--admin-font-size-14);
+    font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   }
 }
 
@@ -4333,7 +4408,7 @@
 }
 
 .dev-activation-title-group h3 {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0;
@@ -4343,7 +4418,8 @@
 }
 
 .dev-activation-title-group p {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 2px 0 0 0;
 }
@@ -4359,7 +4435,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   padding: 1px 6px;
   border-radius: var(--admin-radius-xs);
@@ -4390,7 +4466,7 @@
   gap: 5px;
   background: var(--admin-surface);
   color: var(--admin-success-text) !important;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   text-decoration: none;
   padding: 4px 10px;
@@ -4427,7 +4503,7 @@
 }
 
 .dev-activation-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -4444,7 +4520,7 @@
 }
 
 .dev-activation-value {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-heading);
   white-space: nowrap;
@@ -4467,7 +4543,7 @@
   align-items: center;
   gap: 4px;
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -4492,7 +4568,7 @@
   padding: 1px 6px;
   border-radius: var(--admin-radius-xs);
   border: 1px solid var(--admin-border);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-primary);
   letter-spacing: 0.02em;
@@ -4503,7 +4579,7 @@
   align-items: center;
   padding: 1px 6px;
   border-radius: var(--admin-radius-xs);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
@@ -4544,7 +4620,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -4667,7 +4744,7 @@
 }
 
 .dev-confirm-title {
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.3;
@@ -4678,7 +4755,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   background: var(--admin-surface-muted);
   padding: 2px 8px;
@@ -4694,7 +4772,8 @@
   background: transparent;
   border: none;
   color: var(--admin-text-dim);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   width: 28px;
   height: 28px;
   border-radius: var(--admin-radius-sm);
@@ -4719,7 +4798,8 @@
 }
 
 .dev-confirm-message {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.5;
   margin: 0 0 1rem 0;
@@ -4737,7 +4817,7 @@
 }
 
 .dev-confirm-verify-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-secondary);
   font-weight: 500;
   display: flex;
@@ -4754,7 +4834,7 @@
   border-radius: var(--admin-radius-xs);
   font-weight: 700;
   border: 1px solid var(--admin-danger-border);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   letter-spacing: 0.05em;
 }
 
@@ -4770,7 +4850,7 @@
   padding-right: 75px;
   border-radius: var(--admin-radius-sm);
   border: 1.5px solid var(--admin-border-strong);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -4797,7 +4877,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-success);
   background: var(--admin-success-border);
@@ -4823,7 +4903,7 @@
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   padding: 7px 14px;
   cursor: pointer;
@@ -4839,7 +4919,7 @@
   border: none;
   border-radius: var(--admin-radius-md);
   color: var(--admin-text-inverse);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   padding: 7px 16px;
   cursor: pointer;
@@ -4910,7 +4990,7 @@
 }
 
 .dev-permission-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-primary);
   letter-spacing: -0.01em;
@@ -4920,7 +5000,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
 }
 
@@ -4958,15 +5038,16 @@
 
 .dev-permission-endpoint {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.3;
 }
 
 .dev-permission-note {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-dim);
-  font-weight: 400;
+  font-weight: var(--admin-font-medium);
   white-space: nowrap;
 }
 
@@ -4974,7 +5055,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   padding: 2px 8px;
   border-radius: var(--admin-radius-full);
@@ -5072,7 +5153,7 @@
 }
 
 .dev-suspended-quiet-title {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   margin: 0;
@@ -5081,7 +5162,7 @@
 
 .dev-suspended-quiet-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-danger-text);
   background: var(--admin-danger-bg);
@@ -5090,7 +5171,8 @@
 }
 
 .dev-suspended-quiet-desc {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.4;
   margin: 0;
@@ -5108,7 +5190,7 @@
   min-height: 36px;
   padding: 0 14px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -5198,7 +5280,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 2px 6px;
   border-radius: var(--admin-radius-xs);
@@ -5222,7 +5304,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-danger-text);
   margin-bottom: 12px;
 }
@@ -5275,7 +5358,7 @@
   background: var(--admin-surface-subtle);
   color: var(--admin-text-heading);
   border: 1px solid var(--admin-border-strong);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -5305,7 +5388,7 @@
 }
 
 .dev-api-request-title {
-  font-size: var(--admin-font-size-28);
+  font-size: var(--admin-text-2xl);
   font-weight: 700;
   color: var(--ink, var(--admin-text-heading));
   margin: 0 0 0.5rem 0;
@@ -5313,7 +5396,8 @@
 }
 
 .dev-api-request-subtitle {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
   line-height: 1.5;
@@ -5337,7 +5421,7 @@
 }
 
 .dev-group-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-primary);
   display: flex;
@@ -5352,7 +5436,7 @@
 }
 
 .dev-group-optional {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   margin-left: 2px;
@@ -5374,7 +5458,7 @@
   border-radius: var(--admin-radius-md);
   border: 1px solid var(--admin-border);
   background: var(--admin-surface);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -5457,7 +5541,7 @@
   justify-content: center;
   gap: 8px;
   padding: 14px 28px;
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   border-radius: var(--admin-radius-10);
   background: var(--admin-primary);
@@ -5480,7 +5564,8 @@
 }
 
 .dev-api-footnote {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   text-align: center;
   margin: 0;
@@ -5525,7 +5610,7 @@
 }
 
 .dev-after-heading {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 0.875rem 0;
@@ -5534,7 +5619,8 @@
 }
 
 .dev-after-body {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.6;
   margin: 0 0 2rem 0;
@@ -5560,7 +5646,7 @@
   border-radius: var(--admin-radius-md);
   background: var(--admin-primary);
   color: var(--admin-text-inverse);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   border: 1px solid var(--admin-primary);
   cursor: pointer;
@@ -5582,7 +5668,7 @@
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface-muted);
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   border: 1px solid var(--admin-border-strong);
   cursor: pointer;
@@ -5605,7 +5691,7 @@
   border-radius: var(--admin-radius-md);
   background: var(--admin-surface);
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 600;
   border: 1px solid var(--admin-border-strong);
   cursor: pointer;
@@ -5627,7 +5713,7 @@
   background: var(--admin-warning-bg);
   border: 1px solid var(--admin-warning-border);
   color: var(--admin-warning-text);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   margin-bottom: 1.5rem;
 }
@@ -5669,7 +5755,7 @@
 
 .api-req-modal-header h3 {
   margin: 0;
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   font-weight: 600;
   color: var(--admin-text-heading);
   letter-spacing: -0.01em;
@@ -5680,7 +5766,7 @@
   border: none;
   color: var(--admin-text-dim);
   cursor: pointer;
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   padding: 4px 6px;
   border-radius: var(--admin-radius-sm);
   display: flex;
@@ -5711,7 +5797,7 @@
 }
 
 .api-req-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -5719,7 +5805,7 @@
 }
 
 .api-req-val {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   color: var(--admin-text-heading);
   font-weight: 500;
 }
@@ -5767,7 +5853,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
   padding: 2px 8px;
@@ -5796,7 +5882,7 @@
 
 .dev-plan-title {
   margin: 0;
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 700;
   color: var(--admin-text-heading);
   letter-spacing: -0.015em;
@@ -5804,7 +5890,8 @@
 
 .dev-plan-subtitle {
   margin: 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.4;
 }
@@ -5812,7 +5899,8 @@
 .dev-plan-alert {
   padding: 0.875rem 1.125rem;
   border-radius: var(--admin-radius-10);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -5831,9 +5919,9 @@
 }
 
 .dev-plan-original-price {
-  font-size: var(--admin-font-size-18, 1.125rem);
+  font-size: var(--admin-text-md);
   font-weight: 600;
-  color: var(--admin-text-muted, #94a3b8);
+  color: var(--admin-text-muted);
   text-decoration: line-through;
   margin-right: 0.25rem;
 }
@@ -5842,19 +5930,19 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: var(--admin-font-size-12, 0.75rem);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
-  color: #047857;
+  color: var(--green-700);
   margin-top: -0.5rem;
   margin-bottom: 0.75rem;
 }
 
 .dev-plan-saved-tag {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--emerald-50);
+  color: var(--green-700);
   padding: 1px 5px;
   border-radius: 4px;
-  font-size: 0.6875rem;
+  font-size: var(--admin-text-xs);
   font-weight: 700;
 }
 
@@ -5908,7 +5996,7 @@
 }
 
 .dev-plan-badge-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -5958,7 +6046,7 @@
 
 .dev-plan-name {
   margin: 0 0 0.15rem 0;
-  font-size: var(--admin-font-size-20);
+  font-size: var(--admin-text-lg);
   font-weight: 700;
   color: var(--admin-text-heading);
   letter-spacing: -0.015em;
@@ -5966,7 +6054,8 @@
 
 .dev-plan-tagline {
   margin: 0;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.35;
 }
@@ -5979,14 +6068,14 @@
 }
 
 .dev-plan-amount {
-  font-size: var(--admin-font-size-32);
+  font-size: var(--admin-text-3xl);
   font-weight: 800;
   color: var(--admin-text-heading);
   letter-spacing: -0.03em;
 }
 
 .dev-plan-period {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: var(--admin-text-muted);
 }
@@ -6008,7 +6097,8 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.35;
 }
@@ -6043,7 +6133,7 @@
 .dev-feat-pill {
   display: inline-flex;
   align-items: center;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 1px 5px;
   border-radius: var(--admin-radius-xs);
@@ -6079,7 +6169,7 @@
 }
 
 .dev-gateway-title-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   color: var(--admin-text-heading);
   letter-spacing: 0.02em;
@@ -6170,13 +6260,14 @@
 
 .dev-gateway-title {
   color: var(--admin-text-heading);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   line-height: 1.25;
 }
 
 .dev-gateway-desc {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.3;
 }
@@ -6197,7 +6288,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1;
 }
@@ -6223,7 +6315,7 @@
   border: 1px solid var(--admin-primary);
   border-radius: var(--admin-radius-10);
   padding: 0.6875rem 1.35rem;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -6263,7 +6355,7 @@
 }
 
 .dev-sub-status-pill {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--admin-radius-sm);
@@ -6295,7 +6387,7 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   background: var(--admin-info-bg);
   color: var(--admin-info-hover);
@@ -6323,7 +6415,7 @@
 }
 
 .dev-sub-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -6331,7 +6423,7 @@
 }
 
 .dev-sub-value {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
@@ -6384,14 +6476,15 @@
 
 .dev-expired-callout-title {
   margin: 0;
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-danger-text);
 }
 
 .dev-expired-callout-desc {
   margin: 0;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-danger-text);
   line-height: 1.45;
 }
@@ -6400,7 +6493,8 @@
   background: rgba(0, 0, 0, 0.06);
   padding: 1px 4px;
   border-radius: var(--admin-radius-xs);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .dev-btn-renew-hero {
@@ -6412,7 +6506,7 @@
   border: none;
   border-radius: var(--admin-radius-10);
   padding: 0.75rem 1.25rem;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -6464,7 +6558,8 @@
 }
 
 .dev-dispatch-lead {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   line-height: 1.5;
   margin: 0;
@@ -6476,7 +6571,8 @@
   gap: 0.5rem;
   padding: 0.75rem 1rem;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .dev-dispatch-alert.success {
@@ -6517,7 +6613,7 @@
 }
 
 .dev-dispatch-preview-tag {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--admin-text-muted);
@@ -6525,7 +6621,7 @@
 }
 
 .dev-dispatch-status-badge {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-success-hover);
   background: var(--admin-success-bg);
@@ -6534,13 +6630,14 @@
 }
 
 .dev-dispatch-name {
-  font-size: var(--admin-font-size-18);
+  font-size: var(--admin-text-md);
   font-weight: 700;
   color: var(--admin-text-heading);
 }
 
 .dev-dispatch-line {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   display: flex;
   align-items: center;
@@ -6554,7 +6651,7 @@
 }
 
 .dev-dispatch-line.city-pin {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
@@ -6575,7 +6672,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   padding: 0.5rem 1rem;
   border-radius: var(--admin-radius-md);
@@ -6620,7 +6717,7 @@
 }
 
 .dev-dispatch-quick-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   display: flex;
@@ -6644,7 +6741,8 @@
   border: 1px solid var(--admin-border);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -6672,7 +6770,7 @@
 }
 
 .dev-dispatch-field label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
 }
@@ -6686,7 +6784,8 @@
   padding: 0 0.75rem;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   outline: none;
   background: var(--admin-surface);
@@ -6751,7 +6850,7 @@
 }
 
 .dev-studio-brand-title {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--admin-text-muted);
@@ -6805,7 +6904,7 @@
 }
 
 .dev-studio-tab-label {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   color: inherit;
   white-space: nowrap;
@@ -6830,7 +6929,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   text-decoration: none;
@@ -6873,7 +6972,7 @@
 }
 
 .dev-studio-section-title {
-  font-size: var(--admin-font-size-16);
+  font-size: var(--admin-text-base);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0;
@@ -7027,7 +7126,7 @@
     gap: 0;
     align-items: stretch;
     overflow: hidden;
-    background: var(--admin-surface, #ffffff);
+    background: var(--admin-surface);
   }
 
   .dev-endpoint-bar .dev-endpoint-tag {
@@ -7037,9 +7136,10 @@
     align-items: center;
     padding: 0.375rem 0.75rem;
     min-block-size: 38px;
-    background: var(--admin-surface-subtle, #f8fafc);
-    border-bottom: 1px solid var(--admin-border-subtle, #e2e8f0);
-    font-size: 0.6875rem;
+    background: var(--admin-surface-subtle);
+    border-bottom: 1px solid var(--admin-border-subtle);
+    font-size: var(--admin-text-xs);
+    font-weight: var(--admin-font-medium);
     box-sizing: border-box;
   }
 
@@ -7049,18 +7149,18 @@
     min-block-size: 38px;
     padding: 0.375rem 0.875rem;
     border: none;
-    border-left: 1px solid var(--admin-border-subtle, #e2e8f0);
-    border-bottom: 1px solid var(--admin-border-subtle, #e2e8f0);
+    border-left: 1px solid var(--admin-border-subtle);
+    border-bottom: 1px solid var(--admin-border-subtle);
     border-radius: 0;
-    background: var(--admin-surface-subtle, #f8fafc);
-    color: var(--admin-text-heading, #0f172a);
+    background: var(--admin-surface-subtle);
+    color: var(--admin-text-heading);
     font-weight: 600;
     box-sizing: border-box;
   }
 
   .dev-endpoint-bar .dev-endpoint-copy-btn.copied {
-    background: #ecfdf5;
-    color: #047857;
+    background: var(--emerald-50);
+    color: var(--green-700);
   }
 
   .dev-endpoint-bar .dev-endpoint-url {
@@ -7068,10 +7168,11 @@
     flex: 1 1 100%;
     width: 100%;
     padding: 0.625rem 0.75rem;
-    background: var(--admin-surface, #ffffff);
+    background: var(--admin-surface);
     border: none;
     border-radius: 0;
-    font-size: 0.8125rem;
+    font-size: var(--admin-text-sm);
+    font-weight: var(--admin-font-medium);
     box-sizing: border-box;
   }
 
@@ -7085,7 +7186,7 @@
   }
 
   .dev-dispatch-field input {
-    font-size: 1rem;
+    font-size: var(--admin-text-base);
     min-block-size: 42px;
   }
 
@@ -7097,7 +7198,7 @@
 
   /* Curator search input iOS zoom prevention & action wrap */
   .dev-curator-search-input {
-    font-size: 1rem;
+    font-size: var(--admin-text-base);
   }
 
   /* Plan Selection Modal on Mobile */

@@ -23,21 +23,21 @@ export default function GlobalError({ error, reset }) {
       justifyContent: 'center',
       padding: '2rem',
       textAlign: 'center',
-      backgroundColor: 'var(--bg-card, #ffffff)',
-      border: '1px solid var(--border-color, #e5e7eb)',
+      backgroundColor: 'var(--color-bg-surface)',
+      border: '1px solid var(--color-border-subtle)',
       borderRadius: '8px',
       margin: '2rem auto',
       maxWidth: '600px',
-      boxShadow: '0 4px 6px rgba(0,0,0,0.05)'
+      boxShadow: 'var(--shadow-sm)'
     }}>
-      <AlertTriangle size={48} color="var(--error, #ef4444)" style={{ marginBottom: '1rem' }} />
-      <h2 style={{ marginBottom: '0.5rem', color: 'var(--text-main, #1f2937)' }}>Something went wrong.</h2>
-      <p style={{ color: 'var(--text-muted, #6b7280)', marginBottom: '1.5rem' }}>
+      <AlertTriangle size={48} color="var(--color-danger)" style={{ marginBottom: '1rem' }} />
+      <h2 style={{ marginBottom: '0.5rem', color: 'var(--slate-800)' }}>Something went wrong.</h2>
+      <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>
         We&apos;re sorry, but an unexpected error occurred while rendering this page.
       </p>
       <div style={{
-        backgroundColor: '#fef2f2',
-        color: '#991b1b',
+        backgroundColor: 'var(--color-danger-soft)',
+        color: 'var(--color-danger-text)',
         padding: '1rem',
         borderRadius: '4px',
         marginBottom: '1.5rem',
@@ -45,6 +45,7 @@ export default function GlobalError({ error, reset }) {
         overflowX: 'auto',
         textAlign: 'left',
         fontSize: 'var(--small-size)',
+        fontWeight: 'var(--fw-small)',
         fontFamily: 'monospace'
       }}>
         <strong>{error?.toString()}</strong>
@@ -58,8 +59,8 @@ export default function GlobalError({ error, reset }) {
             alignItems: 'center',
             gap: '0.5rem',
             padding: '0.75rem 1.5rem',
-            backgroundColor: 'var(--primary-color, #000000)',
-            color: '#ffffff',
+            backgroundColor: 'var(--neutral-950)',
+            color: 'var(--neutral-0)',
             border: 'none',
             borderRadius: '4px',
             cursor: 'pointer',
@@ -78,8 +79,8 @@ export default function GlobalError({ error, reset }) {
             gap: '0.5rem',
             padding: '0.75rem 1.5rem',
             backgroundColor: 'transparent',
-            color: 'var(--gold-dark, #805d31)',
-            border: '1px solid var(--gold-dark, #805d31)',
+            color: 'var(--gold-dark)',
+            border: '1px solid var(--gold-dark)',
             borderRadius: '4px',
             cursor: 'pointer',
             fontSize: 'var(--button-size)',

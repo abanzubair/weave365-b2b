@@ -481,11 +481,11 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
                 alignItems: 'center',
                 gap: '6px',
                 background: 'rgba(255, 255, 255, 0.18)',
-                color: '#fff',
+                color: 'var(--neutral-0)',
                 border: '1px solid rgba(255, 255, 255, 0.3)',
                 borderRadius: '8px',
                 padding: '7px 13px',
-                fontSize: '13px',
+                fontSize: 'var(--text-sm)',
                 fontWeight: '600',
                 cursor: (refreshing || loading) ? 'not-allowed' : 'pointer',
                 transition: 'all 0.2s ease',
@@ -499,7 +499,7 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
             {/* Vendor Selector Dropdown (Admin Only) */}
             {isAdmin && (
               <div className="vendor-selector-wrap">
-                <label htmlFor="vendor-vid-select" style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <label htmlFor="vendor-vid-select" style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Admin Switch VID:
                 </label>
                 <select
@@ -599,11 +599,11 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
         {/* Category Filter Pills (when vendor has products in multiple categories) */}
         {Object.keys(vendorCategories).length > 1 && (
           <div className="vendor-category-tabs-row" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(0,0,0,0.06)', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: '600', color: '#78716c', marginRight: '4px' }}>Category:</span>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: '600', color: 'var(--color-text-muted)', marginRight: '4px' }}>Category:</span>
             <button
               type="button"
               className={`vendor-filter-tab ${selectedCategory === 'all' ? 'active' : ''}`}
-              style={{ fontSize: '12px', padding: '4px 12px' }}
+              style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', padding: '4px 12px' }}
               onClick={() => setSelectedCategory('all')}
             >
               All Categories ({vendorProducts.length})
@@ -613,7 +613,7 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
                 key={catName}
                 type="button"
                 className={`vendor-filter-tab ${selectedCategory.toLowerCase() === catName.toLowerCase() ? 'active' : ''}`}
-                style={{ fontSize: '12px', padding: '4px 12px' }}
+                style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', padding: '4px 12px' }}
                 onClick={() => setSelectedCategory(catName)}
               >
                 {catName} ({catCount})
@@ -625,13 +625,13 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
 
       {/* Products Grid */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#8c827a' }}>
+        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-muted)' }}>
           <RefreshCw size={24} className="spin" style={{ margin: '0 auto 12px' }} />
           <p>Loading vendor catalog and stock overrides...</p>
         </div>
       ) : displayedProducts.length === 0 ? (
         <div className="vendor-stock-empty">
-          <Boxes size={36} style={{ color: '#b8860b', margin: '0 auto 8px' }} />
+          <Boxes size={36} style={{ color: 'var(--gold-700)', margin: '0 auto 8px' }} />
           <h4>No Products Found</h4>
           <p>No products match your current search or status filter for Vendor {currentVendorInfo.displayName}.</p>
         </div>
@@ -677,8 +677,8 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
                       <span className="vendor-card-category">{product.category || 'Saree'}</span>
                     </div>
                     {(product.vendorCode || product.partner) && (
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11.5px', background: '#f5f0e6', padding: '2px 8px', borderRadius: '4px', color: '#5a4f43', fontWeight: '600', margin: '3px 0' }}>
-                        {product.vendorCode && <span style={{ fontFamily: 'monospace', color: '#1a1612', background: '#e8e0d0', padding: '0 4px', borderRadius: '2px' }}>{product.vendorCode}</span>}
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: 'var(--text-xs)', background: 'var(--gold-100)', padding: '2px 8px', borderRadius: '4px', color: 'var(--neutral-600)', fontWeight: '600', margin: '3px 0' }}>
+                        {product.vendorCode && <span style={{ fontFamily: 'monospace', color: 'var(--neutral-880)', background: 'var(--gold-250)', padding: '0 4px', borderRadius: '2px' }}>{product.vendorCode}</span>}
                         <span>{product.partner || 'Loom Partner'}</span>
                       </div>
                     )}
@@ -734,7 +734,7 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
                       {lastUpdatedText ? (
                         <span>Last updated: <span className="vendor-timestamp-val">{lastUpdatedText}</span></span>
                       ) : (
-                        <span style={{ fontStyle: 'italic', color: '#9e9488' }}>Default availability (click option to update)</span>
+                        <span style={{ fontStyle: 'italic', color: 'var(--color-text-muted)' }}>Default availability (click option to update)</span>
                       )}
                     </div>
 

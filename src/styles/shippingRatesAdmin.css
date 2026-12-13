@@ -48,7 +48,7 @@
 
 .sra-title {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: var(--admin-text-lg);
   font-weight: 600;
   color: var(--admin-text-heading);
   letter-spacing: -0.02em;
@@ -64,7 +64,8 @@
 
 .sra-subtitle {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.45;
 }
@@ -82,7 +83,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.65rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   border-radius: var(--admin-radius-sm);
   user-select: none;
@@ -144,7 +145,7 @@
   gap: 0.45rem;
   min-block-size: 34px;
   padding: 0.42rem 0.8rem;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   border-radius: var(--admin-radius-md);
   cursor: pointer;
@@ -157,7 +158,8 @@
 .sra-btn-sm {
   min-block-size: 30px;
   padding: 0.3rem 0.62rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .sra-btn-secondary {
@@ -227,7 +229,8 @@
   gap: 0.75rem;
   padding: 0.65rem 1rem;
   border-radius: var(--admin-radius-md);
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.4;
 }
 
@@ -296,7 +299,7 @@
   border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
   color: var(--admin-text-muted);
   font-family: inherit;
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -337,7 +340,8 @@
 }
 
 .sra-tab-count {
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   padding: 0.1rem 0.42rem;
   border-radius: var(--admin-radius-full);
   background: var(--admin-surface-muted);
@@ -346,7 +350,8 @@
 }
 
 .sra-tab-markup-badge {
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   padding: 0.1rem 0.4rem;
   border-radius: var(--admin-radius-full);
   background: var(--admin-accent-subtle);
@@ -399,7 +404,7 @@
 }
 
 .sra-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
 }
@@ -407,7 +412,8 @@
 .sra-input {
   min-block-size: 36px;
   padding: 0.4rem 0.65rem;
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   font-family: inherit;
   color: var(--admin-text-heading);
   background: var(--admin-surface);
@@ -424,7 +430,8 @@
 .sra-input-sm {
   min-block-size: 30px;
   padding: 0.25rem 0.5rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .sra-input-suffix-wrap {
@@ -444,7 +451,7 @@
 .sra-input-suffix {
   position: absolute;
   inset-inline-end: 0.6rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-text-muted);
   pointer-events: none;
   font-weight: 500;
@@ -498,7 +505,7 @@
 }
 
 .sra-switch-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   user-select: none;
@@ -528,7 +535,7 @@
 }
 
 .sra-toolbar-label {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   display: inline-flex;
@@ -552,7 +559,7 @@
   align-items: center;
   gap: 0.35rem;
   padding-inline: 0.35rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
   cursor: pointer;
@@ -570,7 +577,8 @@
 .sra-select-sm {
   min-block-size: 30px;
   padding: 0.25rem 1.5rem 0.25rem 0.55rem;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   font-family: inherit;
   color: var(--admin-text-heading);
   background-color: var(--admin-surface);
@@ -590,7 +598,7 @@
 }
 
 .sra-bulk-feedback {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   color: var(--admin-success-text);
   font-weight: 500;
 }
@@ -630,7 +638,8 @@
   table-layout: fixed;
   width: max-content;
   min-width: 100%;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
 }
 
 .sra-matrix-table th,
@@ -669,7 +678,7 @@
 }
 
 .sra-partner-corner-name {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
   display: block;
@@ -679,8 +688,8 @@
 }
 
 .sra-partner-corner-meta {
-  font-size: 0.72rem;
-  font-weight: 400;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   display: block;
   margin-top: 0.12rem;
@@ -704,7 +713,7 @@
   width: 100%;
   min-width: 0;
   padding: 0.3rem 0.45rem;
-  font-size: 0.8125rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   font-family: inherit;
   color: var(--admin-text-heading);
@@ -762,15 +771,15 @@
 
 .sra-row-label-title {
   display: block;
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
 
 .sra-row-label-hint {
   display: block;
-  font-size: 0.71rem;
-  font-weight: 400;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin-top: 0.25rem;
   line-height: 1.45;
@@ -806,7 +815,8 @@
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-sm);
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-primary);
   line-height: 1.25;
   transition: background-color 0.12s ease, border-color 0.12s ease;
@@ -828,7 +838,8 @@
 .sra-country-flag {
   width: 1.35em;
   height: 1em;
-  font-size: 0.75rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   border-radius: 2px;
   flex: none;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
@@ -843,7 +854,7 @@
 
 .sra-country-chip-code {
   margin-inline-start: auto;
-  font-size: 0.64rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--admin-text-muted);
@@ -873,7 +884,8 @@
 }
 
 .sra-zone-empty {
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   padding: 0.35rem 0.25rem;
   font-style: italic;
@@ -887,7 +899,7 @@
   gap: 0.32rem;
   min-block-size: 30px;
   padding: 0.28rem 0.5rem;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   font-family: inherit;
   color: var(--admin-text-secondary);
@@ -920,7 +932,8 @@
   padding: 0.6rem 1.25rem;
   background: var(--admin-surface-muted);
   border-bottom: 1px solid var(--admin-border);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   flex-wrap: wrap;
 }
@@ -961,7 +974,7 @@
 }
 
 .sra-weight-zone-count {
-  font-size: 0.67rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0.08rem 0.42rem;
   border-radius: var(--admin-radius-full);
@@ -984,7 +997,7 @@
 
 .sra-weights-table tbody tr:nth-child(even):not(.sra-extra-row) td,
 .sra-weights-table tbody tr:nth-child(even):not(.sra-extra-row) th.sra-sticky-col {
-  background-color: #fafbfd;
+  background-color: var(--slate-50);
 }
 
 .sra-weights-table tbody tr:not(.sra-extra-row):hover td,
@@ -1012,7 +1025,7 @@
 }
 
 .sra-weight-badge {
-  font-size: 0.8rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
@@ -1053,7 +1066,8 @@
 
 .sra-cell-currency {
   padding-inline-start: 0.48rem;
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-dim);
   pointer-events: none;
   user-select: none;
@@ -1076,7 +1090,7 @@
   border: none;
   background: transparent;
   padding: 0.34rem 0.48rem 0.34rem 0.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   font-family: inherit;
   color: var(--admin-text-heading);
@@ -1092,7 +1106,7 @@
 
 .sra-cell-unit {
   padding-inline-end: 0.42rem;
-  font-size: 0.68rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   pointer-events: none;
@@ -1125,13 +1139,13 @@
 }
 
 .sra-extra-title {
-  font-size: 0.8rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
 
 .sra-extra-sub {
-  font-size: 0.68rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-accent-hover);
 }
@@ -1158,7 +1172,7 @@
 .sra-preset-chip {
   min-block-size: 28px;
   padding: 0.2rem 0.6rem;
-  font-size: 0.72rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   font-family: inherit;
   color: var(--admin-text-secondary);
@@ -1198,7 +1212,7 @@
 
 .sra-sim-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
   display: flex;
@@ -1222,7 +1236,8 @@
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-sm);
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -1256,13 +1271,13 @@
 }
 
 .sra-quote-partner {
-  font-size: var(--admin-font-size-14);
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
 
 .sra-quote-badge {
-  font-size: 0.7rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 0.15rem 0.5rem;
   border-radius: var(--admin-radius-full);
@@ -1279,21 +1294,22 @@
 }
 
 .sra-quote-inr {
-  font-size: 1.15rem;
+  font-size: var(--admin-text-md);
   font-weight: 700;
   color: var(--admin-text-heading);
   font-variant-numeric: tabular-nums;
 }
 
 .sra-quote-local {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   color: var(--admin-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
 .sra-quote-meta {
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.4;
 }
@@ -1307,7 +1323,8 @@
   background: var(--admin-warning-bg);
   border: 1px solid var(--admin-warning-border);
   color: var(--admin-warning-text);
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   line-height: 1.45;
 }
 
@@ -1357,7 +1374,7 @@
 
 .sra-dialog-title {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: var(--admin-text-base);
   font-weight: 600;
   color: var(--admin-text-heading);
 }
@@ -1418,7 +1435,8 @@
   border-radius: var(--admin-radius-sm);
   background: var(--admin-surface);
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
@@ -1453,7 +1471,8 @@
 }
 
 .sra-picker-other-badge {
-  font-size: 0.66rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   padding: 0.1rem 0.35rem;
   border-radius: var(--admin-radius-xs);
   background: var(--admin-surface-muted);
@@ -1467,7 +1486,8 @@
   min-height: 140px;
   padding: 0.65rem 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   line-height: 1.45;
   color: var(--admin-text-heading);
   background: var(--admin-surface);
@@ -1487,7 +1507,8 @@
 .sra-preview-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   font-variant-numeric: tabular-nums;
 }
 

@@ -23,53 +23,53 @@ import AdminLoadingScreen from './AdminLoadingScreen.jsx';
  */
 export function parseClickMetadata(referrer, userAgent) {
   let source = 'Direct / App Link';
-  let sourceBadgeBg = '#f1f5f9';
-  let sourceBadgeColor = '#475569';
+  let sourceBadgeBg = 'var(--admin-surface-muted)';
+  let sourceBadgeColor = 'var(--admin-text-secondary)';
   let sourceIcon = '🔗';
 
   if (referrer) {
     const refLower = referrer.toLowerCase();
     if (refLower.includes('instagram')) {
       source = 'Instagram';
-      sourceBadgeBg = '#fdf2f8';
-      sourceBadgeColor = '#db2777';
+      sourceBadgeBg = 'var(--admin-metric-pink-bg)';
+      sourceBadgeColor = 'var(--admin-metric-pink)';
       sourceIcon = '📷';
     } else if (refLower.includes('facebook') || refLower.includes('fb.')) {
       source = 'Facebook';
-      sourceBadgeBg = '#eff6ff';
-      sourceBadgeColor = '#2563eb';
+      sourceBadgeBg = 'var(--admin-info-bg)';
+      sourceBadgeColor = 'var(--admin-info)';
       sourceIcon = '📘';
     } else if (refLower.includes('youtube') || refLower.includes('youtu.be')) {
       source = 'YouTube';
-      sourceBadgeBg = '#fef2f2';
-      sourceBadgeColor = '#dc2626';
+      sourceBadgeBg = 'var(--admin-danger-bg)';
+      sourceBadgeColor = 'var(--admin-danger)';
       sourceIcon = '▶️';
     } else if (refLower.includes('twitter') || refLower.includes('t.co') || refLower.includes('x.com')) {
       source = 'X (Twitter)';
-      sourceBadgeBg = '#f8fafc';
-      sourceBadgeColor = '#0f172a';
+      sourceBadgeBg = 'var(--admin-surface-subtle)';
+      sourceBadgeColor = 'var(--admin-text-heading)';
       sourceIcon = '🐦';
     } else if (refLower.includes('google')) {
       source = 'Google Search';
-      sourceBadgeBg = '#f0fdf4';
-      sourceBadgeColor = '#16a34a';
+      sourceBadgeBg = 'var(--admin-success-bg)';
+      sourceBadgeColor = 'var(--admin-success)';
       sourceIcon = '🔍';
     } else if (refLower.includes('whatsapp')) {
       source = 'WhatsApp';
-      sourceBadgeBg = '#f0fdf4';
-      sourceBadgeColor = '#15803d';
+      sourceBadgeBg = 'var(--admin-success-bg)';
+      sourceBadgeColor = 'var(--admin-success-hover)';
       sourceIcon = '💬';
     } else {
       try {
         const host = new URL(referrer).hostname.replace('www.', '');
         source = host;
-        sourceBadgeBg = '#f1f5f9';
-        sourceBadgeColor = '#334155';
+        sourceBadgeBg = 'var(--admin-surface-muted)';
+        sourceBadgeColor = 'var(--admin-text-secondary)';
         sourceIcon = '🌐';
       } catch (e) {
         source = 'Website Link';
-        sourceBadgeBg = '#f1f5f9';
-        sourceBadgeColor = '#334155';
+        sourceBadgeBg = 'var(--admin-surface-muted)';
+        sourceBadgeColor = 'var(--admin-text-secondary)';
         sourceIcon = '🌐';
       }
     }
@@ -401,10 +401,10 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
       {/* 1. Header Section */}
       <div className="admin-ea-header" style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div className="admin-ea-header-left" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <Users size={24} style={{ color: 'var(--admin-accent, #b78646)' }} />
+          <Users size={24} style={{ color: 'var(--admin-accent)' }} />
           <div>
-            <h2 className="admin-ea-title" style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', fontWeight: 700, color: 'var(--admin-text-heading, #0f172a)' }}>Affiliate Program Management</h2>
-            <p className="admin-ea-subtitle" style={{ fontSize: 'var(--admin-font-size-14, 0.85rem)', color: 'var(--admin-text-muted, #64748b)' }}>
+            <h2 className="admin-ea-title" style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--fw-bold)', color: 'var(--admin-text-heading)' }}>Affiliate Program Management</h2>
+            <p className="admin-ea-subtitle" style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>
               Track referred customer traffic, social origins, device breakdowns, moderate applications, and manage commission payouts.
             </p>
           </div>
@@ -414,7 +414,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
           className="admin-ea-refresh-btn"
           onClick={loadData}
           disabled={loading}
-          style={{ display: 'flex', gap: '6px', alignItems: 'center', background: 'var(--admin-surface, #ffffff)', border: '1px solid var(--admin-border, #e2e8f0)', padding: '6px 12px', borderRadius: 'var(--admin-radius-sm, 6px)', fontSize: 'var(--admin-font-size-14, 0.85rem)', cursor: 'pointer' }}
+          style={{ display: 'flex', gap: '6px', alignItems: 'center', background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', padding: '6px 12px', borderRadius: 'var(--admin-radius-sm)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
         >
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
           {loading ? 'Refreshing…' : 'Refresh'}
@@ -422,66 +422,66 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
       </div>
 
       <div className="admin-dashboard-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ background: 'var(--admin-surface-subtle, #f8fafc)', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'rgba(183, 134, 70, 0.1)', color: 'var(--admin-accent, #b78646)' }}>
+        <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'var(--admin-accent-subtle)', color: 'var(--admin-accent)' }}>
             <Users size={20} />
           </div>
           <div>
-            <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-muted, #64748b)', display: 'block' }}>Active Affiliates</span>
-            <strong style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', color: 'var(--admin-text-heading, #0f172a)' }}>{stats.activeInfluencers}</strong>
-            {stats.pendingApps > 0 && <small style={{ display: 'block', fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-accent, #b78646)', fontWeight: 600 }}>{stats.pendingApps} Pending Apps</small>}
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', display: 'block' }}>Active Affiliates</span>
+            <strong style={{ fontSize: 'var(--text-lg)', color: 'var(--admin-text-heading)' }}>{stats.activeInfluencers}</strong>
+            {stats.pendingApps > 0 && <small style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--admin-accent)', fontWeight: 'var(--fw-semibold)' }}>{stats.pendingApps} Pending Apps</small>}
           </div>
         </div>
 
-        <div style={{ background: 'var(--admin-surface-subtle, #f8fafc)', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'rgba(37, 99, 235, 0.1)', color: 'var(--admin-info, #2563eb)' }}>
+        <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'var(--admin-info-bg)', color: 'var(--admin-info)' }}>
             <Eye size={20} />
           </div>
           <div>
-            <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-muted, #64748b)', display: 'block' }}>Total Link Visits</span>
-            <strong style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', color: 'var(--admin-info, #2563eb)' }}>{stats.totalVisits}</strong>
-            <small style={{ display: 'block', fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>{trafficOverview.mobilePercent}% Mobile</small>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', display: 'block' }}>Total Link Visits</span>
+            <strong style={{ fontSize: 'var(--text-lg)', color: 'var(--admin-info)' }}>{stats.totalVisits}</strong>
+            <small style={{ display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>{trafficOverview.mobilePercent}% Mobile</small>
           </div>
         </div>
 
-        <div style={{ background: 'var(--admin-surface-subtle, #f8fafc)', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'rgba(38, 166, 154, 0.1)', color: 'var(--admin-metric-teal, #26A69A)' }}>
+        <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'var(--admin-metric-teal-bg)', color: 'var(--admin-metric-teal)' }}>
             <TrendingUp size={20} />
           </div>
           <div>
-            <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-muted, #64748b)', display: 'block' }}>Referred Sales Revenue</span>
-            <strong style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', color: 'var(--admin-text-heading, #0f172a)' }}>{formatMoney(stats.totalSales)}</strong>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', display: 'block' }}>Referred Sales Revenue</span>
+            <strong style={{ fontSize: 'var(--text-lg)', color: 'var(--admin-text-heading)' }}>{formatMoney(stats.totalSales)}</strong>
           </div>
         </div>
 
-        <div style={{ background: 'var(--admin-surface-subtle, #f8fafc)', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'rgba(21, 101, 192, 0.1)', color: 'var(--admin-metric-blue, #1565C0)' }}>
+        <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'var(--admin-metric-blue-bg)', color: 'var(--admin-metric-blue)' }}>
             <DollarSign size={20} />
           </div>
           <div>
-            <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-muted, #64748b)', display: 'block' }}>Total Commissions</span>
-            <strong style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', color: 'var(--admin-text-heading, #0f172a)' }}>{formatMoney(stats.totalCommission)}</strong>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', display: 'block' }}>Total Commissions</span>
+            <strong style={{ fontSize: 'var(--text-lg)', color: 'var(--admin-text-heading)' }}>{formatMoney(stats.totalCommission)}</strong>
           </div>
         </div>
 
-        <div style={{ background: 'var(--admin-surface-subtle, #f8fafc)', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'rgba(198, 40, 40, 0.1)', color: 'var(--admin-danger, #C62828)' }}>
+        <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'var(--admin-danger-bg)', color: 'var(--admin-danger)' }}>
             <CreditCard size={20} />
           </div>
           <div>
-            <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-muted, #64748b)', display: 'block' }}>Unpaid / Pending Payouts</span>
-            <strong style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', color: 'var(--admin-danger, #C62828)' }}>{formatMoney(stats.pendingCommission)}</strong>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', display: 'block' }}>Unpaid / Pending Payouts</span>
+            <strong style={{ fontSize: 'var(--text-lg)', color: 'var(--admin-danger)' }}>{formatMoney(stats.pendingCommission)}</strong>
           </div>
         </div>
       </div>
 
       {/* 3. Navigation Sub-Tabs */}
-      <div className="admin-ea-status-filter" style={{ marginBottom: '16px', display: 'flex', borderBottom: '1px solid var(--admin-border, #e2e8f0)', paddingBottom: '1px', gap: '4px', flexWrap: 'wrap' }}>
+      <div className="admin-ea-status-filter" style={{ marginBottom: '16px', display: 'flex', borderBottom: '1px solid var(--admin-border)', paddingBottom: '1px', gap: '4px', flexWrap: 'wrap' }}>
         <button
           type="button"
           className={`admin-ea-filter-btn ${activeSubTab === 'applications' ? 'active' : ''}`}
           onClick={() => { setActiveSubTab('applications'); setSearchQuery(''); }}
-          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'applications' ? '2px solid var(--admin-accent, #b78646)' : 'none', fontWeight: activeSubTab === 'applications' ? 600 : 400, color: activeSubTab === 'applications' ? 'var(--admin-accent, #b78646)' : 'var(--admin-text-muted, #64748b)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
+          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'applications' ? '2px solid var(--admin-accent)' : 'none', fontWeight: activeSubTab === 'applications' ? 'var(--fw-semibold)' : 'var(--fw-small)', color: activeSubTab === 'applications' ? 'var(--admin-accent)' : 'var(--admin-text-muted)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
         >
           Applications ({profiles.filter(p => !p.is_approved).length})
         </button>
@@ -489,7 +489,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
           type="button"
           className={`admin-ea-filter-btn ${activeSubTab === 'influencers' ? 'active' : ''}`}
           onClick={() => { setActiveSubTab('influencers'); setSearchQuery(''); }}
-          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'influencers' ? '2px solid var(--admin-accent, #b78646)' : 'none', fontWeight: activeSubTab === 'influencers' ? 600 : 400, color: activeSubTab === 'influencers' ? 'var(--admin-accent, #b78646)' : 'var(--admin-text-muted, #64748b)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
+          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'influencers' ? '2px solid var(--admin-accent)' : 'none', fontWeight: activeSubTab === 'influencers' ? 'var(--fw-semibold)' : 'var(--fw-small)', color: activeSubTab === 'influencers' ? 'var(--admin-accent)' : 'var(--admin-text-muted)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
         >
           Active Affiliates ({profiles.filter(p => p.is_approved).length})
         </button>
@@ -497,7 +497,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
           type="button"
           className={`admin-ea-filter-btn ${activeSubTab === 'clicks' ? 'active' : ''}`}
           onClick={() => { setActiveSubTab('clicks'); setSearchQuery(''); }}
-          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'clicks' ? '2px solid var(--admin-accent, #b78646)' : 'none', fontWeight: activeSubTab === 'clicks' ? 600 : 400, color: activeSubTab === 'clicks' ? 'var(--admin-accent, #b78646)' : 'var(--admin-text-muted, #64748b)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
+          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'clicks' ? '2px solid var(--admin-accent)' : 'none', fontWeight: activeSubTab === 'clicks' ? 'var(--fw-semibold)' : 'var(--fw-small)', color: activeSubTab === 'clicks' ? 'var(--admin-accent)' : 'var(--admin-text-muted)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
         >
           Link Visits & Traffic ({clicks.length})
         </button>
@@ -505,7 +505,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
           type="button"
           className={`admin-ea-filter-btn ${activeSubTab === 'referrals' ? 'active' : ''}`}
           onClick={() => { setActiveSubTab('referrals'); setSearchQuery(''); }}
-          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'referrals' ? '2px solid var(--admin-accent, #b78646)' : 'none', fontWeight: activeSubTab === 'referrals' ? 600 : 400, color: activeSubTab === 'referrals' ? 'var(--admin-accent, #b78646)' : 'var(--admin-text-muted, #64748b)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
+          style={{ padding: '8px 16px', borderBottom: activeSubTab === 'referrals' ? '2px solid var(--admin-accent)' : 'none', fontWeight: activeSubTab === 'referrals' ? 'var(--fw-semibold)' : 'var(--fw-small)', color: activeSubTab === 'referrals' ? 'var(--admin-accent)' : 'var(--admin-text-muted)', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
         >
           Referred Sales / Payouts ({referrals.length})
         </button>
@@ -514,7 +514,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
       {/* 4. Filter & Search Controls */}
       <div className="admin-ea-filters" style={{ display: 'flex', gap: '16px', marginBottom: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
         <div className="admin-ea-search-wrap" style={{ flex: 1, minWidth: '250px', position: 'relative' }}>
-          <Search size={14} className="admin-ea-search-icon" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--admin-text-muted, #64748b)' }} />
+          <Search size={14} className="admin-ea-search-icon" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--admin-text-muted)' }} />
           <input
             type="search"
             className="admin-ea-search-input"
@@ -527,7 +527,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
             }
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            style={{ width: '100%', padding: '8px 12px 8px 32px', borderRadius: 'var(--admin-radius-sm, 6px)', border: '1px solid var(--admin-border, #e2e8f0)', background: 'var(--admin-surface-subtle, #f8fafc)', fontSize: 'var(--admin-font-size-14, 0.85rem)' }}
+            style={{ width: '100%', padding: '8px 12px 8px 32px', borderRadius: 'var(--admin-radius-sm)', border: '1px solid var(--admin-border)', background: 'var(--admin-surface-subtle)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}
           />
         </div>
 
@@ -539,7 +539,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                 type="button"
                 className={`admin-ea-filter-btn ${statusFilter === s ? 'active' : ''}`}
                 onClick={() => setStatusFilter(s)}
-                style={{ padding: '6px 12px', borderRadius: 'var(--admin-radius-full, 20px)', fontSize: 'var(--admin-font-size-12, 0.75rem)', cursor: 'pointer', border: '1px solid var(--admin-border, #e2e8f0)', background: statusFilter === s ? 'var(--admin-accent, #b78646)' : 'var(--admin-surface, #ffffff)', color: statusFilter === s ? 'var(--admin-surface, #fff)' : 'var(--admin-text-heading, #0f172a)' }}
+                style={{ padding: '6px 12px', borderRadius: 'var(--admin-radius-full)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', border: '1px solid var(--admin-border)', background: statusFilter === s ? 'var(--admin-accent)' : 'var(--admin-surface)', color: statusFilter === s ? 'var(--admin-surface)' : 'var(--admin-text-heading)' }}
               >
                 {s === 'all' ? 'All Status' : s.charAt(0).toUpperCase() + s.slice(1)}
               </button>
@@ -550,7 +550,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
 
       {/* 5. Error alerts */}
       {error && (
-        <div className="admin-ea-error" style={{ background: 'var(--admin-danger-bg, #FFEBEE)', border: '1px solid rgba(198, 40, 40, 0.2)', padding: '12px', borderRadius: 'var(--admin-radius-sm, 6px)', color: 'var(--admin-danger, #C62828)', display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '16px', fontSize: 'var(--admin-font-size-14, 0.85rem)' }}>
+        <div className="admin-ea-error" style={{ background: 'var(--admin-danger-bg)', border: '1px solid var(--admin-danger-border)', padding: '12px', borderRadius: 'var(--admin-radius-sm)', color: 'var(--admin-danger)', display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '16px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
           <AlertTriangle size={16} />
           <span>{error}</span>
         </div>
@@ -567,46 +567,46 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Traffic breakdown summary row */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-            <div style={{ background: 'var(--admin-surface, #ffffff)', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 10px)', padding: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', color: 'var(--admin-text-heading, #0f172a)', fontWeight: 700, fontSize: '0.9rem' }}>
-                <Globe size={18} style={{ color: 'var(--admin-info, #2563eb)' }} /> Top Traffic / Social Channels
+            <div style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', color: 'var(--admin-text-heading)', fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-sm)' }}>
+                <Globe size={18} style={{ color: 'var(--admin-info)' }} /> Top Traffic / Social Channels
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {trafficOverview.topSources.length === 0 ? (
-                  <span style={{ fontSize: 'var(--admin-font-size-14, 13px)', color: 'var(--admin-text-dim, #94a3b8)' }}>No traffic logs recorded yet.</span>
+                  <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)' }}>No traffic logs recorded yet.</span>
                 ) : (
                   trafficOverview.topSources.map(([sourceName, cnt]) => (
-                    <div key={sourceName} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--admin-font-size-14, 13.5px)' }}>
-                      <span style={{ fontWeight: 500, color: 'var(--admin-text-secondary, #334155)' }}>{sourceName}</span>
-                      <strong style={{ color: 'var(--admin-text-heading, #0f172a)', background: 'var(--admin-surface-muted, #f1f5f9)', padding: '2px 8px', borderRadius: 'var(--admin-radius-lg, 12px)', fontSize: 'var(--admin-font-size-12, 12px)' }}>{cnt} visits</strong>
+                    <div key={sourceName} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
+                      <span style={{ fontWeight: 'var(--fw-medium)', color: 'var(--admin-text-secondary)' }}>{sourceName}</span>
+                      <strong style={{ color: 'var(--admin-text-heading)', background: 'var(--admin-surface-muted)', padding: '2px 8px', borderRadius: 'var(--admin-radius-lg)', fontSize: 'var(--text-xs)' }}>{cnt} visits</strong>
                     </div>
                   ))
                 )}
               </div>
             </div>
 
-            <div style={{ background: 'var(--admin-surface, #ffffff)', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 10px)', padding: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', color: 'var(--admin-text-heading, #0f172a)', fontWeight: 700, fontSize: '0.9rem' }}>
-                <Smartphone size={18} style={{ color: 'var(--admin-success, #16a34a)' }} /> Device Split Ratio
+            <div style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', color: 'var(--admin-text-heading)', fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-sm)' }}>
+                <Smartphone size={18} style={{ color: 'var(--admin-success)' }} /> Device Split Ratio
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--admin-font-size-14, 13.5px)', marginBottom: '4px' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--admin-text-secondary, #334155)' }}><Smartphone size={14} /> Mobile Phones</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', marginBottom: '4px' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--admin-text-secondary)' }}><Smartphone size={14} /> Mobile Phones</span>
                     <strong>{trafficOverview.mobileCount} ({trafficOverview.mobilePercent}%)</strong>
                   </div>
-                  <div style={{ height: '8px', background: 'var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-xs, 4px)', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${trafficOverview.mobilePercent}%`, background: 'var(--admin-success, #16a34a)', borderRadius: 'var(--admin-radius-xs, 4px)' }} />
+                  <div style={{ height: '8px', background: 'var(--admin-border)', borderRadius: 'var(--admin-radius-xs)', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${trafficOverview.mobilePercent}%`, background: 'var(--admin-success)', borderRadius: 'var(--admin-radius-xs)' }} />
                   </div>
                 </div>
 
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--admin-font-size-14, 13.5px)', marginBottom: '4px' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--admin-text-secondary, #334155)' }}><Laptop size={14} /> Desktops & Laptops</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', marginBottom: '4px' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--admin-text-secondary)' }}><Laptop size={14} /> Desktops & Laptops</span>
                     <strong>{trafficOverview.desktopCount} ({trafficOverview.desktopPercent}%)</strong>
                   </div>
-                  <div style={{ height: '8px', background: 'var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-xs, 4px)', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${trafficOverview.desktopPercent}%`, background: 'var(--admin-info, #2563eb)', borderRadius: 'var(--admin-radius-xs, 4px)' }} />
+                  <div style={{ height: '8px', background: 'var(--admin-border)', borderRadius: 'var(--admin-radius-xs)', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${trafficOverview.desktopPercent}%`, background: 'var(--admin-info)', borderRadius: 'var(--admin-radius-xs)' }} />
                   </div>
                 </div>
               </div>
@@ -615,14 +615,14 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
 
           {/* Visits Table */}
           {filteredClicks.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px', background: 'var(--admin-surface-subtle, #f8fafc)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px dashed var(--admin-border, #e2e8f0)', color: 'var(--admin-text-muted, #64748b)' }}>
+            <div style={{ textAlign: 'center', padding: '40px', background: 'var(--admin-surface-subtle)', borderRadius: 'var(--admin-radius-md)', border: '1px dashed var(--admin-border)', color: 'var(--admin-text-muted)' }}>
               No visit records found matching your search.
             </div>
           ) : (
-            <div className="admin-table-wrap-scroller" style={{ overflowX: 'auto', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)', background: 'var(--admin-surface, #fff)' }}>
-              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--admin-font-size-14, 0.875rem)' }}>
+            <div className="admin-table-wrap-scroller" style={{ overflowX: 'auto', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', background: 'var(--admin-surface)' }}>
+              <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
                 <thead>
-                  <tr style={{ background: 'var(--admin-surface-subtle, #f8fafc)', borderBottom: '1px solid var(--admin-border, #e2e8f0)' }}>
+                  <tr style={{ background: 'var(--admin-surface-subtle)', borderBottom: '1px solid var(--admin-border)' }}>
                     <th style={{ padding: '12px' }}>Date & Time</th>
                     <th style={{ padding: '12px' }}>Referral Code</th>
                     <th style={{ padding: '12px' }}>Affiliate Name</th>
@@ -643,16 +643,12 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                     const meta = parseClickMetadata(c.referrer, c.user_agent);
 
                     return (
-                      <tr key={c.id} style={{ borderBottom: '1px solid var(--admin-border, #e2e8f0)' }}>
-                        <td style={{ padding: '12px', whiteSpace: 'nowrap', color: 'var(--admin-text-muted, #64748b)' }}>{dateStr}</td>
-                        <td style={{ padding: '12px' }}>
-                          <code style={{ fontWeight: 700, color: 'var(--admin-accent, #b78646)', fontSize: 'var(--admin-font-size-14, 13.5px)' }}>
-                            {c.influencer?.referral_code || 'N/A'}
-                          </code>
-                        </td>
+                      <tr key={c.id} style={{ borderBottom: '1px solid var(--admin-border)' }}>
+                        <td style={{ padding: '12px', whiteSpace: 'nowrap', color: 'var(--admin-text-muted)' }}>{dateStr}</td>
+                        <td style={{ padding: '12px' }}><code style={{ fontWeight: 'var(--fw-bold)', color: 'var(--admin-accent)', fontSize: 'var(--text-sm)' }}>{c.influencer?.referral_code || 'N/A'}</code></td>
                         <td style={{ padding: '12px' }}>
                           <strong>{c.influencer?.profiles?.full_name || 'N/A'}</strong>
-                          <span style={{ display: 'block', fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>{c.influencer?.profiles?.email || ''}</span>
+                          <span style={{ display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>{c.influencer?.profiles?.email || ''}</span>
                         </td>
                         <td style={{ padding: '12px' }}>
                           <span style={{
@@ -660,9 +656,9 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                             alignItems: 'center',
                             gap: '6px',
                             padding: '4px 10px',
-                            borderRadius: 'var(--admin-radius-lg, 12px)',
-                            fontSize: 'var(--admin-font-size-12, 12.5px)',
-                            fontWeight: 600,
+                            borderRadius: 'var(--admin-radius-lg)',
+                            fontSize: 'var(--text-xs)',
+                            fontWeight: 'var(--fw-semibold)',
                             background: meta.sourceBadgeBg,
                             color: meta.sourceBadgeColor
                           }}>
@@ -670,18 +666,18 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                           </span>
                         </td>
                         <td style={{ padding: '12px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--admin-font-size-14, 13px)', color: 'var(--admin-text-primary, #1e293b)', fontWeight: 500 }}>
-                            {meta.deviceType === 'mobile' || meta.deviceType === 'tablet' ? <Smartphone size={14} style={{ color: 'var(--admin-success, #16a34a)' }} /> : <Laptop size={14} style={{ color: 'var(--admin-info, #2563eb)' }} />}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--text-sm)', color: 'var(--admin-text-primary)', fontWeight: 'var(--fw-medium)' }}>
+                            {meta.deviceType === 'mobile' || meta.deviceType === 'tablet' ? <Smartphone size={14} style={{ color: 'var(--admin-success)' }} /> : <Laptop size={14} style={{ color: 'var(--admin-info)' }} />}
                             <span>{meta.device} ({meta.os})</span>
                           </div>
                         </td>
                         <td style={{ padding: '12px', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {c.referrer ? (
-                            <a href={c.referrer} target="_blank" rel="noreferrer" style={{ fontSize: 'var(--admin-font-size-12, 12px)', color: 'var(--admin-info, #2563eb)', textDecoration: 'none' }} title={c.referrer}>
+                            <a href={c.referrer} target="_blank" rel="noreferrer" style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-info)', textDecoration: 'none' }} title={c.referrer}>
                               {c.referrer}
                             </a>
                           ) : (
-                            <span style={{ fontSize: 'var(--admin-font-size-12, 12px)', color: 'var(--admin-text-dim, #94a3b8)', fontStyle: 'italic' }}>Direct Link / App</span>
+                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)', fontStyle: 'italic' }}>Direct Link / App</span>
                           )}
                         </td>
                       </tr>
@@ -695,14 +691,14 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
       ) : activeSubTab === 'referrals' ? (
         // Referrals and Commissions Table
         filteredReferrals.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px', background: 'var(--admin-surface-subtle, #f8fafc)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px dashed var(--admin-border, #e2e8f0)', color: 'var(--admin-text-muted, #64748b)' }}>
+          <div style={{ textAlign: 'center', padding: '40px', background: 'var(--admin-surface-subtle)', borderRadius: 'var(--admin-radius-md)', border: '1px dashed var(--admin-border)', color: 'var(--admin-text-muted)' }}>
             No referrals record found.
           </div>
         ) : (
-          <div className="admin-table-wrap-scroller" style={{ overflowX: 'auto', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)' }}>
-            <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--admin-font-size-14, 0.85rem)' }}>
+          <div className="admin-table-wrap-scroller" style={{ overflowX: 'auto', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)' }}>
+            <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
               <thead>
-                <tr style={{ background: 'var(--admin-surface-subtle, #f8fafc)', borderBottom: '1px solid var(--admin-border, #e2e8f0)' }}>
+                <tr style={{ background: 'var(--admin-surface-subtle)', borderBottom: '1px solid var(--admin-border)' }}>
                   <th style={{ padding: '12px' }}>Date</th>
                   <th style={{ padding: '12px' }}>Referral Code</th>
                   <th style={{ padding: '12px' }}>Influencer</th>
@@ -723,35 +719,35 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                   });
                   const isActioning = actionLoadingId === ref.id;
 
-                  let statusBg = '#F5F5F5';
-                  let statusColor = '#616161';
+                  let statusBg = 'var(--admin-surface-muted)';
+                  let statusColor = 'var(--admin-text-muted)';
                   if (ref.status === 'paid') {
-                    statusBg = '#EAFAF1';
-                    statusColor = '#2E7D32';
+                    statusBg = 'var(--admin-success-bg)';
+                    statusColor = 'var(--admin-success-text)';
                   } else if (ref.status === 'cancelled') {
-                    statusBg = '#FFEBEE';
-                    statusColor = '#C62828';
+                    statusBg = 'var(--admin-danger-bg)';
+                    statusColor = 'var(--admin-danger-text)';
                   } else if (ref.status === 'pending') {
-                    statusBg = '#FFF8E1';
-                    statusColor = '#B78646';
+                    statusBg = 'var(--admin-warning-bg)';
+                    statusColor = 'var(--admin-warning-text)';
                   }
 
                   return (
-                    <tr key={ref.id} style={{ borderBottom: '1px solid var(--admin-border, #e2e8f0)', opacity: isActioning ? 0.6 : 1 }}>
+                    <tr key={ref.id} style={{ borderBottom: '1px solid var(--admin-border)', opacity: isActioning ? 0.6 : 1 }}>
                       <td style={{ padding: '12px' }}>{dateStr}</td>
-                      <td style={{ padding: '12px' }}><code style={{ fontWeight: 700, color: 'var(--admin-accent, #b78646)' }}>{ref.influencer?.referral_code || 'N/A'}</code></td>
+                      <td style={{ padding: '12px' }}><code style={{ fontWeight: 'var(--fw-bold)', color: 'var(--admin-accent)' }}>{ref.influencer?.referral_code || 'N/A'}</code></td>
                       <td style={{ padding: '12px' }}>
                         <div>
                           <strong>{ref.influencer?.profiles?.full_name || 'N/A'}</strong>
-                          <span style={{ display: 'block', fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>{ref.influencer?.profiles?.email || ''}</span>
+                          <span style={{ display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>{ref.influencer?.profiles?.email || ''}</span>
                         </div>
                       </td>
-                      <td style={{ padding: '12px' }}><code style={{ fontSize: 'var(--admin-font-size-10, 11px)' }}>{ref.order_id || ref.inquiry_id || 'N/A'}</code></td>
+                      <td style={{ padding: '12px' }}><code style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}>{ref.order_id || ref.inquiry_id || 'N/A'}</code></td>
                       <td style={{ padding: '12px' }}>{ref.buyer_name || 'Guest Buyer'}</td>
-                      <td style={{ padding: '12px', fontWeight: 600 }}>{formatMoney(ref.sale_amount)}</td>
-                      <td style={{ padding: '12px', fontWeight: 700, color: 'var(--admin-accent, #b78646)' }}>{formatMoney(ref.commission_amount)}</td>
+                      <td style={{ padding: '12px', fontWeight: 'var(--fw-semibold)' }}>{formatMoney(ref.sale_amount)}</td>
+                      <td style={{ padding: '12px', fontWeight: 'var(--fw-bold)', color: 'var(--admin-accent)' }}>{formatMoney(ref.commission_amount)}</td>
                       <td style={{ padding: '12px' }}>
-                        <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 'var(--admin-radius-xs, 4px)', fontSize: 'var(--admin-font-size-10, 11px)', fontWeight: 600, background: statusBg, color: statusColor }}>
+                        <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', background: statusBg, color: statusColor }}>
                           {ref.status.toUpperCase()}
                         </span>
                       </td>
@@ -762,7 +758,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleReferralStatus(ref.id, 'paid')}
                               disabled={isActioning}
-                              style={{ padding: '4px 8px', background: 'var(--admin-success, #2E7D32)', color: 'var(--admin-surface, #fff)', border: 'none', borderRadius: 'var(--admin-radius-xs, 4px)', fontSize: 'var(--admin-font-size-10, 11px)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-success)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                             >
                               <Check size={12} /> Mark Paid
                             </button>
@@ -770,17 +766,17 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleReferralStatus(ref.id, 'cancelled')}
                               disabled={isActioning}
-                              style={{ padding: '4px 8px', background: 'var(--admin-danger, #C62828)', color: 'var(--admin-surface, #fff)', border: 'none', borderRadius: 'var(--admin-radius-xs, 4px)', fontSize: 'var(--admin-font-size-10, 11px)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                             >
                               <X size={12} /> Cancel
                             </button>
                           </>
                         )}
                         {ref.status === 'paid' && (
-                          <span style={{ fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>Paid / Settled</span>
+                          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>Paid / Settled</span>
                         )}
                         {ref.status === 'cancelled' && (
-                          <span style={{ fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>Void / Cancelled</span>
+                          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>Void / Cancelled</span>
                         )}
                       </td>
                     </tr>
@@ -793,14 +789,14 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
       ) : (
         // Influencer Profiles & Applications lists
         filteredProfiles.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px', background: 'var(--admin-surface-subtle, #f8fafc)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px dashed var(--admin-border, #e2e8f0)', color: 'var(--admin-text-muted, #64748b)' }}>
+          <div style={{ textAlign: 'center', padding: '40px', background: 'var(--admin-surface-subtle)', borderRadius: 'var(--admin-radius-md)', border: '1px dashed var(--admin-border)', color: 'var(--admin-text-muted)' }}>
             No influencer profiles found.
           </div>
         ) : (
-          <div className="admin-table-wrap-scroller" style={{ overflowX: 'auto', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-md, 8px)' }}>
-            <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--admin-font-size-14, 0.85rem)' }}>
+          <div className="admin-table-wrap-scroller" style={{ overflowX: 'auto', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)' }}>
+            <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
               <thead>
-                <tr style={{ background: 'var(--admin-surface-subtle, #f8fafc)', borderBottom: '1px solid var(--admin-border, #e2e8f0)' }}>
+                <tr style={{ background: 'var(--admin-surface-subtle)', borderBottom: '1px solid var(--admin-border)' }}>
                   <th style={{ padding: '12px' }}>Code</th>
                   <th style={{ padding: '12px' }}>Influencer</th>
                   <th style={{ padding: '12px' }}>Visits</th>
@@ -830,23 +826,23 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                   const appMarketing = appDetails?.marketing_profile || {};
 
                   return (
-                    <tr key={inf.id} style={{ borderBottom: '1px solid var(--admin-border, #e2e8f0)', opacity: isActioning ? 0.6 : 1 }}>
-                      <td style={{ padding: '12px' }}><code style={{ fontWeight: 700, color: 'var(--admin-accent, #b78646)', fontSize: 'var(--admin-font-size-14, 14px)' }}>{inf.referral_code}</code></td>
+                    <tr key={inf.id} style={{ borderBottom: '1px solid var(--admin-border)', opacity: isActioning ? 0.6 : 1 }}>
+                      <td style={{ padding: '12px' }}><code style={{ fontWeight: 'var(--fw-bold)', color: 'var(--admin-accent)', fontSize: 'var(--text-sm)' }}>{inf.referral_code}</code></td>
                       <td style={{ padding: '12px' }}>
                         <div>
-                          <strong style={{ fontSize: 'var(--admin-font-size-14, 14px)' }}>{appPersonal.full_name || u.full_name || 'N/A'}</strong>
-                          <span style={{ display: 'block', fontSize: 'var(--admin-font-size-10, 11px)', color: 'var(--admin-text-muted, #64748b)' }}>{appPersonal.email || u.email || ''}</span>
+                          <strong style={{ fontSize: 'var(--text-sm)' }}>{appPersonal.full_name || u.full_name || 'N/A'}</strong>
+                          <span style={{ display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>{appPersonal.email || u.email || ''}</span>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
-                            {u.business_name && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: 'var(--admin-border, #e2e8f0)', padding: '1px 5px', borderRadius: '3px' }}>{u.business_name}</span>}
-                            {appPersonal.country && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: '#f1f5f9', color: '#334155', padding: '1px 5px', borderRadius: '3px' }}>{appPersonal.country}</span>}
-                            {appMarketing.primary_channel && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: '#fdfaf5', color: '#8c6430', border: '1px solid #ead8b8', padding: '1px 5px', borderRadius: '3px' }}>{appMarketing.primary_channel}</span>}
-                            {appMarketing.audience_size && <span style={{ fontSize: 'var(--admin-font-size-10, 10px)', background: '#eff6ff', color: '#1d4ed8', padding: '1px 5px', borderRadius: '3px' }}>{appMarketing.audience_size}</span>}
+                            {u.business_name && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-border)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{u.business_name}</span>}
+                            {appPersonal.country && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{appPersonal.country}</span>}
+                            {appMarketing.primary_channel && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-accent-subtle)', color: 'var(--gold-900)', border: '1px solid var(--admin-accent-border)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{appMarketing.primary_channel}</span>}
+                            {appMarketing.audience_size && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-info-bg)', color: 'var(--admin-info-text)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{appMarketing.audience_size}</span>}
                           </div>
                           {appDetails && (
                             <button
                               type="button"
                               onClick={() => setInspectAffiliate(inf)}
-                              style={{ marginTop: '6px', background: 'none', border: 'none', padding: 0, color: 'var(--admin-accent, #b78646)', fontSize: '11.5px', fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}
+                              style={{ marginTop: '6px', background: 'none', border: 'none', padding: 0, color: 'var(--admin-accent)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', textDecoration: 'underline', cursor: 'pointer' }}
                             >
                               View Application Details
                             </button>
@@ -856,14 +852,14 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                       <td style={{ padding: '12px' }}>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <Eye size={14} style={{ color: 'var(--admin-info, #2563eb)' }} />
-                            <strong style={{ fontSize: 'var(--admin-font-size-14, 14px)', color: 'var(--admin-text-heading, #0f172a)' }}>{infClicks.total}</strong>
-                            <span style={{ fontSize: 'var(--admin-font-size-12, 12px)', color: 'var(--admin-text-muted, #64748b)' }}>visits</span>
+                            <Eye size={14} style={{ color: 'var(--admin-info)' }} />
+                            <strong style={{ fontSize: 'var(--text-sm)', color: 'var(--admin-text-heading)' }}>{infClicks.total}</strong>
+                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>visits</span>
                           </div>
                           {infClicks.total > 0 && (
                             <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '4px' }}>
                               {topSourceList.map(([src, count]) => (
-                                <span key={src} style={{ fontSize: 'var(--admin-font-size-10, 10.5px)', background: 'var(--admin-surface-muted, #f1f5f9)', color: 'var(--admin-text-secondary, #334155)', padding: '1px 6px', borderRadius: 'var(--admin-radius-xs, 4px)', fontWeight: 500 }}>
+                                <span key={src} style={{ fontSize: 'var(--text-xs)', background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', padding: '1px 6px', borderRadius: 'var(--admin-radius-xs)', fontWeight: 'var(--fw-medium)' }}>
                                   {src}: {count}
                                 </span>
                               ))}
@@ -873,7 +869,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                       </td>
                       <td style={{ padding: '12px' }}>
                         {u.whatsapp ? (
-                          <a href={`https://wa.me/${u.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: 'var(--admin-success, #25D366)', fontWeight: 600 }}>
+                          <a href={`https://wa.me/${u.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: 'var(--admin-success)', fontWeight: 'var(--fw-semibold)' }}>
                             {u.whatsapp}
                           </a>
                         ) : 'N/A'}
@@ -885,20 +881,20 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="number"
                               value={commissionRateInput}
                               onChange={e => setCommissionRateInput(e.target.value)}
-                              style={{ width: '60px', padding: '4px', border: '1px solid var(--admin-border, #e2e8f0)', borderRadius: 'var(--admin-radius-xs, 4px)' }}
+                              style={{ width: '60px', padding: '4px', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-xs)' }}
                             />
-                            <span style={{ fontSize: 'var(--admin-font-size-12, 12px)' }}>%</span>
+                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}>%</span>
                             <button
                               type="button"
                               onClick={() => handleUpdateCommission(inf.id)}
-                              style={{ padding: '4px 8px', background: 'var(--admin-accent, #b78646)', color: 'var(--admin-surface, #fff)', border: 'none', borderRadius: 'var(--admin-radius-xs, 4px)', fontSize: 'var(--admin-font-size-10, 11px)', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-accent)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
                             >
                               Save
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditCommissionId(null)}
-                              style={{ padding: '4px 8px', background: 'var(--admin-border, #e2e8f0)', color: 'var(--admin-text-heading, #0f172a)', border: 'none', borderRadius: 'var(--admin-radius-xs, 4px)', fontSize: 'var(--admin-font-size-10, 11px)', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-border)', color: 'var(--admin-text-heading)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
                             >
                               X
                             </button>
@@ -909,27 +905,27 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                             <button
                               type="button"
                               onClick={() => { setEditCommissionId(inf.id); setCommissionRateInput(String(inf.commission_percentage)); }}
-                              style={{ background: 'none', border: 'none', color: 'var(--admin-accent, #b78646)', textDecoration: 'underline', fontSize: 'var(--admin-font-size-10, 11px)', cursor: 'pointer', padding: 0 }}
+                              style={{ background: 'none', border: 'none', color: 'var(--admin-accent)', textDecoration: 'underline', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', padding: 0 }}
                             >
                               Edit
                             </button>
                           </div>
                         )}
                       </td>
-                      <td style={{ padding: '12px', fontSize: 'var(--admin-font-size-10, 11px)' }}>
+                      <td style={{ padding: '12px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}>
                         {inf.payment_details?.payout_method === 'upi' ? (
                           <div>
-                            <span style={{ fontWeight: 600, display: 'block' }}>UPI Payout</span>
+                            <span style={{ fontWeight: 'var(--fw-semibold)', display: 'block' }}>UPI Payout</span>
                             <code>{inf.payment_details?.upi_id}</code>
                           </div>
                         ) : inf.payment_details?.bank_name ? (
                           <div>
-                            <span style={{ fontWeight: 600, display: 'block' }}>Bank: {inf.payment_details?.bank_name}</span>
+                            <span style={{ fontWeight: 'var(--fw-semibold)', display: 'block' }}>Bank: {inf.payment_details?.bank_name}</span>
                             <span>A/C: {inf.payment_details?.account_number}</span>
                             <span style={{ display: 'block' }}>IFSC: {inf.payment_details?.ifsc}</span>
                           </div>
                         ) : (
-                          <span style={{ color: 'var(--admin-text-muted, #64748b)' }}>No payment details submitted</span>
+                          <span style={{ color: 'var(--admin-text-muted)' }}>No payment details submitted</span>
                         )}
                       </td>
                       <td style={{ padding: '12px' }}>{dateStr}</td>
@@ -940,7 +936,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleStatusChange(inf.id, true)}
                               disabled={isActioning}
-                              style={{ padding: '6px 12px', background: 'var(--admin-accent, #b78646)', color: 'var(--admin-surface, #fff)', border: 'none', borderRadius: 'var(--admin-radius-xs, 4px)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--admin-font-size-12, 12px)', fontWeight: 600 }}
+                              style={{ padding: '6px 12px', background: 'var(--admin-accent)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)' }}
                             >
                               <Check size={14} /> Approve
                             </button>
@@ -948,7 +944,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleStatusChange(inf.id, false)}
                               disabled={isActioning}
-                              style={{ padding: '6px 12px', background: 'var(--admin-danger, #C62828)', color: 'var(--admin-surface, #fff)', border: 'none', borderRadius: 'var(--admin-radius-xs, 4px)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--admin-font-size-12, 12px)', fontWeight: 600 }}
+                              style={{ padding: '6px 12px', background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)' }}
                             >
                               <X size={14} /> Reject
                             </button>
@@ -962,7 +958,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               }
                             }}
                             disabled={isActioning}
-                            style={{ padding: '6px 12px', background: 'var(--admin-danger, #C62828)', color: 'var(--admin-surface, #fff)', border: 'none', borderRadius: 'var(--admin-radius-xs, 4px)', cursor: 'pointer', fontSize: 'var(--admin-font-size-12, 12px)', fontWeight: 600 }}
+                            style={{ padding: '6px 12px', background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', cursor: 'pointer', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)' }}
                           >
                             Suspend
                           </button>
@@ -1006,19 +1002,19 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                 width: 'min(620px, 100%)',
                 maxHeight: '88vh',
                 overflowY: 'auto',
-                background: '#ffffff',
-                borderRadius: '12px',
-                border: '1px solid var(--admin-border, #e2e8f0)',
+                background: 'var(--admin-surface)',
+                borderRadius: 'var(--admin-radius-lg)',
+                border: '1px solid var(--admin-border)',
                 padding: '20px 22px',
-                boxShadow: '0 20px 50px rgba(15, 23, 42, 0.22)',
+                boxShadow: 'var(--admin-shadow-modal)',
                 display: 'grid',
                 gap: '16px',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--admin-border)', paddingBottom: '12px' }}>
                 <div>
-                  <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#8c6430' }}>Affiliate Application</span>
-                  <h3 style={{ margin: '2px 0 0', fontSize: '18px', color: '#0f172a' }}>
+                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-bold)', textTransform: 'uppercase', color: 'var(--gold-900)' }}>Affiliate Application</span>
+                  <h3 style={{ margin: '2px 0 0', fontSize: 'var(--text-md)', color: 'var(--admin-text-heading)' }}>
                     {p.full_name || inspectAffiliate.profiles?.full_name || 'Applicant'} · <code>{inspectAffiliate.referral_code}</code>
                   </h3>
                 </div>
@@ -1026,34 +1022,34 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                   type="button"
                   onClick={() => setInspectAffiliate(null)}
                   aria-label="Close application details"
-                  style={{ background: '#f1f5f9', border: 'none', borderRadius: '6px', padding: '6px', cursor: 'pointer', color: '#334155' }}
+                  style={{ background: 'var(--admin-surface-muted)', border: 'none', borderRadius: 'var(--admin-radius-sm)', padding: '6px', cursor: 'pointer', color: 'var(--admin-text-secondary)' }}
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gap: '12px', fontSize: '13px', color: '#334155' }}>
-                <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                  <strong style={{ display: 'block', marginBottom: '6px', color: '#0f172a' }}>Step 1 · Personal Information</strong>
+              <div style={{ display: 'grid', gap: '12px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-secondary)' }}>
+                <div style={{ background: 'var(--admin-surface-subtle)', padding: '12px', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border)' }}>
+                  <strong style={{ display: 'block', marginBottom: '6px', color: 'var(--admin-text-heading)' }}>Step 1 · Personal Information</strong>
                   <div>Name: <strong>{p.full_name || 'N/A'}</strong></div>
                   <div>Email: <strong>{p.email || 'N/A'}</strong></div>
                   <div>Country: <strong>{p.country || 'N/A'}</strong></div>
                 </div>
 
-                <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                  <strong style={{ display: 'block', marginBottom: '6px', color: '#0f172a' }}>Step 2 · Marketing Profile</strong>
+                <div style={{ background: 'var(--admin-surface-subtle)', padding: '12px', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border)' }}>
+                  <strong style={{ display: 'block', marginBottom: '6px', color: 'var(--admin-text-heading)' }}>Step 2 · Marketing Profile</strong>
                   <div>Primary Channel: <strong>{m.primary_channel || 'N/A'}{m.other_channel_note ? ` (${m.other_channel_note})` : ''}</strong></div>
                   <div>
                     Primary URL:{' '}
                     {m.primary_url ? (
-                      <a href={m.primary_url} target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb' }}>{m.primary_url}</a>
+                      <a href={m.primary_url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--admin-info)' }}>{m.primary_url}</a>
                     ) : 'N/A'}
                   </div>
                   <div>Approximate Audience Size: <strong>{m.audience_size || 'N/A'}</strong></div>
                 </div>
 
-                <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'grid', gap: '4px' }}>
-                  <strong style={{ display: 'block', marginBottom: '2px', color: '#0f172a' }}>Step 3 · Affiliate Experience</strong>
+                <div style={{ background: 'var(--admin-surface-subtle)', padding: '12px', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border)', display: 'grid', gap: '4px' }}>
+                  <strong style={{ display: 'block', marginBottom: '2px', color: 'var(--admin-text-heading)' }}>Step 3 · Affiliate Experience</strong>
                   <div>Experience: <strong>{ex.experience_level || 'N/A'}</strong></div>
                   <div>
                     Promotion Methods:{' '}
@@ -1062,18 +1058,18 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                   {ex.additional_link && (
                     <div>
                       Additional Link:{' '}
-                      <a href={ex.additional_link} target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb' }}>{ex.additional_link}</a>
+                      <a href={ex.additional_link} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--admin-info)' }}>{ex.additional_link}</a>
                     </div>
                   )}
                   <div style={{ marginTop: '4px' }}>
                     <span>Why become a Weave 365 Affiliate:</span>
-                    <p style={{ margin: '4px 0 0', background: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', whiteSpace: 'pre-wrap' }}>
+                    <p style={{ margin: '4px 0 0', background: 'var(--admin-surface)', padding: '8px 10px', borderRadius: 'var(--admin-radius-sm)', border: '1px solid var(--admin-border)', whiteSpace: 'pre-wrap' }}>
                       {ex.motivation || 'N/A'}
                     </p>
                   </div>
                 </div>
 
-                <div style={{ background: '#fdfaf5', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ead8b8', fontSize: '12px', color: '#78350f' }}>
+                <div style={{ background: 'var(--admin-accent-subtle)', padding: '10px 12px', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-accent-border)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-warning-text)' }}>
                   Declaration accepted: <strong>{dec.confirmed_accurate_and_terms_agreed ? 'Yes' : 'No'}</strong>
                   {dec.submitted_at ? ` · Submitted ${new Date(dec.submitted_at).toLocaleString('en-IN')}` : ''}
                 </div>

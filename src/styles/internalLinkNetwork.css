@@ -29,10 +29,10 @@
 
 .directory-kicker {
   font-family: var(--font-hero-body);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: #634015;
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-widest);
+  color: var(--gold-900);
   text-transform: uppercase;
   display: block;
   margin-bottom: 0.5rem;
@@ -40,10 +40,10 @@
 
 .directory-title {
   font-family: var(--font-hero-heading);
-  font-size: 2.25rem;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: var(--text-4xl);
+  font-weight: var(--fw-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
   color: var(--gold-dark);
   margin: 0;
 }
@@ -76,8 +76,8 @@
 
 .directory-col h3 {
   font-family: var(--font-hero-heading);
-  font-size: 1.05rem;
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--fw-medium);
   color: var(--gold-dark);
   margin: 0;
 }
@@ -97,11 +97,11 @@
 
 .directory-col a {
   font-family: var(--font-hero-body);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
   color: var(--muted);
   text-decoration: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all var(--transition-spring);
   display: inline-flex;
   align-items: center;
   padding: 4px 0;
@@ -123,7 +123,7 @@
     padding: 4rem var(--site-padding) 2rem;
   }
   .directory-title {
-    font-size: 1.85rem;
+    font-size: var(--text-2xl);
   }
 }
 

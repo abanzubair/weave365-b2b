@@ -26,7 +26,7 @@ import {
   PackagePlus,
   ScanSearch,
   ShieldCheck,
-  Sparkles,
+  Image,
   Store,
   Tags,
   Truck,
@@ -93,7 +93,7 @@ const partnerPages = {
         title: 'Share, Download & List Products',
         content:
           'Access high-resolution, unbranded product images and catalogues to share on WhatsApp, Instagram, Facebook, and online marketplaces, or list products on your own website without Weave 365 branding. Start selling without holding inventory.',
-        icon: Sparkles,
+        icon: Image,
       },
       {
         step: '04',
@@ -231,7 +231,7 @@ const packagingOptions = [
     id: 'hd-catalogs',
     title: 'Unbranded HD Digital Catalogs',
     desc: 'Access watermark-free, unbranded model photos and video reels ready to post directly to your website, Instagram feed, or WhatsApp catalogs.',
-    icon: Sparkles,
+    icon: Image,
     badge: 'Marketing Ready',
     previewText: 'WATERMARK-FREE HD IMAGES & VIDEO REELS',
   },
@@ -807,44 +807,47 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
       </section>
 
       {/* Interactive FAQ Section */}
-      <section className="atelier-faq-section">
-        <div className="atelier-container">
-          <div className="faq-split-layout">
-            <div className="faq-intro-col">
-              <h2>Frequently Asked Questions</h2>
-              <p>Everything you need to know about onboarding, custom branding, MOQ, and fulfillment SLAs.</p>
-              <button
-                type="button"
-                className="faq-ask-btn"
-                onClick={handleInquiry}
-              >
-                <span>Submit Inquiry Form</span>
-                <ArrowRight size={14} />
-              </button>
-            </div>
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+            <p className="w365-faq-subtitle">Everything you need to know about onboarding, custom branding, MOQ, and fulfillment SLAs.</p>
+            <button
+              type="button"
+              className="faq-ask-btn"
+              onClick={handleInquiry}
+            >
+              <span>Submit Inquiry Form</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
 
-            <div className="faq-accordion-col">
-              {page.faqs.map((faq, index) => {
-                const isOpen = expandedFaq === index;
-                return (
-                  <div key={faq.q} className={`faq-row ${isOpen ? 'open' : ''}`}>
-                    <button
-                      type="button"
-                      className="faq-row-trigger"
-                      onClick={() => setExpandedFaq(isOpen ? -1 : index)}
-                    >
-                      <h3>{faq.q}</h3>
-                      <ChevronDown size={18} className={`faq-chevron-icon ${isOpen ? 'rotated' : ''}`} />
-                    </button>
-                    <div className="faq-row-body-wrapper">
-                      <div className="faq-row-body-content">
-                        <p>{faq.a}</p>
-                      </div>
+          <div className="w365-faq-list">
+            {page.faqs.map((faq, index) => {
+              const isOpen = expandedFaq === index;
+              return (
+                <div key={faq.q} className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="w365-faq-trigger"
+                    onClick={() => setExpandedFaq(isOpen ? -1 : index)}
+                    aria-expanded={isOpen}
+                  >
+                    <span className="w365-faq-q-wrap">
+                      <h3 className="w365-faq-question">{faq.q}</h3>
+                    </span>
+                    <span className="w365-faq-icon" aria-hidden="true">
+                      <ChevronDown size={18} />
+                    </span>
+                  </button>
+                  <div className="w365-faq-panel">
+                    <div className="w365-faq-answer">
+                      <p>{faq.a}</p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

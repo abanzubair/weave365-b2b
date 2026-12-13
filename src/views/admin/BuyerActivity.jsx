@@ -121,28 +121,28 @@ function extractReferrerDisplay(referrer) {
  */
 function getSourceBadge(sourceCategory, sourceName) {
   let icon = '🌐';
-  let bg = '#f1f5f9';
-  let color = '#334155';
+  let bg = 'var(--slate-100)';
+  let color = 'var(--slate-700)';
 
   if (sourceCategory === 'AI Assistant') {
     icon = '🤖';
-    bg = '#f3e8ff';
-    color = '#6b21a8';
+    bg = 'var(--indigo-50)';
+    color = 'var(--indigo-600)';
   } else if (sourceCategory === 'Social Media') {
-    if (sourceName.includes('Instagram')) { icon = '📷'; bg = '#fdf2f8'; color = '#db2777'; }
-    else if (sourceName.includes('Facebook')) { icon = '📘'; bg = '#eff6ff'; color = '#2563eb'; }
-    else if (sourceName.includes('YouTube')) { icon = '▶️'; bg = '#fef2f2'; color = '#dc2626'; }
-    else if (sourceName.includes('WhatsApp')) { icon = '💬'; bg = '#f0fdf4'; color = '#15803d'; }
-    else if (sourceName.includes('Twitter') || sourceName.includes('X')) { icon = '🐦'; bg = '#f8fafc'; color = '#0f172a'; }
-    else { icon = '📲'; bg = '#eff6ff'; color = '#1d4ed8'; }
+    if (sourceName.includes('Instagram')) { icon = '📷'; bg = 'var(--pink-50)'; color = 'var(--pink-600)'; }
+    else if (sourceName.includes('Facebook')) { icon = '📘'; bg = 'var(--blue-50)'; color = 'var(--blue-600)'; }
+    else if (sourceName.includes('YouTube')) { icon = '▶️'; bg = 'var(--red-50)'; color = 'var(--red-600)'; }
+    else if (sourceName.includes('WhatsApp')) { icon = '💬'; bg = 'var(--green-50)'; color = 'var(--green-650)'; }
+    else if (sourceName.includes('Twitter') || sourceName.includes('X')) { icon = '🐦'; bg = 'var(--slate-50)'; color = 'var(--slate-900)'; }
+    else { icon = '📲'; bg = 'var(--blue-50)'; color = 'var(--blue-700)'; }
   } else if (sourceCategory === 'Search Engine') {
     icon = '🔍';
-    bg = '#f0fdf4';
-    color = '#16a34a';
+    bg = 'var(--green-50)';
+    color = 'var(--green-600)';
   } else {
     icon = '🔗';
-    bg = '#f1f5f9';
-    color = '#475569';
+    bg = 'var(--slate-100)';
+    color = 'var(--slate-600)';
   }
 
   return { icon, bg, color };
@@ -899,7 +899,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
         </div>
 
         <div style={{ display: 'flex', gap: 'var(--admin-space-2, 10px)', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', background: 'var(--admin-surface-muted, #f1f5f9)', padding: 'var(--admin-space-1, 4px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)' }}>
+          <div style={{ display: 'flex', background: 'var(--admin-surface-muted)', padding: 'var(--admin-space-1)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)' }}>
             <button
               type="button"
               onClick={() => handleSwitchView('interactions')}
@@ -907,10 +907,10 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                 padding: '7px 16px',
                 borderRadius: '6px',
                 border: 'none',
-                background: viewMode === 'interactions' ? 'var(--admin-surface, #ffffff)' : 'transparent',
-                color: viewMode === 'interactions' ? 'var(--admin-text-heading, #0f172a)' : 'var(--admin-text-muted, #64748b)',
+                background: viewMode === 'interactions' ? 'var(--admin-surface)' : 'transparent',
+                color: viewMode === 'interactions' ? 'var(--admin-text-heading)' : 'var(--admin-text-muted)',
                 fontWeight: viewMode === 'interactions' ? 700 : 500,
-                fontSize: 'var(--admin-font-size-14, 0.875rem)',
+                fontSize: 'var(--admin-text-sm)',
                 cursor: 'pointer',
                 boxShadow: viewMode === 'interactions' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                 display: 'flex',
@@ -927,10 +927,10 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                 padding: '7px 16px',
                 borderRadius: '6px',
                 border: 'none',
-                background: viewMode === 'traffic' ? 'var(--admin-surface, #ffffff)' : 'transparent',
-                color: viewMode === 'traffic' ? 'var(--admin-info, #2563eb)' : 'var(--admin-text-muted, #64748b)',
+                background: viewMode === 'traffic' ? 'var(--admin-surface)' : 'transparent',
+                color: viewMode === 'traffic' ? 'var(--admin-info)' : 'var(--admin-text-muted)',
                 fontWeight: viewMode === 'traffic' ? 700 : 500,
-                fontSize: 'var(--admin-font-size-14, 0.875rem)',
+                fontSize: 'var(--admin-text-sm)',
                 cursor: 'pointer',
                 boxShadow: viewMode === 'traffic' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                 display: 'flex',
@@ -938,7 +938,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                 gap: '6px'
               }}
             >
-              <Globe size={16} style={{ color: 'var(--admin-info, #2563eb)' }} /> Website Traffic & AI
+              <Globe size={16} style={{ color: 'var(--admin-info)' }} /> Website Traffic & AI
             </button>
           </div>
 
@@ -1262,7 +1262,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                                   onClick={() => handleCopyGroup(group)}
                                   title="Copy buyer summary"
                                 >
-                                  {copyFeedback[group.key] ? <Check size={13} style={{ color: 'var(--admin-success, #10b981)' }} /> : <Copy size={13} />}
+                                  {copyFeedback[group.key] ? <Check size={13} style={{ color: 'var(--admin-success)' }} /> : <Copy size={13} />}
                                 </button>
                                 <button
                                   type="button"
@@ -1371,7 +1371,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                                           onClick={() => handleCopyActivity(act)}
                                           title="Copy log details"
                                         >
-                                          {copyFeedback[act.id] ? <Check size={12} style={{ color: 'var(--admin-success, #10b981)' }} /> : <Copy size={12} />}
+                                          {copyFeedback[act.id] ? <Check size={12} style={{ color: 'var(--admin-success)' }} /> : <Copy size={12} />}
                                         </button>
                                       </div>
                                     </div>
@@ -1488,7 +1488,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                                 onClick={() => handleCopyActivity(act)}
                                 title="Copy event details"
                               >
-                                {copyFeedback[act.id] ? <Check size={13} style={{ color: 'var(--admin-success, #10b981)' }} /> : <Copy size={13} />}
+                                {copyFeedback[act.id] ? <Check size={13} style={{ color: 'var(--admin-success)' }} /> : <Copy size={13} />}
                               </button>
                             </div>
                           </td>
@@ -1734,7 +1734,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
               {/* Subtle Natural Spring Bounce Feedback */}
               <style>{`
                 .traffic-real-toggle:hover {
-                  border-color: #94a3b8 !important;
+                  border-color: var(--admin-border-strong) !important;
                 }
                 .traffic-real-toggle:active {
                   transform: scale(0.98);
@@ -1753,8 +1753,8 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                   gap: '10px',
                   padding: '7px 14px',
                   borderRadius: '8px',
-                  border: '1px solid var(--admin-border-strong, #cbd5e1)',
-                  background: 'var(--admin-surface, #ffffff)',
+                  border: '1px solid var(--admin-border-strong)',
+                  background: 'var(--admin-surface)',
                   cursor: 'pointer',
                   userSelect: 'none',
                   height: '38px',
@@ -1771,7 +1771,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                     width: '38px',
                     height: '20px',
                     borderRadius: '999px',
-                    background: onlyRealTraffic ? 'var(--admin-primary, #0f172a)' : 'var(--admin-border-strong, #cbd5e1)',
+                    background: onlyRealTraffic ? 'var(--admin-primary)' : 'var(--admin-border-strong)',
                     boxShadow: 'none',
                     transition: 'background-color 0.25s ease',
                     flexShrink: 0
@@ -1786,7 +1786,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                       width: '16px',
                       height: '16px',
                       borderRadius: '50%',
-                      background: 'var(--admin-surface, #ffffff)',
+                      background: 'var(--admin-surface)',
                       boxShadow: 'none',
                       boxSizing: 'border-box',
                       transform: onlyRealTraffic ? 'translateX(18px)' : 'translateX(0px)',
@@ -1799,9 +1799,9 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                 {/* Static Label */}
                 <span
                   style={{
-                    fontSize: 'var(--admin-font-size-14, 0.875rem)',
+                    fontSize: 'var(--admin-text-sm)',
                     fontWeight: 600,
-                    color: onlyRealTraffic ? 'var(--admin-text-heading, #0f172a)' : 'var(--admin-text-muted, #64748b)',
+                    color: onlyRealTraffic ? 'var(--admin-text-heading)' : 'var(--admin-text-muted)',
                     whiteSpace: 'nowrap',
                     transition: 'color 0.25s ease'
                   }}
@@ -1822,10 +1822,10 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                     WebkitAppearance: 'none',
                     padding: '8px 34px 8px 12px',
                     borderRadius: '8px',
-                    border: '1px solid var(--admin-border-strong, #cbd5e1)',
-                    background: 'var(--admin-surface, #ffffff)',
-                    color: 'var(--admin-text-heading, #0f172a)',
-                    fontSize: 'var(--admin-font-size-14, 0.875rem)',
+                    border: '1px solid var(--admin-border-strong)',
+                    background: 'var(--admin-surface)',
+                    color: 'var(--admin-text-heading)',
+                    fontSize: 'var(--admin-text-sm)',
                     fontWeight: 600,
                     cursor: 'pointer',
                     outline: 'none',
@@ -1846,7 +1846,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                     position: 'absolute',
                     right: '10px',
                     pointerEvents: 'none',
-                    color: 'var(--admin-text-muted, #64748b)'
+                    color: 'var(--admin-text-muted)'
                   }}
                 />
               </div>
@@ -1880,10 +1880,10 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                   <tr>
                     <td colSpan={5} className="empty-state-cell traffic-empty-cell">
                       <div className="traffic-empty-content">
-                        <Activity size={24} style={{ color: 'var(--admin-text-dim, #94a3b8)', marginBottom: 'var(--admin-space-2, 8px)' }} />
+                        <Activity size={24} style={{ color: 'var(--admin-text-dim)', marginBottom: 'var(--admin-space-2)' }} />
                         <div>No site traffic records logged yet.</div>
                         {searchQuery && (
-                          <div style={{ fontSize: 'var(--admin-font-size-12, 12px)', color: 'var(--admin-text-dim, #94a3b8)', marginTop: 'var(--admin-space-1, 4px)' }}>
+                          <div style={{ fontSize: 'var(--admin-text-xs)', fontWeight: 'var(--admin-font-medium)', color: 'var(--admin-text-dim)', marginTop: 'var(--admin-space-1)' }}>
                             No traffic matches "{searchQuery}". Try clearing filters or search.
                           </div>
                         )}

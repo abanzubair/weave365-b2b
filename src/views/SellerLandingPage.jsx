@@ -1059,45 +1059,44 @@ export function SellerLandingPage({ navigate, openAuth }) {
       {/* ==================================================================
           11. FREQUENTLY ASKED QUESTIONS (Centered Elegant Accordion)
           ================================================================== */}
-      <section id="faqs" className="seller-section seller-faqs-section">
-        <div className="seller-container">
-          <div className="seller-faqs-wrap">
-            <h2 className="seller-section-title seller-title-center">
+      <section id="faqs" className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 className="w365-faq-title">
               Frequently Asked Questions
             </h2>
-            <div className="seller-faqs-accordion">
-              {sellerFaqs.map((faq, idx) => {
-                const isOpen = openFaq === idx;
-                const answerId = `seller-faq-answer-${idx}`;
-                return (
-                  <div key={idx} className="seller-faq-item">
-                    <button
-                      type="button"
-                      className="seller-faq-trigger"
-                      onClick={() => toggleFaq(idx)}
-                      aria-expanded={isOpen}
-                      aria-controls={answerId}
-                    >
-                      <div className="seller-faq-q-wrap">
-                        <span className="seller-faq-num">{faq.num}</span>
-                        <span className="seller-faq-q">{faq.q}</span>
-                      </div>
-                      <ChevronDown
-                        size={18}
-                        aria-hidden="true"
-                        className={`seller-faq-toggle-icon ${isOpen ? 'open' : ''}`}
-                      />
-                    </button>
-                    <div
-                      id={answerId}
-                      className={`seller-faq-answer ${isOpen ? 'is-open' : 'is-collapsed'}`}
-                    >
+          </div>
+          <div className="w365-faq-list">
+            {sellerFaqs.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              const answerId = `seller-faq-answer-${idx}`;
+              return (
+                <div key={idx} className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="w365-faq-trigger"
+                    onClick={() => toggleFaq(idx)}
+                    aria-expanded={isOpen}
+                    aria-controls={answerId}
+                  >
+                    <div className="w365-faq-q-wrap">
+                      <span className="w365-faq-num">{faq.num}</span>
+                      <span className="w365-faq-question">{faq.q}</span>
+                    </div>
+                    <ChevronDown
+                      size={18}
+                      aria-hidden="true"
+                      className="w365-faq-icon"
+                    />
+                  </button>
+                  <div id={answerId} className="w365-faq-panel">
+                    <div className="w365-faq-answer">
                       {faq.a}
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

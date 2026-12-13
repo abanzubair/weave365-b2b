@@ -656,7 +656,7 @@ export function Home({
                   window.scrollBy({ top: window.innerHeight, behavior: 'smooth' });
                 }
               }}
-              style={{ color: 'var(--hero-scroll-color, #E6D0C3)' }}
+              style={{ color: 'var(--hero-scroll-color, var(--gold-250))' }}
               aria-label="Scroll to Explore"
             >
               <span>Scroll to Explore</span>

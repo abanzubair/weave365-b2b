@@ -27,7 +27,7 @@ import {
   Share2,
   ShoppingBag,
   Store,
-  Sparkles,
+  Palette,
   Star,
   TrendingUp,
   ZoomIn,
@@ -2548,7 +2548,7 @@ export function ProductDetail({
                       <span className="header-label-wrap">
                         <span className="accordion-number">0{index + 1}</span>
                         {sec.id === 'fabric' && <Layers size={16} className="accordion-icon" />}
-                        {sec.id === 'weave' && <Sparkles size={16} className="accordion-icon" />}
+                        {sec.id === 'weave' && <Palette size={16} className="accordion-icon" />}
                         {sec.id === 'zari' && <Award size={16} className="accordion-icon" />}
                         {sec.id === 'blouse' && <Gift size={16} className="accordion-icon" />}
                         {sec.id === 'occasion' && <Star size={16} className="accordion-icon" />}
@@ -2599,7 +2599,7 @@ export function ProductDetail({
                 }}
               />
               <div className="showcase-artisan-tag">
-                <Sparkles size={12} />
+                <Award size={12} />
                 <span>{product.subCategory || 'Heritage Craft'}</span>
               </div>
             </div>
@@ -2659,7 +2659,7 @@ export function ProductDetail({
 
               <div className="highlight-item">
                 <span className="highlight-icon" aria-hidden="true">
-                  <Sparkles size={16} />
+                  <Award size={16} />
                 </span>
                 <div className="highlight-body">
                   <h3 className="highlight-label">Intricate Detailing</h3>
@@ -2757,52 +2757,59 @@ export function ProductDetail({
           </div>
         </section>
 
-        <section className="product-faq-section">
-          <div className="faq-header">
-            <span className="subtitle">B2B Sourcing Support</span>
-            <h2>Frequently Asked Questions</h2>
-          </div>
-          <div className="faq-accordion">
-            {[
-              {
-                question: "What is the Minimum Order Quantity (MOQ) for wholesale?",
-                answer: String(product.category || '').toLowerCase() === 'under 999'
-                  ? "For retailers and boutique owners, our MOQ starts at just 1 piece. This allows you to test our premium Banarasi collection with minimal upfront capital."
-                  : "For retailers and boutique owners, our MOQ starts at just 1 set (which typically contains all available color variants of the design). This allows you to test our premium Banarasi collection with minimal upfront capital."
-              },
-              {
-                question: "Are these Banarasi sarees authentically sourced?",
-                answer: "Yes, all Weave 365 sarees and suits are crafted directly in Varanasi by expert weavers. We use premium pure katan silk, organza, and georgette with authentic gold and silver zari work, preserving the heritage weaving tradition."
-              },
-              {
-                question: "Do you support resellers, boutiques, and dropshipping?",
-                answer: "Absolutely! We support boutiques, resellers, and global export partners. Registered resellers get access to our white-labeled marketing toolkit, live catalog links, and dedicated support for direct boutique dispatch."
-              },
-              {
-                question: "Is international shipping available for wholesale orders?",
-                answer: "Yes, we ship worldwide to over 50 countries, including the USA, UK, Canada, UAE, and Australia. We handle complete B2B customs documentation and provide competitive air and sea freight rates."
-              }
-            ].map((item, index) => (
-              <div
-                key={index}
-                className={`faq-item ${openFaqIndex === index ? 'active' : ''}`}
-              >
-                <button
-                  type="button"
-                  className="faq-trigger"
-                  onClick={() => toggleFaq(index)}
-                  aria-expanded={openFaqIndex === index}
-                >
-                  <h3 className="faq-question">{item.question}</h3>
-                  <span className="faq-icon-wrapper">
-                    <ChevronDown size={18} />
-                  </span>
-                </button>
-                <div className="faq-content">
-                  <p className="faq-answer">{item.answer}</p>
-                </div>
-              </div>
-            ))}
+        <section className="w365-faq">
+          <div className="w365-faq-inner">
+            <div className="w365-faq-header">
+              <span className="w365-faq-eyebrow">B2B Sourcing Support</span>
+              <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+            </div>
+            <div className="w365-faq-list">
+              {[
+                {
+                  question: "What is the Minimum Order Quantity (MOQ) for wholesale?",
+                  answer: String(product.category || '').toLowerCase() === 'under 999'
+                    ? "For retailers and boutique owners, our MOQ starts at just 1 piece. This allows you to test our premium Banarasi collection with minimal upfront capital."
+                    : "For retailers and boutique owners, our MOQ starts at just 1 set (which typically contains all available color variants of the design). This allows you to test our premium Banarasi collection with minimal upfront capital."
+                },
+                {
+                  question: "Are these Banarasi sarees authentically sourced?",
+                  answer: "Yes, all Weave 365 sarees and suits are crafted directly in Varanasi by expert weavers. We use premium pure katan silk, organza, and georgette with authentic gold and silver zari work, preserving the heritage weaving tradition."
+                },
+                {
+                  question: "Do you support resellers, boutiques, and dropshipping?",
+                  answer: "Absolutely! We support boutiques, resellers, and global export partners. Registered resellers get access to our white-labeled marketing toolkit, live catalog links, and dedicated support for direct boutique dispatch."
+                },
+                {
+                  question: "Is international shipping available for wholesale orders?",
+                  answer: "Yes, we ship worldwide to over 50 countries, including the USA, UK, Canada, UAE, and Australia. We handle complete B2B customs documentation and provide competitive air and sea freight rates."
+                }
+              ].map((item, index) => {
+                const isOpen = openFaqIndex === index;
+                return (
+                  <div
+                    key={index}
+                    className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="w365-faq-trigger"
+                      onClick={() => toggleFaq(index)}
+                      aria-expanded={isOpen}
+                    >
+                      <span className="w365-faq-q-wrap">
+                        <h3 className="w365-faq-question">{item.question}</h3>
+                      </span>
+                      <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
+                    </button>
+                    <div className="w365-faq-panel">
+                      <div className="w365-faq-answer">
+                        <p>{item.answer}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 

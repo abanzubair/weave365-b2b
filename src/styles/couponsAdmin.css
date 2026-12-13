@@ -26,7 +26,7 @@
 }
 
 .coupons-title {
-  font-size: var(--admin-font-size-24);
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--admin-text-heading);
   letter-spacing: -0.02em;
@@ -37,7 +37,8 @@
 }
 
 .coupons-subtitle {
-  font-size: 0.88rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   margin: 0;
 }
@@ -109,7 +110,7 @@
 }
 
 .coupon-metric-label {
-  font-size: 0.78rem;
+  font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-muted);
   text-transform: uppercase;
@@ -117,7 +118,7 @@
 }
 
 .coupon-metric-value {
-  font-size: 1.45rem;
+  font-size: var(--admin-text-xl);
   font-weight: 700;
   color: var(--admin-text-heading);
   line-height: 1.2;
@@ -155,7 +156,8 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: 0.88rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   width: 100%;
 }
@@ -175,7 +177,8 @@
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
   padding: 8px 12px;
-  font-size: 0.85rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   outline: none;
   cursor: pointer;
@@ -191,7 +194,7 @@
   border: 1px solid var(--admin-primary);
   padding: 9px 18px;
   border-radius: var(--admin-radius-md);
-  font-size: 0.88rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -212,7 +215,7 @@
   border: 1px solid var(--admin-border-strong);
   padding: 8px 14px;
   border-radius: var(--admin-radius-md);
-  font-size: 0.85rem;
+  font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -242,7 +245,8 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.86rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
 }
 
 .coupons-table th {
@@ -252,7 +256,7 @@
   color: var(--admin-text-secondary);
   border-bottom: 1px solid var(--admin-border);
   white-space: nowrap;
-  font-size: 0.78rem;
+  font-size: var(--admin-text-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -282,7 +286,7 @@
   border-radius: var(--admin-radius-sm);
   padding: 4px 10px;
   font-family: var(--font-mono, monospace);
-  font-size: 0.88rem;
+  font-size: var(--admin-text-sm);
   font-weight: 700;
   color: var(--admin-text-heading);
   letter-spacing: 0.05em;
@@ -341,7 +345,7 @@
 }
 
 .coupon-usage-text {
-  font-size: var(--admin-font-size-12);
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   display: flex;
   justify-content: space-between;
@@ -354,7 +358,7 @@
   gap: 5px;
   padding: 3px 9px;
   border-radius: var(--admin-radius-full);
-  font-size: 0.74rem;
+  font-size: var(--admin-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -474,7 +478,7 @@
 }
 
 .coupon-modal-title {
-  font-size: 1.15rem;
+  font-size: var(--admin-text-md);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0;
@@ -514,7 +518,7 @@
 }
 
 .coupon-form-label {
-  font-size: 0.82rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
   display: flex;
@@ -523,8 +527,8 @@
 }
 
 .coupon-form-hint {
-  font-size: 0.74rem;
-  font-weight: 400;
+  font-size: var(--admin-text-xs);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
 }
 
@@ -538,7 +542,8 @@
   padding: 9px 12px;
   border: 1px solid var(--admin-border-strong);
   border-radius: var(--admin-radius-md);
-  font-size: 0.88rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-heading);
   background: var(--admin-surface);
   outline: none;
@@ -570,7 +575,7 @@
   padding: 8px 12px;
   border: none;
   background: transparent;
-  font-size: 0.84rem;
+  font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-muted);
   border-radius: var(--admin-radius-sm);
@@ -625,14 +630,15 @@
 }
 
 .coupons-empty-title {
-  font-size: 1.15rem;
+  font-size: var(--admin-text-md);
   font-weight: 700;
   color: var(--admin-text-heading);
   margin: 0 0 6px 0;
 }
 
 .coupons-empty-desc {
-  font-size: 0.86rem;
+  font-size: var(--admin-text-sm);
+  font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
   line-height: 1.5;
   margin: 0 0 18px 0;

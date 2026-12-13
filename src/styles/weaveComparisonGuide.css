@@ -1,13 +1,4 @@
 /* Premium Editorial Stylesheet: Weave Comparison Guide Page */
-:root {
-  --editorial-bg: #fcfbfa;
-  --editorial-text: #2c2b29;
-  --editorial-gold: #c69e6a;
-  --editorial-gold-dark: #805d31;
-  --editorial-border: rgba(198, 158, 106, 0.15);
-  --editorial-shadow: 0 10px 30px rgba(44, 43, 41, 0.03);
-}
-
 .weave-guide-container {
   background-color: var(--editorial-bg);
   color: var(--editorial-text);
@@ -37,7 +28,7 @@
 
 .weave-guide-hero h1 {
   font-family: var(--font-hero-heading, serif);
-  font-size: clamp(24px, 5.5vw, var(--h1-size, 44px));
+  font-size: var(--h1-size);
   font-weight: 700;
   line-height: 1.2;
   color: var(--editorial-gold-dark);
@@ -56,7 +47,7 @@
   font-family: var(--font-hero-heading, serif);
   font-size: var(--body-large-size);
   font-style: italic;
-  color: #706e68;
+  color: var(--olive-600);
 }
 
 /* Layout Split Section */
@@ -73,13 +64,13 @@
 .weave-guide-intro p {
   font-size: var(--body-large-size);
   line-height: 1.85;
-  color: #4a4945;
+  color: var(--neutral-600);
   margin-bottom: 1.5rem;
 }
 
 .weave-guide-intro p:first-of-type::first-letter {
   font-family: var(--font-hero-heading, serif);
-  font-size: 3.5rem;
+  font-size: var(--text-6xl);
   font-weight: 400;
   float: left;
   line-height: 0.8;
@@ -121,7 +112,7 @@
   padding-bottom: 133.33%; /* 3:4 Aspect Ratio */
   overflow: hidden;
   border-radius: 12px;
-  background-color: #fdfdfd;
+  background-color: var(--neutral-0);
   border: 1px solid var(--editorial-border);
   box-shadow: var(--editorial-shadow);
 }
@@ -143,7 +134,7 @@
   backdrop-filter: blur(5px);
   border: 1px solid rgba(198, 158, 106, 0.35);
   color: var(--editorial-gold-dark);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 0.4rem 0.85rem;
@@ -160,7 +151,7 @@
 
 .weave-comparison-text-column h2 {
   font-family: var(--font-hero-heading, serif);
-  font-size: 2.1rem;
+  font-size: var(--text-3xl);
   font-weight: 400;
   color: var(--editorial-gold-dark);
   margin-bottom: 1.2rem;
@@ -178,9 +169,9 @@
 }
 
 .weave-comparison-text-column p {
-  font-size: 1.05rem;
+  font-size: var(--text-base);
   line-height: 1.8;
-  color: #55534e;
+  color: var(--neutral-600);
   margin: 0;
 }
 
@@ -192,11 +183,11 @@
 
 .weave-matrix-section h2 {
   font-family: var(--font-hero-heading, serif);
-  font-size: 1.8rem;
+  font-size: var(--text-2xl);
   color: var(--editorial-gold-dark);
   text-align: center;
   margin-bottom: 2.2rem;
-  font-weight: 300;
+  font-weight: var(--fw-regular);
 }
 
 .weave-matrix-wrapper {
@@ -204,7 +195,7 @@
   overflow-x: auto;
   border: 1px solid var(--editorial-border);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--neutral-0);
   box-shadow: var(--editorial-shadow);
   scrollbar-width: thin;
 }
@@ -217,10 +208,10 @@
 }
 
 .weave-matrix-table th {
-  background: #f7f5f2;
+  background: var(--gold-100);
   color: var(--editorial-gold-dark);
   font-family: var(--font-hero-heading, serif);
-  font-size: 1.05rem;
+  font-size: var(--text-base);
   font-weight: 600;
   padding: 1.2rem 1.5rem;
   border-bottom: 2px solid var(--editorial-border);
@@ -229,9 +220,10 @@
 .weave-matrix-table td {
   padding: 1.2rem 1.5rem;
   border-bottom: 1px solid rgba(198, 158, 106, 0.08);
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
   line-height: 1.6;
-  color: #55534e;
+  color: var(--neutral-600);
 }
 
 .weave-matrix-table tr:last-child td {
@@ -246,7 +238,7 @@
 .weave-matrix-table th:first-child {
   font-weight: 600;
   color: var(--editorial-gold-dark);
-  background: #fdfdfd;
+  background: var(--neutral-0);
   position: sticky;
   left: 0;
   z-index: 1;
@@ -261,17 +253,18 @@
 
 .weave-steps-section h2 {
   font-family: var(--font-hero-heading, serif);
-  font-size: 1.8rem;
+  font-size: var(--text-2xl);
   color: var(--editorial-gold-dark);
   text-align: center;
   margin-bottom: 1rem;
-  font-weight: 300;
+  font-weight: var(--fw-regular);
 }
 
 .weave-steps-section .section-subtitle {
   text-align: center;
-  font-size: 0.9rem;
-  color: #706e68;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  color: var(--olive-600);
   margin-bottom: 3rem;
   display: block;
 }
@@ -283,7 +276,7 @@
 }
 
 .weave-step-card {
-  background: #ffffff;
+  background: var(--neutral-0);
   border: 1px solid var(--editorial-border);
   border-radius: 12px;
   padding: 1.8rem;
@@ -294,7 +287,7 @@
 
 .weave-step-card .step-num {
   font-family: var(--font-hero-heading, serif);
-  font-size: 3.5rem;
+  font-size: var(--text-6xl);
   color: rgba(198, 158, 106, 0.1);
   font-weight: 700;
   position: absolute;
@@ -306,7 +299,7 @@
 
 .weave-step-card h3 {
   font-family: var(--font-hero-heading, serif);
-  font-size: 1.25rem;
+  font-size: var(--text-lg);
   color: var(--editorial-gold-dark);
   margin-bottom: 0.8rem;
   font-weight: 400;
@@ -315,102 +308,20 @@
 }
 
 .weave-step-card p {
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
   line-height: 1.6;
-  color: #55534e;
+  color: var(--neutral-600);
   margin: 0;
   position: relative;
   z-index: 2;
-}
-
-/* FAQ Accordions Section */
-.weave-faq-section {
-  max-width: 800px;
-  margin: 0 auto 5rem;
-}
-
-.weave-faq-section h2 {
-  font-family: var(--font-hero-heading, serif);
-  font-size: 1.8rem;
-  color: var(--editorial-gold-dark);
-  text-align: center;
-  margin-bottom: 2.5rem;
-  font-weight: 300;
-}
-
-.weave-faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.weave-faq-item {
-  background: #ffffff;
-  border: 1px solid var(--editorial-border);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: var(--editorial-shadow);
-  transition: border-color 0.3s ease;
-}
-
-.weave-faq-item:hover, .weave-faq-item.active {
-  border-color: var(--editorial-gold);
-}
-
-.weave-faq-trigger {
-  width: 100%;
-  background: none;
-  border: none;
-  padding: 1.25rem 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  text-align: left;
-}
-
-.weave-faq-trigger h3 {
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--editorial-text);
-  margin: 0;
-  padding-right: 1.5rem;
-}
-
-.weave-faq-icon {
-  color: var(--editorial-gold-dark);
-  transition: transform 0.3s ease;
-  flex-shrink: 0;
-}
-
-.weave-faq-item.active .weave-faq-icon {
-  transform: rotate(180deg);
-}
-
-.weave-faq-content {
-  interpolate-size: allow-keywords;
-  height: 0;
-  overflow: hidden;
-  transition: height 0.3s cubic-bezier(0, 1, 0, 1);
-}
-
-.weave-faq-item.active .weave-faq-content {
-  height: auto; /* Smooth accordion unfold */
-  transition: height 0.3s cubic-bezier(1, 0, 1, 0);
-}
-
-.weave-faq-answer {
-  padding: 0 1.5rem 1.5rem;
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: #55534e;
 }
 
 /* Call to Action Panel */
 .weave-cta-panel {
   max-width: 1100px;
   margin: 0 auto;
-  background: linear-gradient(135deg, #fdfcfb 0%, #f6f3ee 100%);
+  background: linear-gradient(135deg, var(--neutral-25) 0%, var(--gold-100) 100%);
   border: 1px solid var(--editorial-border);
   border-radius: 16px;
   padding: 4rem 2rem;
@@ -420,15 +331,15 @@
 
 .weave-cta-panel h2 {
   font-family: var(--font-hero-heading, serif);
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-  font-weight: 300;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: var(--fw-regular);
   color: var(--editorial-gold-dark);
   margin-bottom: 1rem;
 }
 
 .weave-cta-panel p {
-  font-size: 1.05rem;
-  color: #706e68;
+  font-size: var(--text-base);
+  color: var(--olive-600);
   max-width: 600px;
   margin: 0 auto 2.5rem;
   line-height: 1.6;
@@ -442,7 +353,7 @@
 }
 
 .editorial-btn {
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -458,13 +369,13 @@
 
 .editorial-btn-primary {
   background: var(--editorial-gold-dark);
-  color: #ffffff;
+  color: var(--neutral-0);
   border: 1px solid var(--editorial-gold-dark);
 }
 
 .editorial-btn-primary:hover {
-  background: #604523;
-  border-color: #604523;
+  background: var(--gold-900);
+  border-color: var(--gold-900);
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(128, 93, 49, 0.25);
 }
@@ -491,11 +402,11 @@
     width: 30%;
   }
   .weave-comparison-text-column h2 {
-    font-size: 1.7rem;
+    font-size: var(--text-2xl);
     margin-bottom: 0.8rem;
   }
   .weave-comparison-text-column p {
-    font-size: 0.98rem;
+    font-size: var(--text-base);
   }
   .weave-steps-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -506,13 +417,13 @@
 @media (max-width: 768px) {
 
   .weave-guide-hero h1 {
-    font-size: clamp(22px, 6.5vw, 28px);
+    font-size: clamp(1.25rem, 6.5vw, 1.75rem);
   }
   .weave-guide-intro {
     padding: 0;
   }
   .weave-guide-intro p {
-    font-size: 0.98rem;
+    font-size: var(--text-base);
   }
   .weave-comparison-rows-container {
     gap: 2.5rem;
@@ -539,14 +450,14 @@
     padding: 0.5rem 0 0;
   }
   .weave-comparison-text-column h2 {
-    font-size: 1.5rem;
+    font-size: var(--text-xl);
     margin-bottom: 0.8rem;
   }
   .weave-comparison-text-column h2::after {
     left: 0;
   }
   .weave-comparison-text-column p {
-    font-size: 0.94rem;
+    font-size: var(--text-base);
     line-height: 1.7;
   }
   .weave-steps-grid {
@@ -592,7 +503,7 @@
   }
   
   .weave-matrix-table tr {
-    background: #ffffff !important;
+    background: var(--neutral-0) !important;
     border: 1px solid var(--editorial-border);
     border-radius: 12px;
     margin-bottom: 1.5rem;
@@ -604,7 +515,7 @@
   .weave-matrix-table td:first-child {
     background: rgba(198, 158, 106, 0.07);
     color: var(--editorial-gold-dark) !important;
-    font-size: 1.05rem !important;
+    font-size: var(--text-base) !important;
     font-weight: 700 !important;
     text-align: center;
     border-bottom: 1.5px solid rgba(198, 158, 106, 0.15);
@@ -614,7 +525,8 @@
   .weave-matrix-table td:not(:first-child) {
     padding: 0.85rem 1rem 0.85rem 38% !important;
     position: relative;
-    font-size: 0.88rem !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small);
     line-height: 1.5 !important;
     border-bottom: 1px solid rgba(198, 158, 106, 0.05);
     text-align: left !important;
@@ -630,8 +542,8 @@
     left: 1rem;
     width: 32%;
     font-weight: 700;
-    color: #8c8a84;
-    font-size: 0.78rem;
+    color: var(--slate-500);
+    font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }

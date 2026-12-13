@@ -8,26 +8,26 @@ const bodyFont = "var(--font-body, 'Manrope', system-ui, -apple-system, BlinkMac
 
 const headingStyle = {
   fontFamily: bodyFont,
-  fontSize: '16px',
+  fontSize: 'var(--text-base)',
   fontWeight: 700,
   lineHeight: 1.4,
   margin: '20px 0 6px',
-  color: '#111111',
+  color: 'var(--neutral-900)',
 };
 
 const paragraphStyle = {
   margin: '0 0 16px',
-  color: '#1f2937',
+  color: 'var(--slate-800)',
 };
 
 export default function SupplierTermsConditionsPage() {
   return (
     <div
       style={{
-        background: '#ffffff',
-        color: '#111111',
+        background: 'var(--color-bg-page)',
+        color: 'var(--neutral-900)',
         fontFamily: bodyFont,
-        fontSize: '15px',
+        fontSize: 'var(--text-base)',
         lineHeight: 1.65,
         padding: '40px 20px 64px',
       }}
@@ -36,17 +36,17 @@ export default function SupplierTermsConditionsPage() {
         <h1
           style={{
             fontFamily: bodyFont,
-            fontSize: '24px',
+            fontSize: 'var(--text-xl)',
             fontWeight: 700,
             lineHeight: 1.3,
             margin: '0 0 20px',
-            color: '#111111',
+            color: 'var(--neutral-900)',
           }}
         >
           Weave 365 – Supplier Terms &amp; Conditions
         </h1>
 
-        <p style={{ margin: '0 0 18px', color: '#1f2937' }}>
+        <p style={{ margin: '0 0 18px', color: 'var(--slate-800)' }}>
           Weave 365 ke saath business karne ke liye neeche diye gaye Terms &amp; Conditions ka follow karna zaroori hai. Hum apne customers ko best product quality, accurate designs aur timely delivery provides karne ke liye committed hain. Isliye sabhi suppliers se request hai ki har order mein in guidelines ka strictly follow karein.
         </p>
 
@@ -110,7 +110,7 @@ export default function SupplierTermsConditionsPage() {
           Weave 365 ke saath business continue karne ka matlab hai ki supplier upar diye gaye sabhi Terms &amp; Conditions ko accept karta hai aur unka proper follow karne ke liye agree hai.
         </p>
 
-        <p style={{ margin: 0, color: '#1f2937' }}>
+        <p style={{ margin: 0, color: 'var(--slate-800)' }}>
           Hum suppliers se professional working relationship, product quality aur timely service maintain karne ki expectation rakhte hain.
         </p>
       </article>

@@ -1035,7 +1035,7 @@ export default function CountryPricingManager({
             <h2 className="cpa-card-title">
               <Calculator size={16} className="cpa-card-title-icon" /> Price Simulator
             </h2>
-            <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-dim, #94a3b8)' }}>Preview calculation</span>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)' }}>Preview calculation</span>
           </div>
 
           <div className="cpa-sim-inputs">
@@ -1307,12 +1307,12 @@ export default function CountryPricingManager({
                                 alignItems: 'center',
                                 gap: '4px',
                                 padding: '2px 8px',
-                                fontSize: '0.72rem',
-                                fontWeight: 600,
-                                color: 'var(--admin-info-text, #1e40af)',
-                                background: 'var(--admin-info-bg, #eff6ff)',
-                                border: '1px solid var(--admin-info-border, #bfdbfe)',
-                                borderRadius: 'var(--admin-radius-full, 9999px)',
+                                fontSize: 'var(--text-xs)',
+                                fontWeight: 'var(--fw-semibold)',
+                                color: 'var(--admin-info-text)',
+                                background: 'var(--admin-info-bg)',
+                                border: '1px solid var(--admin-info-border)',
+                                borderRadius: 'var(--admin-radius-full)',
                                 cursor: 'pointer',
                                 width: 'fit-content',
                                 fontFamily: 'inherit',
@@ -1463,11 +1463,11 @@ export default function CountryPricingManager({
 
             <div className="cpa-modal-body">
               {/* Toggle Mode: Preset vs Custom */}
-              <div style={{ display: 'flex', gap: 'var(--admin-space-2, 8px)', borderBottom: '1px solid var(--admin-border, #e2e8f0)', paddingBottom: 'var(--admin-space-2, 10px)' }}>
+              <div style={{ display: 'flex', gap: 'var(--admin-space-2)', borderBottom: '1px solid var(--admin-border)', paddingBottom: 'var(--admin-space-2)' }}>
                 <button
                   type="button"
                   className={`cpa-btn ${!isCustomMode ? 'cpa-btn-primary' : 'cpa-btn-secondary'}`}
-                  style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', padding: 'var(--admin-space-1, 4px) var(--admin-space-2, 10px)' }}
+                  style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', padding: 'var(--admin-space-1) var(--admin-space-2)' }}
                   onClick={() => setIsCustomMode(false)}
                 >
                   Quick Presets
@@ -1475,7 +1475,7 @@ export default function CountryPricingManager({
                 <button
                   type="button"
                   className={`cpa-btn ${isCustomMode ? 'cpa-btn-primary' : 'cpa-btn-secondary'}`}
-                  style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', padding: 'var(--admin-space-1, 4px) var(--admin-space-2, 10px)' }}
+                  style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', padding: 'var(--admin-space-1) var(--admin-space-2)' }}
                   onClick={() => setIsCustomMode(true)}
                 >
                   Custom Country
@@ -1501,7 +1501,7 @@ export default function CountryPricingManager({
                 </div>
               ) : (
                 <>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px', gap: 'var(--admin-space-2, 8px)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px', gap: 'var(--admin-space-2)' }}>
                     <div className="cpa-field-group">
                       <label className="cpa-label">Country Name</label>
                       <input
@@ -1526,7 +1526,7 @@ export default function CountryPricingManager({
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 70px 60px', gap: 'var(--admin-space-2, 8px)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 70px 60px', gap: 'var(--admin-space-2)' }}>
                     <div className="cpa-field-group">
                       <label className="cpa-label">Currency Code</label>
                       <input
@@ -1573,11 +1573,11 @@ export default function CountryPricingManager({
                     value={customMarkup}
                     onChange={(e) => setCustomMarkup(e.target.value)}
                     placeholder="10"
-                    style={{ textAlign: 'left', paddingRight: 'var(--admin-space-8, 2rem)' }}
+                    style={{ textAlign: 'left', paddingRight: 'var(--admin-space-8)' }}
                   />
                   <span className="cpa-markup-suffix">%</span>
                 </div>
-                <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-dim, #94a3b8)' }}>
+                <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)' }}>
                   Applied to the base INR product price before currency conversion.
                 </span>
               </div>
@@ -1610,7 +1610,7 @@ export default function CountryPricingManager({
                     <option value="g">per gram (/ g)</option>
                   </select>
                 </div>
-                <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-dim, #94a3b8)' }}>
+                <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)' }}>
                   International shipping uses partner zone slabs in the Shipping Rates tab. Leave 0 to require a manual quote if unmapped.
                 </span>
               </div>

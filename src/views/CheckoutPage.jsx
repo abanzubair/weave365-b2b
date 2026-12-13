@@ -2218,7 +2218,7 @@ export function CheckoutPage({
       <div className="checkout-page-container" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '60vh', padding: '60px 20px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', maxWidth: '440px', margin: '0 auto' }}>
           <div className="checkout-loading-spinner" />
-          <p style={{ color: 'var(--muted)', fontSize: '0.95rem', marginTop: '16px', fontWeight: '500' }}>
+          <p style={{ color: 'var(--muted)', fontSize: 'var(--text-base)', marginTop: '16px', fontWeight: '500' }}>
             {isSubmitting ? 'Confirming your payment with the gateway...' : 'Loading your order items...'}
           </p>
         </div>
@@ -2233,7 +2233,7 @@ export function CheckoutPage({
           <ShoppingBag size={56} style={{ color: 'var(--muted)', marginBottom: '16px' }} />
           {orderError || paypalRecoveryState ? (
             <>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: '700', marginBottom: '10px', color: '#991b1b' }}>
+              <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: '700', marginBottom: '10px', color: 'var(--red-800)' }}>
                 Payment Was Not Completed
               </h2>
               <div className="paypal-retry-banner is-error" role="alert" style={{ textAlign: 'left', marginBottom: '20px', width: '100%' }}>
@@ -2275,8 +2275,8 @@ export function CheckoutPage({
             </>
           ) : (
             <>
-              <h2 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '10px' }}>Your checkout cart is empty</h2>
-              <p style={{ color: 'var(--muted)', fontSize: '0.95rem', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: '700', marginBottom: '10px' }}>Your checkout cart is empty</h2>
+              <p style={{ color: 'var(--muted)', fontSize: 'var(--text-base)', marginBottom: '24px' }}>
                 Explore our curated luxury textile catalogue to add items to your cart.
               </p>
             </>
@@ -2445,7 +2445,7 @@ export function CheckoutPage({
 
             {createdOrder?.couponCode && (
               <div className="checkout-success-row">
-                <span className="checkout-success-row-label" style={{ color: '#16a34a', fontWeight: 500 }}>Coupon Applied</span>
+                <span className="checkout-success-row-label" style={{ color: 'var(--green-600)', fontWeight: 500 }}>Coupon Applied</span>
                 <span className="checkout-success-row-value is-coupon">
                   {createdOrder.couponCode} (-{formatMoney(createdOrder.couponDiscount, { currency: orderCurr, fractionDigits: orderCurrFrac })})
                 </span>
@@ -2467,8 +2467,8 @@ export function CheckoutPage({
 
           {/* Minimal Flat Bank Wire Details (no nested cards) */}
           {isBankTransferOrder && createdOrder?.bankDetails && (
-            <div style={{ textAlign: 'left', paddingTop: '14px', paddingBottom: '16px', marginBottom: '16px', borderTop: '1px solid #eef0f4', borderBottom: '1px solid #eef0f4', fontSize: '0.84rem' }}>
-              <div style={{ fontWeight: '600', color: '#0f172a', marginBottom: '10px', fontSize: '0.86rem' }}>
+            <div style={{ textAlign: 'left', paddingTop: '14px', paddingBottom: '16px', marginBottom: '16px', borderTop: '1px solid var(--slate-150)', borderBottom: '1px solid var(--slate-150)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
+              <div style={{ fontWeight: '600', color: 'var(--slate-900)', marginBottom: '10px', fontSize: 'var(--text-sm)' }}>
                 {createdOrder.bankDetails.swiftCode ? 'Bank Transfer Details (IMPS / SWIFT)' : 'Bank Transfer Details (IMPS / NEFT)'}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -2485,10 +2485,10 @@ export function CheckoutPage({
                   ['Reference Note', createdOrder.purposeNote],
                 ].filter(([, val]) => Boolean(val)).map(([label, val]) => (
                   <div key={label} style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr) auto', alignItems: 'baseline', gap: '12px' }}>
-                    <span style={{ color: '#64748b' }}>{label}</span>
+                    <span style={{ color: 'var(--slate-500)' }}>{label}</span>
                     <span
                       style={{
-                        color: '#0f172a',
+                        color: 'var(--slate-900)',
                         fontWeight: '500',
                         textAlign: 'left',
                         wordBreak: 'break-word',
@@ -2501,7 +2501,7 @@ export function CheckoutPage({
                     <button
                       type="button"
                       onClick={() => copyBankField(label, val)}
-                      style={{ fontSize: '0.72rem', padding: '2px 6px', borderRadius: '4px', border: '1px solid #e2e8f0', background: 'transparent', cursor: 'pointer', color: '#475569' }}
+                      style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--slate-200)', background: 'transparent', cursor: 'pointer', color: 'var(--slate-600)' }}
                     >
                       {copiedBankField === label ? 'Copied' : 'Copy'}
                     </button>
@@ -2510,8 +2510,8 @@ export function CheckoutPage({
               </div>
 
               {/* Submit Wire / SWIFT Reference Proof */}
-              <form onSubmit={handleSubmitWireProof} style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label htmlFor="wire-reference-input" style={{ fontWeight: '500', color: '#0f172a', fontSize: '0.82rem' }}>
+              <form onSubmit={handleSubmitWireProof} style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid var(--slate-100)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <label htmlFor="wire-reference-input" style={{ fontWeight: '500', color: 'var(--slate-900)', fontSize: 'var(--text-sm)' }}>
                   Submit transfer reference
                 </label>
                 <input
@@ -2526,7 +2526,7 @@ export function CheckoutPage({
                   value={wireReferenceInput}
                   onChange={(e) => setWireReferenceInput(e.target.value)}
                   disabled={wireProofStatus.state === 'submitted'}
-                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.82rem', color: '#0f172a' }}
+                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--slate-200)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--slate-900)' }}
                 />
                 <input
                   id="wire-sender-bank-input"
@@ -2537,17 +2537,17 @@ export function CheckoutPage({
                   value={wireSenderBankInput}
                   onChange={(e) => setWireSenderBankInput(e.target.value)}
                   disabled={wireProofStatus.state === 'submitted'}
-                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.82rem', color: '#0f172a' }}
+                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--slate-200)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--slate-900)' }}
                 />
                 <button
                   type="submit"
                   disabled={wireProofStatus.state === 'submitting' || wireProofStatus.state === 'submitted'}
-                  style={{ padding: '9px 12px', borderRadius: '6px', border: 'none', background: '#0f172a', color: '#ffffff', fontWeight: '600', fontSize: '0.82rem', cursor: 'pointer' }}
+                  style={{ padding: '9px 12px', borderRadius: '6px', border: 'none', background: 'var(--slate-900)', color: 'var(--neutral-0)', fontWeight: '600', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
                 >
                   {wireProofStatus.state === 'submitting' ? 'Submitting...' : wireProofStatus.state === 'submitted' ? 'Reference Submitted' : 'Submit Reference'}
                 </button>
                 {wireProofStatus.message && (
-                  <div role="status" aria-live="polite" style={{ fontSize: '0.78rem', color: wireProofStatus.state === 'error' ? '#b91c1c' : '#334155' }}>
+                  <div role="status" aria-live="polite" style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: wireProofStatus.state === 'error' ? 'var(--red-700)' : 'var(--slate-700)' }}>
                     {wireProofStatus.message}
                   </div>
                 )}
@@ -2560,12 +2560,12 @@ export function CheckoutPage({
             <div
               className="checkout-success-notice"
               style={{
-                background: '#fffbeb',
-                border: '1px solid #fde68a',
-                color: '#92400e',
+                background: 'var(--amber-50)',
+                border: '1px solid var(--amber-200)',
+                color: 'var(--amber-800)',
               }}
             >
-              <div className="checkout-success-notice-heading" style={{ color: '#78350f' }}>
+              <div className="checkout-success-notice-heading" style={{ color: 'var(--amber-800)' }}>
                 {isQuoteRequestOrder ? 'Export Shipping Quote Pending' : 'Pending PayPal Clearance'}
               </div>
               {isQuoteRequestOrder
@@ -2621,8 +2621,8 @@ export function CheckoutPage({
               >
                 <ArrowLeft size={16} /> Store
               </button>
-              <span style={{ color: '#cbd5e1' }}>|</span>
-              <span style={{ fontWeight: '700', fontSize: '1rem', letterSpacing: '-0.01em' }}>
+              <span style={{ color: 'var(--slate-300)' }}>|</span>
+              <span style={{ fontWeight: '700', fontSize: 'var(--text-base)', letterSpacing: '-0.01em' }}>
                 Weave 365
               </span>
             </div>
@@ -2633,7 +2633,7 @@ export function CheckoutPage({
             <div className="checkout-total-amount">
               {formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}
               {isInternationalDestination && intlShippingResult.awaitingQuote && (
-                <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', color: '#c2410c', marginTop: '4px' }}>
+                <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: '600', color: 'var(--orange-600)', marginTop: '4px' }}>
                   + International Shipping (Pending Quote)
                 </span>
               )}
@@ -2806,7 +2806,7 @@ export function CheckoutPage({
                     <span>{formatMoney(grossItemsTotal, { currency: currentCountry?.currency })}</span>
                   </div>
 
-                  <div className="checkout-summary-row" style={{ color: '#16a34a', fontWeight: '600' }}>
+                  <div className="checkout-summary-row" style={{ color: 'var(--green-600)', fontWeight: '600' }}>
                     <span>Bulk Buyer Discount</span>
                     <span>-{formatMoney(bulkDiscount, { currency: currentCountry?.currency })}</span>
                   </div>
@@ -2815,25 +2815,25 @@ export function CheckoutPage({
 
               <div className="checkout-summary-row">
                 <span>Taxable Amount</span>
-                <span style={{ color: '#0f172a', fontWeight: '500' }}>{formatMoney(baseAmount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
+                <span style={{ color: 'var(--slate-900)', fontWeight: '500' }}>{formatMoney(baseAmount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
               </div>
 
               {(currentCountry?.code || 'IN').toUpperCase() === 'IN' && (
                 <div className="checkout-summary-row">
                   <span>GST 5%</span>
-                  <span style={{ color: '#0f172a', fontWeight: '500' }}>{formatMoney(gstAmount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
+                  <span style={{ color: 'var(--slate-900)', fontWeight: '500' }}>{formatMoney(gstAmount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
                 </div>
               )}
 
               {discount > 0 && (
-                <div className="checkout-summary-row" style={{ color: '#16a34a', fontWeight: '600' }}>
+                <div className="checkout-summary-row" style={{ color: 'var(--green-600)', fontWeight: '600' }}>
                   <span>Combo Discount</span>
                   <span>-{formatMoney(discount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
                 </div>
               )}
 
               {couponDiscount > 0 && (
-                <div className="checkout-summary-row" style={{ color: '#16a34a', fontWeight: '600' }}>
+                <div className="checkout-summary-row" style={{ color: 'var(--green-600)', fontWeight: '600' }}>
                   <span>Coupon Discount ({appliedCoupon?.code})</span>
                   <span>-{formatMoney(couponDiscount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}</span>
                 </div>
@@ -2847,7 +2847,7 @@ export function CheckoutPage({
                         : `Shipping (${activeIntlQuote?.partnerName || 'Courier'})`)
                     : `Shipping (${shippingSpeed === 'expedited' ? 'Express' : 'Standard'})`}
                 </span>
-                <span style={{ color: isInternationalDestination && intlShippingResult.awaitingQuote ? '#c2410c' : '#0f172a', fontWeight: isInternationalDestination && intlShippingResult.awaitingQuote ? '600' : '500' }}>
+                <span style={{ color: isInternationalDestination && intlShippingResult.awaitingQuote ? 'var(--orange-600)' : 'var(--slate-900)', fontWeight: isInternationalDestination && intlShippingResult.awaitingQuote ? '600' : '500' }}>
                   {isInternationalDestination && intlShippingResult.awaitingQuote
                     ? 'Pending Quote'
                     : (shippingFee > 0
@@ -2862,7 +2862,7 @@ export function CheckoutPage({
               </div>
 
               {isIndiaPayer && activeCurrency !== 'INR' && (
-                <div className="checkout-summary-row" style={{ color: '#1e3a8a', fontWeight: '600', fontSize: '0.84rem' }}>
+                <div className="checkout-summary-row" style={{ color: 'var(--blue-800)', fontWeight: '600', fontSize: 'var(--text-sm)' }}>
                   <span>{intlShippingResult.awaitingQuote ? 'Items Payable (INR, ex-shipping)' : 'Payable Today (INR Billing)'}</span>
                   <span>
                     {formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })}
@@ -2875,7 +2875,7 @@ export function CheckoutPage({
                 !PAYPAL_SUPPORTED_CURRENCIES.has(activeCurrency) ||
                 (activeCurrency !== 'USD' && preferredSettlementCurrency === 'USD')
               ) && (
-                <div className="checkout-summary-row" style={{ color: '#334155', fontWeight: '600', fontSize: '0.84rem' }}>
+                <div className="checkout-summary-row" style={{ color: 'var(--slate-700)', fontWeight: '600', fontSize: 'var(--text-sm)' }}>
                   <span>PayPal Settlement (USD)</span>
                   <span>
                     {formatMoney(
@@ -3557,7 +3557,7 @@ export function CheckoutPage({
                           <div className="shipping-speed-text">
                             <div className="shipping-speed-title">
                               <strong>Standard Shipping:</strong>{' '}
-                              <span style={{ color: standardShippingFee > 0 ? '#0f172a' : '#2c5e49', fontWeight: '600' }}>
+                              <span style={{ color: standardShippingFee > 0 ? 'var(--slate-900)' : 'var(--green-700)', fontWeight: '600' }}>
                                 {standardShippingFee > 0
                                   ? formatMoney(standardShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })
                                   : 'FREE'}
@@ -3585,7 +3585,7 @@ export function CheckoutPage({
                           <div className="shipping-speed-text">
                             <div className="shipping-speed-title">
                               <strong>Expedited Shipping:</strong>{' '}
-                              <span style={{ color: '#475569', fontWeight: '500' }}>
+                              <span style={{ color: 'var(--slate-600)', fontWeight: '500' }}>
                                 {expeditedShippingFee > 0
                                   ? `+${formatMoney(expeditedShippingFee, { currency: activeCurrency, fractionDigits: activeFractionDigits })}`
                                   : 'Charges Apply'}
@@ -3602,7 +3602,7 @@ export function CheckoutPage({
                 ) : intlShippingResult.awaitingQuote ? (
                   <div className="intl-quote-callout" role="status" style={{ marginTop: '20px' }}>
                     <div className="intl-quote-callout-header">
-                      <AlertCircle size={18} style={{ color: '#ea580c', flexShrink: 0 }} aria-hidden="true" />
+                      <AlertCircle size={18} style={{ color: 'var(--orange-600)', flexShrink: 0 }} aria-hidden="true" />
                       <strong>International Export Shipping Quote Required</strong>
                     </div>
                     <p className="intl-quote-callout-body">
@@ -3865,7 +3865,7 @@ export function CheckoutPage({
                       )}
 
                       {!isIndiaPayer && !hasInternationalGateway && (
-                        <div style={{ fontSize: '0.76rem', color: '#475569', marginTop: '10px', lineHeight: '1.45', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                        <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', marginTop: '10px', lineHeight: '1.45', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                           <span>* International online checkout is launching shortly.</span>
                           <a
                             href={`https://wa.me/${(String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '').length === 10 ? '91' : '') + String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '')}?text=${encodeURIComponent(
@@ -3873,7 +3873,7 @@ export function CheckoutPage({
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ color: '#15803d', fontWeight: '600', textDecoration: 'none' }}
+                            style={{ color: 'var(--green-650)', fontWeight: '600', textDecoration: 'none' }}
                           >
                             Contact Export Desk on WhatsApp &rarr;
                           </a>
@@ -3881,7 +3881,7 @@ export function CheckoutPage({
                       )}
 
                       {!isIndiaPayer && paymentGateway === 'bank_transfer' && (
-                        <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '8px', lineHeight: '1.45' }}>
+                        <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', marginTop: '8px', lineHeight: '1.45' }}>
                           * Place your order to receive our State Bank of India (SBI) International Wire (SWIFT) bank details. Orders dispatch once wire settlement is verified.
                         </div>
                       )}
@@ -3957,19 +3957,20 @@ export function CheckoutPage({
                         <div
                           role="alert"
                           style={{
-                            background: '#fff7ed',
-                            border: '1px solid #ffedd5',
+                            background: 'var(--orange-50)',
+                            border: '1px solid var(--orange-100)',
                             borderRadius: '8px',
                             padding: '11px 14px',
                             marginTop: '14px',
-                            color: '#9a3412',
-                            fontSize: '0.82rem',
+                            color: 'var(--amber-800)',
+                            fontSize: 'var(--text-sm)',
+                            fontWeight: 'var(--fw-small)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px',
                           }}
                         >
-                          <AlertCircle size={15} style={{ color: '#ea580c', flexShrink: 0 }} aria-hidden="true" />
+                          <AlertCircle size={15} style={{ color: 'var(--orange-600)', flexShrink: 0 }} aria-hidden="true" />
                           <span>{orderError}</span>
                         </div>
                       )}

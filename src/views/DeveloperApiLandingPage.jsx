@@ -15,6 +15,7 @@
 'use client';
 
 import React from 'react';
+import { ChevronDown } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import '../styles/developerApiLanding.css';
 
@@ -276,73 +277,93 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
       {/* --------------------------------------------------------------------
           Accessible Minimal FAQ Accordion (Full-bleed hairline top)
           -------------------------------------------------------------------- */}
-      <section className="api-min-section-wrap" aria-labelledby="faq-title">
-        <div className="api-min-section">
-          <div className="api-min-section-header">
-            <h2 id="faq-title">Frequently asked questions</h2>
+      <section className="w365-faq" aria-labelledby="faq-title">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header w365-faq-header--left">
+            <h2 id="faq-title" className="w365-faq-title">Frequently asked questions</h2>
           </div>
 
-          <section className="accordion api-min-faq-list" aria-labelledby="faq-title">
-            <details className="api-min-faq-item">
-              <summary className="api-min-faq-summary">
-                <span>How do I get access to an API key?</span>
-                <span className="api-min-faq-toggle" aria-hidden="true">+</span>
+          <div className="w365-faq-list" role="region" aria-labelledby="faq-title">
+            <details className="w365-faq-item">
+              <summary className="w365-faq-trigger">
+                <span className="w365-faq-q-wrap">
+                  <span className="w365-faq-question">How do I get access to an API key?</span>
+                </span>
+                <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
               </summary>
-              <div className="api-min-faq-body">
-                <p>
-                  Sign up for a free Weave365 reseller account and navigate to the <strong>Developer</strong> tab in your account dashboard. Production keys (<code>w365_live_...</code>) activate immediately upon choosing a Growth or Pro plan, and admin-provisioned Sandbox test keys (<code>w365_test_...</code>) are available on request for integration testing (100 req/month, 1 sample product per category, simulated orders).
-                </p>
+              <div className="w365-faq-panel">
+                <div className="w365-faq-answer">
+                  <p>
+                    Sign up for a free Weave365 reseller account and navigate to the <strong>Developer</strong> tab in your account dashboard. Production keys (<code>w365_live_...</code>) activate immediately upon choosing a Growth or Pro plan, and admin-provisioned Sandbox test keys (<code>w365_test_...</code>) are available on request for integration testing (100 req/month, 1 sample product per category, simulated orders).
+                  </p>
+                </div>
               </div>
             </details>
 
-            <details className="api-min-faq-item">
-              <summary className="api-min-faq-summary">
-                <span>Can I connect Shopify or WooCommerce without writing custom backend code?</span>
-                <span className="api-min-faq-toggle" aria-hidden="true">+</span>
+            <details className="w365-faq-item">
+              <summary className="w365-faq-trigger">
+                <span className="w365-faq-q-wrap">
+                  <span className="w365-faq-question">Can I connect Shopify or WooCommerce without writing custom backend code?</span>
+                </span>
+                <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
               </summary>
-              <div className="api-min-faq-body">
-                <p>
-                  Yes. For <strong>Shopify</strong>, we provide pre-formatted JSON and CSV feed URLs compatible with <strong>SyncX</strong>, <strong>Stock Sync</strong>, and <strong>Matrixify</strong>, plus native webhook order forwarding. For <strong>WooCommerce</strong>, our official <strong>v1.2.0 WordPress plugin (.zip)</strong> provides one-click 22-column catalog CSV export with custom markup and rounding, hourly stock sync, live Classic &amp; Blocks checkout protection, HPOS support, and optional automated order forwarding with zero coding.
-                </p>
+              <div className="w365-faq-panel">
+                <div className="w365-faq-answer">
+                  <p>
+                    Yes. For <strong>Shopify</strong>, we provide pre-formatted JSON and CSV feed URLs compatible with <strong>SyncX</strong>, <strong>Stock Sync</strong>, and <strong>Matrixify</strong>, plus native webhook order forwarding. For <strong>WooCommerce</strong>, our official <strong>v1.2.0 WordPress plugin (.zip)</strong> provides one-click 22-column catalog CSV export with custom markup and rounding, hourly stock sync, live Classic &amp; Blocks checkout protection, HPOS support, and optional automated order forwarding with zero coding.
+                  </p>
+                </div>
               </div>
             </details>
 
-            <details className="api-min-faq-item">
-              <summary className="api-min-faq-summary">
-                <span>Does the customer know the parcel came from Weave365?</span>
-                <span className="api-min-faq-toggle" aria-hidden="true">+</span>
+            <details className="w365-faq-item">
+              <summary className="w365-faq-trigger">
+                <span className="w365-faq-q-wrap">
+                  <span className="w365-faq-question">Does the customer know the parcel came from Weave365?</span>
+                </span>
+                <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
               </summary>
-              <div className="api-min-faq-body">
-                <p>
-                  No. All dropship orders dispatched through the API feature 100% white-label packaging. The courier dispatch slip displays your store name as the sender, your customer&apos;s retail purchase price, and includes zero Weave365 branding.
-                </p>
+              <div className="w365-faq-panel">
+                <div className="w365-faq-answer">
+                  <p>
+                    No. All dropship orders dispatched through the API feature 100% white-label packaging. The courier dispatch slip displays your store name as the sender, your customer&apos;s retail purchase price, and includes zero Weave365 branding.
+                  </p>
+                </div>
               </div>
             </details>
 
-            <details className="api-min-faq-item">
-              <summary className="api-min-faq-summary">
-                <span>How does live loom stock verification work?</span>
-                <span className="api-min-faq-toggle" aria-hidden="true">+</span>
+            <details className="w365-faq-item">
+              <summary className="w365-faq-trigger">
+                <span className="w365-faq-q-wrap">
+                  <span className="w365-faq-question">How does live loom stock verification work?</span>
+                </span>
+                <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
               </summary>
-              <div className="api-min-faq-body">
-                <p>
-                  Our <code>GET /stock-status</code> endpoint updates continuously with Varanasi loom production status. If an order is submitted for a SKU that is exhausted, the API immediately returns a <code>409 Conflict</code> with the estimated loom replenishment date to prevent unexpected billing.
-                </p>
+              <div className="w365-faq-panel">
+                <div className="w365-faq-answer">
+                  <p>
+                    Our <code>GET /stock-status</code> endpoint updates continuously with Varanasi loom production status. If an order is submitted for a SKU that is exhausted, the API immediately returns a <code>409 Conflict</code> with the estimated loom replenishment date to prevent unexpected billing.
+                  </p>
+                </div>
               </div>
             </details>
 
-            <details className="api-min-faq-item">
-              <summary className="api-min-faq-summary">
-                <span>What rate limits and monthly quotas apply?</span>
-                <span className="api-min-faq-toggle" aria-hidden="true">+</span>
+            <details className="w365-faq-item">
+              <summary className="w365-faq-trigger">
+                <span className="w365-faq-q-wrap">
+                  <span className="w365-faq-question">What rate limits and monthly quotas apply?</span>
+                </span>
+                <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
               </summary>
-              <div className="api-min-faq-body">
-                <p>
-                  The Growth Partner plan (₹299/mo) provides 10,000 requests per month (3 req/sec), ideal for automated catalog and stock syncing. The Pro Scale plan (₹499/mo) provides 25,000 requests per month (5 req/sec), including full automated dropship order placement.
-                </p>
+              <div className="w365-faq-panel">
+                <div className="w365-faq-answer">
+                  <p>
+                    The Growth Partner plan (₹299/mo) provides 10,000 requests per month (3 req/sec), ideal for automated catalog and stock syncing. The Pro Scale plan (₹499/mo) provides 25,000 requests per month (5 req/sec), including full automated dropship order placement.
+                  </p>
+                </div>
               </div>
             </details>
-          </section>
+          </div>
         </div>
       </section>
 

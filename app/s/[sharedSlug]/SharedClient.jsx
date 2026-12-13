@@ -12,7 +12,7 @@ export default function SharedClient({ sharedSlug }) {
 
   return (
     <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: '#737373', fontSize: '15px' }}>Connecting to live boutique storefront…</p>
+      <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-base)' }}>Connecting to live boutique storefront…</p>
     </div>
   );
 }

@@ -268,7 +268,7 @@ export function ResellerWhatsappShare({
             type="button" 
             className="primary-button" 
             style={{ 
-              background: isPreparingImages ? '#6b7280' : undefined
+              background: isPreparingImages ? 'var(--slate-500)' : undefined
             }}
             onClick={shareImageAndMessage} 
             disabled={imageShareState === 'preparing' || (isPreparingImages && preparedFiles.length === 0)}
@@ -280,7 +280,7 @@ export function ResellerWhatsappShare({
           </button>
         </div>
         {isPreparingImages && (
-          <p style={{ fontSize: 'var(--small-size)', color: 'var(--muted)', marginTop: '8px', textAlign: 'center' }}>
+          <p style={{ fontSize: 'var(--small-size)', fontWeight: 'var(--fw-small)', color: 'var(--muted)', marginTop: '8px', textAlign: 'center' }}>
             Fetching {shareImages.length} images for high-quality sharing...
           </p>
         )}

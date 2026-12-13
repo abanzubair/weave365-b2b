@@ -1127,7 +1127,7 @@ export function AffiliateApplicationForm({
             </div>
 
             <p className="aff-verification-note">
-              <ShieldCheck size={16} style={{ color: 'var(--gold-dark, #8c6430)' }} aria-hidden="true" />
+              <ShieldCheck size={16} style={{ color: 'var(--gold-dark)' }} aria-hidden="true" />
               <span>Application subject to verification and approval by Weave 365.</span>
             </p>
           </div>

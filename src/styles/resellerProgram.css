@@ -4,7 +4,7 @@
    ================================================== */
 
 .reseller-program-section {
-  background-color: #ffffff;
+  background-color: var(--neutral-0);
   width: 100%;
   padding: clamp(48px, 6vw, 88px) 0;
   border-top: 1px solid rgba(0, 0, 0, 0.06);
@@ -39,9 +39,9 @@
 
 .reseller-program-title {
   font-family: var(--font-heading);
-  font-size: clamp(32px, 3.6vw, 48px);
+  font-size: clamp(2rem, 3.6vw, 3rem);
   line-height: 1.16;
-  color: var(--ink, #1f140d);
+  color: var(--ink);
   margin: 0 0 18px 0;
   letter-spacing: -0.015em;
   font-weight: 500;
@@ -50,9 +50,9 @@
 
 .reseller-program-lead {
   font-family: var(--font-body);
-  font-size: clamp(14.5px, 1.05vw, 16.5px);
+  font-size: var(--body-large-size);
   line-height: 1.65;
-  color: #4a433d;
+  color: var(--neutral-600);
   margin: 0 0 24px 0;
   max-width: 64ch;
   text-wrap: pretty;
@@ -83,15 +83,15 @@
   height: 18px;
   border-radius: 50%;
   background: rgba(183, 134, 70, 0.12);
-  color: var(--gold-dark, #805d31);
+  color: var(--gold-dark);
   flex-shrink: 0;
 }
 
 .reseller-benefits-grid .benefit-text {
   font-family: var(--font-body);
-  font-size: clamp(13.5px, 0.95vw, 14.5px);
+  font-size: var(--text-base);
   font-weight: 500;
-  color: var(--ink, #1f140d);
+  color: var(--ink);
   line-height: 1.35;
 }
 
@@ -109,9 +109,9 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-heading);
-  font-size: 20px;
+  font-size: var(--text-lg);
   font-weight: 600;
-  color: var(--ink, #1a1a1a);
+  color: var(--ink);
   text-decoration: none;
   position: relative;
   padding-bottom: 4px;
@@ -120,7 +120,7 @@
 }
 
 .reseller-cta-link.secondary-cta {
-  color: var(--ink, #1a1a1a);
+  color: var(--ink);
 }
 
 .reseller-cta-link::after {
@@ -130,14 +130,14 @@
   left: 0;
   width: 100%;
   height: 1.5px;
-  background: var(--ink, #1a1a1a);
+  background: var(--ink);
   transform: scaleX(0.8);
   transform-origin: left;
   transition: transform 0.3s ease;
 }
 
 .reseller-cta-link.secondary-cta::after {
-  background: var(--ink, #1a1a1a);
+  background: var(--ink);
 }
 
 .reseller-cta-link:hover::after {
@@ -146,11 +146,11 @@
 
 .reseller-cta-link .link-arrow {
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  color: var(--ink, #1a1a1a);
+  color: var(--ink);
 }
 
 .reseller-cta-link.secondary-cta .link-arrow {
-  color: var(--ink, #1a1a1a);
+  color: var(--ink);
 }
 
 .reseller-cta-link:hover .link-arrow {
@@ -183,7 +183,7 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.07);
-  background-color: #f3efe9;
+  background-color: var(--gold-100);
 }
 
 .reseller-image {
@@ -196,9 +196,9 @@
 .reseller-caption {
   margin-top: 14px;
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   font-weight: 500;
-  color: var(--muted, #786a60);
+  color: var(--muted);
   letter-spacing: 0.08em;
   text-align: left;
   text-transform: uppercase;
@@ -257,12 +257,13 @@
   }
 
   .reseller-program-title {
-    font-size: clamp(26px, 6.5vw, 32px);
+    font-size: clamp(1.5rem, 6.5vw, 2rem);
     margin-bottom: 14px;
   }
 
   .reseller-program-lead {
-    font-size: 14px;
+    font-size: var(--text-base);
+    font-weight: var(--fw-regular);
     line-height: 1.55;
     margin-bottom: 20px;
   }
@@ -275,7 +276,8 @@
   }
 
   .benefit-item {
-    font-size: 13.5px;
+    font-size: var(--text-base);
+    font-weight: var(--fw-medium);
   }
 
   .reseller-program-actions {
@@ -285,17 +287,17 @@
   }
 
   .reseller-cta-link {
-    font-size: 19px;
+    font-size: var(--text-md);
   }
 }
 
 /* Dark Mode Support */
 .dark-mode .reseller-program-section {
-  background-color: #171615;
+  background-color: var(--neutral-900);
   border-color: rgba(255, 255, 255, 0.08);
 }
 .dark-mode .reseller-program-title {
-  color: #ffffff;
+  color: var(--neutral-0);
 }
 .dark-mode .reseller-program-lead {
   color: rgba(255, 255, 255, 0.75);
@@ -305,7 +307,7 @@
 }
 .dark-mode .reseller-benefits-grid .benefit-check-badge {
   background: rgba(183, 134, 70, 0.2);
-  color: var(--gold, #b78646);
+  color: var(--gold);
 }
 .dark-mode .reseller-caption {
   color: rgba(255, 255, 255, 0.45);
@@ -314,20 +316,20 @@
   border-top-color: rgba(255, 255, 255, 0.1);
 }
 .dark-mode .reseller-cta-link.primary-cta {
-  color: var(--gold, #b78646);
+  color: var(--gold);
 }
 .dark-mode .reseller-cta-link.primary-cta::after {
-  background: var(--gold, #b78646);
+  background: var(--gold);
 }
 .dark-mode .reseller-cta-link.primary-cta .link-arrow {
-  color: var(--gold, #b78646);
+  color: var(--gold);
 }
 .dark-mode .reseller-cta-link.secondary-cta {
-  color: #ffffff;
+  color: var(--neutral-0);
 }
 .dark-mode .reseller-cta-link.secondary-cta::after {
-  background: #ffffff;
+  background: var(--neutral-0);
 }
 .dark-mode .reseller-cta-link.secondary-cta .link-arrow {
-  color: #ffffff;
+  color: var(--neutral-0);
 }

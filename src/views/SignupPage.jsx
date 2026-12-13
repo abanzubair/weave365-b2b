@@ -1400,7 +1400,7 @@ export function SignupPage({
                 </div>
                 <h2 className="signup-status-title">Check your inbox</h2>
                 <p className="signup-status-desc">
-                  We sent a verification link to <strong style={{ color: '#0f172a' }}>{email}</strong>.{' '}
+                  We sent a verification link to <strong style={{ color: 'var(--slate-900)' }}>{email}</strong>.{' '}
                   {selectedUserType === 'affiliate'
                     ? 'Please confirm your email address to activate your account and complete your affiliate application to unlock your referral code and link.'
                     : 'Please confirm your email address to activate your account and unlock factory wholesale pricing.'}
@@ -1550,10 +1550,10 @@ export function SignupPage({
                   <div className="signup-form-centered-body">
                     <div className="signup-form-header">
                       <div className="signup-form-title-row">
-                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px', background: '#fef2f2', color: '#dc2626', margin: '0 auto 12px' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px', background: 'var(--color-danger-soft)', color: 'var(--color-danger)', margin: '0 auto 12px' }}>
                           <Lock size={24} />
                         </div>
-                        <h2 className="signup-form-title" style={{ color: '#991b1b' }}>Action Required: Account Locked</h2>
+                        <h2 className="signup-form-title" style={{ color: 'var(--color-danger-text)' }}>Action Required: Account Locked</h2>
                       </div>
                       <p className="signup-form-subtitle" style={{ maxWidth: '420px', margin: '0 auto' }}>
                         Your account has been switched to {isVendorProfile(buyerProfile) ? 'a Supplier Partner' : 'a Business & Reseller'} account. Access to orders, addresses, and wholesale features is locked until you complete your required profile details.
@@ -1564,7 +1564,7 @@ export function SignupPage({
                       <button
                         type="button"
                         className="signup-submit-btn signup-signedin-btn"
-                        style={{ background: '#b45309', borderColor: '#b45309' }}
+                        style={{ background: 'var(--amber-700)', borderColor: 'var(--amber-700)' }}
                         onClick={() => navigate('account')}
                       >
                         Complete Profile in My Account <ArrowRight size={16} />
@@ -1732,12 +1732,12 @@ export function SignupPage({
                     />
 
                     {message && (message === 'email-not-confirmed' || message.toLowerCase().includes('email not confirmed')) ? (
-                      <div className="signup-alert-error" style={{ background: '#fef2f2', borderColor: '#fecaca', color: '#991b1b', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                      <div className="signup-alert-error" style={{ background: 'var(--color-danger-soft)', borderColor: 'var(--color-danger-border)', color: 'var(--color-danger-text)', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Mail size={16} style={{ flexShrink: 0, color: '#dc2626' }} />
+                          <Mail size={16} style={{ flexShrink: 0, color: 'var(--color-danger)' }} />
                           <strong>Email Verification Required</strong>
                         </div>
-                        <span style={{ fontSize: '13px', lineHeight: 1.5 }}>
+                        <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', lineHeight: 1.5 }}>
                           Please confirm your email address before logging in. A verification link was sent to your email when you registered.
                         </span>
                         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '4px', flexWrap: 'wrap' }}>
@@ -1746,10 +1746,10 @@ export function SignupPage({
                             onClick={() => handleResendVerification(email)}
                             disabled={resendLoading}
                             style={{
-                              background: '#ffffff',
-                              border: '1px solid #dc2626',
-                              color: '#dc2626',
-                              fontSize: '12px',
+                              background: 'var(--color-bg-surface)',
+                              border: '1px solid var(--color-danger)',
+                              color: 'var(--color-danger)',
+                              fontSize: 'var(--text-xs)',
                               fontWeight: 600,
                               padding: '5px 12px',
                               borderRadius: '6px',
@@ -1759,7 +1759,7 @@ export function SignupPage({
                             {resendLoading ? 'Resending...' : 'Resend Verification Link'}
                           </button>
                           {resendStatus && (
-                            <span style={{ fontSize: '12px', color: resendStatus.includes('resent') ? '#16a34a' : '#dc2626' }}>
+                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: resendStatus.includes('resent') ? 'var(--color-success)' : 'var(--color-danger)' }}>
                               {resendStatus}
                             </span>
                           )}
@@ -2224,12 +2224,13 @@ export function SignupPage({
                           <p
                             style={{
                               margin: '8px 0 0',
-                              fontSize: '0.8125rem',
+                              fontSize: 'var(--text-sm)',
+                              fontWeight: 'var(--fw-small)',
                               lineHeight: 1.5,
-                              color: '#475569',
+                              color: 'var(--slate-600)',
                               textAlign: 'center',
-                              background: '#f8fafc',
-                              border: '1px solid #e2e8f0',
+                              background: 'var(--slate-50)',
+                              border: '1px solid var(--slate-200)',
                               borderRadius: '10px',
                               padding: '10px 12px',
                             }}

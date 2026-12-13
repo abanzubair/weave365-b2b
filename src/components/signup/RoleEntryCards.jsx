@@ -3,7 +3,7 @@
  * @description Entry selection screen: "Which best describes you?" with 3 options:
  * Business, Customer, and Supplier.
  */
-import { Store, ShoppingBag, Sparkles, Share2, ArrowRight } from '../icons.jsx';
+import { Store, ShoppingBag, Factory, Share2, ArrowRight } from '../icons.jsx';
 import { USER_TYPES } from './signupConstants.js';
 
 export function RoleEntryCards({
@@ -21,7 +21,7 @@ export function RoleEntryCards({
       case 'customer':
         return <ShoppingBag size={22} />;
       case 'supplier':
-        return <Sparkles size={22} />;
+        return <Factory size={22} />;
       case 'affiliate':
         return <Share2 size={22} />;
       default:
@@ -90,7 +90,7 @@ export function RoleEntryCards({
             <button
               type="button"
               onClick={onLogoutGuest || onSwitchToLogin}
-              style={{ fontWeight: 600, color: '#b78646' }}
+              style={{ fontWeight: 600, color: 'var(--brand-primary)' }}
             >
               Log out &amp; browse as guest
             </button>

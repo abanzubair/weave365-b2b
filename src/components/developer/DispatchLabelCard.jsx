@@ -10,7 +10,6 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
-  Sparkles,
 } from '../icons.jsx';
 import { supabase, isSupabaseConfigured } from '../../supabaseClient.js';
 
@@ -215,7 +214,7 @@ export function DispatchLabelCard({
               <span className="dev-quiet-dot" /> Custom Label Active
             </span>
           ) : (
-            <span className="dev-quiet-status-tag" style={{ background: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0' }}>
+            <span className="dev-quiet-status-tag" style={{ background: 'var(--slate-50)', color: 'var(--slate-600)', border: '1px solid var(--slate-200)' }}>
               Using Primary Account Address
             </span>
           )}
@@ -302,7 +301,7 @@ export function DispatchLabelCard({
             {addresses.length > 0 && (
               <div className="dev-dispatch-quick-pick">
                 <span className="dev-dispatch-quick-label">
-                  <Sparkles size={13} /> Select from your saved profile addresses:
+                  <MapPin size={13} /> Select from your saved profile addresses:
                 </span>
                 <div className="dev-dispatch-chips-row">
                   {addresses.map(addr => (

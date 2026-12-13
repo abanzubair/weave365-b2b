@@ -13,7 +13,7 @@
  */
 
 import { useState, useMemo, useEffect } from 'react';
-import { Calendar, Clock, User, ArrowRight, ChevronLeft, ChevronRight, Search, X, Check, Share2 } from '../components/icons.jsx';
+import { Calendar, Clock, User, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Search, X, Check, Share2 } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import { AppLink } from '../components/AppLink.jsx';
 import { siteUrl } from '../config.js';
@@ -382,7 +382,7 @@ export function BlogPost({ postSlug, navigate, blogs = [] }) {
               <li key={lIdx}>
                 <div>{renderTextWithLinks(item.text)}</div>
                 {item.sublines.length > 0 && (
-                  <div className="list-item-details" style={{ marginTop: '0.25rem', opacity: 0.9, fontSize: '0.95em', paddingLeft: '1rem', color: 'var(--text-muted)' }}>
+                  <div className="list-item-details" style={{ marginTop: '0.25rem', opacity: 0.9, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', paddingLeft: '1rem', color: 'var(--color-text-muted)' }}>
                     {item.sublines.map((sub, sIdx) => (
                       <p key={sIdx} style={{ margin: '0.25rem 0 0 0' }}>{renderTextWithLinks(sub)}</p>
                     ))}
@@ -401,7 +401,7 @@ export function BlogPost({ postSlug, navigate, blogs = [] }) {
               <li key={lIdx}>
                 <div>{renderTextWithLinks(item.text)}</div>
                 {item.sublines.length > 0 && (
-                  <div className="list-item-details" style={{ marginTop: '0.25rem', opacity: 0.9, fontSize: '0.95em', paddingLeft: '1rem', color: 'var(--text-muted)' }}>
+                  <div className="list-item-details" style={{ marginTop: '0.25rem', opacity: 0.9, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', paddingLeft: '1rem', color: 'var(--color-text-muted)' }}>
                     {item.sublines.map((sub, sIdx) => (
                       <p key={sIdx} style={{ margin: '0.25rem 0 0 0' }}>{renderTextWithLinks(sub)}</p>
                     ))}
@@ -606,7 +606,7 @@ export function BlogPost({ postSlug, navigate, blogs = [] }) {
         {/* Right Sticky Sidebar Widget Column */}
         <aside className="blog-sidebar-panel">
           {/* Sleek Search Bar */}
-          <div className="sidebar-search-container" style={{ background: '#fff' }}>
+          <div className="sidebar-search-container" style={{ background: 'var(--color-bg-surface)' }}>
             <Search className="search-icon" size={16} />
             <input
               type="text"
@@ -733,28 +733,39 @@ export function BlogPost({ postSlug, navigate, blogs = [] }) {
 
       {/* Accordion FAQ Section */}
       {post.faqs && post.faqs.length > 0 && (
-        <section className="post-faq-section">
-          <h2>Frequently Asked Questions</h2>
-          <div className="faq-accordion-list">
-            {post.faqs.map((faq, index) => (
-              <div 
-                key={index}
-                className={`faq-accordion-item ${openFaqIndex === index ? 'active' : ''}`}
-              >
-                <button type="button"
-                  className="faq-accordion-trigger"
-                  onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
-                >
-                  <span>{faq.q}</span>
-                  <span className="faq-accordion-icon">+</span>
-                </button>
-                <div className="faq-accordion-content">
-                  <div className="faq-accordion-content-inner">
-                    <p>{faq.a}</p>
+        <section className="w365-faq">
+          <div className="w365-faq-inner">
+            <div className="w365-faq-header">
+              <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+            </div>
+            <div className="w365-faq-list">
+              {post.faqs.map((faq, index) => {
+                const isOpen = openFaqIndex === index;
+                return (
+                  <div
+                    key={index}
+                    className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="w365-faq-trigger"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                    >
+                      <span className="w365-faq-q-wrap">
+                        <span className="w365-faq-question">{faq.q}</span>
+                      </span>
+                      <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
+                    </button>
+                    <div className="w365-faq-panel">
+                      <div className="w365-faq-answer">
+                        <p>{faq.a}</p>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
         </section>
       )}

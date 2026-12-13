@@ -220,7 +220,7 @@ export default function PageBuilder({
           <span className="admin-editor-title">
             Custom Page Configuration
           </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2, 10px)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2)' }}>
             <button
               type="button"
               onClick={async () => {
@@ -230,7 +230,7 @@ export default function PageBuilder({
                 setIsLoadingPages(false);
               }}
               className="admin-btn-icon-subtle"
-              style={{ padding: 'var(--admin-space-1, 4px) var(--admin-space-2, 8px)', display: 'flex', alignItems: 'center', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 12px)' }}
+              style={{ padding: 'var(--admin-space-1) var(--admin-space-2)', display: 'flex', alignItems: 'center', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}
               title="Refresh custom pages"
             >
               <RefreshCw size={13} style={{ animation: isLoadingPages ? 'spin 1s linear infinite' : 'none' }} /> Refresh
@@ -255,7 +255,7 @@ export default function PageBuilder({
                 }
               }}
               className="admin-field-input"
-              style={{ padding: '0.6rem 0.8rem', width: '100%', border: '1px solid var(--admin-border, #d1d5db)', borderRadius: 'var(--admin-radius-xs, 4px)' }}
+              style={{ padding: '0.6rem 0.8rem', width: '100%', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-xs)' }}
             >
               <option value="new">+ Create New Custom Landing Page</option>
               {landingPages.map(page => (
@@ -269,7 +269,7 @@ export default function PageBuilder({
           {/* URL Slug Field */}
           <div className="admin-field-container">
             <label className="admin-field-label">URL Slug *</label>
-            <div style={{ display: 'flex', gap: 'var(--admin-space-2, 8px)' }}>
+            <div style={{ display: 'flex', gap: 'var(--admin-space-2)' }}>
               <input
                 type="text"
                 value={builderSlug}
@@ -303,7 +303,7 @@ export default function PageBuilder({
                     setBuilderSlug(clean);
                   }}
                   className="admin-btn-secondary-outline"
-                  style={{ whiteSpace: 'nowrap', padding: '0 var(--admin-space-3, 12px)' }}
+                  style={{ whiteSpace: 'nowrap', padding: '0 var(--admin-space-3)' }}
                 >
                   Auto-Generate
                 </button>
@@ -436,9 +436,9 @@ export default function PageBuilder({
           {/* Dynamic Filtering Rules */}
           <div className="admin-seo-meta-section">
             <label className="admin-faq-title">Inventory Filtering Rules</label>
-            <p className="admin-doc-card-muted" style={{ margin: '0 0 var(--admin-space-4, 1rem)' }}>Assign which products dynamically populate this collection grid based on their properties.</p>
+            <p className="admin-doc-card-muted" style={{ margin: '0 0 var(--admin-space-4)' }}>Assign which products dynamically populate this collection grid based on their properties.</p>
             
-            <div className="admin-field-container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--admin-space-4, 1rem)' }}>
+            <div className="admin-field-container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--admin-space-4)' }}>
               <div>
                 <label className="admin-field-label">Filter: Category</label>
                 <input
@@ -461,7 +461,7 @@ export default function PageBuilder({
               </div>
             </div>
 
-            <div className="admin-field-container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--admin-space-4, 1rem)', margin: 0 }}>
+            <div className="admin-field-container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--admin-space-4)', margin: 0 }}>
               <div>
                 <label className="admin-field-label">Filter: Work Type</label>
                 <input
@@ -500,19 +500,19 @@ export default function PageBuilder({
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 'var(--admin-space-6, 1.5rem) 0 var(--admin-space-4, 1rem)' }}>
-              <label className="admin-field-label" style={{ fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-heading, #111827)', margin: 0 }}>Sourcing Guide Steps</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 'var(--admin-space-6) 0 var(--admin-space-4)' }}>
+              <label className="admin-field-label" style={{ fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-heading)', margin: 0 }}>Sourcing Guide Steps</label>
               <button type="button" onClick={handleAddGuideSection} className="admin-btn-secondary-outline">
                 <Plus size={14} /> Add Step
               </button>
             </div>
 
             {builderBuyerGuideSections.map((section, idx) => (
-              <div key={idx} style={{ border: '1px solid var(--admin-border, #e5e7eb)', padding: 'var(--admin-space-4, 1rem)', borderRadius: 'var(--admin-radius-sm, 6px)', marginBottom: 'var(--admin-space-4, 1rem)', backgroundColor: 'var(--admin-surface-subtle, #f9fafb)', position: 'relative' }}>
+              <div key={idx} style={{ border: '1px solid var(--admin-border)', padding: 'var(--admin-space-4)', borderRadius: 'var(--admin-radius-sm)', marginBottom: 'var(--admin-space-4)', backgroundColor: 'var(--admin-surface-subtle)', position: 'relative' }}>
                 <button
                   type="button"
                   onClick={() => handleRemoveGuideSection(idx)}
-                  style={{ position: 'absolute', right: 'var(--admin-space-2, 0.5rem)', top: 'var(--admin-space-2, 0.5rem)', background: 'none', border: 'none', color: 'var(--admin-danger, #ef4444)', cursor: 'pointer', fontSize: 'var(--admin-font-size-14, 0.85rem)', display: 'flex', alignItems: 'center', gap: '3px' }}
+                  style={{ position: 'absolute', right: 'var(--admin-space-2)', top: 'var(--admin-space-2)', background: 'none', border: 'none', color: 'var(--admin-danger)', cursor: 'pointer', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', display: 'flex', alignItems: 'center', gap: '3px' }}
                 >
                   <Trash2 size={13} /> Remove
                 </button>
@@ -540,13 +540,13 @@ export default function PageBuilder({
               </div>
             ))}
             {builderBuyerGuideSections.length === 0 && (
-              <p className="admin-muted admin-p20" style={{ textAlign: 'center', backgroundColor: 'var(--admin-surface-subtle, #f9fafb)', borderRadius: 'var(--admin-radius-xs, 4px)' }}>No guide steps added yet.</p>
+              <p className="admin-muted admin-p20" style={{ textAlign: 'center', backgroundColor: 'var(--admin-surface-subtle)', borderRadius: 'var(--admin-radius-xs)' }}>No guide steps added yet.</p>
             )}
           </div>
 
           {/* FAQ List Editor */}
           <div className="admin-seo-meta-section">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--admin-space-4, 1rem)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--admin-space-4)' }}>
               <label className="admin-faq-title" style={{ margin: 0 }}>FAQ Accordions</label>
               <button type="button" onClick={handleAddFaq} className="admin-btn-secondary-outline">
                 <Plus size={14} /> Add FAQ
@@ -554,11 +554,11 @@ export default function PageBuilder({
             </div>
 
             {builderFaqs.map((faq, idx) => (
-              <div key={idx} style={{ border: '1px solid var(--admin-border, #e5e7eb)', padding: 'var(--admin-space-4, 1rem)', borderRadius: 'var(--admin-radius-sm, 6px)', marginBottom: 'var(--admin-space-4, 1rem)', backgroundColor: 'var(--admin-surface-subtle, #f9fafb)', position: 'relative' }}>
+              <div key={idx} style={{ border: '1px solid var(--admin-border)', padding: 'var(--admin-space-4)', borderRadius: 'var(--admin-radius-sm)', marginBottom: 'var(--admin-space-4)', backgroundColor: 'var(--admin-surface-subtle)', position: 'relative' }}>
                 <button
                   type="button"
                   onClick={() => handleRemoveFaq(idx)}
-                  style={{ position: 'absolute', right: 'var(--admin-space-2, 0.5rem)', top: 'var(--admin-space-2, 0.5rem)', background: 'none', border: 'none', color: 'var(--admin-danger, #ef4444)', cursor: 'pointer', fontSize: 'var(--admin-font-size-14, 0.85rem)', display: 'flex', alignItems: 'center', gap: '3px' }}
+                  style={{ position: 'absolute', right: 'var(--admin-space-2)', top: 'var(--admin-space-2)', background: 'none', border: 'none', color: 'var(--admin-danger)', cursor: 'pointer', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', display: 'flex', alignItems: 'center', gap: '3px' }}
                 >
                   <Trash2 size={13} /> Remove
                 </button>
@@ -586,7 +586,7 @@ export default function PageBuilder({
               </div>
             ))}
             {builderFaqs.length === 0 && (
-              <p className="admin-muted admin-p20" style={{ textAlign: 'center', backgroundColor: 'var(--admin-surface-subtle, #f9fafb)', borderRadius: 'var(--admin-radius-xs, 4px)' }}>No FAQ accordions added yet.</p>
+              <p className="admin-muted admin-p20" style={{ textAlign: 'center', backgroundColor: 'var(--admin-surface-subtle)', borderRadius: 'var(--admin-radius-xs)' }}>No FAQ accordions added yet.</p>
             )}
           </div>
 
@@ -647,14 +647,14 @@ export default function PageBuilder({
             </div>
           </div>
 
-          <div className="admin-form-actions" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'var(--admin-space-8, 2rem)' }}>
+          <div className="admin-form-actions" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'var(--admin-space-8)' }}>
             {builderPageId ? (
               <button
                 type="button"
                 onClick={handleDeleteBuilder}
                 disabled={isDeletingBuilder}
                 className="admin-btn-cancel"
-                style={{ backgroundColor: 'var(--admin-danger-bg, #fee2e2)', color: 'var(--admin-danger, #dc2626)', border: '1px solid var(--admin-danger-border, #fecaca)' }}
+                style={{ backgroundColor: 'var(--admin-danger-bg)', color: 'var(--admin-danger)', border: '1px solid var(--admin-danger-border)' }}
               >
                 {isDeletingBuilder ? 'Deleting...' : 'Delete Page'}
               </button>
@@ -662,7 +662,7 @@ export default function PageBuilder({
               <div />
             )}
 
-            <div style={{ display: 'flex', gap: 'var(--admin-space-4, 1rem)' }}>
+            <div style={{ display: 'flex', gap: 'var(--admin-space-4)' }}>
               <button
                 type="button"
                 onClick={() => loadBuilderForm(null)}
@@ -689,9 +689,9 @@ export default function PageBuilder({
       {/* Right Preview Column */}
       <aside className="admin-editor-sticky-aside">
         <article className="admin-panel admin-m0">
-          <div className="admin-panel-head" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--admin-space-2, 8px)', flexWrap: 'nowrap' }}>
-            <span style={{ fontWeight: 'var(--admin-font-weight-semibold, 600)', fontSize: 'var(--admin-font-size-16, 15px)', whiteSpace: 'nowrap' }}>SERP Preview</span>
-            <small style={{ whiteSpace: 'nowrap', color: 'var(--admin-text-muted, #6b7280)', margin: 0 }}>Real-time rendering</small>
+          <div className="admin-panel-head" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--admin-space-2)', flexWrap: 'nowrap' }}>
+            <span style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--text-base)', whiteSpace: 'nowrap' }}>SERP Preview</span>
+            <small style={{ whiteSpace: 'nowrap', color: 'var(--admin-text-muted)', margin: 0 }}>Real-time rendering</small>
           </div>
           <div className="admin-p20">
             <div className="admin-serp-preview">
@@ -732,15 +732,15 @@ export default function PageBuilder({
                   flexDirection: 'column',
                   alignItems: 'flex-start',
                   width: '100%',
-                  padding: 'var(--admin-space-3, 0.8rem) var(--admin-space-4, 1rem)',
-                  borderBottom: '1px solid var(--admin-border, #e5e7eb)',
-                  background: selectedBuilderSlug === page.slug ? 'var(--admin-surface-subtle, #f9fafb)' : 'none',
-                  borderLeft: selectedBuilderSlug === page.slug ? '3px solid var(--admin-accent, #c69e6a)' : '3px solid transparent',
+                  padding: 'var(--admin-space-3) var(--admin-space-4)',
+                  borderBottom: '1px solid var(--admin-border)',
+                  background: selectedBuilderSlug === page.slug ? 'var(--admin-surface-subtle)' : 'none',
+                  borderLeft: selectedBuilderSlug === page.slug ? '3px solid var(--admin-accent)' : '3px solid transparent',
                 }}
               >
                 <strong>/{page.slug}</strong>
-                <span style={{ fontSize: 'var(--admin-font-size-14, 0.85rem)', color: 'var(--admin-text-secondary, #4b5563)' }}>H1: {page.h1}</span>
-                <span style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-dim, #9ca3af)', marginTop: '0.2rem' }}>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-secondary)' }}>H1: {page.h1}</span>
+                <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)', marginTop: '0.2rem' }}>
                   Filter: {JSON.stringify(page.filter || {})}
                 </span>
               </button>

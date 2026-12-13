@@ -12,7 +12,7 @@
 
 .contact-page-container {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--color-bg-page);
   padding: 0 var(--site-padding) 60px var(--site-padding);
   display: flex;
   flex-direction: column;
@@ -42,8 +42,8 @@
 
 .contact-h1 {
   font-family: var(--font-hero-heading);
-  font-size: clamp(24px, 5.5vw, var(--h1-size, 44px));
-  font-weight: 700;
+  font-size: var(--h1-size);
+  font-weight: var(--fw-bold);
   color: var(--heading);
   text-align: center;
   margin-bottom: 2rem;
@@ -110,17 +110,17 @@
 
 .form-group label {
   font-family: var(--font-modern-heading);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wider);
   color: var(--gold-dark);
 }
 
 .form-group input,
 .form-group textarea {
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   padding: 0.8rem 1rem;
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(234, 219, 200, 0.5);
@@ -160,8 +160,8 @@
   border: 1px solid transparent;
   padding: 0.85rem 2rem;
   font-family: var(--font-modern-heading);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   border-radius: 6px;
@@ -185,21 +185,22 @@
 /* ALERTS */
 .contact-alert {
   padding: 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
   line-height: 1.4;
 }
 
 .alert-success {
   background: rgba(46, 125, 50, 0.08);
-  color: #1b5e20;
+  color: var(--color-success-text);
   border: 1px solid rgba(46, 125, 50, 0.2);
 }
 
 .alert-error {
   background: rgba(198, 40, 40, 0.08);
-  color: #c62828;
+  color: var(--color-danger-text);
   border: 1px solid rgba(198, 40, 40, 0.2);
 }
 
@@ -218,8 +219,8 @@
 
 .contact-section-title {
   font-family: var(--font-modern-heading);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--gold-dark);
@@ -269,8 +270,8 @@
 
 .contact-label {
   font-family: var(--font-modern-heading);
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
@@ -337,9 +338,9 @@
 
 .contact-hour-row .time-value {
   font-family: var(--font-modern-body);
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   color: var(--muted);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 /* SOCIAL MEDIA GRID */
@@ -381,8 +382,8 @@
 
 .contact-social-btn span {
   font-family: var(--font-modern-heading);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }

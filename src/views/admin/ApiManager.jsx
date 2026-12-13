@@ -574,7 +574,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
               className="admin-stat-progress-bar"
               style={{
                 transform: `scaleX(${Math.min(1, (systemOverview?.safetyUsagePercent || 0) / 100)})`,
-                background: (systemOverview?.safetyUsagePercent || 0) > 75 ? 'var(--admin-danger, #ef4444)' : 'var(--admin-success, #10b981)',
+                background: (systemOverview?.safetyUsagePercent || 0) > 75 ? 'var(--admin-danger)' : 'var(--admin-success)',
               }}
             />
           </div>
@@ -621,7 +621,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
       {/* 4. Filter & Search Bar */}
       <div className="api-filter-bar">
         <div className="api-search-box">
-          <Search size={16} style={{ color: 'var(--admin-text-dim, #94a3b8)' }} />
+          <Search size={16} style={{ color: 'var(--admin-text-dim)' }} />
           <input
             type="text"
             className="api-search-input"
@@ -805,7 +805,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                           className="api-mini-progress-bar"
                           style={{
                             transform: `scaleX(${Math.min(1, (item.quotaPercent || 0) / 100)})`,
-                            background: item.quotaPercent > 85 ? 'var(--admin-danger, #ef4444)' : item.quotaPercent > 60 ? 'var(--admin-warning, #f59e0b)' : 'var(--admin-primary, #0f172a)',
+                            background: item.quotaPercent > 85 ? 'var(--admin-danger)' : item.quotaPercent > 60 ? 'var(--admin-warning)' : 'var(--admin-primary)',
                           }}
                         />
                       </div>
@@ -860,7 +860,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                           title="Inspect Onboarding Details or Activate Key"
                           className="api-action-btn api-review-btn"
                           aria-label="Inspect Application"
-                          style={{ marginRight: 'var(--admin-space-1, 6px)' }}
+                          style={{ marginRight: 'var(--admin-space-1)' }}
                         >
                           <FileText size={12} />
                           <span>Inspect</span>
@@ -959,10 +959,10 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
 
             {filteredKeys.length === 0 && (
               <tr>
-                <td colSpan="9" style={{ padding: '3.5rem var(--admin-space-4, 1rem)', textAlign: 'center', color: 'var(--admin-text-muted, #64748b)' }}>
-                  <KeyRound size={28} style={{ color: 'var(--admin-border-strong, #cbd5e1)', margin: '0 auto var(--admin-space-2, 8px) auto', display: 'block' }} />
-                  <strong style={{ display: 'block', color: 'var(--admin-text-secondary, #334155)', marginBottom: 'var(--admin-space-1, 4px)' }}>No API Clients Found</strong>
-                  <span style={{ fontSize: 'var(--admin-font-size-12, 0.8125rem)' }}>No client matches your current filter criteria or no API keys have been generated yet.</span>
+                <td colSpan="9" style={{ padding: '3.5rem var(--admin-space-4)', textAlign: 'center', color: 'var(--admin-text-muted)' }}>
+                  <KeyRound size={28} style={{ color: 'var(--admin-border-strong)', margin: '0 auto var(--admin-space-2) auto', display: 'block' }} />
+                  <strong style={{ display: 'block', color: 'var(--admin-text-secondary)', marginBottom: 'var(--admin-space-1)' }}>No API Clients Found</strong>
+                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}>No client matches your current filter criteria or no API keys have been generated yet.</span>
                 </td>
               </tr>
             )}
@@ -973,30 +973,30 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
       {/* 6. Admin Controls: Tier & Quota Overrides Modal (Outside Table) */}
       {editingKey && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: 'var(--admin-surface, #ffffff)', borderRadius: 'var(--admin-radius-xl, 16px)', maxWidth: '520px', width: '100%', padding: 'var(--admin-space-8, 2rem)', boxShadow: 'var(--admin-shadow-modal, 0 25px 50px -12px rgba(0, 0, 0, 0.25))', border: '1px solid var(--admin-border, #e2e8f0)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2, 8px)', marginBottom: 'var(--admin-space-2, 0.5rem)' }}>
-              <Sliders size={20} style={{ color: 'var(--admin-text-heading, #0f172a)' }} />
-              <h2 style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', fontWeight: 'var(--admin-font-weight-extrabold, 800)', margin: 0, color: 'var(--admin-text-heading, #0f172a)' }}>
+          <div style={{ background: 'var(--admin-surface)', borderRadius: 'var(--admin-radius-xl)', maxWidth: '520px', width: '100%', padding: 'var(--admin-space-8)', boxShadow: 'var(--admin-shadow-modal)', border: '1px solid var(--admin-border)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2)', marginBottom: 'var(--admin-space-2)' }}>
+              <Sliders size={20} style={{ color: 'var(--admin-text-heading)' }} />
+              <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--fw-extrabold)', margin: 0, color: 'var(--admin-text-heading)' }}>
                 Admin Controls: Tier & Quota Overrides
               </h2>
             </div>
-            <p style={{ color: 'var(--admin-text-muted, #64748b)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', margin: '0 0 var(--admin-space-6, 1.5rem) 0', lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--admin-text-muted)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', margin: '0 0 var(--admin-space-6) 0', lineHeight: 1.5 }}>
               Configure pricing tier, monthly request quota, order access, and rate limits for <strong>{editingKey.client_name}</strong> ({editingKey.profiles?.email || 'No email'}).
             </p>
 
             <form onSubmit={handleSaveEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                 Storefront Website URL:
                 <input
                   type="url"
                   placeholder="https://example-reseller.com"
                   value={editClientWebsite}
                   onChange={(e) => setEditClientWebsite(e.target.value)}
-                  style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)' }}
+                  style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}
                 />
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                 Plan / Pricing Tier:
                 <select
                   value={editTier}
@@ -1009,7 +1009,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                       setEditRps(cfg.rateLimitRps);
                     }
                   }}
-                  style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)', background: 'var(--admin-surface, #ffffff)', color: 'var(--admin-text-heading, #0f172a)' }}
+                  style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', background: 'var(--admin-surface)', color: 'var(--admin-text-heading)' }}
                 >
                   <option value="growth">Growth Partner (₹299/mo) - 10,000 req/mo</option>
                   <option value="pro">Pro / Scale (₹499/mo) - 25,000 req/mo</option>
@@ -1018,12 +1018,12 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
               </label>
 
               {editTier === 'free' && (
-                <div style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-info-text, #1e40af)', background: 'var(--admin-info-bg, #eff6ff)', border: '1px solid var(--admin-info-border, #bfdbfe)', borderRadius: 'var(--admin-radius-md, 8px)', padding: '8px 12px', lineHeight: 1.45 }}>
+                <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-info-text)', background: 'var(--admin-info-bg)', border: '1px solid var(--admin-info-border)', borderRadius: 'var(--admin-radius-md)', padding: '8px 12px', lineHeight: 1.45 }}>
                   <strong>Sandbox Mode:</strong> Serves 1 sample product per category (e.g. 1 Saree, 1 Suit, 1 Under 999), never expires, and simulates <code>/api/v1/orders</code> as dry-run only.
                 </div>
               )}
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                 Monthly Request Quota:
                 <input
                   type="number"
@@ -1032,11 +1032,11 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   required
                   value={editQuota}
                   onChange={(e) => setEditQuota(e.target.value)}
-                  style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)' }}
+                  style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}
                 />
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                 Rate Limit (Req / Sec):
                 <input
                   type="number"
@@ -1045,11 +1045,11 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   required
                   value={editRps}
                   onChange={(e) => setEditRps(e.target.value)}
-                  style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)' }}
+                  style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}
                 />
               </label>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2, 8px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)', cursor: 'pointer', marginTop: '2px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)', cursor: 'pointer', marginTop: '2px' }}>
                 <input
                   type="checkbox"
                   checked={editIsActive}
@@ -1058,10 +1058,10 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                     setEditIsActive(active);
                     if (!active) setEditOrdersEnabled(false);
                   }}
-                  style={{ width: 'var(--admin-space-4, 16px)', height: 'var(--admin-space-4, 16px)', cursor: 'pointer' }}
+                  style={{ width: 'var(--admin-space-4)', height: 'var(--admin-space-4)', cursor: 'pointer' }}
                 />
                 <span>
-                  Product API (API Key Status): {editIsActive ? <strong style={{ color: 'var(--admin-success, #16a34a)' }}>Active & Live</strong> : <span style={{ color: 'var(--admin-danger, #dc2626)' }}>Deactivated / Suspended</span>}
+                  Product API (API Key Status): {editIsActive ? <strong style={{ color: 'var(--admin-success)' }}>Active & Live</strong> : <span style={{ color: 'var(--admin-danger)' }}>Deactivated / Suspended</span>}
                 </span>
               </label>
 
@@ -1070,15 +1070,15 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  fontSize: 'var(--admin-font-size-12, 0.75rem)',
-                  fontWeight: 600,
-                  color: !editIsActive ? 'var(--admin-text-dim, #94a3b8)' : 'var(--admin-text-secondary, #334155)',
+                  fontSize: 'var(--text-xs)',
+                  fontWeight: 'var(--fw-semibold)',
+                  color: !editIsActive ? 'var(--admin-text-dim)' : 'var(--admin-text-secondary)',
                   cursor: !editIsActive ? 'not-allowed' : 'pointer',
                   marginTop: '2px',
-                  background: !editIsActive ? 'var(--admin-surface-muted, #f1f5f9)' : (editOrdersEnabled ? 'var(--admin-success-bg, #f0fdf4)' : 'var(--admin-surface-subtle, #f8fafc)'),
-                  padding: 'var(--admin-space-2, 8px) var(--admin-space-3, 12px)',
-                  borderRadius: 'var(--admin-radius-md, 8px)',
-                  border: `1px solid ${!editIsActive ? 'var(--admin-border, #e2e8f0)' : (editOrdersEnabled ? 'var(--admin-success-border, #86efac)' : 'var(--admin-border, #e2e8f0)')}`,
+                  background: !editIsActive ? 'var(--admin-surface-muted)' : (editOrdersEnabled ? 'var(--admin-success-bg)' : 'var(--admin-surface-subtle)'),
+                  padding: 'var(--admin-space-2) var(--admin-space-3)',
+                  borderRadius: 'var(--admin-radius-md)',
+                  border: `1px solid ${!editIsActive ? 'var(--admin-border)' : (editOrdersEnabled ? 'var(--admin-success-border)' : 'var(--admin-border)')}`,
                   opacity: !editIsActive ? 0.6 : 1,
                 }}
               >
@@ -1090,23 +1090,23 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                     if (!editIsActive) return;
                     setEditOrdersEnabled(e.target.checked);
                   }}
-                  style={{ width: 'var(--admin-space-4, 16px)', height: 'var(--admin-space-4, 16px)', cursor: !editIsActive ? 'not-allowed' : 'pointer' }}
+                  style={{ width: 'var(--admin-space-4)', height: 'var(--admin-space-4)', cursor: !editIsActive ? 'not-allowed' : 'pointer' }}
                 />
                 <span>
                   Order API Access{editTier === 'free' ? ' (Sandbox Dry-Run)' : ''}:{' '}
                   {!editIsActive ? (
-                    <span style={{ color: 'var(--admin-text-dim, #94a3b8)' }}>Disabled (Product API must be enabled first)</span>
+                    <span style={{ color: 'var(--admin-text-dim)' }}>Disabled (Product API must be enabled first)</span>
                   ) : editOrdersEnabled ? (
-                    <strong style={{ color: 'var(--admin-success, #16a34a)' }}>
+                    <strong style={{ color: 'var(--admin-success)' }}>
                       {editTier === 'free' ? 'Enabled (Simulated dry-run /api/v1/orders)' : 'Enabled (Authorized for /api/v1/orders)'}
                     </strong>
                   ) : (
-                    <span style={{ color: 'var(--admin-text-muted, #64748b)' }}>Disabled (Default 403 Forbidden)</span>
+                    <span style={{ color: 'var(--admin-text-muted)' }}>Disabled (Default 403 Forbidden)</span>
                   )}
                 </span>
               </label>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--admin-space-2, 10px)', marginTop: 'var(--admin-space-4, 1rem)' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--admin-space-2)', marginTop: 'var(--admin-space-4)' }}>
                 <button
                   type="button"
                   className="api-btn-secondary"
@@ -1131,24 +1131,24 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
       {/* 7. Provision New API Client Modal */}
       {createModalOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: 'var(--admin-surface, #ffffff)', borderRadius: 'var(--admin-radius-xl, 16px)', maxWidth: '520px', width: '100%', padding: 'var(--admin-space-8, 2rem)', boxShadow: 'var(--admin-shadow-modal, 0 25px 50px -12px rgba(0, 0, 0, 0.25))', border: '1px solid var(--admin-border, #e2e8f0)' }}>
-            <h2 style={{ fontSize: 'var(--admin-font-size-20, 1.25rem)', fontWeight: 'var(--admin-font-weight-extrabold, 800)', margin: '0 0 0.5rem 0', color: 'var(--admin-text-heading, #0f172a)' }}>
+          <div style={{ background: 'var(--admin-surface)', borderRadius: 'var(--admin-radius-xl)', maxWidth: '520px', width: '100%', padding: 'var(--admin-space-8)', boxShadow: 'var(--admin-shadow-modal)', border: '1px solid var(--admin-border)' }}>
+            <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--fw-extrabold)', margin: '0 0 0.5rem 0', color: 'var(--admin-text-heading)' }}>
               Provision New B2B API Key
             </h2>
-            <p style={{ color: 'var(--admin-text-muted, #64748b)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', margin: '0 0 var(--admin-space-6, 1.5rem) 0', lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--admin-text-muted)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', margin: '0 0 var(--admin-space-6) 0', lineHeight: 1.5 }}>
               Generate an authenticated API key for a reseller or external website.
             </p>
 
             {newlyCreatedKeySecret ? (
-              <div style={{ background: 'var(--admin-success-bg, #f0fdf4)', border: '1.5px solid var(--admin-success-border, #86efac)', borderRadius: 'var(--admin-radius-lg, 12px)', padding: 'var(--admin-space-5, 1.25rem)', marginBottom: 'var(--admin-space-6, 1.5rem)' }}>
-                <strong style={{ color: 'var(--admin-success-hover, #15803d)', display: 'block', marginBottom: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-14, 0.9375rem)' }}>
+              <div style={{ background: 'var(--admin-success-bg)', border: '1.5px solid var(--admin-success-border)', borderRadius: 'var(--admin-radius-lg)', padding: 'var(--admin-space-5)', marginBottom: 'var(--admin-space-6)' }}>
+                <strong style={{ color: 'var(--admin-success-hover)', display: 'block', marginBottom: 'var(--admin-space-1)', fontSize: 'var(--text-sm)' }}>
                   API Key Created Successfully!
                 </strong>
-                <p style={{ fontSize: 'var(--admin-font-size-12, 0.8125rem)', color: 'var(--admin-success-text, #166534)', margin: '0 0 var(--admin-space-2, 10px) 0' }}>
+                <p style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-success-text)', margin: '0 0 var(--admin-space-2) 0' }}>
                   Copy this key now to send to the reseller via WhatsApp. It will not be shown in plain text again:
                 </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2, 8px)', background: 'var(--admin-surface, #ffffff)', padding: 'var(--admin-space-2, 8px) var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-success-border, #bbf7d0)' }}>
-                  <code style={{ fontFamily: 'monospace', fontSize: 'var(--admin-font-size-14, 0.875rem)', flex: 1, wordBreak: 'break-all', color: 'var(--admin-text-heading, #0f172a)', fontWeight: 'var(--admin-font-weight-semibold, 600)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2)', background: 'var(--admin-surface)', padding: 'var(--admin-space-2) var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-success-border)' }}>
+                  <code style={{ fontFamily: 'monospace', fontSize: 'var(--text-sm)', flex: 1, wordBreak: 'break-all', color: 'var(--admin-text-heading)', fontWeight: 'var(--fw-semibold)' }}>
                     {newlyCreatedKeySecret}
                   </code>
                   <button
@@ -1159,7 +1159,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                       setTimeout(() => setCopiedKey(false), 2000);
                     }}
                     className="api-btn-primary"
-                    style={{ padding: 'var(--admin-space-1, 6px) var(--admin-space-3, 12px)', fontSize: 'var(--admin-font-size-12, 0.75rem)' }}
+                    style={{ padding: 'var(--admin-space-1) var(--admin-space-3)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}
                   >
                     {copiedKey ? <Check size={14} /> : <Copy size={14} />} {copiedKey ? 'Copied' : 'Copy'}
                   </button>
@@ -1168,20 +1168,20 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   type="button"
                   onClick={() => setCreateModalOpen(false)}
                   className="api-btn-secondary"
-                  style={{ width: '100%', marginTop: 'var(--admin-space-5, 1.25rem)', justifyContent: 'center' }}
+                  style={{ width: '100%', marginTop: 'var(--admin-space-5)', justifyContent: 'center' }}
                 >
                   Done
                 </button>
               </div>
             ) : (
               <form onSubmit={handleCreateClientSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                   Link to User Profile:
                   <select
                     required
                     value={newUserId}
                     onChange={(e) => setNewUserId(e.target.value)}
-                    style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)', background: 'var(--admin-surface, #ffffff)', color: 'var(--admin-text-heading, #0f172a)' }}
+                    style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', background: 'var(--admin-surface)', color: 'var(--admin-text-heading)' }}
                   >
                     <option value="">-- Select Registered User --</option>
                     {candidateProfiles.map((p) => (
@@ -1192,7 +1192,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   </select>
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                   Client / Storefront Name:
                   <input
                     type="text"
@@ -1200,11 +1200,11 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                     placeholder="e.g. Reseller Boutique / Storefront"
                     value={newClientName}
                     onChange={(e) => setNewClientName(e.target.value)}
-                    style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)' }}
+                    style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}
                   />
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                   Client Website URL *:
                   <input
                     type="url"
@@ -1212,16 +1212,16 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                     placeholder="https://www.example.com"
                     value={newClientWebsite}
                     onChange={(e) => setNewClientWebsite(e.target.value)}
-                    style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)' }}
+                    style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}
                   />
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1, 4px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-1)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)' }}>
                   Pricing Tier:
                   <select
                     value={newTier}
                     onChange={(e) => setNewTier(e.target.value)}
-                    style={{ padding: '9px var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: '1px solid var(--admin-border-strong, #cbd5e1)', fontSize: 'var(--admin-font-size-14, 0.875rem)', background: 'var(--admin-surface, #ffffff)', color: 'var(--admin-text-heading, #0f172a)' }}
+                    style={{ padding: '9px var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', background: 'var(--admin-surface)', color: 'var(--admin-text-heading)' }}
                   >
                     <option value="growth">Growth Partner (₹299/mo) - 10,000 req/mo + Order API</option>
                     <option value="pro">Pro / Scale (₹499/mo) - 25,000 req/mo</option>
@@ -1229,19 +1229,19 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   </select>
                 </label>
 
-                <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2, 8px)', fontSize: 'var(--admin-font-size-12, 0.8125rem)', fontWeight: 'var(--admin-font-weight-semibold, 600)', color: 'var(--admin-text-secondary, #334155)', cursor: 'pointer', marginTop: '2px', background: newOrdersEnabled ? 'var(--admin-success-bg, #f0fdf4)' : 'var(--admin-surface-subtle, #f8fafc)', padding: 'var(--admin-space-2, 8px) var(--admin-space-3, 12px)', borderRadius: 'var(--admin-radius-md, 8px)', border: `1px solid ${newOrdersEnabled ? 'var(--admin-success-border, #86efac)' : 'var(--admin-border, #e2e8f0)'}` }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--admin-space-2)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)', cursor: 'pointer', marginTop: '2px', background: newOrdersEnabled ? 'var(--admin-success-bg)' : 'var(--admin-surface-subtle)', padding: 'var(--admin-space-2) var(--admin-space-3)', borderRadius: 'var(--admin-radius-md)', border: `1px solid ${newOrdersEnabled ? 'var(--admin-success-border)' : 'var(--admin-border)'}` }}>
                   <input
                     type="checkbox"
                     checked={newOrdersEnabled}
                     onChange={(e) => setNewOrdersEnabled(e.target.checked)}
-                    style={{ width: 'var(--admin-space-4, 16px)', height: 'var(--admin-space-4, 16px)', cursor: 'pointer' }}
+                    style={{ width: 'var(--admin-space-4)', height: 'var(--admin-space-4)', cursor: 'pointer' }}
                   />
                   <span>
                     {newTier === 'free' ? 'Enable Simulated Order API (Dry-Run)' : 'Enable Order API Access (Default: OFF)'}
                   </span>
                 </label>
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--admin-space-2, 10px)', marginTop: 'var(--admin-space-4, 1rem)' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--admin-space-2)', marginTop: 'var(--admin-space-4)' }}>
                   <button
                     type="button"
                     className="api-btn-secondary"
@@ -1340,7 +1340,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
           <div className="api-req-modal" onClick={(e) => e.stopPropagation()}>
             <div className="api-req-modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <KeyRound size={17} style={{ color: 'var(--admin-text-heading, #0f172a)' }} />
+                <KeyRound size={17} style={{ color: 'var(--admin-text-heading)' }} />
                 <h3>API Access Request Application</h3>
               </div>
               <button
@@ -1374,27 +1374,27 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: 'var(--admin-space-3, 12px) var(--admin-space-4, 16px)',
-                      background: 'var(--admin-surface-subtle, #f8fafc)',
-                      borderRadius: 'var(--admin-radius-md, 8px)',
-                      border: '1px solid var(--admin-border, #e2e8f0)'
+                      padding: 'var(--admin-space-3) var(--admin-space-4)',
+                      background: 'var(--admin-surface-subtle)',
+                      borderRadius: 'var(--admin-radius-md)',
+                      border: '1px solid var(--admin-border)'
                     }}>
                       <div>
-                        <strong style={{ fontSize: 'var(--admin-font-size-14, 0.9375rem)', color: 'var(--admin-text-heading, #0f172a)', display: 'block', fontWeight: 'var(--admin-font-weight-bold, 700)' }}>
+                        <strong style={{ fontSize: 'var(--text-sm)', color: 'var(--admin-text-heading)', display: 'block', fontWeight: 'var(--fw-bold)' }}>
                           {reviewRequestItem.client_name || 'Client'}
                         </strong>
-                        <span style={{ fontSize: 'var(--admin-font-size-12, 0.8125rem)', color: 'var(--admin-text-muted, #64748b)' }}>
+                        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>
                           Account: {prof.email || 'N/A'}
                         </span>
                       </div>
                       <span style={{
-                        fontSize: 'var(--admin-font-size-12, 0.75rem)',
-                        fontWeight: 600,
+                        fontSize: 'var(--text-xs)',
+                        fontWeight: 'var(--fw-semibold)',
                         padding: '3px 9px',
-                        borderRadius: '5px',
-                        background: isItemActive ? 'var(--admin-success-bg, #ecfdf5)' : isAwaitingPayment ? 'var(--admin-info-bg, #eff6ff)' : 'var(--admin-warning-bg, #fef3c7)',
-                        color: isItemActive ? 'var(--admin-success-text, #065f46)' : isAwaitingPayment ? 'var(--admin-info-text, #1e40af)' : 'var(--admin-warning-text, #92400e)',
-                        border: `1px solid ${isItemActive ? '#a7f3d0' : isAwaitingPayment ? '#bfdbfe' : '#fde68a'}`
+                        borderRadius: 'var(--admin-radius-sm)',
+                        background: isItemActive ? 'var(--admin-success-bg)' : isAwaitingPayment ? 'var(--admin-info-bg)' : 'var(--admin-warning-bg)',
+                        color: isItemActive ? 'var(--admin-success-text)' : isAwaitingPayment ? 'var(--admin-info-text)' : 'var(--admin-warning-text)',
+                        border: `1px solid ${isItemActive ? 'var(--admin-success-border)' : isAwaitingPayment ? 'var(--admin-info-border)' : 'var(--admin-warning-border)'}`
                       }}>
                         {isItemActive ? 'Active & Paid' : 'Awaiting Payment'}
                       </span>
@@ -1406,12 +1406,12 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                         <div>
                           <span style={{
                             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, monospace',
-                            fontSize: 'var(--admin-font-size-12, 0.75rem)',
-                            fontWeight: 600,
-                            background: 'var(--admin-surface-muted, #f1f5f9)',
-                            padding: '3px var(--admin-space-2, 8px)',
-                            borderRadius: 'var(--admin-radius-xs, 4px)',
-                            color: 'var(--admin-text-heading, #0f172a)',
+                            fontSize: 'var(--text-xs)',
+                            fontWeight: 'var(--fw-semibold)',
+                            background: 'var(--admin-surface-muted)',
+                            padding: '3px var(--admin-space-2)',
+                            borderRadius: 'var(--admin-radius-xs)',
+                            color: 'var(--admin-text-heading)',
                             display: 'inline-block'
                           }}>
                             {req.gstin || reviewRequestItem.gst_number || profQual.gstin || 'N/A'}
@@ -1429,9 +1429,9 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '4px',
-                              fontSize: 'var(--admin-font-size-14, 0.875rem)',
-                              fontWeight: 500,
-                              color: 'var(--admin-info, #0284c7)',
+                              fontSize: 'var(--text-sm)',
+                              fontWeight: 'var(--fw-medium)',
+                              color: 'var(--admin-info)',
                               textDecoration: 'none',
                               wordBreak: 'break-all'
                             }}
@@ -1456,19 +1456,19 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                           <span
                             key={uc}
                             style={{
-                              fontSize: 'var(--admin-font-size-12, 0.75rem)',
-                              fontWeight: 500,
+                              fontSize: 'var(--text-xs)',
+                              fontWeight: 'var(--fw-medium)',
                               padding: '3px 8px',
-                              borderRadius: '5px',
-                              background: 'var(--admin-surface-subtle, #f8fafc)',
-                              border: '1px solid var(--admin-border, #e2e8f0)',
-                              color: 'var(--admin-text-secondary, #334155)',
+                              borderRadius: 'var(--admin-radius-sm)',
+                              background: 'var(--admin-surface-subtle)',
+                              border: '1px solid var(--admin-border)',
+                              color: 'var(--admin-text-secondary)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '4px',
                             }}
                           >
-                            <Check size={11} style={{ color: 'var(--admin-metric-green, #059669)' }} /> {uc}
+                            <Check size={11} style={{ color: 'var(--admin-metric-green)' }} /> {uc}
                           </span>
                         ))}
                       </div>
@@ -1479,13 +1479,14 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                         <span className="api-req-label">Notes</span>
                         <div
                           style={{
-                            background: 'var(--admin-surface-subtle, #f8fafc)',
-                            padding: 'var(--admin-space-2, 10px) var(--admin-space-3, 14px)',
-                            borderRadius: 'var(--admin-radius-sm, 6px)',
-                            border: '1px solid var(--admin-border, #e2e8f0)',
-                            fontSize: 'var(--admin-font-size-12, 0.8125rem)',
+                            background: 'var(--admin-surface-subtle)',
+                            padding: 'var(--admin-space-2) var(--admin-space-3)',
+                            borderRadius: 'var(--admin-radius-sm)',
+                            border: '1px solid var(--admin-border)',
+                            fontSize: 'var(--text-xs)',
+                            fontWeight: 'var(--fw-small)',
                             lineHeight: '1.55',
-                            color: 'var(--admin-text-secondary, #334155)',
+                            color: 'var(--admin-text-secondary)',
                             whiteSpace: 'pre-wrap',
                           }}
                         >
@@ -1495,7 +1496,7 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                     )}
 
                     {req.submittedAt && (
-                      <div style={{ fontSize: 'var(--admin-font-size-12, 0.75rem)', color: 'var(--admin-text-dim, #94a3b8)', textAlign: 'right' }}>
+                      <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)', textAlign: 'right' }}>
                         Submitted: {new Date(req.submittedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </div>
                     )}
@@ -1511,9 +1512,9 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                 style={{
                   height: '36px',
                   padding: '0 14px',
-                  fontSize: 'var(--admin-font-size-12, 0.75rem)',
-                  fontWeight: 500,
-                  borderRadius: '6px',
+                  fontSize: 'var(--text-xs)',
+                  fontWeight: 'var(--fw-medium)',
+                  borderRadius: 'var(--admin-radius-sm)',
                   cursor: 'pointer',
                 }}
                 onClick={() => setReviewRequestItem(null)}
@@ -1525,13 +1526,13 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                 style={{
                   height: '36px',
                   padding: '0 14px',
-                  fontSize: 'var(--admin-font-size-12, 0.75rem)',
-                  fontWeight: 500,
-                  color: 'var(--admin-danger, #dc2626)',
-                  borderColor: 'var(--admin-danger-border, #fca5a5)',
-                  background: 'var(--admin-surface, #ffffff)',
-                  border: '1px solid var(--admin-danger-border, #fca5a5)',
-                  borderRadius: '6px',
+                  fontSize: 'var(--text-xs)',
+                  fontWeight: 'var(--fw-medium)',
+                  color: 'var(--admin-danger)',
+                  borderColor: 'var(--admin-danger-border)',
+                  background: 'var(--admin-surface)',
+                  border: '1px solid var(--admin-danger-border)',
+                  borderRadius: 'var(--admin-radius-sm)',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1556,13 +1557,13 @@ export default function ApiManager({ adminData, loadAdminData, user, loading: pr
                   style={{
                     height: '36px',
                     padding: '0 16px',
-                    fontSize: 'var(--admin-font-size-12, 0.75rem)',
-                    fontWeight: 500,
-                    color: 'var(--admin-info, #2563eb)',
-                    borderColor: 'var(--admin-info-border, #93c5fd)',
-                    background: 'var(--admin-info-bg, #eff6ff)',
-                    border: '1px solid var(--admin-info-border, #93c5fd)',
-                    borderRadius: '6px',
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 'var(--fw-medium)',
+                    color: 'var(--admin-info)',
+                    borderColor: 'var(--admin-info-border)',
+                    background: 'var(--admin-info-bg)',
+                    border: '1px solid var(--admin-info-border)',
+                    borderRadius: 'var(--admin-radius-sm)',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',

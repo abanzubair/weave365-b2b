@@ -9,7 +9,7 @@ import {
   ArrowRight,
   Phone,
   Layers,
-  Sparkles,
+  Palette,
   Store,
   User,
   Mail,
@@ -154,7 +154,7 @@ export function MobileMenu(props) {
     ] : []),
     ...(vendorOnboarding?.status === 'approved' && vendorOnboarding?.drive_folder_url ? [
       {
-        icon: <Store size={18} style={{ color: '#b78646' }} />,
+        icon: <Store size={18} style={{ color: 'var(--brand-primary)' }} />,
         label: 'Product Listing',
         action: () => {
           window.open(vendorOnboarding.drive_folder_url, '_blank');
@@ -164,7 +164,7 @@ export function MobileMenu(props) {
     ] : []),
     ...(user ? [
       isProfileIncomplete
-        ? { icon: <User size={18} style={{ color: '#b45309' }} />, label: 'Complete Profile', action: () => { navigate('account', null, null, { tab: 'profile' }); onClose(); } }
+        ? { icon: <User size={18} style={{ color: 'var(--amber-700)' }} />, label: 'Complete Profile', action: () => { navigate('account', null, null, { tab: 'profile' }); onClose(); } }
         : { icon: <User size={18} />, label: 'Account Details', action: () => { navigate('account'); onClose(); } },
       { icon: <LogOut size={18} />, label: isProfileIncomplete ? 'Logout & Browse as Guest' : 'Logout', action: () => { onSignOut?.(); onClose(); } },
     ] : [
@@ -398,7 +398,7 @@ export function MobileMenu(props) {
                 </button>
 
                 <button type="button" className="mobile-menu-item" onClick={() => setActiveSubpanel('custom-weaving')}>
-                  <span className="mobile-menu-icon"><Sparkles size={18} /></span>
+                  <span className="mobile-menu-icon"><Palette size={18} /></span>
                   <span className="mobile-menu-label">CUSTOM WEAVING</span>
                   <ChevronRight size={18} className="mobile-menu-arrow" />
                 </button>

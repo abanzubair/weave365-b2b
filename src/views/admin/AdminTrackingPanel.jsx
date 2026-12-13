@@ -31,7 +31,6 @@ import {
   Phone,
   ShoppingBag,
   RotateCcw,
-  Sparkles,
   MessageCircle,
   HelpCircle,
   ArrowUpRight,
@@ -247,7 +246,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Awaiting Shipping Quote',
       pillClass: 'pill-needs_attention',
-      dotColor: '#ea580c',
+      dotColor: 'var(--orange-600)',
       category: 'needs_attention'
     };
   }
@@ -255,7 +254,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Awaiting Bank Wire',
       pillClass: 'pill-needs_attention',
-      dotColor: '#ea580c',
+      dotColor: 'var(--orange-600)',
       category: 'needs_attention'
     };
   }
@@ -263,7 +262,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Payment Pending',
       pillClass: 'pill-needs_attention',
-      dotColor: '#d97706',
+      dotColor: 'var(--amber-600)',
       category: 'needs_attention'
     };
   }
@@ -271,7 +270,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Partially Refunded',
       pillClass: 'pill-needs_attention',
-      dotColor: '#d97706',
+      dotColor: 'var(--amber-600)',
       category: 'refunded'
     };
   }
@@ -279,7 +278,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Refunded',
       pillClass: 'pill-cancelled',
-      dotColor: '#dc2626',
+      dotColor: 'var(--red-600)',
       category: 'refunded'
     };
   }
@@ -287,7 +286,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Payment Reversed',
       pillClass: 'pill-cancelled',
-      dotColor: '#dc2626',
+      dotColor: 'var(--red-600)',
       category: 'reversed'
     };
   }
@@ -295,7 +294,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'PayPal Dispute',
       pillClass: 'pill-cancelled',
-      dotColor: '#dc2626',
+      dotColor: 'var(--red-600)',
       category: 'disputed'
     };
   }
@@ -303,7 +302,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: s === 'unfulfilled' ? 'Needs Attention' : 'New Order',
       pillClass: 'pill-needs_attention',
-      dotColor: '#d97706',
+      dotColor: 'var(--amber-600)',
       category: 'needs_attention'
     };
   }
@@ -311,7 +310,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Payment Received',
       pillClass: 'pill-needs_attention',
-      dotColor: '#d97706',
+      dotColor: 'var(--amber-600)',
       category: 'payment_received'
     };
   }
@@ -319,7 +318,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Order Confirmed',
       pillClass: 'pill-confirmed',
-      dotColor: '#2563eb',
+      dotColor: 'var(--blue-600)',
       category: 'order_confirmed'
     };
   }
@@ -327,7 +326,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'In Process',
       pillClass: 'pill-fulfillment',
-      dotColor: '#4f46e5',
+      dotColor: 'var(--indigo-600)',
       category: 'in_process'
     };
   }
@@ -335,7 +334,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Shipped',
       pillClass: 'pill-transit',
-      dotColor: '#db2777',
+      dotColor: 'var(--pink-600)',
       category: 'shipped'
     };
   }
@@ -343,7 +342,7 @@ export function getOrderStatusDisplay(status) {
     return {
       label: 'Delivered',
       pillClass: 'pill-delivered',
-      dotColor: '#059669',
+      dotColor: 'var(--emerald-600)',
       category: 'delivered'
     };
   }
@@ -351,14 +350,14 @@ export function getOrderStatusDisplay(status) {
     return {
       label: s === 'expired' ? 'Expired' : 'Cancelled',
       pillClass: 'pill-cancelled',
-      dotColor: '#dc2626',
+      dotColor: 'var(--red-600)',
       category: 'cancelled'
     };
   }
   return {
     label: status || 'New',
     pillClass: `pill-${s}`,
-    dotColor: '#64748b',
+    dotColor: 'var(--slate-500)',
     category: 'other'
   };
 }
@@ -1243,7 +1242,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                             className="admin-btn-icon-subtle"
                             title="Copy Order ID"
                           >
-                            {copyFeedback[inquiry.id] ? <Check size={12} style={{ color: 'var(--admin-success-hover, #15803d)' }} /> : <Copy size={12} />}
+                            {copyFeedback[inquiry.id] ? <Check size={12} style={{ color: 'var(--admin-success-hover)' }} /> : <Copy size={12} />}
                           </button>
                           <a 
                             href={`/order-tracking/${encodeURIComponent(inquiry.order_number || inquiry.id)}`}
@@ -1288,7 +1287,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           )}
                         </div>
                         {isIntl && (
-                          <div className="admin-sender-subtext" style={{ color: isAwaitingQuote ? '#c2410c' : '#3730a3', fontWeight: 600 }} title={countryDisplay}>
+                          <div className="admin-sender-subtext" style={{ color: isAwaitingQuote ? 'var(--orange-600)' : 'var(--indigo-600)', fontWeight: 600 }} title={countryDisplay}>
                             {inquiry.recipient_country_code || countryLabel}
                             {inquiry.shipping_partner ? ` · ${inquiry.shipping_partner}` : ''}
                             {inquiry.shipping_zone ? ` (${inquiry.shipping_zone})` : ''}
@@ -1442,7 +1441,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                                 className="admin-btn-icon-subtle"
                                 title="Copy AWB Number"
                               >
-                                {copyFeedback[`awb-${inquiry.id}`] ? <Check size={11} style={{ color: 'var(--admin-success-hover, #15803d)' }} /> : <Copy size={11} />}
+                                {copyFeedback[`awb-${inquiry.id}`] ? <Check size={11} style={{ color: 'var(--admin-success-hover)' }} /> : <Copy size={11} />}
                               </button>
                             )}
                             {carrierTrackingUrl && (
@@ -1516,7 +1515,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                 <tr>
                   <td colSpan="8" className="admin-empty-table-state">
                     <div className="admin-empty-wrap">
-                      <Package size={32} style={{ color: 'var(--admin-text-dim, #94a3b8)', margin: '0 auto var(--admin-space-2, 8px)' }} />
+                      <Package size={32} style={{ color: 'var(--admin-text-dim)', margin: '0 auto var(--admin-space-2)' }} />
                       <p className="admin-empty-title">No orders found</p>
                       <p className="admin-empty-sub">Try changing your search terms or filter selection.</p>
                     </div>
@@ -1633,9 +1632,9 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
 
                   {/* Quote Finalization Section for Awaiting Shipping Quote Orders */}
                   {isAwaitingShippingQuoteStatus(selectedInquiry.status) && (
-                    <div className="admin-form-section" style={{ background: '#fff7ed', borderColor: '#fed7aa' }}>
+                    <div className="admin-form-section" style={{ background: 'var(--orange-50)', borderColor: 'var(--orange-100)' }}>
                       <div className="admin-section-header">
-                        <span className="admin-section-title" style={{ color: '#c2410c' }}>
+                        <span className="admin-section-title" style={{ color: 'var(--orange-600)' }}>
                           Finalize International Shipping Quote
                         </span>
                       </div>
@@ -1701,12 +1700,12 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         />
                       </div>
                       {quoteError && (
-                        <div role="alert" style={{ fontSize: '0.78rem', color: '#b91c1c', fontWeight: 600 }}>
+                        <div role="alert" style={{ fontSize: 'var(--admin-text-xs)', color: 'var(--red-700)', fontWeight: 600 }}>
                           {quoteError}
                         </div>
                       )}
                       {quoteSuccess && (
-                        <div role="status" style={{ fontSize: '0.78rem', color: '#166534', fontWeight: 600 }}>
+                        <div role="status" style={{ fontSize: 'var(--admin-text-xs)', color: 'var(--green-700)', fontWeight: 600 }}>
                           ✓ {quoteSuccess}
                         </div>
                       )}
@@ -1716,7 +1715,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           onClick={handleFinalizeShippingQuote}
                           disabled={quoteSubmitting}
                           className="admin-btn-save-primary"
-                          style={{ background: '#c2410c', borderColor: '#c2410c' }}
+                          style={{ background: 'var(--orange-600)', borderColor: 'var(--orange-600)' }}
                         >
                           {quoteSubmitting ? 'Finalizing Quote...' : 'Finalize Quote & Move to Payment Pending'}
                         </button>
@@ -1735,7 +1734,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           id: 'awaiting_shipping_quote',
                           targetStatus: 'awaiting_shipping_quote',
                           label: 'Awaiting Quote',
-                          color: '#ea580c',
+                          color: 'var(--orange-600)',
                           themeKey: 'amber',
                           isSelected: isAwaitingShippingQuoteStatus(formStatus)
                         },
@@ -1743,7 +1742,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           id: 'payment_received',
                           targetStatus: 'payment_received',
                           label: 'Payment Received',
-                          color: '#d97706',
+                          color: 'var(--amber-600)',
                           themeKey: 'amber',
                           isSelected: isNeedsAttentionStatus(formStatus) && !isAwaitingShippingQuoteStatus(formStatus)
                         },
@@ -1751,7 +1750,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           id: 'order_confirmed',
                           targetStatus: 'order_confirmed',
                           label: 'Order Confirmed',
-                          color: '#2563eb',
+                          color: 'var(--blue-600)',
                           themeKey: 'blue',
                           isSelected: isOrderConfirmedStatus(formStatus)
                         },
@@ -1759,7 +1758,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           id: 'in_process',
                           targetStatus: 'in_process',
                           label: 'In Process',
-                          color: '#4f46e5',
+                          color: 'var(--indigo-600)',
                           themeKey: 'purple',
                           isSelected: isProcessStatus(formStatus)
                         },
@@ -1767,7 +1766,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           id: 'shipped',
                           targetStatus: 'shipped',
                           label: 'Shipped',
-                          color: '#db2777',
+                          color: 'var(--pink-600)',
                           themeKey: 'pink',
                           isSelected: isShippedStatus(formStatus)
                         },
@@ -1775,7 +1774,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           id: 'delivered',
                           targetStatus: 'delivered',
                           label: 'Delivered',
-                          color: '#059669',
+                          color: 'var(--emerald-600)',
                           themeKey: 'green',
                           isSelected: isDeliveredStatus(formStatus)
                         },
@@ -1783,7 +1782,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                           id: 'cancelled',
                           targetStatus: 'cancelled',
                           label: 'Cancelled',
-                          color: '#dc2626',
+                          color: 'var(--red-600)',
                           themeKey: 'red',
                           isSelected: isCancelledStatus(formStatus)
                         },
@@ -2103,7 +2102,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         {modalAccountEmail ? ` · ${modalAccountEmail}` : ''}
                       </p>
                       {(selectedInquiry.dropship_sender_city || selectedInquiry.dropship_sender_pincode) && (
-                        <p className="admin-inspect-detail" style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                        <p className="admin-inspect-detail" style={{ fontSize: 'var(--admin-text-xs)', fontWeight: 'var(--admin-font-medium)', color: 'var(--slate-500)' }}>
                           {[selectedInquiry.dropship_sender_city, selectedInquiry.dropship_sender_state, selectedInquiry.dropship_sender_pincode].filter(Boolean).join(', ')}
                         </p>
                       )}
@@ -2135,7 +2134,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                       <p className="admin-inspect-detail">
                         {selectedInquiry.dropship_recipient_phone || selectedInquiry.phone || '—'}
                       </p>
-                      <p className="admin-inspect-detail" style={{ color: '#475569' }}>
+                      <p className="admin-inspect-detail" style={{ color: 'var(--slate-600)' }}>
                         {[
                           selectedInquiry.dropship_recipient_address || getParsedAddress(selectedInquiry.message),
                           selectedInquiry.dropship_recipient_city,
@@ -2145,7 +2144,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         ].filter(Boolean).join(', ') || 'Address in order notes'}
                       </p>
                       {modalIsIntl && (selectedInquiry.customer_shipping_method || selectedInquiry.customer_shipping_amount > 0) && (
-                        <p className="admin-inspect-detail" style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '2px' }}>
+                        <p className="admin-inspect-detail" style={{ fontSize: 'var(--admin-text-xs)', fontWeight: 'var(--admin-font-medium)', color: 'var(--slate-500)', marginTop: '2px' }}>
                           Store shipping: {selectedInquiry.customer_shipping_method || 'Standard'} ({formatMoney(selectedInquiry.customer_shipping_amount || 0, { currency: modalCustomerCurrency })})
                         </p>
                       )}
@@ -2210,7 +2209,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                                   </div>
                                 </a>
                               </td>
-                              <td className="admin-inspect-td-qty" data-label="Qty" style={{ textAlign: 'center', color: '#475569' }}>×{resolved.quantity}</td>
+                              <td className="admin-inspect-td-qty" data-label="Qty" style={{ textAlign: 'center', color: 'var(--slate-600)' }}>×{resolved.quantity}</td>
                               <td className="admin-inspect-td-wholesale" data-label="Wholesale" style={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                                 {resolved.price > 0 ? formatMoney(lineWholesale, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits }) : '—'}
                               </td>
@@ -2218,15 +2217,15 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                                 <td className="admin-inspect-td-customer" data-label="Customer" style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                                   {lineCustomer > 0 ? (
                                     <div className="admin-inspect-customer-stack">
-                                      <span style={{ fontWeight: 600, fontSize: '0.84rem', color: '#0f172a' }}>
+                                      <span style={{ fontWeight: 600, fontSize: 'var(--admin-text-sm)', color: 'var(--slate-900)' }}>
                                         {formatMoney(lineCustomer, { currency: modalCustomerCurrency })}
                                       </span>
                                       {itemMarkup.hasMarkup && (
                                         <span
                                           style={{
-                                            fontSize: '0.72rem',
+                                            fontSize: 'var(--admin-text-xs)',
                                             fontWeight: 600,
-                                            color: itemMarkup.markupInr > 0 ? '#276749' : (itemMarkup.markupInr < 0 ? '#9b3b3b' : '#64748b'),
+                                            color: itemMarkup.markupInr > 0 ? 'var(--green-700)' : (itemMarkup.markupInr < 0 ? 'var(--red-700)' : 'var(--slate-500)'),
                                           }}
                                           title={itemMarkup.isEstimated ? `Approx. ${formatMoney(itemMarkup.customerInrApprox, { currency: 'INR' })} vs ₹${lineWholesale}` : 'Exact markup'}
                                         >
@@ -2237,7 +2236,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                                       )}
                                     </div>
                                   ) : (
-                                    <span style={{ color: '#94a3b8' }}>—</span>
+                                    <span style={{ color: 'var(--admin-text-dim)' }}>—</span>
                                   )}
                                 </td>
                               )}
@@ -2256,7 +2255,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         <span>{formatMoney(displayItemsSubtotal, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}</span>
                       </div>
                       {couponDiscount > 0 && (
-                        <div className="admin-inspect-total-row" style={{ color: '#276749' }}>
+                        <div className="admin-inspect-total-row" style={{ color: 'var(--green-700)' }}>
                           <span>Coupon {couponCode ? `(${couponCode})` : ''}</span>
                           <span>-{formatMoney(couponDiscount, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}</span>
                         </div>
@@ -2268,7 +2267,7 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                               ? `International Shipping (${selectedInquiry.recipient_country_code || modalCountryDisplay}${selectedInquiry.shipping_partner ? ` · ${selectedInquiry.shipping_partner}` : ''}${selectedInquiry.shipping_zone ? ` · ${selectedInquiry.shipping_zone}` : ''}${selectedInquiry.billed_weight_kg > 0 ? ` · ${selectedInquiry.billed_weight_kg} kg` : ''})`
                               : `Shipping${isExpedited ? ' (Expedited)' : ''}`}
                           </span>
-                          <span style={modalIsAwaitingQuote ? { color: '#b45309', fontWeight: 600 } : undefined}>
+                          <span style={modalIsAwaitingQuote ? { color: 'var(--amber-700)', fontWeight: 600 } : undefined}>
                             {modalIsAwaitingQuote
                               ? 'Pending Quote'
                               : (shippingFee > 0 ? `+${formatMoney(shippingFee, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}` : 'FREE')}
@@ -2291,30 +2290,30 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                       {isModalPayPal && (
                         <>
                           {modalSettlementCurrency && modalSettlementAmount > 0 && (
-                            <div className="admin-inspect-total-row" style={{ fontSize: '0.8rem', color: '#334155', marginTop: '6px' }}>
+                            <div className="admin-inspect-total-row" style={{ fontSize: 'var(--admin-text-sm)', fontWeight: 'var(--admin-font-medium)', color: 'var(--slate-700)', marginTop: '6px' }}>
                               <span>PayPal Settlement ({modalSettlementCurrency})</span>
                               <strong>{formatMoney(modalSettlementAmount, { currency: modalSettlementCurrency, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(modalSettlementCurrency) ? 0 : 2 })}</strong>
                             </div>
                           )}
                           {selectedInquiry.paypal_order_id && (
-                            <div className="admin-inspect-total-row" style={{ fontSize: '0.78rem', color: '#475569' }}>
+                            <div className="admin-inspect-total-row" style={{ fontSize: 'var(--admin-text-xs)', fontWeight: 'var(--admin-font-medium)', color: 'var(--slate-600)' }}>
                               <span>PayPal Order ID</span>
                               <code>{selectedInquiry.paypal_order_id}</code>
                             </div>
                           )}
                           {selectedInquiry.paypal_capture_id && (
-                            <div className="admin-inspect-total-row" style={{ fontSize: '0.78rem', color: '#475569' }}>
+                            <div className="admin-inspect-total-row" style={{ fontSize: 'var(--admin-text-xs)', fontWeight: 'var(--admin-font-medium)', color: 'var(--slate-600)' }}>
                               <span>PayPal Capture ID</span>
                               <code>{selectedInquiry.paypal_capture_id}</code>
                             </div>
                           )}
                           {modalRefundedAmount > 0 && (
-                            <div className="admin-inspect-total-row" style={{ fontSize: '0.8rem', color: '#991b1b', fontWeight: 600 }}>
+                            <div className="admin-inspect-total-row" style={{ fontSize: 'var(--admin-text-sm)', color: 'var(--red-800)', fontWeight: 600 }}>
                               <span>Refunded via PayPal</span>
                               <span>{formatMoney(modalRefundedAmount, { currency: modalRefundCurrency, fractionDigits: PAYPAL_ZERO_DECIMAL_CURRENCIES.has(modalRefundCurrency) ? 0 : 2 })}</span>
                             </div>
                           )}
-                          <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '6px', textAlign: 'right' }}>
+                          <div style={{ fontSize: 'var(--admin-text-xs)', fontWeight: 'var(--admin-font-medium)', color: 'var(--slate-500)', marginTop: '6px', textAlign: 'right' }}>
                             PayPal refunds are issued manually in the PayPal Dashboard.
                           </div>
                         </>

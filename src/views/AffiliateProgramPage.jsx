@@ -672,49 +672,50 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
       </section>
 
       {/* 9. Expanded B2B FAQ Accordion (8 Questions) */}
-      <section className="affiliate-faq-section" aria-labelledby="affiliate-faq-heading">
-        <div className="affiliate-section-header">
-          <h2 id="affiliate-faq-heading">Frequently Asked Questions</h2>
-          <p>Answers on B2B commission tiers, 30-day tracking, 7-day inspection clearance, and monthly payouts</p>
-        </div>
+      <section className="w365-faq" aria-labelledby="affiliate-faq-heading">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 id="affiliate-faq-heading" className="w365-faq-title">Frequently Asked Questions</h2>
+            <p className="w365-faq-subtitle">Answers on B2B commission tiers, 30-day tracking, 7-day inspection clearance, and monthly payouts</p>
+          </div>
 
-        <div className="affiliate-faq-list">
-          {AFFILIATE_FAQS.map((faq, index) => {
-            const isOpen = openFaq === index;
-            const triggerId = `affiliate-faq-trigger-${index}`;
-            const panelId = `affiliate-faq-panel-${index}`;
-            return (
-              <div
-                className={`affiliate-faq-item ${isOpen ? 'active' : ''}`}
-                key={faq.q}
-              >
-                <h3 className="affiliate-faq-heading">
+          <div className="w365-faq-list">
+            {AFFILIATE_FAQS.map((faq, index) => {
+              const isOpen = openFaq === index;
+              const triggerId = `affiliate-faq-trigger-${index}`;
+              const panelId = `affiliate-faq-panel-${index}`;
+              return (
+                <div
+                  className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}
+                  key={faq.q}
+                >
                   <button
                     type="button"
                     id={triggerId}
-                    className="affiliate-faq-trigger"
+                    className="w365-faq-trigger"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleFaq(index)}
                   >
-                    <span>{faq.q}</span>
-                    <ChevronDown className="affiliate-faq-icon" size={18} aria-hidden="true" />
+                    <span className="w365-faq-q-wrap">
+                      <h3 className="w365-faq-question">{faq.q}</h3>
+                    </span>
+                    <ChevronDown className="w365-faq-icon" size={18} aria-hidden="true" />
                   </button>
-                </h3>
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  className="affiliate-faq-content"
-                  hidden={!isOpen}
-                >
-                  <div className="affiliate-faq-answer">
-                    <p>{faq.a}</p>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    className="w365-faq-panel"
+                  >
+                    <div className="w365-faq-answer">
+                      <p>{faq.a}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 

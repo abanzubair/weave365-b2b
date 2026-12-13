@@ -1,142 +1,60 @@
+@import './tokens/index.css';
+
+/* ==========================================================================
+   Weave 365 Global Theme & Base Typography
+   All core primitives & scale tokens live in src/styles/tokens/.
+   This file preserves client-customizable theme tokens and legacy aliases.
+   ========================================================================== */
+
 :root {
   interpolate-size: allow-keywords;
   color-scheme: light;
-  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
-  --font-manrope-google: 'Manrope', system-ui, sans-serif;
-  --font-heading: 'Cormorant Garamond', Georgia, serif;
-  --font-modern-heading: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-hero-heading: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
-  --font-hero-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-modern-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-inter: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-ui: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-footer: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --ink: #1a1a1a;
-  --heading: #000000;
-  --muted: #4a4a4a;
-  --line: #e5e5e5;
-  --paper: #ffffff;
-  --cream: #ffffff;
-  --surface: #ffffff;
-  --surface-soft: #f8f8f8;
-  --surface-muted: #e5e5e5;
-  --surface-accent: #d4d4d4;
-  --surface-strong: #a3a3a3;
-  --gold: #b78646;
-  --gold-dark: #805d31;
-  --gold-mid: #926b38;
-  --gold-light: #bf9258;
-  --gold-soft: #c69e6a;
-  --gold-pale: #cdaa7c;
-  --brown-900: #171717;
-  --brown-800: #262626;
-  --olive: #736d52;
+  /* Legacy Color Aliases mapped to Design Tokens */
+  --ink: var(--color-text-primary);
+  --heading: var(--color-text-heading);
+  --muted: var(--color-text-muted);
+  --line: var(--color-border-default);
+  --paper: var(--color-bg-page);
+  --cream: var(--color-bg-page);
+  --surface: var(--color-bg-surface);
+  --surface-soft: var(--color-bg-subtle);
+  --surface-muted: var(--color-bg-muted);
+  --surface-accent: var(--neutral-300);
+  --surface-strong: var(--neutral-400);
+
+  --gold: var(--gold-700);
+  --gold-dark: var(--gold-900);
+  --gold-mid: var(--gold-800);
+  --gold-light: var(--gold-600);
+  --gold-soft: var(--gold-500);
+  --gold-pale: var(--gold-400);
+
+  --brown-900: var(--neutral-900);
+  --brown-800: var(--neutral-800);
+  --olive: var(--olive-600);
 
   /* Premium Redesign Tokens */
-  --premium-navy: #0F172A;
-  --premium-blue: #0369A1;
-  --premium-slate: #334155;
-  --premium-white: #ffffff;
-  --premium-glass: rgba(255, 255, 255, 0.7);
-  --premium-glass-border: rgba(255, 255, 255, 0.2);
-  --premium-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
-  --hero-blush: #ffffff;
-  --hero-mist: #ead8bf;
-  --white: #ffffff;
-  --shadow: 0 18px 45px rgba(128, 93, 49, 0.12);
-  
+  --premium-navy: var(--slate-900);
+  --premium-blue: var(--sky-700);
+  --premium-slate: var(--slate-700);
+  --premium-white: var(--neutral-0);
+  --premium-glass: var(--glass-surface);
+  --premium-glass-border: var(--glass-surface-border);
+  --premium-shadow: var(--shadow-premium);
+  --hero-blush: var(--neutral-0);
+  --hero-mist: var(--gold-300);
+  --white: var(--neutral-0);
+  --shadow: var(--shadow-gold);
+
   /* Client Customizable Theme Tokens (Default values) */
-  --brand-primary: #b78646;
-  --brand-secondary: #0F172A;
-  --page-bg: #ffffff;
-  --surface-bg: #ffffff;
-  --text-heading: #000000;
-  --text-body: #1a1a1a;
-  --accent-gold: #c69e6a;
-
-  /* Viewport & Container Tokens */
-  --container-max-mobile: 100%;
-  --container-max-tablet: 100%;
-  --container-max-desktop: 1600px;
-  --container-max-large: 1600px;
-  --container-max-ultrawide: 1600px;
-  --container-width: 100%;
-
-  /* Fluid Typography Scale Tokens with Responsive clamp() */
-  --h1-size: clamp(24px, 5vw, 44px);
-  --h1-weight: 700;
-
-  --h2-size: clamp(20px, 3.8vw, 32px);
-  --h2-weight: 700;
-
-  --h3-size: clamp(17px, 2.8vw, 26px);
-  --h3-weight: 600;
-
-  --h4-size: clamp(15px, 2vw, 20px);
-  --h4-weight: 600;
-
-  --h5-size: clamp(14px, 1.4vw, 17px);
-  --h5-weight: 600;
-
-  --h6-size: clamp(13px, 1.1vw, 15px);
-  --h6-weight: 600;
-
-  --body-large-size: clamp(14.5px, 1.3vw, 17px);
-  --body-large-weight: 400;
-
-  --body-size: clamp(14px, 1.1vw, 16px);
-  --body-weight: 400;
-
-  --small-size: clamp(12px, 0.95vw, 13.5px);
-  --small-weight: 400;
-
-  --caption-size: clamp(11px, 0.85vw, 12.5px);
-  --caption-weight: 400;
-
-  --button-size: clamp(13.5px, 1.1vw, 16px);
-  --button-weight: 600;
-
-  --nav-size: clamp(12px, 1vw, 14px);
-  --nav-weight: 500;
-
-  /* Touch Target & Spacing Tokens */
-  --min-touch-target: 44px;
-  --site-padding: clamp(14px, 3.5vw, 48px);
-  --section-gap: clamp(32px, 5vw, 80px);
-}
-
-/* Tablet (768px Viewport Baseline) */
-@media (min-width: 768px) {
-  :root {
-    --container-width: 100%;
-    --site-padding: clamp(20px, 3.5vw, 40px);
-  }
-}
-
-/* Desktop/Laptop (1200px Viewport Baseline) */
-@media (min-width: 1200px) {
-  :root {
-    --container-width: var(--container-max-desktop);
-    --site-padding: clamp(32px, 3.5vw, 48px);
-  }
-}
-
-/* Large Desktop (1600px Viewport Baseline) */
-@media (min-width: 1600px) {
-  :root {
-    --container-width: var(--container-max-large);
-    --site-padding: clamp(40px, 4vw, 64px);
-  }
-}
-
-/* Ultra-Wide Desktop (1920px+ Viewport Baseline) */
-@media (min-width: 1920px) {
-  :root {
-    --container-width: var(--container-max-ultrawide);
-    --site-padding: clamp(48px, 4.5vw, 80px);
-  }
+  --brand-primary: var(--color-brand);
+  --brand-secondary: var(--slate-900);
+  --page-bg: var(--color-bg-page);
+  --surface-bg: var(--color-bg-surface);
+  --text-heading: var(--color-text-heading);
+  --text-body: var(--color-text-primary);
+  --accent-gold: var(--color-accent);
 }
 
 html {
@@ -150,20 +68,20 @@ html {
 
 h1, .h1 {
   font-family: var(--font-heading);
-  font-size: clamp(24px, 5.5vw, var(--h1-size, 44px));
+  font-size: var(--h1-size);
   font-weight: var(--h1-weight);
   font-variant-numeric: lining-nums;
   font-feature-settings: "lnum";
   margin-top: 0;
   margin-bottom: 0.5em;
   color: var(--heading);
-  line-height: 1.18;
+  line-height: var(--leading-tight);
   overflow-wrap: break-word;
 }
 
 h2, .h2 {
   font-family: var(--font-heading);
-  font-size: clamp(20px, 4vw, var(--h2-size, 32px));
+  font-size: var(--h2-size);
   font-weight: var(--h2-weight);
   font-variant-numeric: lining-nums;
   font-feature-settings: "lnum";
@@ -176,14 +94,14 @@ h2, .h2 {
 
 h3, .h3 {
   font-family: var(--font-heading);
-  font-size: clamp(17px, 3vw, var(--h3-size, 26px));
+  font-size: var(--h3-size);
   font-weight: var(--h3-weight);
   font-variant-numeric: lining-nums;
   font-feature-settings: "lnum";
   margin-top: 0;
   margin-bottom: 0.5em;
   color: var(--heading);
-  line-height: 1.28;
+  line-height: var(--leading-snug);
   overflow-wrap: break-word;
 }
 
@@ -231,7 +149,7 @@ h6, .h6 {
 @supports (-moz-appearance: none) {
   html {
     scrollbar-width: thin;
-    scrollbar-color: #d8c7b3 transparent;
+    scrollbar-color: var(--neutral-350) transparent;
   }
 }
 
@@ -249,17 +167,17 @@ h6, .h6 {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d8c7b3;
-  border-radius: 9999px;
+  background: var(--neutral-350);
+  border-radius: var(--radius-full);
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
   -webkit-box-shadow: none !important;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--transition-normal);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--gold, #b78646);
+  background: var(--gold);
 }
 
 ::-webkit-scrollbar-corner {
@@ -366,4 +284,3 @@ img, video, svg, canvas {
     animation: none !important;
   }
 }
-

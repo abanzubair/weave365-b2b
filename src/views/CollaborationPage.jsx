@@ -235,38 +235,40 @@ export function CollaborationPage({ navigate, openAuth }) {
       </section>
 
       {/* 5. FAQ Accordion (Clean Minimalist) */}
-      <section className="faq-section-luxury">
-        <div className="offerings-container">
-          <div className="faq-header-luxury">
-            <span className="section-kicker-luxury">Customer Support</span>
-            <h2 className="section-title-luxury">Frequently Asked Questions</h2>
-            <div className="title-underline-luxury"></div>
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <span className="w365-faq-eyebrow">Customer Support</span>
+            <h2 className="w365-faq-title">Frequently Asked Questions</h2>
           </div>
 
-          <div className="faq-accordion-luxury">
-            {faqs.map((faq, index) => (
-              <div 
-                key={index} 
-                className={`faq-item-luxury ${activeFaqIndex === index ? 'active' : ''}`}
-              >
-                <button 
-                  type="button" 
-                  className="faq-question-btn-luxury"
-                  onClick={() => toggleFaq(index)}
-                  aria-expanded={activeFaqIndex === index ? 'true' : 'false'}
+          <div className="w365-faq-list">
+            {faqs.map((faq, index) => {
+              const isOpen = activeFaqIndex === index;
+              return (
+                <div
+                  key={index}
+                  className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}
                 >
-                  <span>{faq.question}</span>
-                  <span className="faq-icon-indicator-luxury">
-                    <ChevronDown size={16} strokeWidth={1.5} />
-                  </span>
-                </button>
-                <div className="faq-answer-container-luxury">
-                  <div className="faq-answer-content-luxury">
-                    <p>{faq.answer}</p>
+                  <button
+                    type="button"
+                    className="w365-faq-trigger"
+                    onClick={() => toggleFaq(index)}
+                    aria-expanded={isOpen ? 'true' : 'false'}
+                  >
+                    <span className="w365-faq-q-wrap">
+                      <span className="w365-faq-question">{faq.question}</span>
+                    </span>
+                    <ChevronDown size={18} strokeWidth={1.5} className="w365-faq-icon" aria-hidden="true" />
+                  </button>
+                  <div className="w365-faq-panel">
+                    <div className="w365-faq-answer">
+                      <p>{faq.answer}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

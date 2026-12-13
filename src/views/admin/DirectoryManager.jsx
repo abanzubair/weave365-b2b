@@ -32,7 +32,7 @@ import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 const AVAILABLE_ICONS = [
   'Compass', 'Grid', 'BookOpen', 'Briefcase', 'Layers',
   'ShoppingBag', 'Tag', 'Globe', 'Link', 'FileText',
-  'Sparkles', 'Star', 'Award', 'HelpCircle', 'Package'
+  'Award', 'Star', 'HelpCircle', 'Package', 'Tag'
 ];
 
 const LINK_TYPES = [

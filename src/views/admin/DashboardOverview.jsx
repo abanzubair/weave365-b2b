@@ -1046,7 +1046,7 @@ export default function DashboardOverview({
                 >
                   <span
                     className="donut-center-val"
-                    style={{ color: activeSlice ? activeSlice.color : 'var(--admin-text-heading, #111827)' }}
+                    style={{ color: activeSlice ? activeSlice.color : 'var(--admin-text-heading)' }}
                   >
                     {activeSlice ? `${activeSlice.percentage}%` : totalCategoryUnits}
                   </span>
@@ -1075,7 +1075,7 @@ export default function DashboardOverview({
                           className="legend-swatch"
                           style={{
                             backgroundColor: slice.color,
-                            boxShadow: isSelected ? `0 0 0 2px var(--admin-surface, #ffffff), 0 0 0 4px ${slice.color}` : 'none',
+                            boxShadow: isSelected ? `0 0 0 2px var(--admin-surface), 0 0 0 4px ${slice.color}` : 'none',
                           }}
                         />
                         <span className="legend-title" title={slice.name}>
@@ -1088,7 +1088,7 @@ export default function DashboardOverview({
                           className="legend-badge"
                           style={{
                             backgroundColor: isSelected ? slice.color : `${slice.color}18`,
-                            color: isSelected ? 'var(--admin-text-inverse, #ffffff)' : slice.color,
+                            color: isSelected ? 'var(--admin-text-inverse)' : slice.color,
                           }}
                         >
                           {slice.percentage}%
@@ -1104,7 +1104,7 @@ export default function DashboardOverview({
 
       {/* 4. Recent Order Table */}
       <article className="admin-panel">
-        <div className="admin-panel-head" style={{ borderBottom: '1px solid var(--admin-border-subtle, #f3f4f6)', paddingBottom: 'var(--admin-space-4, 16px)' }}>
+        <div className="admin-panel-head" style={{ borderBottom: '1px solid var(--admin-border-subtle)', paddingBottom: 'var(--admin-space-4)' }}>
           <span>Recent Orders</span>
           <small>{enquiryRows.length} {enquiryRows.length === 1 ? 'entry' : 'entries'} total</small>
         </div>

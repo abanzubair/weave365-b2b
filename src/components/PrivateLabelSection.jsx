@@ -17,13 +17,6 @@ export function PrivateLabelSection({ imageUrl, navigate }) {
     'Custom Packaging',
   ];
 
-  const trustPoints = [
-    'Custom Weaving',
-    'Private Label Branding',
-    'Custom Designs',
-    'Custom Production',
-  ];
-
   return (
     <section id="private-label" className="private-label-section" aria-labelledby="private-label-heading">
       <div className="private-label-layout">
@@ -77,16 +70,6 @@ export function PrivateLabelSection({ imageUrl, navigate }) {
                 <span className="link-label">Create Custom Woven</span>
                 <ArrowRight size={18} className="link-arrow" />
               </AppLink>
-            </div>
-
-            {/* Trust Row */}
-            <div className="private-label-trust-row" aria-label="Key Service Highlights">
-              {trustPoints.map((item, idx) => (
-                <span key={item} className="trust-row-item">
-                  {item}
-                  {idx < trustPoints.length - 1 && <span className="trust-row-divider" aria-hidden="true">|</span>}
-                </span>
-              ))}
             </div>
 
           </div>

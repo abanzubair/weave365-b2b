@@ -11,7 +11,7 @@
 import { useState, useEffect } from 'react';
 import { 
   Layers, 
-  Sparkles, 
+  TrendingUp, 
   Clock, 
   ShieldCheck, 
   ChevronDown, 
@@ -71,7 +71,7 @@ export function CustomWovenPage({ navigate }) {
     { title: 'CAD File', desc: 'Jacquard CAD files, punch patterns, or graph files', icon: <Cpu size={22} /> },
     { title: 'Motif Reference', desc: 'Isolated floral, Paisley, floral jaal, or geometric motifs', icon: <Feather size={22} /> },
     { title: 'Fabric Swatch', desc: 'Physical swatch or high-resolution macro fabric photo', icon: <Layers size={22} /> },
-    { title: 'Colour Inspiration', desc: 'Pantone shades, moodboards, or custom colorways', icon: <Sparkles size={22} /> },
+    { title: 'Colour Inspiration', desc: 'Pantone shades, moodboards, or custom colorways', icon: <Palette size={22} /> },
     { title: 'Brand Concept', desc: 'Theme guidelines, storyboards, or bridal storybook', icon: <Compass size={22} /> },
   ];
 
@@ -192,7 +192,7 @@ export function CustomWovenPage({ navigate }) {
     { title: 'Private Label Brands', icon: Tag },
     { title: 'Luxury Fashion Labels', icon: Crown },
     { title: 'Fashion Designers', icon: PenTool },
-    { title: 'Fashion Entrepreneurs', icon: Sparkles },
+    { title: 'Fashion Entrepreneurs', icon: TrendingUp },
     { title: 'Boutique Owners', icon: Store },
     { title: 'Bridal Wear Brands', icon: Heart },
     { title: 'Wedding Wear Collections', icon: Layers },
@@ -598,7 +598,7 @@ export function CustomWovenPage({ navigate }) {
             </p>
           </div>
 
-          <p style={{ fontWeight: 600, color: '#1c1917', marginBottom: '1.5rem', fontSize: 'var(--body-large-size)' }}>
+          <p style={{ fontWeight: 600, color: 'var(--neutral-860)', marginBottom: '1.5rem', fontSize: 'var(--body-large-size)' }}>
             During loom development, our weaving team:
           </p>
 
@@ -629,7 +629,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
           </div>
 
-          <div className="cw-table-note" style={{ borderLeft: '3px solid #b78646', paddingLeft: '1.25rem' }}>
+          <div className="cw-table-note" style={{ borderLeft: '3px solid var(--gold-700)', paddingLeft: '1.25rem' }}>
             <span>Loom development is a critical stage because it directly influences the appearance, fabric quality, weaving accuracy, durability, and production efficiency of the finished Banarasi saree.</span>
           </div>
         </div>
@@ -658,7 +658,7 @@ export function CustomWovenPage({ navigate }) {
               </p>
               
               <div style={{ marginBottom: '1rem' }}>
-                <p style={{ fontWeight: 600, color: '#1c1917', fontSize: 'var(--small-size)', marginBottom: '0.5rem' }}>
+                <p style={{ fontWeight: 600, color: 'var(--neutral-860)', fontSize: 'var(--small-size)', marginBottom: '0.5rem' }}>
                   The typical minimum order quantity (MOQ) is:
                 </p>
                 <div className="cw-moq-pills">
@@ -674,7 +674,7 @@ export function CustomWovenPage({ navigate }) {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <p style={{ fontWeight: 600, color: '#1c1917', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
+                <p style={{ fontWeight: 600, color: 'var(--neutral-860)', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
                   The final MOQ may vary depending on:
                 </p>
                 <ul className="cw-check-list" style={{ gap: '0.4rem', marginBottom: '0.5rem' }}>
@@ -748,7 +748,7 @@ export function CustomWovenPage({ navigate }) {
               </p>
               
               <div style={{ marginBottom: '1rem' }}>
-                <p style={{ fontWeight: 600, color: '#1c1917', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
+                <p style={{ fontWeight: 600, color: 'var(--neutral-860)', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
                   Pre-production charges may include:
                 </p>
                 <ul className="cw-check-list" style={{ gap: '0.35rem', marginBottom: '0.75rem' }}>
@@ -763,7 +763,7 @@ export function CustomWovenPage({ navigate }) {
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <p style={{ fontWeight: 600, color: '#1c1917', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
+                <p style={{ fontWeight: 600, color: 'var(--neutral-860)', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
                   The final pre-production cost depends on:
                 </p>
                 <ul className="cw-check-list" style={{ gap: '0.35rem', marginBottom: '0.5rem' }}>
@@ -792,7 +792,7 @@ export function CustomWovenPage({ navigate }) {
               </p>
               
               <div style={{ marginBottom: '1rem' }}>
-                <p style={{ fontWeight: 600, color: '#1c1917', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
+                <p style={{ fontWeight: 600, color: 'var(--neutral-860)', fontSize: 'var(--small-size)', marginBottom: '0.4rem' }}>
                   The final saree cost is determined by factors such as:
                 </p>
                 <ul className="cw-check-list" style={{ gap: '0.35rem', marginBottom: '0.75rem' }}>
@@ -833,11 +833,11 @@ export function CustomWovenPage({ navigate }) {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', marginTop: '2.5rem', alignItems: 'start' }}>
             {/* CATEGORY 1 */}
-            <div style={{ borderTop: '1px solid #e8ded0', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Traditional Banarasi Weaving Techniques
               </h3>
-              <p style={{ fontSize: 'var(--body-size)', color: '#574c40', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
+              <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
                 These are the primary weaving methods used by Banarasi artisans to create motifs and patterns. Each technique differs in weaving process, craftsmanship, production time, and fabric appearance.
               </p>
               <ul className="cw-check-list" style={{ gap: '0.75rem', marginBottom: 0 }}>
@@ -851,11 +851,11 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 2 */}
-            <div style={{ borderTop: '1px solid #e8ded0', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Design & Motif Weaving Styles
               </h3>
-              <p style={{ fontSize: 'var(--body-size)', color: '#574c40', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
+              <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
                 These weaving styles define the visual appearance and decorative motifs of Banarasi sarees rather than the weaving mechanism itself.
               </p>
               <ul className="cw-check-list" style={{ gap: '0.75rem', marginBottom: 0 }}>
@@ -866,11 +866,11 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 3 */}
-            <div style={{ borderTop: '1px solid #e8ded0', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Fabric Base Weaves
               </h3>
-              <p style={{ fontSize: 'var(--body-size)', color: '#574c40', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
+              <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
                 These refer to the base fabric on which Banarasi motifs and weave techniques are created. The fabric influences the saree's texture, weight, drape, and overall appearance.
               </p>
               <ul className="cw-check-list" style={{ gap: '0.75rem', marginBottom: 0 }}>
@@ -885,11 +885,11 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 4 */}
-            <div style={{ borderTop: '1px solid #e8ded0', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Blended Fabric Weaves
               </h3>
-              <p style={{ fontSize: 'var(--body-size)', color: '#574c40', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
+              <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
                 These fabrics combine two or more natural fibres to achieve a balance of appearance, texture, durability, comfort, and cost.
               </p>
               <ul className="cw-check-list" style={{ gap: '0.75rem', marginBottom: 0 }}>
@@ -901,11 +901,11 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 5 */}
-            <div style={{ borderTop: '1px solid #e8ded0', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Traditional & Specialty Banarasi Weaves
               </h3>
-              <p style={{ fontSize: 'var(--body-size)', color: '#574c40', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
+              <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
                 Specialized or less commonly used weaving techniques that represent traditional craftsmanship and niche textile applications.
               </p>
               <ul className="cw-check-list" style={{ gap: '0.75rem', marginBottom: 0 }}>
@@ -927,7 +927,7 @@ export function CustomWovenPage({ navigate }) {
           </div>
 
           <div style={{ marginBottom: '1.5rem' }}>
-            <p style={{ fontWeight: 600, color: '#1c1917', fontSize: 'var(--body-large-size)', marginBottom: '1.25rem' }}>
+            <p style={{ fontWeight: 600, color: 'var(--neutral-860)', fontSize: 'var(--body-large-size)', marginBottom: '1.25rem' }}>
               Custom weaving is suitable for:
             </p>
             <div className="cw-audience-grid">
@@ -945,7 +945,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
           </div>
 
-          <div className="cw-table-note" style={{ borderLeft: '3px solid #b78646', paddingLeft: '1.25rem', marginTop: '2.25rem' }}>
+          <div className="cw-table-note" style={{ borderLeft: '3px solid var(--gold-700)', paddingLeft: '1.25rem', marginTop: '2.25rem' }}>
             <span>Custom weaving is suitable for businesses that want to develop exclusive Banarasi saree collections under their own brand.</span>
           </div>
         </div>
@@ -1005,7 +1005,7 @@ export function CustomWovenPage({ navigate }) {
               <p className="cw-inquiry-note" style={{ marginBottom: '1.75rem' }}>
                 <Info size={16} className="cw-gold-icon" style={{ display: 'inline', marginRight: 6 }} />
                 If your current requirement is only 5–10 pieces, we recommend selecting from our existing{' '}
-                <AppLink to="wholesale-catalogue" navigate={navigate} style={{ color: '#b78646', textDecoration: 'underline', marginLeft: 4 }}>
+                <AppLink to="wholesale-catalogue" navigate={navigate} style={{ color: 'var(--gold-700)', textDecoration: 'underline', marginLeft: 4 }}>
                   Banarasi Saree Wholesale Collections
                 </AppLink>. Custom loom development is generally recommended for brands, designers, boutiques, wholesalers, exporters, and private-label businesses planning larger production quantities.
               </p>
@@ -1017,7 +1017,7 @@ export function CustomWovenPage({ navigate }) {
                 Whether you are developing a private label collection, designer collection, bridal collection, or an exclusive Banarasi saree range, our team can guide you through every stage of the process—from loom development and yarn preparation to weaving, quality inspection, finishing, packing, and dispatch.
               </p>
 
-              <div style={{ margin: '2rem 0', background: '#ffffff', padding: '2rem 2.25rem', borderRadius: '12px', border: '1px solid #e8ded0', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
+              <div style={{ margin: '2rem 0', background: 'var(--color-bg-surface)', padding: '2rem 2.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--gold-300)', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
                 <p style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: '1.25rem', fontSize: 'var(--h5-size)', fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)" }}>
                   Share your design with us to receive:
                 </p>
@@ -1049,14 +1049,14 @@ export function CustomWovenPage({ navigate }) {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px dashed #e8ded0' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px dashed var(--gold-300)' }}>
                 <div style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap' }}>
                   <div>
-                    <span style={{ color: 'var(--muted)', display: 'block', fontSize: 'var(--small-size)', marginBottom: '0.2rem' }}>Direct Email</span>
+                    <span style={{ color: 'var(--muted)', display: 'block', fontSize: 'var(--small-size)', fontWeight: 'var(--fw-small)', marginBottom: '0.2rem' }}>Direct Email</span>
                     <a href="mailto:weave365@gmail.com" style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 'var(--body-large-size)', textDecoration: 'none' }}>weave365@gmail.com</a>
                   </div>
                   <div>
-                    <span style={{ color: 'var(--muted)', display: 'block', fontSize: 'var(--small-size)', marginBottom: '0.2rem' }}>Direct WhatsApp</span>
+                    <span style={{ color: 'var(--muted)', display: 'block', fontSize: 'var(--small-size)', fontWeight: 'var(--fw-small)', marginBottom: '0.2rem' }}>Direct WhatsApp</span>
                     <a href="https://wa.me/919919101369" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold)', fontWeight: 700, fontSize: 'var(--body-large-size)', textDecoration: 'none' }}>+91 99191 01369</a>
                   </div>
                 </div>
@@ -1077,33 +1077,39 @@ export function CustomWovenPage({ navigate }) {
       </section>
 
       {/* FREQUENTLY ASKED QUESTIONS */}
-      <section className="cw-section">
-        <div className="cw-container">
-          <div className="cw-section-header">
-            <h2>Frequently Asked Questions</h2>
-            <p className="cw-section-subtitle">
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+            <p className="w365-faq-subtitle">
               Got questions about custom weaving, loom setups, or sampling? Find answers below.
             </p>
           </div>
 
-          <div className="cw-faq-accordion">
-            {faqs.map((faq, idx) => (
-              <div className={`cw-faq-item ${openFaq === idx ? 'open' : ''}`} key={idx}>
-                <button
-                  type="button"
-                  className="cw-faq-question"
-                  onClick={() => toggleFaq(idx)}
-                >
-                  <span>{faq.q}</span>
-                  <ChevronDown size={18} className={`cw-faq-chevron ${openFaq === idx ? 'rotated' : ''}`} />
-                </button>
-                {openFaq === idx && (
-                  <div className="cw-faq-answer">
-                    <p>{faq.a}</p>
+          <div className="w365-faq-list">
+            {faqs.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div className={`w365-faq-item ${isOpen ? 'is-open' : ''}`} key={idx}>
+                  <button
+                    type="button"
+                    className="w365-faq-trigger"
+                    onClick={() => toggleFaq(idx)}
+                    aria-expanded={isOpen}
+                  >
+                    <span className="w365-faq-q-wrap">
+                      <span className="w365-faq-question">{faq.q}</span>
+                    </span>
+                    <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
+                  </button>
+                  <div className="w365-faq-panel">
+                    <div className="w365-faq-answer">
+                      <p>{faq.a}</p>
+                    </div>
                   </div>
-                )}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

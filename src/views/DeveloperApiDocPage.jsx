@@ -757,7 +757,7 @@ export default function DeveloperApiDocPage({ onSwitchToLanding }) {
                 <div className="api-video-card">
                   <div className="api-video-header">
                     <div className="api-video-title-wrap">
-                      <PlayIcon size={18} style={{ color: '#0f172a' }} />
+                      <PlayIcon size={18} style={{ color: 'var(--slate-900)' }} />
                       <h3 className="api-video-title">Video Walkthrough: Stock Sync (SyncX) Setup</h3>
                     </div>
                     <span className="api-video-badge">2m 38s Quick Guide</span>
@@ -1152,7 +1152,7 @@ export default function DeveloperApiDocPage({ onSwitchToLanding }) {
             <div className="api-video-card">
               <div className="api-video-header">
                 <div className="api-video-title-wrap">
-                  <PlayIcon size={18} style={{ color: '#0f172a' }} />
+                  <PlayIcon size={18} style={{ color: 'var(--slate-900)' }} />
                   <h3 className="api-video-title">Video Walkthrough: Shopify Order Webhook Setup</h3>
                 </div>
                 <span className="api-video-badge">40s Quick Guide</span>
@@ -1216,8 +1216,8 @@ export default function DeveloperApiDocPage({ onSwitchToLanding }) {
             {/* Built-In Smart Fulfillment Protections */}
             <div style={{ margin: '2rem 0 1.75rem 0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
-                <ShieldCheck size={18} style={{ color: '#0f172a' }} />
-                <h3 className="api-step-heading" style={{ margin: 0, fontSize: '1rem' }}>
+                <ShieldCheck size={18} style={{ color: 'var(--slate-900)' }} />
+                <h3 className="api-step-heading" style={{ margin: 0, fontSize: 'var(--text-base)' }}>
                   Built-In Fulfillment Protections
                 </h3>
               </div>
@@ -1277,7 +1277,7 @@ export default function DeveloperApiDocPage({ onSwitchToLanding }) {
                 </p>
 
                 <div style={{ margin: '1.25rem 0 1.5rem 0' }}>
-                  <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 700, color: '#334155', marginBottom: '0.45rem', letterSpacing: '0.01em' }}>
+                  <label style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--slate-700)', marginBottom: '0.45rem', letterSpacing: '0.01em' }}>
                     Shopify Webhook Endpoint URL
                   </label>
                   <div className="api-feed-box" style={{ margin: 0 }}>
@@ -1298,7 +1298,7 @@ export default function DeveloperApiDocPage({ onSwitchToLanding }) {
                       <span>{copiedKey === 'webhook-url' ? 'Copied' : 'Copy Webhook URL'}</span>
                     </button>
                   </div>
-                  <small style={{ color: '#64748b', fontSize: '0.875rem', display: 'block', marginTop: '0.45rem' }}>
+                  <small style={{ color: 'var(--slate-500)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', display: 'block', marginTop: '0.45rem' }}>
                     * Replace <code>w365_live_YOUR_API_KEY</code> with your live API key from the Developer Dashboard.
                   </small>
                 </div>
@@ -1507,9 +1507,9 @@ export default function DeveloperApiDocPage({ onSwitchToLanding }) {
             )}
 
             {/* Quick Testing Walkthrough */}
-            <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '1px solid #e2e8f0' }}>
+            <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--slate-200)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.625rem' }}>
-                <Check size={18} style={{ color: '#0f172a' }} />
+                <Check size={18} style={{ color: 'var(--slate-900)' }} />
                 <h3 className="api-step-heading" style={{ margin: 0 }}>
                   How to Test in 2 Minutes
                 </h3>
@@ -2223,7 +2223,7 @@ console.log('Total live products:', data.total_products);`}</code></pre>
                 </div>
                 <p className="api-step-body" style={{ margin: 0 }}>
                   You don&apos;t need to write custom code or make API calls to send orders. Use Shopify&apos;s free native webhook to automatically forward orders to Weave 365 on checkout.
-                  <a href="#shopify-orders" style={{ marginLeft: '6px', fontWeight: 600, color: '#0f172a', textDecoration: 'underline' }}>
+                  <a href="#shopify-orders" style={{ marginLeft: '6px', fontWeight: 600, color: 'var(--slate-900)', textDecoration: 'underline' }}>
                     View Shopify Order Webhooks Setup Guide &rarr;
                   </a>
                 </p>
@@ -2236,7 +2236,7 @@ console.log('Total live products:', data.total_products);`}</code></pre>
                 </div>
                 <p className="api-step-body" style={{ margin: 0 }}>
                   Install the official <strong>Weave365 Live Stock Sync (v1.2.0)</strong> WordPress plugin for entitlement-gated automated order forwarding, full HPOS (<code>custom_order_tables</code>) support, mixed-cart filtering, 60s idempotency locks, and manual order actions.
-                  <a href="#platforms" style={{ marginLeft: '6px', fontWeight: 600, color: '#0f172a', textDecoration: 'underline' }}>
+                  <a href="#platforms" style={{ marginLeft: '6px', fontWeight: 600, color: 'var(--slate-900)', textDecoration: 'underline' }}>
                     View WooCommerce Setup Guide &rarr;
                   </a>
                 </p>

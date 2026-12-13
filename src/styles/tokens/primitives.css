@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Weave 365 Design Token Kit — Composable Primitives
+   Built exclusively from design tokens (zero raw hex, zero px font sizes)
+   ========================================================================== */
+
+.ds-text-xs {
+  font-size: var(--text-xs);
+  font-weight: var(--fw-small);
+  line-height: var(--leading-normal);
+}
+
+.ds-text-sm {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  line-height: var(--leading-normal);
+}
+
+.ds-text-base {
+  font-size: var(--text-base);
+  font-weight: var(--fw-regular);
+  line-height: var(--leading-normal);
+}
+
+.ds-text-md {
+  font-size: var(--text-md);
+  font-weight: var(--fw-regular);
+  line-height: var(--leading-relaxed);
+}
+
+.ds-heading-1 {
+  font-family: var(--font-heading);
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  line-height: var(--leading-tight);
+  color: var(--color-text-heading);
+}
+
+.ds-heading-2 {
+  font-family: var(--font-heading);
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
+  line-height: var(--leading-tight);
+  color: var(--color-text-heading);
+}
+
+.ds-heading-3 {
+  font-family: var(--font-heading);
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--leading-snug);
+  color: var(--color-text-heading);
+}
+
+.ds-heading-4 {
+  font-family: var(--font-heading);
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--leading-snug);
+  color: var(--color-text-heading);
+}
+
+.ds-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+  transition: box-shadow var(--transition-smooth), border-color var(--transition-smooth);
+}
+
+.ds-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-border-strong);
+}
+
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  line-height: var(--leading-none);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-hover);
+  border: 1px solid var(--color-brand-border);
+}
+
+.ds-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--min-touch-target);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+  font-family: var(--font-ui);
+  font-size: var(--button-size);
+  font-weight: var(--button-weight);
+  line-height: var(--leading-none);
+  cursor: pointer;
+  transition: background-color var(--transition-normal), border-color var(--transition-normal), transform var(--transition-fast);
+}
+
+.ds-btn-primary:hover {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+
+.ds-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--min-touch-target);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--button-size);
+  font-weight: var(--button-weight);
+  line-height: var(--leading-none);
+  cursor: pointer;
+  transition: background-color var(--transition-normal), border-color var(--transition-normal);
+}
+
+.ds-btn-secondary:hover {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-brand);
+}
+
+.ds-input {
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  line-height: var(--leading-normal);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ds-input:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: var(--shadow-xs);
+}

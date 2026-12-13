@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import '../styles/emptyCategorySourcing.css';
-import { Sparkles, PackageCheck, Send, ArrowRight, ShieldCheck, HelpCircle, ChevronDown, Check } from './icons.jsx';
+import { Compass, PackageCheck, Send, ArrowRight, ShieldCheck, HelpCircle, ChevronDown, Check } from './icons.jsx';
 import { storeConfig } from '../config.js';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
 
@@ -193,7 +193,7 @@ export default function EmptyCategorySourcing({ categoryName = 'Banarasi', navig
       {/* 1. Prestige Status & Curation Section */}
       <div className="concierge-narrative-section">
         <div className="concierge-badge">
-          <Sparkles size={16} />
+          <Compass size={16} />
           <span>{persona.badge}</span>
         </div>
         
@@ -249,20 +249,34 @@ export default function EmptyCategorySourcing({ categoryName = 'Banarasi', navig
           </div>
 
           {/* Interactive B2C/B2B FAQ Accordion */}
-          <div className="sourcing-faqs-section">
-            <h4>Frequently Asked Questions</h4>
-            <div className="faq-accordion-group">
-              {persona.faqs.map((faq, index) => (
-                <div key={index} className={`faq-accordion-item ${openFaq === index ? 'open' : ''}`}>
-                  <button type="button" className="faq-accordion-header" onClick={() => toggleFaq(index)}>
-                    <span>{faq.q}</span>
-                    <ChevronDown size={18} className="faq-arrow-icon" />
-                  </button>
-                  <div className="faq-accordion-body">
-                    <p>{faq.a}</p>
+          <div className="w365-faq w365-faq--compact">
+            <div className="w365-faq-header w365-faq-header--left">
+              <h4 className="w365-faq-title">Frequently Asked Questions</h4>
+            </div>
+            <div className="w365-faq-list">
+              {persona.faqs.map((faq, index) => {
+                const isOpen = openFaq === index;
+                return (
+                  <div key={index} className={`w365-faq-item ${isOpen ? 'is-open' : ''}`}>
+                    <button
+                      type="button"
+                      className="w365-faq-trigger"
+                      onClick={() => toggleFaq(index)}
+                      aria-expanded={isOpen}
+                    >
+                      <span className="w365-faq-q-wrap">
+                        <span className="w365-faq-question">{faq.q}</span>
+                      </span>
+                      <ChevronDown size={18} className="w365-faq-icon" aria-hidden="true" />
+                    </button>
+                    <div className="w365-faq-panel">
+                      <div className="w365-faq-answer">
+                        <p>{faq.a}</p>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

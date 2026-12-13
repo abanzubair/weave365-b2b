@@ -164,7 +164,7 @@ export default function SliderCaptcha({ onVerify, isReset }) {
 
         .security-text {
           font-family: var(--font-body);
-          font-size: 0.8rem;
+          font-size: var(--text-xs);
           font-weight: 500;
           letter-spacing: 0.2px;
           text-align: center;
@@ -217,7 +217,7 @@ export default function SliderCaptcha({ onVerify, isReset }) {
 
         .slider-captcha-text {
           font-family: var(--font-body);
-          font-size: 0.85rem;
+          font-size: var(--text-sm);
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 1.5px;
@@ -235,7 +235,7 @@ export default function SliderCaptcha({ onVerify, isReset }) {
         }
 
         .slider-captcha-container.verified .slider-captcha-text {
-          color: #2e7d32;
+          color: var(--green-700);
           letter-spacing: 2px;
           animation: success-pulse 0.3s ease-out;
         }
@@ -267,7 +267,7 @@ export default function SliderCaptcha({ onVerify, isReset }) {
         }
 
         .slider-captcha-container.verified .slider-captcha-handle {
-          background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+          background: linear-gradient(135deg, var(--emerald-600) 0%, var(--green-600) 100%);
           color: var(--paper);
           cursor: default;
           box-shadow: 0 2px 6px rgba(76, 175, 80, 0.2);

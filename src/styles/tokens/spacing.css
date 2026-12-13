@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Weave 365 Design Token Kit — Spacing & Layout Grid
+   4px grid in rem equivalents (1rem = 16px)
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. 4PX SPACING SCALE
+     ------------------------------------------------------------------------ */
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-7: 1.75rem;   /* 28px */
+  --space-8: 2rem;      /* 32px */
+  --space-9: 2.25rem;   /* 36px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-14: 3.5rem;   /* 56px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+
+  /* ------------------------------------------------------------------------
+     2. CONTAINERS, PADDING & TOUCH TARGETS
+     ------------------------------------------------------------------------ */
+  --container-max-mobile: 100%;
+  --container-max-tablet: 100%;
+  --container-max-desktop: 100rem;
+  --container-max-large: 100rem;
+  --container-max-ultrawide: 100rem;
+  --container-width: 100%;
+
+  --min-touch-target: 2.75rem; /* 44px */
+  --site-padding: clamp(0.875rem, 3.5vw, 3rem);
+  --section-gap: clamp(2rem, 5vw, 5rem);
+}
+
+/* Tablet (768px Viewport Baseline) */
+@media (min-width: 768px) {
+  :root {
+    --container-width: 100%;
+    --site-padding: clamp(1.25rem, 3.5vw, 2.5rem);
+  }
+}
+
+/* Desktop / Laptop (1200px Viewport Baseline) */
+@media (min-width: 1200px) {
+  :root {
+    --container-width: var(--container-max-desktop);
+    --site-padding: clamp(2rem, 3.5vw, 3rem);
+  }
+}
+
+/* Large Desktop (1600px Viewport Baseline) */
+@media (min-width: 1600px) {
+  :root {
+    --container-width: var(--container-max-large);
+    --site-padding: clamp(2.5rem, 4vw, 4rem);
+  }
+}
+
+/* Ultra-Wide Desktop (1920px+ Viewport Baseline) */
+@media (min-width: 1920px) {
+  :root {
+    --container-width: var(--container-max-ultrawide);
+    --site-padding: clamp(3rem, 4.5vw, 5rem);
+  }
+}
+
+/* Mobile & Tablet Shell Padding Override (<= 1023px) */
+@media screen and (max-width: 1023px) {
+  :root {
+    --site-padding: clamp(1rem, 3.5vw, 1.75rem);
+  }
+}
+
+/* Very Narrow Screens (<= 380px) */
+@media screen and (max-width: 380px) {
+  :root {
+    --site-padding: 0.75rem;
+  }
+}

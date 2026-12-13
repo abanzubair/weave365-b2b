@@ -263,7 +263,7 @@ export function SeoLandingPage({
       )}
 
       {/* Sourcing Product Grid */}
-      <section className="section" style={{ backgroundColor: '#ffffff', padding: '0' }}>
+      <section className="section" style={{ backgroundColor: 'var(--color-bg-surface)', padding: '0' }}>
         <div className="seo-catalog-title-wrapper">
           <h2>
             {pageData.catalogTitle || 
@@ -336,15 +336,13 @@ export function SeoLandingPage({
         </div>
       </section>
 
-      {/* Asymmetric Sticky FAQ Layout */}
-      <section className="seo-faq-section">
-        <div className="seo-faq-split-container">
-          <div className="seo-faq-sticky-left">
-            <div className="seo-faq-icon-badge">
-              <HelpCircle size={24} />
-            </div>
-            <h2>Sourcing Insights & Boutique Support</h2>
-            <p>Get professional details regarding international customs clearing, bulk discount slabs, customized fabric inspections, and flexible dropshipping support from Varanasi weavers.</p>
+      {/* FAQ Section */}
+      <section className="w365-faq">
+        <div className="w365-faq-inner">
+          <div className="w365-faq-header">
+            <span className="w365-faq-eyebrow">Boutique Support</span>
+            <h2 className="w365-faq-title">Sourcing Insights &amp; Boutique Support</h2>
+            <p className="w365-faq-subtitle">Get professional details regarding international customs clearing, bulk discount slabs, customized fabric inspections, and flexible dropshipping support from Varanasi weavers.</p>
             <a
               href="/bulk-inquiry"
               className="seo-faq-inquiry-btn"
@@ -358,24 +356,27 @@ export function SeoLandingPage({
             </a>
           </div>
 
-          <div className="seo-faq-list">
+          <div className="w365-faq-list">
             {pageData.faqs.map((faq, idx) => (
               <div
-                className={`seo-faq-item ${openFaq === idx ? 'active' : ''}`}
+                className={`w365-faq-item ${openFaq === idx ? 'is-open' : ''}`}
                 key={idx}
               >
-                <button type="button"
-                  className="seo-faq-trigger"
+                <button
+                  type="button"
+                  className="w365-faq-trigger"
                   onClick={() => toggleFaq(idx)}
                   aria-expanded={openFaq === idx}
                 >
-                  <h3>{faq.q}</h3>
-                  <div className="seo-faq-icon-circle">
+                  <span className="w365-faq-q-wrap">
+                    <h3 className="w365-faq-question">{faq.q}</h3>
+                  </span>
+                  <span className="w365-faq-icon" aria-hidden="true">
                     <ChevronDown size={16} />
-                  </div>
+                  </span>
                 </button>
-                <div className="seo-faq-content">
-                  <div className="seo-faq-answer">
+                <div className="w365-faq-panel">
+                  <div className="w365-faq-answer">
                     <p>{faq.a}</p>
                   </div>
                 </div>

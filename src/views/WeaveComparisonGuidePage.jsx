@@ -175,27 +175,35 @@ export function WeaveComparisonGuidePage({ navigate }) {
 
         {/* FAQ Section */}
         {pageData.faqs && (
-          <section className="weave-faq-section" aria-label="Frequently Asked Questions">
-            <h2>Frequently Asked Questions</h2>
-            <div className="weave-faq-list">
-              {pageData.faqs.map((faq, idx) => (
-                <div className={`weave-faq-item ${openFaq === idx ? 'active' : ''}`} key={idx}>
-                  <button
-                    type="button"
-                    className="weave-faq-trigger"
-                    onClick={() => toggleFaq(idx)}
-                    aria-expanded={openFaq === idx}
-                  >
-                    <h3>{faq.q}</h3>
-                    <ChevronDown size={18} className="weave-faq-icon" />
-                  </button>
-                  <div className="weave-faq-content">
-                    <div className="weave-faq-answer">
-                      <p>{faq.a}</p>
+          <section className="w365-faq w365-faq--compact" aria-label="Frequently Asked Questions">
+            <div className="w365-faq-inner">
+              <div className="w365-faq-header w365-faq-header--left">
+                <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+              </div>
+              <div className="w365-faq-list">
+                {pageData.faqs.map((faq, idx) => (
+                  <div className={`w365-faq-item ${openFaq === idx ? 'is-open' : ''}`} key={idx}>
+                    <button
+                      type="button"
+                      className="w365-faq-trigger"
+                      onClick={() => toggleFaq(idx)}
+                      aria-expanded={openFaq === idx}
+                    >
+                      <span className="w365-faq-q-wrap">
+                        <h3 className="w365-faq-question">{faq.q}</h3>
+                      </span>
+                      <span className="w365-faq-icon" aria-hidden="true">
+                        <ChevronDown size={18} />
+                      </span>
+                    </button>
+                    <div className="w365-faq-panel">
+                      <div className="w365-faq-answer">
+                        <p>{faq.a}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </section>
         )}

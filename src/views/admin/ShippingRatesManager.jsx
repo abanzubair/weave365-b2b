@@ -1839,7 +1839,7 @@ export default function ShippingRatesManager({ loading = false }) {
                 ))}
             </div>
 
-            <span style={{ fontSize: '0.74rem', color: 'var(--admin-text-muted)' }}>
+            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>
               Tip: Paste directly from Excel/Google Sheets into any rate cell to fill multiple rows &amp; columns.
             </span>
           </div>
@@ -1852,7 +1852,7 @@ export default function ShippingRatesManager({ loading = false }) {
           <h2 id={`${uid}-sim-title`} className="sra-sim-title">
             <Calculator size={16} className="sra-title-icon" /> Live International Quote Simulator
           </h2>
-          <span style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>
             Tests live unsaved edits across all enabled logistics partners
           </span>
         </div>
@@ -2173,7 +2173,7 @@ export default function ShippingRatesManager({ loading = false }) {
         </div>
 
         <div className="sra-dialog-footer">
-          <span style={{ marginRight: 'auto', fontSize: '0.78rem', color: 'var(--admin-text-muted)' }}>
+          <span style={{ marginRight: 'auto', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)' }}>
             {pickerDraftCodes.size} selected for {pickerZone?.zoneKey}
           </span>
           <button
@@ -2229,7 +2229,7 @@ export default function ShippingRatesManager({ loading = false }) {
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.8rem' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer' }}>
               <input
                 type="checkbox"
@@ -2332,7 +2332,7 @@ export default function ShippingRatesManager({ loading = false }) {
         </div>
 
         <div className="sra-dialog-body">
-          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--admin-text-secondary)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-secondary)', lineHeight: 1.5 }}>
             {confirmState?.message}
           </p>
         </div>

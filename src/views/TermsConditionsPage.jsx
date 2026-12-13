@@ -570,39 +570,49 @@ export function TermsConditionsPage({ navigate }) {
             </p>
 
             <div className="legal-highlight-box" style={{ marginTop: '32px' }}>
-              <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', fontWeight: '700', color: 'var(--ink)' }}>Acceptance of Terms</h3>
-              <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.6' }}>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: 'var(--text-base)', fontWeight: '700', color: 'var(--ink)' }}>Acceptance of Terms</h3>
+              <p style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', lineHeight: '1.6' }}>
                 By using the Weave 365 website, creating an account, placing an order or using our services, you acknowledge that you have read and accepted these Terms &amp; Conditions.
               </p>
-              <p style={{ margin: '8px 0 0 0', fontSize: '12.5px', color: 'var(--muted)' }}>
+              <p style={{ margin: '8px 0 0 0', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--muted)' }}>
                 Last Updated: 25 August 2026
               </p>
             </div>
           </div>
 
           {/* FAQ section */}
-          <section className="legal-faq-section">
-            <h2 className="legal-faq-section-title">Frequently Asked Questions</h2>
-            <div className="legal-faq-container">
-              {faqs.map((faq, index) => (
-                <details 
-                  key={index}
-                  className="legal-faq-item" 
-                  open={openFaq === index}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toggleFaq(index);
-                  }}
-                >
-                  <summary className="legal-faq-summary">
-                    {faq.q}
-                    <ChevronDown size={16} />
-                  </summary>
-                  <div className="legal-faq-content">
-                    <p>{faq.a}</p>
-                  </div>
-                </details>
-              ))}
+          <section className="w365-faq w365-faq--compact">
+            <div className="w365-faq-inner">
+              <div className="w365-faq-header w365-faq-header--left">
+                <h2 className="w365-faq-title">Frequently Asked Questions</h2>
+              </div>
+              <div className="w365-faq-list">
+                {faqs.map((faq, index) => (
+                  <details
+                    key={index}
+                    className="w365-faq-item"
+                    open={openFaq === index}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toggleFaq(index);
+                    }}
+                  >
+                    <summary className="w365-faq-trigger">
+                      <span className="w365-faq-q-wrap">
+                        <span className="w365-faq-question">{faq.q}</span>
+                      </span>
+                      <span className="w365-faq-icon" aria-hidden="true">
+                        <ChevronDown size={16} />
+                      </span>
+                    </summary>
+                    <div className="w365-faq-panel">
+                      <div className="w365-faq-answer">
+                        <p>{faq.a}</p>
+                      </div>
+                    </div>
+                  </details>
+                ))}
+              </div>
             </div>
           </section>
 

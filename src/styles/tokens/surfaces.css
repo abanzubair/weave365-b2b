@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Weave 365 Design Token Kit — Surfaces, Radii, Shadows, Layers, Transitions
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. BORDER RADII
+     ------------------------------------------------------------------------ */
+  --radius-none: 0;
+  --radius-xs: 0.25rem;     /* 4px */
+  --radius-sm: 0.375rem;    /* 6px */
+  --radius-md: 0.5rem;      /* 8px */
+  --radius-lg: 0.75rem;     /* 12px */
+  --radius-xl: 1rem;        /* 16px */
+  --radius-2xl: 1.25rem;    /* 20px */
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     2. ELEVATION SHADOWS
+     ------------------------------------------------------------------------ */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --shadow-gold: 0 18px 45px rgba(128, 93, 49, 0.12);
+  --shadow-premium: 0 20px 50px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 2px 5px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 6px 14px -2px rgba(0, 0, 0, 0.06);
+  --shadow-dropdown: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+
+  /* Glass & Editorial Surfaces (absorbed from scoped stylesheets) */
+  --glass-surface: rgba(255, 255, 255, 0.7);
+  --glass-surface-border: rgba(255, 255, 255, 0.2);
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(198, 158, 106, 0.15);
+  --editorial-border: rgba(198, 158, 106, 0.15);
+  --editorial-shadow: 0 10px 30px rgba(44, 43, 41, 0.03);
+
+  /* ------------------------------------------------------------------------
+     3. Z-INDEX LAYERS
+     ------------------------------------------------------------------------ */
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-drawer: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+
+  /* ------------------------------------------------------------------------
+     4. TRANSITION TIMINGS
+     ------------------------------------------------------------------------ */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.2s ease;
+  --transition-slow: 0.3s ease;
+  --transition-smooth: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  --transition-bounce: 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --blog-transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}

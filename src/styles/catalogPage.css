@@ -38,8 +38,8 @@
   background: transparent;
   color: var(--gold-dark);
   font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--text-xs);
+  font-weight: var(--fw-extrabold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -115,16 +115,16 @@
 
 .reset-filters-trigger label {
   color: var(--gold-dark) !important;
-  font-weight: 800 !important;
-  font-size: 9px !important;
+  font-weight: var(--fw-extrabold) !important;
+  font-size: var(--text-xs) !important;
   letter-spacing: 0.5px !important;
   cursor: pointer;
 }
 
 .reset-filters-trigger span {
   color: var(--muted) !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
+  font-size: var(--text-sm) !important;
+  font-weight: var(--fw-semibold) !important;
   cursor: pointer;
 }
 
@@ -172,18 +172,18 @@
 }
 
 .filter-label-wrap label {
-  font-size: 9px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   color: var(--gold-mid);
-  font-weight: 800;
+  font-weight: var(--fw-extrabold);
   letter-spacing: 0.5px;
   margin-bottom: 0px;
   white-space: nowrap;
 }
 
 .filter-label-wrap span {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
   color: var(--brown-900);
   white-space: nowrap;
   overflow: hidden;
@@ -243,8 +243,8 @@
     background: transparent;
     border: none;
     border-radius: 6px;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
     color: var(--brown-900);
     cursor: pointer;
     transition: all 0.2s;
@@ -318,10 +318,10 @@
   }
 
   .filter-label-wrap label {
-    font-size: 8.5px;
+    font-size: var(--text-xs);
     line-height: 1.1;
     color: var(--gold-mid);
-    font-weight: 800;
+    font-weight: var(--fw-extrabold);
     letter-spacing: 0.5px;
     text-transform: uppercase;
     margin-bottom: 0;
@@ -331,9 +331,9 @@
   }
 
   .filter-label-wrap span {
-    font-size: 12px;
+    font-size: var(--text-xs);
     line-height: 1.2;
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     color: var(--brown-900);
     white-space: nowrap;
     overflow: hidden;
@@ -384,7 +384,7 @@
     width: 36px;
     height: 4px;
     border-radius: 2px;
-    background: var(--line, #e2d9cf);
+    background: var(--line);
     margin: 0 auto 12px;
   }
 
@@ -402,8 +402,8 @@
     min-height: 44px;
     display: flex;
     align-items: center;
-    font-size: 15px;
-    font-weight: 500;
+    font-size: var(--text-base);
+    font-weight: var(--fw-medium);
     padding: 10px 16px;
     border-radius: 10px;
     touch-action: manipulation;

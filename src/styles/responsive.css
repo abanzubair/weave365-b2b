@@ -46,7 +46,7 @@
   }
   .main-nav button,
   .main-nav a {
-    font-size: 12.5px !important;
+    font-size: var(--text-xs) !important;
     font-weight: 600 !important;
     letter-spacing: 0.05em !important;
   }
@@ -67,7 +67,7 @@
   }
   .main-nav button,
   .main-nav a {
-    font-size: 13.5px !important;
+    font-size: var(--text-sm) !important;
     font-weight: 600 !important;
     letter-spacing: 0.06em !important;
   }
@@ -88,7 +88,7 @@
   }
   .main-nav button,
   .main-nav a {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
     font-weight: 600 !important;
     letter-spacing: 0.065em !important;
   }
@@ -97,21 +97,24 @@
     height: 14px !important;
   }
   .nav-auth-pill-btn {
-    font-size: 13.5px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     padding: 0 18px !important;
     height: 34px !important;
     min-height: 34px !important;
     box-sizing: border-box !important;
   }
   .nav-account-pill-btn {
-    font-size: 13.5px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     padding: 0 20px !important;
     height: 34px !important;
     min-height: 34px !important;
     box-sizing: border-box !important;
   }
   .nav-supplier-pill-btn {
-    font-size: 13.5px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     padding: 0 18px !important;
     height: 34px !important;
     min-height: 34px !important;
@@ -139,7 +142,7 @@
   }
   .main-nav button,
   .main-nav a {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
     font-weight: 600 !important;
     letter-spacing: 0.07em !important;
   }
@@ -148,21 +151,24 @@
     height: 14px !important;
   }
   .nav-auth-pill-btn {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     padding: 0 20px !important;
     height: 36px !important;
     min-height: 36px !important;
     box-sizing: border-box !important;
   }
   .nav-account-pill-btn {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     padding: 0 22px !important;
     height: 36px !important;
     min-height: 36px !important;
     box-sizing: border-box !important;
   }
   .nav-supplier-pill-btn {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     padding: 0 20px !important;
     height: 36px !important;
     min-height: 36px !important;
@@ -182,9 +188,6 @@
    Mobile & Tablet Header / Shell Navigation (≤ 1023px)
    ═══════════════════════════════════════════════════════════════ */
 @media screen and (max-width: 1023px) {
-  :root {
-    --site-padding: clamp(16px, 3.5vw, 28px);
-  }
 
   /* Universal Responsive Headings for Tablets and Mobile Devices */
   h1:not(.overlap-hero-tagline), .h1:not(.overlap-hero-tagline),
@@ -207,7 +210,7 @@
   .cw-hero-masthead,
   .rf-hero-title,
   .affiliate-hero-title {
-    font-size: clamp(24px, 5.5vw, 34px) !important;
+    font-size: clamp(1.5rem, 5.5vw, 2.25rem) !important;
     line-height: 1.18 !important;
     letter-spacing: -0.015em !important;
   }
@@ -215,12 +218,12 @@
   h2, .h2,
   .reviews-sidebar-large-tag,
   .featured-info-pane h2 {
-    font-size: clamp(20px, 4vw, 26px);
+    font-size: clamp(1.25rem, 4vw, 1.75rem);
     line-height: 1.24;
   }
 
   h3, .h3 {
-    font-size: clamp(17px, 3vw, 22px);
+    font-size: clamp(1.125rem, 3vw, 1.5rem);
     line-height: 1.28;
   }
 
@@ -257,7 +260,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--text-xs);
+    font-weight: var(--fw-small);
   }
 
   @keyframes marqueeScroll {
@@ -297,7 +301,7 @@
 
   .site-header.menu-open {
     z-index: 100001 !important;
-    background: var(--paper, #ffffff) !important;
+    background: var(--paper) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -388,12 +392,14 @@
   }
 
   .brand-subtitle span:first-child {
-    font-size: 8.5px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
     letter-spacing: 0.12em !important;
   }
 
   .brand-subtitle span:last-child {
-    font-size: 7.5px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
     letter-spacing: 0.1em !important;
   }
 
@@ -532,14 +538,14 @@
   }
 
   .hero h1 {
-    font-size: clamp(34px, 9.2vw, 44px);
+    font-size: clamp(2.25rem, 9.2vw, 2.5rem);
     line-height: 1.04;
     margin-bottom: 14px;
   }
 
   .hero p {
     max-width: 340px;
-    font-size: 15px;
+    font-size: var(--text-base);
     line-height: 1.55;
     margin-bottom: 20px;
   }
@@ -584,11 +590,11 @@
   }
 
   .deal-copy h2 {
-    font-size: 32px;
+    font-size: var(--text-3xl);
   }
 
   .deal-copy p {
-    font-size: 16px;
+    font-size: var(--text-base);
     max-width: 100%;
   }
 
@@ -599,7 +605,7 @@
   }
 
   .deal-timer span {
-    font-size: 24px;
+    font-size: var(--text-xl);
     min-width: 32px;
   }
 
@@ -618,11 +624,11 @@
   }
 
   .deal-card-copy strong {
-    font-size: 18px;
+    font-size: var(--text-md);
   }
 
   .deal-price-row span {
-    font-size: 22px;
+    font-size: var(--text-xl);
   }
 
   /* Category Grid: Exactly 2 Full Cards with Indicator */
@@ -697,12 +703,12 @@
 
   .category-dot.active::before {
     width: 22px;
-    background: var(--primary, #9a6435);
+    background: var(--primary, var(--gold-750));
     border-radius: 999px;
   }
 
   .category-dot:focus-visible {
-    outline: 2px solid var(--primary, #9a6435);
+    outline: 2px solid var(--primary, var(--gold-750));
     outline-offset: 1px;
     border-radius: 999px;
   }
@@ -734,7 +740,8 @@
   }
 
   .category-card span {
-    font-size: 13px;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
     left: 12px;
     bottom: 14px;
   }
@@ -948,7 +955,7 @@
   }
 
   .catalog-toolbar .section-title h2 {
-    font-size: clamp(26px, 7vw, 34px);
+    font-size: clamp(1.5rem, 7vw, 2.25rem);
   }
 
   /* --- Header Row & Reset Button --- */
@@ -967,11 +974,11 @@
     gap: 6px;
     padding: 0 12px;
     border: 1.5px solid var(--gold);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--gold-dark);
     font-family: var(--font-body);
-    font-size: 10px;
+    font-size: var(--text-xs);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -1010,7 +1017,7 @@
     padding: 0 12px;
     background: var(--white);
     border: 1.5px solid var(--surface-accent);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     box-shadow: 0 4px 16px rgba(128, 93, 49, 0.06);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
@@ -1031,7 +1038,8 @@
     height: 100%;
     border: none;
     background: transparent;
-    font-size: 13px;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
     color: var(--ink);
     outline: none;
   }
@@ -1091,7 +1099,7 @@
     width: 100%;
     min-height: 42px;
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     gap: 6px;
     justify-content: space-between;
     touch-action: manipulation;
@@ -1115,7 +1123,7 @@
   }
 
   .filter-label-wrap label {
-    font-size: 8.5px;
+    font-size: var(--text-xs);
     line-height: 1.1;
     margin-bottom: 0;
     color: var(--gold-mid);
@@ -1128,7 +1136,7 @@
   }
 
   .filter-label-wrap span {
-    font-size: 12px;
+    font-size: var(--text-xs);
     line-height: 1.2;
     font-weight: 600;
     color: var(--brown-900);
@@ -1177,7 +1185,7 @@
     width: 36px;
     height: 4px;
     border-radius: 2px;
-    background: var(--line, #e2d9cf);
+    background: var(--line);
     margin: 0 auto 12px;
   }
 
@@ -1195,7 +1203,7 @@
     min-height: 44px;
     display: flex;
     align-items: center;
-    font-size: 15px;
+    font-size: var(--text-base);
     font-weight: 500;
     padding: 10px 16px;
     border-radius: 10px;
@@ -1296,7 +1304,8 @@
   .load-more-row .secondary-button {
     width: 100%;
     min-height: 48px;
-    font-size: 13px;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
     border-radius: 10px;
   }
 
@@ -1317,7 +1326,8 @@
   .catalog-page .empty-state {
     text-align: center;
     padding: 48px 20px;
-    font-size: 14px;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-small);
   }
 
   /* --- Global touch optimization for catalog --- */
@@ -1330,9 +1340,6 @@
 
 /* Very Narrow Screens (< 380px, e.g. iPhone SE 320x568, Galaxy 360x800) */
 @media screen and (max-width: 380px) {
-  :root {
-    --site-padding: 12px;
-  }
 
   h1:not(.overlap-hero-tagline), .h1:not(.overlap-hero-tagline),
   .reviews-h1,
@@ -1354,20 +1361,20 @@
   .cw-hero-masthead,
   .rf-hero-title,
   .affiliate-hero-title {
-    font-size: clamp(20px, 6.8vw, 25px) !important;
+    font-size: clamp(1.25rem, 6.8vw, 1.5rem) !important;
     line-height: 1.18 !important;
   }
 
   .section-title h2 {
-    font-size: clamp(20px, 6vw, 24px) !important;
+    font-size: clamp(1.25rem, 6vw, 1.5rem) !important;
   }
 
   .deal-copy h2 {
-    font-size: clamp(18px, 5.5vw, 22px) !important;
+    font-size: clamp(1.125rem, 5.5vw, 1.5rem) !important;
   }
 
   .hero h1 {
-    font-size: clamp(22px, 7vw, 28px) !important;
+    font-size: clamp(1.25rem, 7vw, 1.75rem) !important;
   }
 
   .catalog-grid {
@@ -1480,7 +1487,7 @@
     width: 68px !important;
     height: 90px !important;
     aspect-ratio: 3/4 !important;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     touch-action: manipulation;
     scroll-snap-align: start;
     user-select: none;
@@ -1518,17 +1525,18 @@
   }
 
   .product-title-serif {
-    font-size: clamp(24px, 6.5vw, 30px) !important;
+    font-size: clamp(1.5rem, 6.5vw, 2rem) !important;
     margin: 12px 0 6px !important;
   }
 
   .product-code-new {
-    font-size: 15px !important;
+    font-size: var(--text-base) !important;
     margin-bottom: 16px !important;
   }
 
   .product-short-desc-premium {
-    font-size: 13.5px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     line-height: 1.6 !important;
     padding: 12px 16px !important;
     margin-bottom: 20px !important;
@@ -1553,30 +1561,31 @@
 
   .product-view .price-value,
   .product-price-container .price-value {
-    font-size: 28px !important;
+    font-size: var(--text-2xl) !important;
   }
 
   .product-view .price-unit,
   .product-price-container .price-unit {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
     font-weight: 500 !important;
   }
 
   .product-view .price-value-set,
   .product-price-container .price-value-set {
-    font-size: 20px !important;
+    font-size: var(--text-lg) !important;
     color: var(--muted) !important;
     font-weight: 600 !important;
   }
 
   .product-view .price-unit-set,
   .product-price-container .price-unit-set {
-    font-size: 13px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     color: var(--muted) !important;
   }
 
   .moq-badge {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.12em !important;
@@ -1608,20 +1617,23 @@
 
   .tier-column:last-child::before {
     top: 2px !important;
-    font-size: 7px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
     padding: 1px 4px !important;
   }
 
   .tier-label {
-    font-size: 12px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
   }
 
   .tier-price {
-    font-size: 16px !important;
+    font-size: var(--text-base) !important;
   }
 
   .tier-price .unit {
-    font-size: 10px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
   }
 
   .b2b-pricing-grid {
@@ -1632,7 +1644,7 @@
 
   .b2b-price-card {
     padding: 10px 10px !important;
-    border-radius: 8px !important;
+    border-radius: var(--radius-md) !important;
     gap: 4px !important;
     min-width: 0 !important;
     overflow: hidden !important;
@@ -1650,7 +1662,7 @@
   }
 
   .price-card-tag {
-    font-size: 10.5px !important;
+    font-size: var(--text-xs) !important;
     font-weight: 700 !important;
     letter-spacing: 0.02em !important;
     white-space: nowrap !important;
@@ -1658,7 +1670,7 @@
   }
 
   .savings-badge-pill {
-    font-size: 10px !important;
+    font-size: var(--text-xs) !important;
     font-weight: 700 !important;
     letter-spacing: 0.02em !important;
     padding: 1.5px 5px !important;
@@ -1668,7 +1680,7 @@
   }
 
   .moq-badge-pill {
-    font-size: 10px !important;
+    font-size: var(--text-xs) !important;
     font-weight: 600 !important;
     padding: 1.5px 5px !important;
     white-space: nowrap !important;
@@ -1677,19 +1689,20 @@
   }
 
   .price-card-main {
-    font-size: 22px !important;
+    font-size: var(--text-xl) !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
     white-space: nowrap !important;
   }
 
   .price-card-main .unit {
-    font-size: 13px !important;
+    font-size: var(--text-sm) !important;
     font-weight: 500 !important;
   }
 
   .price-card-sub {
-    font-size: 12px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
     line-height: 1.35 !important;
     white-space: nowrap !important;
   }
@@ -1697,7 +1710,8 @@
   .product-specs-list {
     grid-template-columns: 1fr !important;
     gap: 8px !important;
-    font-size: 13.5px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     margin: 14px 0 16px !important;
   }
 
@@ -1707,7 +1721,7 @@
   }
 
   .variation-card-head h2 {
-    font-size: 18px !important;
+    font-size: var(--text-md) !important;
   }
 
   .color-swatch-row {
@@ -1742,13 +1756,15 @@
 
   .catalog-table div {
     padding: 14px 4px !important;
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     flex-direction: column;
     gap: 4px !important;
   }
 
   .description-text {
-    font-size: 14px !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     margin-top: 4px !important;
   }
 
@@ -1769,7 +1785,7 @@
   .product-secondary-actions .secondary-action-btn,
   .product-secondary-actions .reseller-share-dropdown-trigger {
     min-height: 46px !important;
-    font-size: 12.5px !important;
+    font-size: var(--text-xs) !important;
     font-weight: 600 !important;
     padding: 0 8px !important;
     gap: 6px !important;
@@ -1789,7 +1805,8 @@
   }
 
   .product-summary-text {
-    font-size: clamp(13.5px, 1vw, 14.5px) !important;
+    font-size: var(--text-sm) !important;
+    font-weight: var(--fw-small) !important;
     line-height: 1.6 !important;
   }
 
@@ -1827,7 +1844,8 @@
   }
 
   .global-sourcing-card p {
-    font-size: 12.5px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
     line-height: 1.55 !important;
   }
 
@@ -1892,7 +1910,7 @@
 @media (max-width: 480px) {
   .editorial-sticky-card {
     padding: 20px 16px !important;
-    border-radius: 16px !important;
+    border-radius: var(--radius-xl) !important;
   }
 
   .accordion-header {
@@ -1904,7 +1922,8 @@
   }
 
   .accordion-row-title {
-    font-size: 12px !important;
+    font-size: var(--text-xs) !important;
+    font-weight: var(--fw-small) !important;
   }
 
   .accordion-content-inner {
