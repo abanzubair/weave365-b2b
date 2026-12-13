@@ -2,11 +2,14 @@
 
 /**
  * @file ForgotResetPasswordViews.jsx
- * @description Centered full-canvas Forgot Password & Set New Password views.
+ * @description Centered full-canvas Forgot Password & Set New Password views
+ * using WebGL2 liquid-glass fields and action controls.
  */
 import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail } from '../icons.jsx';
-import { GlassButton, GlassInput } from '../ui/GlassPrimitives.jsx';
+import { GlassActionButton } from '../liquid-glass/glass-action-button';
+import { GlassButton } from '../liquid-glass/glass-button';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
+import { LiquidField } from './LiquidField.jsx';
 
 export function ForgotPasswordForm({
   email,
@@ -26,16 +29,23 @@ export function ForgotPasswordForm({
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="signup-canvas-form" noValidate>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
+        }}
+        className="signup-canvas-form"
+        noValidate
+      >
         <div className="signup-step-stack">
-          <GlassInput
+          <LiquidField
             id="forgot-email"
             name="email"
             type="email"
             label="Your email"
-            hideLabelVisually
+            hideLabel
             value={email}
-            onChange={(e) => onEmailChange(e.target.value)}
+            onValueChange={onEmailChange}
             placeholder="Email"
             autoComplete="username"
             spellCheck={false}
@@ -43,27 +53,35 @@ export function ForgotPasswordForm({
             autoCapitalize="none"
             enterKeyHint="send"
             required
-            icon={<Mail size={18} />}
+            clearLabel="Clear email"
+            start={<Mail size={17} aria-hidden="true" />}
           />
 
-          <GlassButton
-            type="submit"
-            variant="glass"
-            fullWidth
-            loading={loading}
+          <GlassActionButton
+            data-action-submit="true"
+            material="tinted"
+            size="lg"
+            disabled={loading}
+            pendingLabel="Sending Link"
+            successLabel="Link Sent"
+            resetAfter={3500}
+            onAction={() => onSubmit()}
+            className="w-full justify-between bg-neutral-900 text-white"
           >
-            <span>{loading ? 'Sending Link...' : 'Send Reset Link'}</span>
-            {!loading && <ArrowRight size={16} aria-hidden="true" />}
-          </GlassButton>
+            Send Reset Link
+          </GlassActionButton>
 
-          <button
-            type="button"
+          <GlassButton
+            material="clear"
+            tint={0.12}
+            size="sm"
+            pull={false}
+            icon={<ArrowLeft size={14} aria-hidden="true" />}
+            iconPosition="start"
             onClick={onBackToLogin}
-            className="signup-step-back-link"
           >
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Back to Login</span>
-          </button>
+            Back to Login
+          </GlassButton>
         </div>
 
         {message === 'account-not-found' && (
@@ -123,44 +141,55 @@ export function ResetPasswordForm({
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="signup-canvas-form" noValidate>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
+        }}
+        className="signup-canvas-form"
+        noValidate
+      >
         <div className="signup-step-stack">
-          <GlassInput
+          <LiquidField
             id="reset-new-password"
             name="new-password"
             type={showPassword ? 'text' : 'password'}
             label="New Password"
-            hideLabelVisually
+            hideLabel
+            clearable={false}
             value={newPassword}
-            onChange={(e) => onNewPasswordChange(e.target.value)}
+            onValueChange={onNewPasswordChange}
             placeholder="New Password"
             autoComplete="new-password"
             enterKeyHint="done"
             minLength={6}
             required
-            icon={<Lock size={18} />}
-            trailingAction={
+            start={<Lock size={17} aria-hidden="true" />}
+            end={
               <button
                 type="button"
-                className="w365-icon-toggle-btn"
+                className="w365-glass-end-btn"
                 onClick={onToggleShowPassword}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
               </button>
             }
           />
 
-          <GlassButton
-            type="submit"
-            variant="glass"
-            fullWidth
-            loading={loading}
+          <GlassActionButton
+            data-action-submit="true"
+            material="tinted"
+            size="lg"
+            disabled={loading}
+            pendingLabel="Updating"
+            successLabel="Updated"
+            onAction={() => onSubmit()}
+            className="w-full justify-between bg-neutral-900 text-white"
           >
-            <span>{loading ? 'Updating...' : 'Update Password'}</span>
-            {!loading && <ArrowRight size={16} aria-hidden="true" />}
-          </GlassButton>
+            Update Password
+          </GlassActionButton>
         </div>
 
         {message && (

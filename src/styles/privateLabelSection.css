@@ -91,7 +91,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px 28px;
   margin-bottom: 30px;
-  border-top: 1px solid rgba(183, 134, 70, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--slate-700) 14%, transparent);
   padding-top: 24px;
   width: 100%;
 }
@@ -109,7 +109,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
   color: var(--gold-dark);
   flex-shrink: 0;
 }
@@ -195,7 +195,7 @@
   font-weight: var(--fw-small);
   color: var(--muted);
   padding-top: 18px;
-  border-top: 1px solid rgba(183, 134, 70, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--slate-700) 12%, transparent);
   line-height: 1.4;
 }
 
@@ -207,7 +207,7 @@
 }
 
 .trust-row-divider {
-  color: rgba(183, 134, 70, 0.35);
+  color: color-mix(in srgb, var(--slate-700) 35%, transparent);
   font-weight: var(--fw-regular);
   user-select: none;
 }
@@ -240,7 +240,7 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.07);
-  background-color: var(--gold-100);
+  background-color: var(--slate-100);
 }
 
 .private-label-image {
@@ -254,13 +254,13 @@
   width: 100%;
   height: 100%;
   min-height: 380px;
-  background: linear-gradient(135deg, var(--neutral-50) 0%, var(--gold-250) 100%);
+  background: linear-gradient(135deg, var(--neutral-50) 0%, var(--slate-200) 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--gold-900);
+  color: var(--slate-900);
   text-align: center;
   padding: 24px;
   box-sizing: border-box;
@@ -412,7 +412,7 @@
   color: rgba(255, 255, 255, 0.85);
 }
 .dark-mode .private-label-benefits-grid .benefit-check-badge {
-  background: rgba(183, 134, 70, 0.2);
+  background: color-mix(in srgb, var(--slate-700) 20%, transparent);
   color: var(--gold);
 }
 .dark-mode .private-label-trust-row {

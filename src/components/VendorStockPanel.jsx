@@ -631,7 +631,7 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
         </div>
       ) : displayedProducts.length === 0 ? (
         <div className="vendor-stock-empty">
-          <Boxes size={36} style={{ color: 'var(--gold-700)', margin: '0 auto 8px' }} />
+          <Boxes size={36} style={{ color: 'var(--slate-700)', margin: '0 auto 8px' }} />
           <h4>No Products Found</h4>
           <p>No products match your current search or status filter for Vendor {currentVendorInfo.displayName}.</p>
         </div>
@@ -677,8 +677,8 @@ export function VendorStockPanel({ user, buyerProfile, products = [] }) {
                       <span className="vendor-card-category">{product.category || 'Saree'}</span>
                     </div>
                     {(product.vendorCode || product.partner) && (
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: 'var(--text-xs)', background: 'var(--gold-100)', padding: '2px 8px', borderRadius: '4px', color: 'var(--neutral-600)', fontWeight: '600', margin: '3px 0' }}>
-                        {product.vendorCode && <span style={{ fontFamily: 'monospace', color: 'var(--neutral-880)', background: 'var(--gold-250)', padding: '0 4px', borderRadius: '2px' }}>{product.vendorCode}</span>}
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: 'var(--text-xs)', background: 'var(--slate-100)', padding: '2px 8px', borderRadius: '4px', color: 'var(--neutral-600)', fontWeight: '600', margin: '3px 0' }}>
+                        {product.vendorCode && <span style={{ fontFamily: 'monospace', color: 'var(--neutral-880)', background: 'var(--slate-200)', padding: '0 4px', borderRadius: '2px' }}>{product.vendorCode}</span>}
                         <span>{product.partner || 'Loom Partner'}</span>
                       </div>
                     )}

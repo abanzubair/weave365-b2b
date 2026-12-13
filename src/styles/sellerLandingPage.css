@@ -114,7 +114,7 @@
   display: block;
   font-style: normal;
   font-weight: 500;
-  color: var(--gold-900);
+  color: var(--slate-900);
   margin-top: 6px;
 }
 
@@ -140,8 +140,8 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.85rem 1.5rem;
-  border-top: 1px solid rgba(198, 158, 106, 0.3);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   padding: 1.25rem 0;
 }
 
@@ -156,7 +156,7 @@
 }
 
 .seller-bullet-icon {
-  color: var(--gold-900);
+  color: var(--slate-900);
   flex-shrink: 0;
   margin-top: 4px;
 }
@@ -197,29 +197,29 @@
 }
 
 .seller-btn-primary {
-  border: 1.5px solid var(--gold-900);
-  background: var(--gold-900);
+  border: 1.5px solid var(--slate-900);
+  background: var(--slate-900);
   color: var(--neutral-0);
-  box-shadow: 0 4px 14px rgba(128, 93, 49, 0.15);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--slate-900) 15%, transparent);
 }
 
 .seller-btn-primary:hover {
-  background: var(--gold-900);
-  border-color: var(--gold-900);
-  box-shadow: 0 6px 18px rgba(128, 93, 49, 0.22);
+  background: var(--slate-900);
+  border-color: var(--slate-900);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--slate-900) 22%, transparent);
 }
 
 .seller-btn-secondary {
-  border: 1.5px solid rgba(198, 158, 106, 0.5);
+  border: 1.5px solid color-mix(in srgb, var(--slate-500) 50%, transparent);
   background: var(--neutral-0);
   color: var(--neutral-750);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .seller-btn-secondary:hover {
-  border-color: var(--gold-900);
-  color: var(--gold-900);
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.08);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 8%, transparent);
 }
 
 .seller-assurance-note {
@@ -233,7 +233,7 @@
 }
 
 .seller-assurance-icon {
-  color: var(--gold-900);
+  color: var(--slate-900);
   flex-shrink: 0;
 }
 
@@ -252,7 +252,7 @@
   min-height: 44px;
   font-size: clamp(0.875rem, 0.95vw + 0.1875rem, 1rem);
   font-weight: 600;
-  color: var(--gold-900);
+  color: var(--slate-900);
   text-decoration: underline;
   text-decoration-color: rgba(133, 91, 41, 0.4);
   text-underline-offset: 4px;
@@ -266,7 +266,7 @@
 }
 
 .seller-whatsapp-icon {
-  color: var(--gold-900);
+  color: var(--slate-900);
   flex-shrink: 0;
 }
 
@@ -285,9 +285,9 @@
   border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(54, 37, 18, 0.09), 0 2px 8px rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(198, 158, 106, 0.35);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   aspect-ratio: 4 / 3;
-  background: var(--gold-100);
+  background: var(--slate-100);
 }
 
 .seller-hero-photo {
@@ -309,13 +309,13 @@
 .seller-fact-ledger {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .seller-fact-cell {
   padding: 1.1rem 1.5rem;
-  border-right: 1px solid rgba(198, 158, 106, 0.25);
+  border-right: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   box-sizing: border-box;
   min-width: 0;
 }
@@ -332,7 +332,7 @@
 .seller-fact-label {
   font-size: clamp(0.875rem, 0.9vw + 0.1875rem, 1rem);
   font-weight: 700;
-  color: var(--gold-900);
+  color: var(--slate-900);
   letter-spacing: 0.01em;
   margin-bottom: 0.35rem;
 }
@@ -348,7 +348,7 @@
    -------------------------------------------------------------------------- */
 .seller-section {
   padding: clamp(3.5rem, 5.5vw, 5.5rem) 0;
-  border-top: 1px solid rgba(198, 158, 106, 0.22);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 22%, transparent);
   background: var(--neutral-0);
 }
 
@@ -374,7 +374,7 @@
 .seller-hero-subtitle {
   font-size: clamp(1rem, 1.2vw, 1.125rem);
   font-weight: 600;
-  color: var(--gold-900);
+  color: var(--slate-900);
   line-height: 1.5;
   margin: 0 0 1.25rem 0;
   text-wrap: balance;
@@ -418,7 +418,7 @@
   font-size: clamp(1rem, 1.15vw, 1.125rem);
   font-weight: 600;
   color: var(--neutral-880);
-  border-top: 1px solid rgba(198, 158, 106, 0.4);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 40%, transparent);
   padding-top: 1.25rem;
   margin-top: 1.25rem;
   line-height: 1.65;
@@ -459,13 +459,13 @@
 .seller-hook-ledger {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .seller-hook-cell {
   padding: 1.5rem 1.75rem;
-  border-right: 1px solid rgba(198, 158, 106, 0.25);
+  border-right: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   box-sizing: border-box;
   min-width: 0;
 }
@@ -527,9 +527,9 @@
   font-family: var(--font-body, 'Manrope', sans-serif);
   font-size: clamp(0.875rem, 1vw, 1rem);
   font-weight: 700;
-  color: var(--gold-900);
+  color: var(--slate-900);
   text-decoration: underline;
-  text-decoration-color: rgba(128, 93, 49, 0.45);
+  text-decoration-color: color-mix(in srgb, var(--slate-900) 45%, transparent);
   text-underline-offset: 4px;
   cursor: pointer;
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
@@ -567,8 +567,8 @@
 .seller-cluster-ledger {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .seller-cluster-row {
@@ -580,7 +580,7 @@
 }
 
 .seller-cluster-row + .seller-cluster-row {
-  border-top: 1px solid rgba(198, 158, 106, 0.25);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
 }
 
 .seller-cluster-heading {
@@ -607,7 +607,7 @@
 }
 
 .seller-dot-sep {
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 700;
   padding: 0 0.2rem;
 }
@@ -632,15 +632,15 @@
 .seller-hairline-ledger {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   margin-top: 1.5rem;
 }
 
 .seller-ledger-cell {
   padding: 2.25rem 1.75rem;
-  border-right: 1px solid rgba(198, 158, 106, 0.25);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+  border-right: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   box-sizing: border-box;
 }
 
@@ -676,7 +676,7 @@
 .seller-policy-strip {
   margin: 0;
   padding: 1.25rem 0;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   font-size: clamp(0.875rem, 1vw, 1rem);
   line-height: 1.65;
   color: var(--neutral-800);
@@ -714,7 +714,7 @@
 }
 
 .seller-inline-link {
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: rgba(133, 91, 41, 0.45);
@@ -747,8 +747,8 @@
 .seller-friction-ledger {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .seller-friction-row {
@@ -757,7 +757,7 @@
   gap: 0.5rem 2.5rem;
   align-items: baseline;
   padding: 1.05rem 0;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.22);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 22%, transparent);
   font-size: var(--text-base);
   line-height: 1.65;
   color: var(--neutral-800);
@@ -802,15 +802,15 @@
 .seller-steps-ledger {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   margin-top: 1.5rem;
 }
 
 .seller-step-cell {
   padding: 2.25rem 1.75rem;
-  border-right: 1px solid rgba(198, 158, 106, 0.25);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+  border-right: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   box-sizing: border-box;
 }
 
@@ -826,7 +826,7 @@
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.125rem, 1.25vw, 1.25rem);
   font-weight: 800;
-  color: var(--gold-900);
+  color: var(--slate-900);
   margin: 0 0 0.65rem 0;
 }
 
@@ -860,12 +860,12 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(198, 158, 106, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
 }
 
 .seller-category-row {
   padding: 1.05rem 0;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.22);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 22%, transparent);
   font-size: var(--text-base);
   line-height: 1.65;
   color: var(--neutral-800);
@@ -873,7 +873,7 @@
 
 .seller-category-name {
   font-weight: 700;
-  color: var(--gold-900);
+  color: var(--slate-900);
 }
 
 .seller-category-desc {
@@ -896,15 +896,15 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .seller-benefit-cell {
   min-width: 0;
   padding: 2.25rem 2rem;
-  border-right: 1px solid rgba(198, 158, 106, 0.25);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+  border-right: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   box-sizing: border-box;
 }
 
@@ -948,12 +948,12 @@
 }
 
 .seller-parallel-formula {
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   padding: 1.35rem 0;
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-weight: 800;
-  color: var(--gold-900);
+  color: var(--slate-900);
   text-align: center;
   font-size: clamp(1rem, 1.35vw, 1.25rem);
   line-height: 1.5;
@@ -977,13 +977,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 clamp(2rem, 4vw, 3.5rem);
-  border-top: 1px solid rgba(198, 158, 106, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
 }
 
 .seller-suitability-row {
   min-width: 0;
   padding: 1.15rem 0;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.22);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 22%, transparent);
   font-size: var(--text-base);
   line-height: 1.65;
   color: var(--neutral-800);
@@ -999,8 +999,8 @@
   overflow-x: auto;
   container-type: inline-size;
   margin-top: 1.5rem;
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .seller-comparison-table {
@@ -1016,8 +1016,8 @@
 .seller-comparison-table th,
 .seller-comparison-table td {
   padding: 1.15rem 1.25rem;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.22);
-  border-right: 1px solid rgba(198, 158, 106, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 22%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--slate-500) 20%, transparent);
   vertical-align: top;
   font-size: clamp(0.875rem, 0.95vw + 0.1875rem, 1rem);
   line-height: 1.6;
@@ -1040,7 +1040,7 @@
   font-size: clamp(1.125rem, 1.35vw, 1.25rem);
   font-weight: 700;
   color: var(--neutral-880);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 40%, transparent);
   background: transparent;
 }
 
@@ -1063,12 +1063,12 @@
 }
 
 .seller-comparison-table .seller-col-highlight {
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 600;
 }
 
 .seller-comparison-table thead th.seller-col-highlight {
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 800;
 }
 
@@ -1090,7 +1090,7 @@
 
   .seller-comparison-table tbody tr {
     padding: 1.25rem 0;
-    border-bottom: 1px solid rgba(198, 158, 106, 0.3);
+    border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   }
 
   .seller-comparison-table tbody tr:last-child {
@@ -1107,7 +1107,7 @@
   .seller-comparison-table tbody th {
     font-family: var(--font-hero-heading, 'Marcellus', serif);
     font-size: var(--text-md);
-    color: var(--gold-900);
+    color: var(--slate-900);
     padding-bottom: 0.65rem;
   }
 
@@ -1135,7 +1135,7 @@
    -------------------------------------------------------------------------- */
 .seller-closing-section {
   background: var(--neutral-0);
-  border-top: 1px solid rgba(198, 158, 106, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   text-align: center;
   padding: clamp(4rem, 6.5vw, 6.5rem) 0;
 }
@@ -1180,7 +1180,7 @@
   width: 100%;
   margin-top: 2rem;
   padding-top: 1.35rem;
-  border-top: 1px solid rgba(198, 158, 106, 0.3);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1209,7 +1209,7 @@
   min-height: 44px;
   font-size: clamp(0.875rem, 0.95vw + 0.1875rem, 1rem);
   font-weight: 600;
-  color: var(--gold-900);
+  color: var(--slate-900);
   text-decoration: underline;
   text-decoration-color: rgba(133, 91, 41, 0.4);
   text-underline-offset: 4px;
@@ -1224,7 +1224,7 @@
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: var(--text-lg);
   letter-spacing: 0.04em;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 800;
 }
 
@@ -1246,7 +1246,7 @@
   }
 
   .seller-fact-cell:nth-child(-n+2) {
-    border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+    border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   }
 
   .seller-editorial-split,
@@ -1263,7 +1263,7 @@
 
   .seller-ledger-cell:nth-child(3n),
   .seller-step-cell:nth-child(3n) {
-    border-right: 1px solid rgba(198, 158, 106, 0.25);
+    border-right: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   }
 
   .seller-ledger-cell:nth-child(2n),
@@ -1273,7 +1273,7 @@
 
   .seller-ledger-cell:nth-last-child(-n+3),
   .seller-step-cell:nth-last-child(-n+3) {
-    border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+    border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   }
 
   .seller-ledger-cell:nth-last-child(-n+2),
@@ -1335,7 +1335,7 @@
   .seller-hook-cell {
     padding: 1.25rem 0 !important;
     border-right: none !important;
-    border-bottom: 1px solid rgba(198, 158, 106, 0.25) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent) !important;
   }
 
   .seller-hook-cell:last-child {
@@ -1425,7 +1425,7 @@
   .seller-fact-cell {
     padding: 1.25rem 0 !important;
     border-right: none !important;
-    border-bottom: 1px solid rgba(198, 158, 106, 0.25) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent) !important;
   }
 
   .seller-ledger-cell:last-child,

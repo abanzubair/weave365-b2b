@@ -83,10 +83,10 @@
   /* Primary & Accent */
   --admin-primary: var(--slate-900);
   --admin-primary-hover: var(--slate-800);
-  --admin-accent: var(--gold-700);
-  --admin-accent-hover: var(--gold-750);
-  --admin-accent-subtle: var(--gold-100);
-  --admin-accent-border: var(--gold-200);
+  --admin-accent: var(--slate-900);
+  --admin-accent-hover: var(--slate-700);
+  --admin-accent-subtle: var(--slate-100);
+  --admin-accent-border: var(--slate-200);
 
   /* Semantic Statuses (main, bg, border, text) */
   --admin-success: var(--color-success);

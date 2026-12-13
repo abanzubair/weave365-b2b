@@ -5,15 +5,16 @@
 .partner-atelier-view {
   font-family: var(--font-hero-body, 'Manrope', sans-serif);
   color: var(--neutral-860);
-  background: var(--gold-100);
+  background: var(--slate-100);
   min-height: 100vh;
-  padding-bottom: 4rem;
 }
 
 .atelier-container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 2rem;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--site-padding);
 }
 
 /* --------------------------------------------------------------------------
@@ -26,7 +27,7 @@
   padding: 0.75rem 1rem;
   background: rgba(250, 247, 242, 0.94);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
 }
 
 .atelier-nav-inner {
@@ -36,7 +37,7 @@
   background: var(--neutral-0);
   padding: 4px;
   border-radius: 8px;
-  border: 1px solid var(--gold-300);
+  border: 1px solid var(--slate-300);
 }
 
 .atelier-nav-tab {
@@ -49,7 +50,7 @@
   border-radius: 6px;
   border: none;
   background: transparent;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-family: var(--font-hero-body);
   font-size: var(--text-base);
   font-weight: 700;
@@ -58,24 +59,28 @@
 }
 
 .atelier-nav-tab.active {
-  background: var(--gold-900);
+  background: var(--slate-900);
   color: var(--neutral-0);
-  box-shadow: 0 2px 8px rgba(128, 93, 49, 0.15);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--slate-900) 15%, transparent);
 }
 
 /* --------------------------------------------------------------------------
    Maison Atelier Master Hero Stage — Bespoke Haute Handloom Aesthetic
    -------------------------------------------------------------------------- */
 .atelier-hero-section {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 1.15rem 2rem clamp(3rem, 5vw, 5rem) 2rem;
+  --hero-accent: var(--indigo-600);
+  --hero-accent-btn: color-mix(in srgb, var(--indigo-600) 78%, var(--indigo-100));
+  --hero-accent-btn-hover: color-mix(in srgb, var(--indigo-600) 88%, var(--indigo-100));
+  --hero-accent-bright: color-mix(in srgb, var(--indigo-600) 58%, var(--neutral-0));
+  --hero-accent-mid: color-mix(in srgb, var(--indigo-600) 34%, var(--neutral-0));
+  --hero-accent-soft: var(--indigo-100);
+  --hero-accent-tint: var(--indigo-50);
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(3.5rem, 5.5vw, 5.75rem) var(--site-padding) clamp(4.5rem, 7vw, 7rem);
   position: relative;
-}
-
-.atelier-hero-section .premium-breadcrumb {
-  padding: 0.5rem 0 0 0;
-  margin: 0 0 1.25rem 0;
 }
 
 .maison-hero-stage {
@@ -87,107 +92,37 @@
 /* Main Split Grid */
 .maison-hero-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 4.5vw, 5rem);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: clamp(3rem, 5vw, 6rem);
   align-items: center;
 }
 
 .maison-content-col {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  max-width: 44rem;
 }
 
 .maison-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(1.75rem, 4.2vw, 3rem);
+  font-size: clamp(2.25rem, 4.5vw, 3rem);
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: -0.025em;
-  color: var(--neutral-880);
-  margin: 0 0 1.35rem;
-}
-
-.maison-title-accent {
-  display: block;
-  font-style: normal;
-  font-weight: 500;
-  color: var(--gold-900);
-  margin-top: 4px;
+  color: var(--slate-900);
+  max-width: 34rem;
+  text-wrap: balance;
+  margin: 0 0 1.5rem;
 }
 
 .maison-lead-text {
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
-  line-height: 1.76;
-  color: var(--neutral-600);
-  margin: 0 0 2rem;
-  max-width: 640px;
+  font-size: clamp(1.125rem, 1.45vw, 1.25rem);
+  line-height: 1.68;
+  color: var(--slate-600);
+  margin: 0 0 2.25rem;
+  max-width: 46ch;
   font-weight: 400;
-}
-
-/* Atelier Specification Ledger (No generic SaaS cards!) */
-.maison-spec-ledger {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border: 1px solid rgba(198, 158, 106, 0.32);
-  background: var(--neutral-50);
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 2.25rem;
-  box-shadow: 0 4px 16px rgba(125, 87, 39, 0.04);
-}
-
-.ledger-entry {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.2);
-  border-right: 1px solid rgba(198, 158, 106, 0.2);
-}
-
-.ledger-entry:nth-child(2n) {
-  border-right: none;
-}
-
-.ledger-entry:nth-last-child(-n+2) {
-  border-bottom: none;
-}
-
-.ledger-index {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--gold-500);
-  line-height: 1.2;
-  margin-top: 2px;
-}
-
-.ledger-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ledger-label {
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold-900);
-}
-
-.ledger-value {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--neutral-880);
-  line-height: 1.35;
-}
-
-/* Action Suite */
-.maison-action-suite {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
 }
 
 .maison-buttons-row {
@@ -196,33 +131,29 @@
   gap: 1rem;
 }
 
-.maison-btn-primary,
-.maison-btn-secondary {
+.maison-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 48px;
-  min-height: 48px;
-  padding: 0 28px;
-  border-radius: 4px;
+  gap: 8px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 32px;
+  border-radius: var(--radius-md);
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
   box-sizing: border-box;
   cursor: pointer;
   transition: all 0.2s ease;
-}
-
-.maison-btn-primary {
-  border: 1.5px solid var(--gold-900);
-  background: var(--gold-900);
-  color: var(--neutral-0);
-  box-shadow: 0 4px 14px rgba(128, 93, 49, 0.15);
+  border: none;
+  background: var(--hero-accent-btn);
+  color: var(--color-text-inverse);
+  box-shadow: none;
 }
 
 .maison-btn-primary .btn-arrow-motion {
@@ -230,40 +161,12 @@
 }
 
 .maison-btn-primary:hover {
-  background: var(--gold-900);
-  border-color: var(--gold-900);
-  box-shadow: 0 6px 18px rgba(128, 93, 49, 0.22);
+  background: var(--hero-accent-btn-hover);
+  box-shadow: none;
 }
 
 .maison-btn-primary:hover .btn-arrow-motion {
   transform: translateX(3px);
-}
-
-.maison-btn-secondary {
-  border: 1.5px solid rgba(198, 158, 106, 0.5);
-  background: var(--neutral-0);
-  color: var(--neutral-750);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-}
-
-.maison-btn-secondary:hover {
-  border-color: var(--gold-900);
-  color: var(--gold-900);
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.08);
-}
-
-.maison-assurance-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-sm);
-  color: var(--olive-600);
-  font-weight: 600;
-}
-
-.assurance-icon {
-  color: var(--gold-900);
-  flex-shrink: 0;
 }
 
 /* Visual Stage — Clean Editorial Showcase */
@@ -277,25 +180,6 @@
 .atelier-composition-frame {
   position: relative;
   width: 100%;
-}
-
-.atelier-hero-photo-wrap {
-  position: relative;
-  width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 16px 40px rgba(54, 37, 18, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(198, 158, 106, 0.35);
-  aspect-ratio: 16/11;
-  min-height: 380px;
-  background: var(--gold-100);
-}
-
-.atelier-hero-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 
@@ -329,102 +213,86 @@
 .atelier-capabilities-section {
   padding: 4.5rem 0;
   background: var(--neutral-0);
-  border-top: 1px solid var(--gold-250);
-  border-bottom: 1px solid var(--gold-250);
+  border-top: 1px solid var(--slate-200);
+  border-bottom: 1px solid var(--slate-200);
 }
 
 .capabilities-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: clamp(2.5rem, 5vw, 5rem);
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
 }
 
 .capability-row {
   display: flex;
-  gap: 1.25rem;
+  flex-direction: column;
   align-items: flex-start;
+  gap: 2.25rem;
 }
 
 .capability-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 8px;
-  background: var(--gold-250);
-  color: var(--gold-900);
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-xl);
+  background: var(--neutral-0);
+  border: 1px solid var(--slate-200);
+  box-shadow: var(--shadow-sm);
+  color: var(--slate-900);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
+.capability-icon svg {
+  width: 38px;
+  height: 38px;
+}
+
 .capability-text h3 {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--text-lg);
+  font-family: var(--font-hero-body, 'Manrope', sans-serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
   font-weight: 600;
-  color: var(--neutral-860);
-  margin: 0 0 0.4rem;
+  color: var(--slate-900);
+  letter-spacing: var(--tracking-tight);
+  margin: 0 0 1.125rem;
 }
 
 .capability-text p {
-  font-size: var(--text-base);
-  line-height: 1.62;
-  color: var(--neutral-600);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--slate-600);
   margin: 0;
+  max-width: 38ch;
 }
 
 /* --------------------------------------------------------------------------
-   Light Workflow Stepper
+   Why Partner Trust Strip
    -------------------------------------------------------------------------- */
 .atelier-workflow-light {
-  padding: 5rem 0;
-  background: var(--gold-250);
-  color: var(--neutral-860);
-  border-top: 1px solid var(--gold-300);
-  border-bottom: 1px solid var(--gold-300);
+  padding: clamp(6rem, 11vw, 9.5rem) 0;
+  background: var(--indigo-75);
+  color: var(--slate-900);
 }
 
-.light-workflow-stepper {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2rem;
+.atelier-workflow-light .atelier-section-head {
+  margin-bottom: clamp(4rem, 6vw, 5.5rem);
+  max-width: 58rem;
 }
 
-.light-step-col {
-  position: relative;
-  padding-top: 1.5rem;
-  border-top: 2px solid var(--gold-900);
+.atelier-workflow-light .atelier-section-head h2 {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  margin-bottom: 1rem;
 }
 
-.light-step-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.85rem;
-}
-
-.light-step-badge {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--gold-900);
-}
-
-.light-step-icon {
-  color: var(--gold-900);
-}
-
-.light-step-col h3 {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--neutral-860);
-  margin: 0 0 0.5rem;
-}
-
-.light-step-col p {
-  font-size: var(--text-base);
-  line-height: 1.62;
-  color: var(--neutral-600);
-  margin: 0;
+.atelier-workflow-light .atelier-section-head p {
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  max-width: 52ch;
+  margin-inline: auto;
+  text-wrap: balance;
+  color: var(--slate-600);
 }
 
 /* --------------------------------------------------------------------------
@@ -436,13 +304,13 @@
 
 .atelier-calculator-card {
   background: var(--neutral-0);
-  border: 1px solid var(--gold-300);
+  border: 1px solid var(--slate-300);
   border-radius: 12px;
   padding: 3rem;
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   gap: 3.5rem;
-  box-shadow: 0 8px 24px rgba(128, 93, 49, 0.04);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--slate-900) 4%, transparent);
 }
 
 .calc-left-info h2 {
@@ -475,7 +343,7 @@
 }
 
 .calc-highlights-list .highlight-item svg {
-  color: var(--gold-900);
+  color: var(--slate-900);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -513,15 +381,15 @@
 .val-badge {
   font-size: var(--text-base);
   font-weight: 800;
-  color: var(--gold-900);
-  background: var(--gold-250);
+  color: var(--slate-900);
+  background: var(--slate-200);
   padding: 0.2rem 0.6rem;
   border-radius: 4px;
 }
 
 .calc-form-group input[type='range'] {
   width: 100%;
-  accent-color: var(--gold-900);
+  accent-color: var(--slate-900);
 }
 
 .markup-pill-grid {
@@ -544,9 +412,9 @@
 }
 
 .markup-pill.active {
-  background: var(--gold-900);
+  background: var(--slate-900);
   color: var(--neutral-0);
-  border-color: var(--gold-900);
+  border-color: var(--slate-900);
 }
 
 .price-range-label {
@@ -581,7 +449,7 @@
 }
 
 .price-range-checkbox-item:hover {
-  color: var(--gold-900);
+  color: var(--slate-900);
 }
 
 .price-range-checkbox-item input[type="checkbox"] {
@@ -589,8 +457,8 @@
   height: 18px;
   margin: 0;
   border-radius: 3px;
-  border: 1.5px solid var(--gold-900);
-  accent-color: var(--gold-900);
+  border: 1.5px solid var(--slate-900);
+  accent-color: var(--slate-900);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -603,12 +471,12 @@
 
 .price-range-checkbox-item.selected span {
   font-weight: 700;
-  color: var(--gold-900);
+  color: var(--slate-900);
 }
 
 .calc-output-box {
-  background: var(--gold-100);
-  border: 1px solid var(--gold-300);
+  background: var(--slate-100);
+  border: 1px solid var(--slate-300);
   border-radius: 8px;
   padding: 1.25rem 1.5rem;
   display: flex;
@@ -643,7 +511,7 @@
 
 .profit-val {
   font-size: var(--text-lg) !important;
-  color: var(--gold-900) !important;
+  color: var(--slate-900) !important;
   font-weight: 800 !important;
 }
 
@@ -653,11 +521,12 @@
 .atelier-packaging-section {
   padding: 4.5rem 0;
   background: var(--neutral-0);
-  border-top: 1px solid var(--gold-250);
+  border-top: 1px solid var(--slate-200);
 }
 
 .packaging-interactive-container {
-  max-width: 1180px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
 }
 
@@ -686,14 +555,14 @@
 }
 
 .packaging-tab-btn.active {
-  background: var(--gold-900);
+  background: var(--slate-900);
   color: var(--neutral-0);
-  border-color: var(--gold-900);
+  border-color: var(--slate-900);
 }
 
 .packaging-active-display {
-  background: var(--gold-100);
-  border: 1px solid var(--gold-300);
+  background: var(--slate-100);
+  border: 1px solid var(--slate-300);
   border-radius: 10px;
   padding: 2rem;
   display: flex;
@@ -707,8 +576,8 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-900);
-  background: var(--gold-200);
+  color: var(--slate-900);
+  background: var(--slate-200);
   padding: 0.25rem 0.6rem;
   border-radius: 4px;
 }
@@ -738,7 +607,7 @@
 .display-code-preview .lbl {
   font-size: var(--text-base);
   text-transform: uppercase;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 700;
 }
 
@@ -756,32 +625,52 @@
    Split Commitment Section
    -------------------------------------------------------------------------- */
 .atelier-split-section {
-  padding: 5rem 0;
+  padding: clamp(5.5rem, 9vw, 8.5rem) 0;
+  background: var(--neutral-0);
+}
+
+.split-section-head {
+  text-align: center;
+  margin: 0 auto clamp(3.5rem, 6vw, 5rem);
+}
+
+.split-section-head h2 {
+  font-family: var(--font-hero-heading, 'Marcellus', serif);
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: var(--tracking-tight);
+  color: var(--slate-900);
+  margin: 0;
+}
+
+.split-section-head h2 span {
+  display: block;
 }
 
 .split-grid-cols {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 3.5rem;
+  gap: clamp(3rem, 7vw, 7rem);
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
 }
 
 .split-col {
-  padding-top: 1.5rem;
-  border-top: 2px solid rgba(198, 158, 106, 0.35);
+  padding-top: 0;
 }
 
 .col-head {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--gold-900);
   margin-bottom: 1.5rem;
 }
 
-.col-head h2 {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--text-xl);
-  color: var(--neutral-860);
+.col-head h3 {
+  font-family: var(--font-hero-body, 'Manrope', sans-serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+  color: var(--slate-900);
   margin: 0;
 }
 
@@ -791,22 +680,52 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.9rem;
 }
 
 .split-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  font-size: var(--text-base);
-  color: var(--neutral-750);
-  line-height: 1.5;
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: clamp(1rem, 1.1vw, 1.125rem);
+  color: var(--slate-600);
+  line-height: 1.6;
 }
 
-.split-list li svg {
-  color: var(--gold-900);
-  flex-shrink: 0;
-  margin-top: 3px;
+.split-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--slate-900);
+}
+
+.split-section-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(3rem, 5vw, 4.5rem);
+}
+
+.split-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.5rem;
+  border: none;
+  background: none;
+  font-family: var(--font-hero-body, 'Manrope', sans-serif);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--indigo-600);
+  cursor: pointer;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.split-cta-link:hover {
+  color: color-mix(in srgb, var(--indigo-600) 80%, var(--slate-900));
+  gap: 0.7rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -815,12 +734,14 @@
 .atelier-matrix-section {
   padding: 4.5rem 0;
   background: var(--neutral-0);
-  border-top: 1px solid var(--gold-250);
+  border-top: 1px solid var(--slate-200);
 }
 
 .matrix-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
 }
 
 .matrix-table {
@@ -832,7 +753,7 @@
 .matrix-table th,
 .matrix-table td {
   padding: 1.1rem 1.25rem;
-  border-bottom: 1px solid var(--gold-250);
+  border-bottom: 1px solid var(--slate-200);
   font-size: var(--text-base);
   line-height: 1.55;
   color: var(--neutral-750);
@@ -841,7 +762,7 @@
 .matrix-table th {
   font-weight: 700;
   color: var(--neutral-860);
-  background: var(--gold-100);
+  background: var(--slate-100);
 }
 
 .matrix-table .row-feature {
@@ -851,9 +772,29 @@
 
 .matrix-table .highlight-th,
 .matrix-table .highlight-td {
-  background: var(--gold-100);
+  background: var(--slate-100);
   font-weight: 700;
-  color: var(--gold-900);
+  color: var(--slate-900);
+}
+
+.matrix-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.matrix-table thead tr:first-child th:first-child {
+  border-top-left-radius: var(--radius-lg);
+}
+
+.matrix-table thead tr:first-child th:last-child {
+  border-top-right-radius: var(--radius-lg);
+}
+
+.matrix-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: var(--radius-lg);
+}
+
+.matrix-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: var(--radius-lg);
 }
 
 /* --------------------------------------------------------------------------
@@ -861,9 +802,9 @@
    -------------------------------------------------------------------------- */
 .related-services-section {
   padding: 5rem 0;
-  background: var(--gold-100);
-  border-top: 1px solid var(--gold-250);
-  border-bottom: 1px solid var(--gold-250);
+  background: var(--slate-100);
+  border-top: 1px solid var(--slate-200);
+  border-bottom: 1px solid var(--slate-200);
 }
 
 .related-services-list {
@@ -873,7 +814,7 @@
 
 .related-service-row {
   padding: 2rem 0;
-  border-bottom: 1px solid var(--gold-300);
+  border-bottom: 1px solid var(--slate-300);
 }
 
 .related-service-row:first-child {
@@ -896,8 +837,8 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: var(--gold-250);
-  color: var(--gold-900);
+  background: var(--slate-200);
+  color: var(--slate-900);
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
@@ -926,7 +867,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-family: var(--font-body, 'Manrope', sans-serif);
   font-size: var(--text-base);
   font-weight: 600;
@@ -956,7 +897,7 @@
   }
 
   .atelier-composition-frame {
-    max-width: 620px;
+    max-width: 720px;
     margin: 0 auto;
   }
 
@@ -969,11 +910,6 @@
   .capabilities-grid {
     grid-template-columns: 1fr;
     gap: 1.75rem;
-  }
-
-  .light-workflow-stepper {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2rem;
   }
 
   .atelier-calculator-card {
@@ -995,7 +931,7 @@
   }
 
   .atelier-hero-section {
-    padding: 1rem 1rem 3rem;
+    padding: 1.5rem var(--site-padding) 3.5rem;
   }
 
   .maison-title {
@@ -1007,28 +943,12 @@
     margin-bottom: 1.5rem;
   }
 
-  .maison-spec-ledger {
-    grid-template-columns: 1fr;
-    margin-bottom: 1.75rem;
-  }
-
-  .ledger-entry {
-    border-right: none !important;
-    border-bottom: 1px solid rgba(198, 158, 106, 0.2);
-    padding: 12px 14px;
-  }
-
-  .ledger-entry:last-child {
-    border-bottom: none;
-  }
-
   .maison-buttons-row {
     flex-direction: column;
     width: 100%;
   }
 
-  .maison-btn-primary,
-  .maison-btn-secondary {
+  .maison-btn-primary {
     width: 100%;
     height: 44px;
     min-height: 44px;
@@ -1037,22 +957,8 @@
     justify-content: center;
   }
 
-  .maison-assurance-note {
-    font-size: var(--text-xs);
-  }
-
   .atelier-composition-frame {
     padding-bottom: 0;
-  }
-
-  .atelier-hero-photo-wrap {
-    min-height: 260px;
-    aspect-ratio: 4/3;
-  }
-
-  .light-workflow-stepper {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
   }
 
   .packaging-tab-buttons {

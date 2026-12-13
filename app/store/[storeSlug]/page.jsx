@@ -24,7 +24,7 @@ function getStorefrontClient() {
 const edgeStoreCache = new Map();
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-export const getStorefrontData = cache(async (slug) => {
+const getStorefrontData = cache(async (slug) => {
   if (!slug) return null;
   const cleanSlug = String(slug).toLowerCase().trim();
 

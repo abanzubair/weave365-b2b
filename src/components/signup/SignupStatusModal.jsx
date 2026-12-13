@@ -7,7 +7,7 @@
  */
 import { useEffect, useId, useRef } from 'react';
 import { AlertCircle, CheckCircle2, Loader, Sparkles, X } from '../icons.jsx';
-import { GlassButton } from '../ui/GlassPrimitives.jsx';
+import { GlassButton } from '../liquid-glass/glass-button';
 import { TextLoop } from '../ui/MotionPrimitives.jsx';
 import { SIGNUP_MODAL_STEPS, TEXT_LOOP_INTERVAL_SECONDS } from './signupConstants.js';
 
@@ -90,10 +90,11 @@ export function SignupStatusModal({
             </h2>
             <p className="signup-status-dialog-desc">{errorMessage || 'Please review your details and try again.'}</p>
             <GlassButton
-              variant="primary"
-              size="sm"
+              material="tinted"
+              size="md"
               onClick={onClose}
               autoFocus
+              className="bg-neutral-900 text-white"
             >
               Try Again
             </GlassButton>

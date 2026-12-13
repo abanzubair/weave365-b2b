@@ -1,0 +1,450 @@
+/* ==========================================================================
+   Partner Hero Visual — Open 3-Layer Composition + Mobile Tracking Screen
+   Built strictly from Weave 365 design tokens (zero raw hex, zero px font sizes)
+   ========================================================================== */
+
+.hero-compose-scale-wrap {
+  inline-size: 100%;
+  min-inline-size: 0;
+  position: relative;
+}
+
+.hero-compose-scale-wrap.is-scaled .hero-compose {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.hero-compose {
+  --hero-accent: var(--indigo-600);
+  --hero-accent-bright: color-mix(in srgb, var(--indigo-600) 58%, var(--neutral-0));
+  --hero-accent-mid: color-mix(in srgb, var(--indigo-600) 34%, var(--neutral-0));
+  --hero-accent-soft: var(--indigo-100);
+  --hero-accent-tint: var(--indigo-50);
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 52rem;
+  margin-inline-start: auto;
+  padding-block-end: var(--space-12);
+  container: hero-visual / inline-size;
+  box-sizing: border-box;
+}
+
+/* Back-Left Handloom Photo Backdrop & Frosted Swatch Card */
+.hero-compose-left-backdrop {
+  position: absolute;
+  inset-block-start: 13%;
+  inset-inline-start: 0;
+  inline-size: 58%;
+  aspect-ratio: 1 / 0.96;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  background: var(--slate-100);
+  box-shadow: var(--shadow-sm);
+  overflow: clip;
+  z-index: 1;
+}
+
+.hero-compose-bg-photo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+}
+
+.hero-compose-bg-veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--slate-900) 20%, transparent);
+  pointer-events: none;
+}
+
+.hero-compose-left-card {
+  position: relative;
+  z-index: 2;
+  margin-block-start: 16%;
+  margin-inline-start: 11%;
+  inline-size: 76%;
+  min-block-size: 56%;
+  background: color-mix(in srgb, var(--neutral-0) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-left-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.85rem 0.9rem;
+  border-block-end: 1.5px solid var(--slate-200);
+}
+
+.hero-left-card-badge {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-full);
+  background: var(--hero-accent-tint);
+  color: var(--hero-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hero-left-card-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  color: var(--slate-800);
+  line-height: var(--leading-snug);
+}
+
+.hero-left-card-bars {
+  padding: 0.85rem 0.95rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.85rem;
+  flex: 1;
+}
+
+.hero-left-card-bars span {
+  display: block;
+  block-size: 1.25rem;
+  border-radius: var(--radius-full);
+  background: var(--slate-200);
+  inline-size: 86%;
+}
+
+.hero-left-card-bars span:nth-child(2) {
+  inline-size: 72%;
+}
+
+.hero-left-card-bars span:nth-child(3) {
+  inline-size: 64%;
+}
+
+/* Back-Right Framed Saree Photography Block */
+.hero-compose-right-accent {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 6%;
+  inline-size: 38%;
+  block-size: 72%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  background: var(--slate-100);
+  box-shadow: var(--shadow-sm);
+  overflow: clip;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Front Mobile Order Tracking Viewport */
+.hero-compose-phone {
+  position: relative;
+  z-index: 3;
+  inline-size: 53%;
+  max-inline-size: 25rem;
+  margin-inline-start: auto;
+  margin-inline-end: 15%;
+  background: var(--neutral-0);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.hero-mobile-card {
+  padding: clamp(1rem, 3cqi, 1.4rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: left;
+  background: var(--neutral-0);
+}
+
+/* Order Meta Header (matches orderTracking.css) */
+.hero-track-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--slate-200);
+}
+
+.hero-track-meta-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.hero-track-id-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hero-track-id {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-base);
+  font-weight: var(--fw-bold);
+  color: var(--slate-900);
+  letter-spacing: var(--tracking-tight);
+}
+
+.hero-track-copy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--slate-200);
+  background: var(--slate-50);
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  color: var(--slate-600);
+}
+
+.hero-track-date {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  color: var(--slate-600);
+  white-space: nowrap;
+}
+
+/* Mobile Vertical Delivery Timeline (matches orderTracking.css .tracking-steps-vertical) */
+.hero-track-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-vstep-row {
+  display: flex;
+  gap: 0.65rem;
+  position: relative;
+  min-block-size: 2.1rem;
+}
+
+.hero-vstep-row.is-active {
+  min-block-size: auto;
+  margin-block-end: 0.35rem;
+}
+
+.hero-vstep-row.is-last {
+  min-block-size: auto;
+}
+
+.hero-vstep-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.hero-vstep-icon {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: var(--radius-full);
+  background: var(--neutral-0);
+  border: 1.5px solid var(--slate-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--slate-500);
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.hero-vstep-row.is-completed .hero-vstep-icon {
+  border-color: var(--green-600);
+  background: var(--green-600);
+  color: var(--neutral-0);
+}
+
+.hero-vstep-row.is-active .hero-vstep-icon {
+  border-color: var(--hero-accent);
+  background: var(--hero-accent);
+  color: var(--neutral-0);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hero-accent) 16%, transparent);
+}
+
+.hero-vstep-line {
+  inline-size: 2px;
+  flex: 1;
+  background: var(--slate-200);
+  margin-block: 0.15rem;
+}
+
+.hero-vstep-row.is-completed .hero-vstep-line {
+  background: var(--green-600);
+}
+
+.hero-vstep-content {
+  flex: 1;
+  padding-block-end: 0.45rem;
+  min-inline-size: 0;
+}
+
+.hero-vstep-row.is-last .hero-vstep-content {
+  padding-block-end: 0;
+}
+
+.hero-vstep-header {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 1.35rem;
+}
+
+.hero-vstep-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-base);
+  font-weight: var(--fw-medium);
+  color: var(--slate-500);
+}
+
+.hero-vstep-row.is-completed .hero-vstep-title {
+  color: var(--slate-900);
+  font-weight: var(--fw-semibold);
+}
+
+.hero-vstep-row.is-active .hero-vstep-title {
+  color: var(--slate-900);
+  font-weight: var(--fw-bold);
+}
+
+.hero-vstep-active-box {
+  margin-block-start: 0.35rem;
+  max-inline-size: 21rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--hero-accent-tint);
+  border: 1px solid var(--hero-accent-soft);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-vstep-message {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.45;
+  color: var(--slate-700);
+  margin: 0 0 0.25rem;
+}
+
+.hero-vstep-time {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  color: var(--slate-600);
+  display: block;
+}
+
+/* Stacked Shipping Details & Delivery Address Card */
+.hero-track-split-panel {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  background: var(--neutral-0);
+  overflow: clip;
+}
+
+.hero-track-split-section {
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hero-track-split-section + .hero-track-split-section {
+  border-block-start: 1px solid var(--slate-150);
+}
+
+.hero-split-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-block-end: 0.15rem;
+}
+
+.hero-split-icon {
+  color: var(--slate-600);
+  flex-shrink: 0;
+}
+
+.hero-split-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--slate-700);
+}
+
+.hero-carrier-name,
+.hero-recipient-name {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--slate-900);
+}
+
+.hero-awb-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--slate-700);
+}
+
+.hero-awb-row strong {
+  color: var(--slate-900);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-awb-sep {
+  color: var(--slate-300);
+}
+
+.hero-track-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--hero-accent);
+  font-weight: var(--fw-semibold);
+}
+
+.hero-recipient-line {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--slate-600);
+  line-height: 1.4;
+}
+
+.hero-recipient-pin {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--slate-900);
+}

@@ -258,7 +258,7 @@
   flex-direction: column;
   position: relative;
   transition: all 0.2s ease-out;
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.01);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 1%, transparent);
 }
 
 .flow-node.highlight-node {
@@ -267,7 +267,7 @@
 }
 
 .flow-node.highlight-node .node-icon-wrapper {
-  background-color: rgba(183, 134, 70, 0.08);
+  background-color: color-mix(in srgb, var(--slate-700) 8%, transparent);
   color: var(--gold);
 }
 
@@ -308,7 +308,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--gold-dark);
-  background-color: rgba(183, 134, 70, 0.06);
+  background-color: color-mix(in srgb, var(--slate-700) 6%, transparent);
   padding: 3px 6px;
   border-radius: 4px;
   align-self: flex-start;
@@ -385,7 +385,7 @@
   transition: all 0.2s ease-out;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.01);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 1%, transparent);
 }
 
 .standard-card-icon {
@@ -506,7 +506,7 @@
 }
 
 .founder-linkedin-btn:hover {
-  background-color: rgba(183, 134, 70, 0.05);
+  background-color: color-mix(in srgb, var(--slate-700) 5%, transparent);
   border-color: var(--gold);
   color: var(--gold);
 }
@@ -528,7 +528,7 @@
   text-align: center;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(128, 93, 49, 0.03);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--slate-900) 3%, transparent);
 }
 
 .cta-card-bg-glow {
@@ -537,7 +537,7 @@
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle, rgba(183, 134, 70, 0.04) 0%, transparent 60%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--slate-700) 4%, transparent) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -594,7 +594,7 @@
 }
 
 .cta-btn-primary:hover {
-  background-color: var(--gold-900);
+  background-color: var(--slate-900);
 }
 
 .cta-btn-whatsapp {
@@ -617,7 +617,7 @@
 }
 
 .cta-btn-whatsapp:hover {
-  background-color: rgba(183, 134, 70, 0.05);
+  background-color: color-mix(in srgb, var(--slate-700) 5%, transparent);
   border-color: var(--gold-dark);
   color: var(--gold-dark);
 }

@@ -48,17 +48,17 @@
 }
 
 .reset-filters-btn:hover {
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
   border-color: var(--gold-dark);
   color: var(--gold-dark);
-  box-shadow: 0 4px 12px rgba(183, 134, 70, 0.14);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-700) 14%, transparent);
   transform: translateY(-1px);
 }
 
 .reset-filters-btn:active {
   transform: translateY(0) scale(0.97);
   box-shadow: none;
-  background: rgba(183, 134, 70, 0.13);
+  background: color-mix(in srgb, var(--slate-700) 13%, transparent);
 }
 
 .reset-filters-btn svg {
@@ -96,7 +96,7 @@
   max-width: 160px;
   flex: 0 0 auto;
   gap: 12px;
-  border: 1px dashed rgba(183, 134, 70, 0.4) !important;
+  border: 1px dashed color-mix(in srgb, var(--slate-700) 40%, transparent) !important;
   background: rgba(255, 253, 249, 0.4) !important;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -105,7 +105,7 @@
 .reset-filters-trigger:hover {
   border: 1px solid var(--gold) !important;
   background: var(--white) !important;
-  box-shadow: 0 4px 14px rgba(183, 134, 70, 0.1) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--slate-700) 10%, transparent) !important;
   transform: translateY(-1px);
 }
 
@@ -217,7 +217,7 @@
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(128, 93, 49, 0.12);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--slate-900) 12%, transparent);
     display: none;
     z-index: 100;
     max-height: 320px;
@@ -305,7 +305,7 @@
 
   .filter-dropdown.open .filter-dropdown-trigger {
     border-color: var(--gold);
-    box-shadow: 0 2px 8px rgba(183, 134, 70, 0.15);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--slate-700) 15%, transparent);
   }
 
   .filter-label-wrap {

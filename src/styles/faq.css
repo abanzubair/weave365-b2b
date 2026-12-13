@@ -66,11 +66,39 @@
   line-height: var(--leading-relaxed);
   color: var(--color-text-muted);
   margin: 0 auto;
-  max-width: 42rem;
+  max-width: 48rem;
+  text-wrap: balance;
 }
 
 .w365-faq-header--left .w365-faq-subtitle {
   margin-left: 0;
+}
+
+.w365-faq .faq-ask-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  min-height: var(--min-touch-target);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--leading-none);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-normal), border-color var(--transition-normal), transform var(--transition-fast);
+}
+
+.w365-faq .faq-ask-btn:hover {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+  transform: translateY(-1px);
 }
 
 /* Optional Search Bar (e.g. ResellerFaqsPage) */

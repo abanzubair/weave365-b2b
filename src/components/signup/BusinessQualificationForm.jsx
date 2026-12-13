@@ -3,7 +3,7 @@
  * @description 5-Question Business Qualification Form for Weave 365.
  */
 import { ArrowLeft, ArrowRight, AlertCircle, Check } from '../icons.jsx';
-import { GlassButton } from '../ui/GlassPrimitives.jsx';
+import { GlassButton } from '../liquid-glass/glass-button';
 import {
   BUSINESS_TYPES,
   BUSINESS_EXPERIENCE_OPTIONS,
@@ -226,13 +226,14 @@ export function BusinessQualificationForm({
 
       <GlassButton
         type="button"
-        variant="primary"
-        fullWidth
+        material="tinted"
+        size="lg"
+        icon={<ArrowRight size={16} aria-hidden="true" />}
+        iconPosition="end"
         onClick={onContinue}
-        className="signup-qual-continue-btn"
+        className="w-full bg-neutral-900 text-white signup-qual-continue-btn"
       >
-        <span>Continue to Account Creation</span>
-        <ArrowRight size={16} aria-hidden="true" />
+        Continue to Account Creation
       </GlassButton>
     </div>
   );

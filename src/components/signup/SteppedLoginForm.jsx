@@ -2,12 +2,18 @@
 
 /**
  * @file SteppedLoginForm.jsx
- * @description Centered full-canvas liquid-glass Sign-In form matching the minimalist aesthetic.
+ * @description Centered full-canvas liquid-glass Sign-In form with WebGL2 refracting
+ * inputs, sliding checkbox, OAuth pill, and morphing action button.
  */
-import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from '../icons.jsx';
-import { GlassButton, GlassInput, GoogleBrandIcon } from '../ui/GlassPrimitives.jsx';
+import { useRef, useState } from 'react';
+import { AlertCircle, Check, Eye, EyeOff, Lock, Mail } from '../icons.jsx';
+import { GlassActionButton } from '../liquid-glass/glass-action-button';
+import { GlassButton } from '../liquid-glass/glass-button';
+import { GoogleBrandIcon } from '../ui/GlassPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 import { LegalDisclaimer } from './LegalDisclaimer.jsx';
+import { LiquidField } from './LiquidField.jsx';
+import { isValidEmail } from './signupHelpers.js';
 
 export function SteppedLoginForm({
   email,
@@ -27,10 +33,32 @@ export function SteppedLoginForm({
   onGoogleLogin,
   onResendVerification,
   onSubmit,
+  onCompleteNavigation,
 }) {
+  const pendingNavRef = useRef(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+
   const isEmailNotConfirmed =
     message &&
     (message === 'email-not-confirmed' || message.toLowerCase().includes('email not confirmed'));
+
+  const handleSignInAction = async () => {
+    const cleanEmail = String(email || '').trim();
+    const nextErrors = {};
+
+    if (!cleanEmail) nextErrors.email = 'Please enter your email address.';
+    else if (!isValidEmail(cleanEmail)) nextErrors.email = 'Enter a valid email address.';
+
+    if (!password) nextErrors.password = 'Please enter your password.';
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      throw new Error('Validation failed');
+    }
+
+    setFieldErrors({});
+    pendingNavRef.current = await onSubmit();
+  };
 
   return (
     <div className="signup-canvas-stage">
@@ -45,14 +73,18 @@ export function SteppedLoginForm({
         <p className="signup-continue-with-label">Continue with</p>
         <div className="signup-oauth-pills-row">
           <GlassButton
-            variant="glass"
-            size="sm"
+            material="clear"
+            tint={0.12}
+            pull={false}
+            size="lg"
             onClick={onGoogleLogin}
             disabled={loading}
+            icon={<GoogleBrandIcon size={18} />}
+            iconPosition="start"
             aria-label="Sign in with Google"
+            className="min-w-[12rem] px-8"
           >
-            <GoogleBrandIcon size={17} />
-            <span>Google</span>
+            Google
           </GlassButton>
         </div>
 
@@ -61,16 +93,28 @@ export function SteppedLoginForm({
         </div>
       </BlurFade>
 
-      <form onSubmit={onSubmit} className="signup-canvas-form" noValidate>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
+        }}
+        className="signup-canvas-form"
+        noValidate
+      >
         <div className="signup-step-stack">
-          <GlassInput
+          <LiquidField
             id="login-email"
             name="email"
             type="email"
-            label="Email Address"
-            hideLabelVisually
+            label="Email address"
+            hideLabel
             value={email}
-            onChange={(e) => onEmailChange(e.target.value)}
+            onValueChange={(val) => {
+              onEmailChange(val);
+              if (fieldErrors.email && isValidEmail(val)) {
+                setFieldErrors((prev) => ({ ...prev, email: '' }));
+              }
+            }}
             placeholder="Email"
             autoComplete="username"
             spellCheck={false}
@@ -78,63 +122,88 @@ export function SteppedLoginForm({
             autoCapitalize="none"
             enterKeyHint="next"
             required
-            icon={<Mail size={18} />}
+            clearLabel="Clear email"
+            start={<Mail size={17} aria-hidden="true" />}
+            error={fieldErrors.email}
           />
 
-          <GlassInput
+          <LiquidField
             id="login-password"
             name="password"
             type={showPassword ? 'text' : 'password'}
             label="Password"
-            hideLabelVisually
+            hideLabel
+            clearable={false}
             value={password}
-            onChange={(e) => onPasswordChange(e.target.value)}
+            onValueChange={(val) => {
+              onPasswordChange(val);
+              if (fieldErrors.password && val) {
+                setFieldErrors((prev) => ({ ...prev, password: '' }));
+              }
+            }}
             placeholder="Password"
             autoComplete="current-password"
             enterKeyHint="done"
-            minLength={6}
             required
-            icon={<Lock size={18} />}
-            trailingAction={
+            start={<Lock size={17} aria-hidden="true" />}
+            end={
               <button
                 type="button"
-                className="w365-icon-toggle-btn"
+                className="w365-glass-end-btn"
                 onClick={onToggleShowPassword}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
               </button>
             }
+            error={fieldErrors.password}
           />
 
           <div className="signup-options-row">
-            <label className="signup-remember-label">
+            <label className={`signup-remember-label ${rememberMe ? 'is-checked' : ''}`}>
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => onToggleRememberMe(e.target.checked)}
+                className="signup-remember-input"
               />
-              <span>Remember me</span>
+              <span className="signup-remember-box" aria-hidden="true">
+                {rememberMe && <Check size={11} strokeWidth={3} />}
+              </span>
+              <span className="signup-remember-text">Remember me</span>
             </label>
+
             <button
               type="button"
-              className="signup-forgot-btn"
               onClick={onForgotPassword}
+              className="signup-forgot-btn"
             >
               Forgot password?
             </button>
           </div>
 
-          <GlassButton
-            type="submit"
-            variant="glass"
-            fullWidth
-            loading={loading}
+          <GlassActionButton
+            data-action-submit="true"
+            material="tinted"
+            size="lg"
+            disabled={loading}
+            pendingLabel="Signing in"
+            successLabel="Signed in"
+            onAction={handleSignInAction}
+            sweep={{
+              change: () => {
+                if (typeof pendingNavRef.current === 'function') {
+                  pendingNavRef.current();
+                } else {
+                  onCompleteNavigation?.();
+                }
+              },
+            }}
+            className="w-full justify-between bg-neutral-900 text-white"
           >
-            <span>{loading ? 'Signing in...' : 'Sign In'}</span>
-            {!loading && <ArrowRight size={16} aria-hidden="true" />}
-          </GlassButton>
+            Sign in
+          </GlassActionButton>
         </div>
 
         <div className="signup-switch-link">

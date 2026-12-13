@@ -3,9 +3,9 @@
 /**
  * @file SteppedRegisterForm.jsx
  * @description Progressive, stepped liquid-glass registration & Google onboarding form
- * matching the centered minimalist canvas while supporting all 4 Weave 365 account roles.
+ * using WebGL2 refracting controls across all 4 Weave 365 account roles.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -21,8 +21,12 @@ import {
 } from '../icons.jsx';
 import { ALL_EXISTING_COUNTRIES } from '../../constants/allCountries.js';
 import { normalizePincodeInput } from '../../storefrontShared.jsx';
-import { GlassButton, GlassInput, GlassSelect, GoogleBrandIcon } from '../ui/GlassPrimitives.jsx';
+import { GlassActionButton } from '../liquid-glass/glass-action-button';
+import { GlassButton } from '../liquid-glass/glass-button';
+import { GlassSelect } from '../liquid-glass/glass-select';
+import { GoogleBrandIcon } from '../ui/GlassPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
+import { LiquidField } from './LiquidField.jsx';
 import { SignupRoleChipBanner, getSignupRoleConfig } from './SignupRoleChipBanner.jsx';
 import { COUNTRY_DIAL_CODES } from './signupConstants.js';
 import { cleanPhoneDigits, isValidEmail } from './signupHelpers.js';
@@ -52,6 +56,7 @@ export function SteppedRegisterForm({
   // 'email' -> 'password' -> 'details'
   const [authStep, setAuthStep] = useState('email');
   const [fieldErrors, setFieldErrors] = useState({});
+  const [selectedDialKey, setSelectedDialKey] = useState('');
 
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -64,9 +69,36 @@ export function SteppedRegisterForm({
   const countryRef = useRef(null);
 
   const roleConfig = getSignupRoleConfig(selectedUserType);
-  const emailValid = isValidEmail(email);
-  const passwordValid = password.length >= 6;
   const isSupplierOnboarding = isOnboarding && selectedUserType === 'supplier';
+
+  const affiliateCountryOptions = useMemo(
+    () => [
+      ...ALL_EXISTING_COUNTRIES.map((c) => ({ value: c.name, label: c.name })),
+      { value: 'Other', label: 'Other' },
+    ],
+    []
+  );
+
+  const dialCodeOptions = useMemo(
+    () =>
+      COUNTRY_DIAL_CODES.map((item) => ({
+        value: `${item.value}|${item.label}`,
+        dial: item.value,
+        label: item.label,
+      })),
+    []
+  );
+
+  const resolvedDialValue = useMemo(() => {
+    const activeDial = profile.countryCode || '+91';
+    if (selectedDialKey && selectedDialKey.split('|')[0] === activeDial) {
+      return selectedDialKey;
+    }
+    return (
+      dialCodeOptions.find((o) => o.dial === activeDial)?.value ||
+      dialCodeOptions[0].value
+    );
+  }, [dialCodeOptions, profile.countryCode, selectedDialKey]);
 
   useEffect(() => {
     if (!isOnboarding) {
@@ -198,18 +230,7 @@ export function SteppedRegisterForm({
     }
   };
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-
-    if (!isOnboarding && authStep === 'email') {
-      handleAdvanceFromEmail();
-      return;
-    }
-    if (!isOnboarding && authStep === 'password') {
-      handleAdvanceToDetails();
-      return;
-    }
-
+  const validateDetailsBeforeSubmit = () => {
     const nextErrors = {};
     if (!isSupplierOnboarding) {
       const nameErr = validateSingleField('fullName', profile.fullName);
@@ -257,10 +278,29 @@ export function SteppedRegisterForm({
           break;
         }
       }
+      return false;
+    }
+    return true;
+  };
+
+  const handleDetailsAction = async () => {
+    if (!validateDetailsBeforeSubmit()) {
+      throw new Error('Validation failed');
+    }
+    return onSubmit();
+  };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (!isOnboarding && authStep === 'email') {
+      handleAdvanceFromEmail();
       return;
     }
-
-    onSubmit(e);
+    if (!isOnboarding && authStep === 'password') {
+      handleAdvanceToDetails();
+      return;
+    }
+    e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
   };
 
   const heroTitle = isOnboarding
@@ -279,6 +319,12 @@ export function SteppedRegisterForm({
         ? 'Add your contact details to activate your account.'
         : '';
 
+  const selectedAffiliateCountry =
+    affiliateCustomCountry ||
+    (profile.country && !ALL_EXISTING_COUNTRIES.some((c) => c.name === profile.country))
+      ? 'Other'
+      : profile.country || 'India';
+
   return (
     <div className="signup-canvas-stage">
       {/* Compact role chip above hero heading */}
@@ -290,7 +336,7 @@ export function SteppedRegisterForm({
         />
       </div>
 
-      {/* Centered Editorial Serif Headline matching Reference Image */}
+      {/* Centered Editorial Serif Headline */}
       <BlurFade key={`${isOnboarding ? 'onb' : authStep}-heading`} className="signup-canvas-header">
         <h2 className="signup-canvas-title">{heroTitle}</h2>
         {heroSubtitle && <p className="signup-canvas-subtitle">{heroSubtitle}</p>}
@@ -302,14 +348,18 @@ export function SteppedRegisterForm({
           <p className="signup-continue-with-label">Continue with</p>
           <div className="signup-oauth-pills-row">
             <GlassButton
-              variant="glass"
-              size="sm"
+              material="clear"
+              tint={0.12}
+              pull={false}
+              size="lg"
               onClick={onGoogleRegister}
               disabled={loading}
+              icon={<GoogleBrandIcon size={18} />}
+              iconPosition="start"
               aria-label="Continue with Google"
+              className="min-w-[12rem] px-8"
             >
-              <GoogleBrandIcon size={17} />
-              <span>Google</span>
+              Google
             </GlassButton>
           </div>
 
@@ -370,16 +420,15 @@ export function SteppedRegisterForm({
         {/* STEP 1A & 1B: Email -> Password */}
         {!isOnboarding && authStep !== 'details' && (
           <div className="signup-step-stack">
-            <GlassInput
-              ref={emailRef}
+            <LiquidField
+              inputRef={emailRef}
               id="signup-email"
               name="email"
               type="email"
               label="Email"
-              hideLabelVisually={authStep === 'email'}
+              hideLabel={authStep === 'email'}
               value={email}
-              onChange={(e) => {
-                const val = e.target.value;
+              onValueChange={(val) => {
                 onEmailChange(val);
                 if (fieldErrors.email && isValidEmail(val)) clearFieldError('email');
               }}
@@ -392,39 +441,38 @@ export function SteppedRegisterForm({
               autoCapitalize="none"
               enterKeyHint="next"
               required
-              icon={<Mail size={18} />}
-              collapseLeadingIcon={email.length > 20 && authStep === 'email'}
+              clearLabel="Clear email"
+              start={<Mail size={17} aria-hidden="true" />}
               error={fieldErrors.email}
-              trailingAction={
-                authStep === 'email' ? (
-                  <div className={`w365-glass-trailing-reveal ${emailValid ? 'is-visible' : ''}`}>
-                    <GlassButton
-                      type="button"
-                      variant="glass"
-                      size="icon"
-                      onClick={handleAdvanceFromEmail}
-                      aria-label="Continue with email"
-                      tabIndex={emailValid ? 0 : -1}
-                    >
-                      <ArrowRight size={17} aria-hidden="true" />
-                    </GlassButton>
-                  </div>
-                ) : null
-              }
             />
+
+            {authStep === 'email' && (
+              <GlassButton
+                type="button"
+                material="tinted"
+                pull={false}
+                size="lg"
+                icon={<ArrowRight size={16} aria-hidden="true" />}
+                iconPosition="end"
+                onClick={handleAdvanceFromEmail}
+                className="w-full bg-neutral-900 text-white"
+              >
+                Continue with Email
+              </GlassButton>
+            )}
 
             {authStep === 'password' && (
               <BlurFade className="signup-step-stack">
-                <GlassInput
-                  ref={passwordRef}
+                <LiquidField
+                  inputRef={passwordRef}
                   id="signup-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   label="Password"
-                  hideLabelVisually={password.length === 0}
+                  hideLabel={password.length === 0}
+                  clearable={false}
                   value={password}
-                  onChange={(e) => {
-                    const val = e.target.value;
+                  onValueChange={(val) => {
                     onPasswordChange(val);
                     if (fieldErrors.password && val.length >= 6) clearFieldError('password');
                   }}
@@ -435,46 +483,46 @@ export function SteppedRegisterForm({
                   enterKeyHint="next"
                   minLength={6}
                   required
-                  icon={
-                    password.length > 0 ? (
-                      <button
-                        type="button"
-                        className="w365-icon-toggle-btn"
-                        onClick={onToggleShowPassword}
-                        aria-pressed={showPassword}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                      </button>
-                    ) : (
-                      <Lock size={18} />
-                    )
+                  start={<Lock size={17} aria-hidden="true" />}
+                  end={
+                    <button
+                      type="button"
+                      className="w365-glass-end-btn"
+                      onClick={onToggleShowPassword}
+                      aria-pressed={showPassword}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                    </button>
                   }
                   error={fieldErrors.password}
-                  trailingAction={
-                    <div className={`w365-glass-trailing-reveal ${passwordValid ? 'is-visible' : ''}`}>
-                      <GlassButton
-                        type="button"
-                        variant="glass"
-                        size="icon"
-                        onClick={handleAdvanceToDetails}
-                        aria-label="Continue to details"
-                        tabIndex={passwordValid ? 0 : -1}
-                      >
-                        <ArrowRight size={17} aria-hidden="true" />
-                      </GlassButton>
-                    </div>
-                  }
                 />
 
-                <button
+                <GlassButton
                   type="button"
-                  onClick={handleGoBack}
-                  className="signup-step-back-link"
+                  material="tinted"
+                  pull={false}
+                  size="lg"
+                  icon={<ArrowRight size={16} aria-hidden="true" />}
+                  iconPosition="end"
+                  onClick={handleAdvanceToDetails}
+                  className="w-full bg-neutral-900 text-white"
                 >
-                  <ArrowLeft size={15} aria-hidden="true" />
-                  <span>Go back</span>
-                </button>
+                  Continue
+                </GlassButton>
+
+                <GlassButton
+                  type="button"
+                  material="clear"
+                  tint={0.12}
+                  size="sm"
+                  pull={false}
+                  icon={<ArrowLeft size={14} aria-hidden="true" />}
+                  iconPosition="start"
+                  onClick={handleGoBack}
+                >
+                  Go back
+                </GlassButton>
               </BlurFade>
             )}
           </div>
@@ -486,8 +534,8 @@ export function SteppedRegisterForm({
             <div className={isOnboarding ? 'signup-form-grid' : 'signup-step-stack'}>
               {!isSupplierOnboarding && (
                 <>
-                  <GlassInput
-                    ref={fullNameRef}
+                  <LiquidField
+                    inputRef={fullNameRef}
                     id="signup-fullname"
                     name="fullName"
                     type="text"
@@ -495,9 +543,9 @@ export function SteppedRegisterForm({
                     required
                     fullWidth={isOnboarding}
                     value={profile.fullName}
-                    onChange={(e) => {
-                      onUpdateProfile('fullName', e.target.value);
-                      if (fieldErrors.fullName && e.target.value.trim()) clearFieldError('fullName');
+                    onValueChange={(val) => {
+                      onUpdateProfile('fullName', val);
+                      if (fieldErrors.fullName && val.trim()) clearFieldError('fullName');
                     }}
                     onBlur={(e) => {
                       onTitleCaseFullName(e.target.value);
@@ -506,13 +554,14 @@ export function SteppedRegisterForm({
                     placeholder="Full Name"
                     autoComplete="name"
                     enterKeyHint="next"
-                    icon={<User size={18} />}
+                    clearLabel="Clear full name"
+                    start={<User size={17} aria-hidden="true" />}
                     error={fieldErrors.fullName}
                   />
 
                   {(selectedUserType === 'business' || selectedUserType === 'supplier') && (
-                    <GlassInput
-                      ref={businessNameRef}
+                    <LiquidField
+                      inputRef={businessNameRef}
                       id="signup-business-name"
                       name="businessName"
                       type="text"
@@ -521,9 +570,9 @@ export function SteppedRegisterForm({
                       required={selectedUserType === 'business'}
                       fullWidth={isOnboarding}
                       value={profile.businessName}
-                      onChange={(e) => {
-                        onUpdateProfile('businessName', e.target.value);
-                        if (fieldErrors.businessName && e.target.value.trim()) clearFieldError('businessName');
+                      onValueChange={(val) => {
+                        onUpdateProfile('businessName', val);
+                        if (fieldErrors.businessName && val.trim()) clearFieldError('businessName');
                       }}
                       onBlur={(e) => handleFieldBlur('businessName', e.target.value)}
                       placeholder={
@@ -533,21 +582,22 @@ export function SteppedRegisterForm({
                       }
                       autoComplete="organization"
                       enterKeyHint="next"
-                      icon={<Store size={18} />}
+                      clearLabel="Clear business name"
+                      start={<Store size={17} aria-hidden="true" />}
                       error={fieldErrors.businessName}
                     />
                   )}
 
                   {isOnboarding && selectedUserType === 'business' && (
                     <>
-                      <GlassInput
+                      <LiquidField
                         id="signup-website"
                         name="website"
                         type="url"
                         label="Website URL"
                         labelSubtext="(Optional)"
                         value={profile.website}
-                        onChange={(e) => onUpdateProfile('website', e.target.value)}
+                        onValueChange={(val) => onUpdateProfile('website', val)}
                         onBlur={(e) => {
                           const val = e.target.value.trim();
                           if (val && !/^https?:\/\//i.test(val)) {
@@ -556,75 +606,78 @@ export function SteppedRegisterForm({
                         }}
                         placeholder="https://yourstore.com"
                         autoComplete="url"
+                        clearLabel="Clear website URL"
                       />
 
-                      <GlassInput
+                      <LiquidField
                         id="signup-social"
                         name="socialHandle"
                         type="text"
                         label="Instagram ID"
                         labelSubtext="(Optional)"
                         value={profile.socialHandle}
-                        onChange={(e) => onUpdateProfile('socialHandle', e.target.value)}
+                        onValueChange={(val) => onUpdateProfile('socialHandle', val)}
                         placeholder="@yourhandle"
                         autoCorrect="off"
                         autoCapitalize="none"
                         spellCheck={false}
+                        clearLabel="Clear Instagram ID"
                       />
                     </>
                   )}
 
                   {selectedUserType === 'affiliate' && !isOnboarding && (
-                    <div className="w365-field">
+                    <div className="w365-glass-field-wrap">
                       <GlassSelect
-                        ref={countryRef}
-                        id="signup-affiliate-country"
-                        name="country"
-                        label="Country"
-                        required
-                        value={
-                          affiliateCustomCountry ||
-                          (profile.country && !ALL_EXISTING_COUNTRIES.some((c) => c.name === profile.country))
-                            ? 'Other'
-                            : profile.country || 'India'
+                        label={
+                          <span className="w365-glass-field-label">
+                            <span>Country</span>
+                            <span className="w365-field-required" aria-hidden="true">*</span>
+                          </span>
                         }
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === 'Other') {
+                        name="country"
+                        placeholder="Select country"
+                        tempo="quick"
+                        value={selectedAffiliateCountry}
+                        options={affiliateCountryOptions}
+                        onValueChange={(val) => {
+                          const nextVal = val || 'India';
+                          if (nextVal === 'Other') {
                             onSetAffiliateCustomCountry(true);
                             onUpdateProfile('country', '');
                           } else {
                             onSetAffiliateCustomCountry(false);
-                            onUpdateProfile('country', val);
+                            onUpdateProfile('country', nextVal);
                             clearFieldError('country');
                           }
                         }}
-                        autoComplete="country-name"
-                        error={fieldErrors.country}
-                      >
-                        {ALL_EXISTING_COUNTRIES.map((c) => (
-                          <option key={c.code} value={c.name}>
-                            {c.name}
-                          </option>
-                        ))}
-                        <option value="Other">Other</option>
-                      </GlassSelect>
+                        className="!w-full !gap-1.5"
+                      />
+
+                      {fieldErrors.country && (
+                        <p className="w365-glass-field-error" role="alert">
+                          {fieldErrors.country}
+                        </p>
+                      )}
 
                       {(affiliateCustomCountry ||
                         (profile.country && !ALL_EXISTING_COUNTRIES.some((c) => c.name === profile.country))) && (
                         <div className="signup-custom-country-wrap">
-                          <GlassInput
+                          <LiquidField
+                            inputRef={countryRef}
                             id="signup-affiliate-custom-country"
                             name="customCountry"
                             type="text"
-                            aria-label="Specify your country"
+                            label="Specify your country"
+                            hideLabel
                             value={profile.country}
-                            onChange={(e) => {
-                              onUpdateProfile('country', e.target.value);
-                              if (e.target.value.trim()) clearFieldError('country');
+                            onValueChange={(val) => {
+                              onUpdateProfile('country', val);
+                              if (val.trim()) clearFieldError('country');
                             }}
                             placeholder="Enter your country name"
                             autoComplete="country-name"
+                            clearLabel="Clear country"
                             required
                           />
                         </div>
@@ -633,9 +686,9 @@ export function SteppedRegisterForm({
                   )}
 
                   {/* WhatsApp Number */}
-                  <div className={`w365-field ${isOnboarding ? 'w365-field--full' : ''}`}>
-                    <div className="w365-field-label-row">
-                      <label htmlFor="signup-phone" className="w365-field-label">
+                  <div className={`w365-glass-field-wrap ${isOnboarding ? 'w365-field--full' : ''}`}>
+                    <div className="w365-glass-field-label-row">
+                      <label htmlFor="signup-phone" className="w365-glass-field-label">
                         <span>WhatsApp Number</span>
                         <span className="w365-field-required" aria-hidden="true">
                           *
@@ -643,28 +696,31 @@ export function SteppedRegisterForm({
                       </label>
                     </div>
                     <div className="signup-input-phone-group">
-                      <select
-                        className="w365-glass-select-control"
-                        value={profile.countryCode}
-                        onChange={(e) => onUpdateProfile('countryCode', e.target.value)}
-                        aria-label="Country Code"
-                      >
-                        {COUNTRY_DIAL_CODES.map((item) => (
-                          <option key={`${item.value}-${item.label}`} value={item.value}>
-                            {item.label}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="w365-dial-glass-select">
+                        <GlassSelect
+                          label="Country Code"
+                          placeholder="Code"
+                          tempo="quick"
+                          value={resolvedDialValue}
+                          options={dialCodeOptions}
+                          onValueChange={(next) => {
+                            const nextKey = next || dialCodeOptions[0].value;
+                            setSelectedDialKey(nextKey);
+                            onUpdateProfile('countryCode', nextKey.split('|')[0]);
+                          }}
+                          className="!w-full !gap-0"
+                        />
+                      </div>
 
-                      <GlassInput
-                        ref={whatsappRef}
+                      <LiquidField
+                        inputRef={whatsappRef}
                         id="signup-phone"
                         name="phone"
                         type="tel"
                         inputMode="tel"
                         value={profile.whatsapp}
-                        onChange={(e) => {
-                          const digits = cleanPhoneDigits(e.target.value);
+                        onValueChange={(val) => {
+                          const digits = cleanPhoneDigits(val);
                           onUpdateProfile('whatsapp', digits);
                           if (fieldErrors.whatsapp && digits.length >= 6) clearFieldError('whatsapp');
                         }}
@@ -674,28 +730,30 @@ export function SteppedRegisterForm({
                         enterKeyHint={isOnboarding ? 'next' : 'done'}
                         maxLength={15}
                         required
-                        icon={<Phone size={17} />}
+                        clearLabel="Clear WhatsApp number"
+                        start={<Phone size={16} aria-hidden="true" />}
                         error={fieldErrors.whatsapp}
                       />
                     </div>
                   </div>
 
                   {isOnboarding && (
-                    <GlassInput
-                      ref={cityRef}
+                    <LiquidField
+                      inputRef={cityRef}
                       id="signup-city"
                       name="city"
                       type="text"
                       label="City"
                       required
                       value={profile.city}
-                      onChange={(e) => {
-                        onUpdateProfile('city', e.target.value);
-                        if (fieldErrors.city && e.target.value.trim()) clearFieldError('city');
+                      onValueChange={(val) => {
+                        onUpdateProfile('city', val);
+                        if (fieldErrors.city && val.trim()) clearFieldError('city');
                       }}
                       onBlur={(e) => handleFieldBlur('city', e.target.value)}
                       placeholder="e.g. Varanasi"
                       autoComplete="address-level2"
+                      clearLabel="Clear city"
                       error={fieldErrors.city}
                     />
                   )}
@@ -704,26 +762,27 @@ export function SteppedRegisterForm({
 
               {isOnboarding && (
                 <>
-                  <GlassInput
-                    ref={stateRef}
+                  <LiquidField
+                    inputRef={stateRef}
                     id="signup-state"
                     name="state"
                     type="text"
                     label="State"
                     required
                     value={profile.state}
-                    onChange={(e) => {
-                      onUpdateProfile('state', e.target.value);
-                      if (fieldErrors.state && e.target.value.trim()) clearFieldError('state');
+                    onValueChange={(val) => {
+                      onUpdateProfile('state', val);
+                      if (fieldErrors.state && val.trim()) clearFieldError('state');
                     }}
                     onBlur={(e) => handleFieldBlur('state', e.target.value)}
                     placeholder="e.g. Uttar Pradesh"
                     autoComplete="address-level1"
+                    clearLabel="Clear state"
                     error={fieldErrors.state}
                   />
 
-                  <GlassInput
-                    ref={pincodeRef}
+                  <LiquidField
+                    inputRef={pincodeRef}
                     id="signup-pincode"
                     name="pincode"
                     type="text"
@@ -731,8 +790,8 @@ export function SteppedRegisterForm({
                     label="Pincode"
                     required
                     value={profile.pincode}
-                    onChange={(e) => {
-                      const clean = normalizePincodeInput(e.target.value);
+                    onValueChange={(val) => {
+                      const clean = normalizePincodeInput(val);
                       onUpdateProfile('pincode', clean);
                       if (fieldErrors.pincode && clean.trim().length >= 3) clearFieldError('pincode');
                     }}
@@ -740,11 +799,12 @@ export function SteppedRegisterForm({
                     placeholder="Postal / Pincode"
                     autoComplete="postal-code"
                     maxLength={12}
+                    clearLabel="Clear pincode"
                     error={fieldErrors.pincode}
                   />
 
-                  <GlassInput
-                    ref={countryRef}
+                  <LiquidField
+                    inputRef={countryRef}
                     id="signup-country"
                     name="country"
                     type="text"
@@ -752,29 +812,31 @@ export function SteppedRegisterForm({
                     required
                     fullWidth={selectedUserType === 'supplier'}
                     value={profile.country ?? ''}
-                    onChange={(e) => {
-                      onUpdateProfile('country', e.target.value);
-                      if (fieldErrors.country && e.target.value.trim()) clearFieldError('country');
+                    onValueChange={(val) => {
+                      onUpdateProfile('country', val);
+                      if (fieldErrors.country && val.trim()) clearFieldError('country');
                     }}
                     onBlur={(e) => handleFieldBlur('country', e.target.value)}
                     placeholder="e.g. India"
                     autoComplete="country-name"
+                    clearLabel="Clear country"
                     error={fieldErrors.country}
                   />
                 </>
               )}
 
               {isOnboarding && !isSupplierOnboarding && (
-                <GlassInput
+                <LiquidField
                   id="signup-email-verified"
                   name="email"
                   type="email"
                   label="Email Address"
                   fullWidth
                   disabled
+                  clearable={false}
                   value={email}
                   autoComplete="username"
-                  icon={<Mail size={18} />}
+                  start={<Mail size={17} aria-hidden="true" />}
                   labelBadge={
                     <span className="signup-verified-badge">
                       <Check size={11} aria-hidden="true" /> Google Verified
@@ -785,33 +847,32 @@ export function SteppedRegisterForm({
             </div>
 
             <div className="signup-step-actions">
-              <GlassButton
-                type="submit"
-                variant="glass"
-                fullWidth
-                loading={loading}
+              <GlassActionButton
+                data-action-submit="true"
+                material="tinted"
+                size="lg"
+                disabled={loading}
+                pendingLabel={isOnboarding ? 'Saving Profile' : 'Creating Account'}
+                successLabel={isOnboarding ? 'Profile Saved' : 'Created'}
+                onAction={handleDetailsAction}
+                className="w-full justify-between bg-neutral-900 text-white"
               >
-                <span>
-                  {loading
-                    ? isOnboarding
-                      ? 'Saving Profile...'
-                      : 'Creating Account...'
-                    : isOnboarding
-                      ? 'Save & Complete Profile'
-                      : roleConfig.submitLabel}
-                </span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </GlassButton>
+                {isOnboarding ? 'Save & Complete Profile' : roleConfig.submitLabel}
+              </GlassActionButton>
 
               {!isOnboarding && (
-                <button
+                <GlassButton
                   type="button"
+                  material="clear"
+                  tint={0.12}
+                  size="sm"
+                  pull={false}
+                  icon={<ArrowLeft size={14} aria-hidden="true" />}
+                  iconPosition="start"
                   onClick={handleGoBack}
-                  className="signup-step-back-link"
                 >
-                  <ArrowLeft size={15} aria-hidden="true" />
-                  <span>Go back</span>
-                </button>
+                  Go back
+                </GlassButton>
               )}
             </div>
 

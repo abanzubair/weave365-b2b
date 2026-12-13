@@ -1,6 +1,6 @@
 .top-bar {
   min-height: 34px;
-  background: var(--gold-300);
+  background: var(--slate-300);
   color: var(--brown-800);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -128,14 +128,14 @@
 .site-header.home-header:not(.past-hero):not(.menu-open) .main-nav > a:hover,
 .site-header.home-header:not(.past-hero):not(.menu-open) .main-nav > .nav-item-dropdown > button:hover,
 .site-header.home-header:not(.past-hero):not(.menu-open) .premium-search-trigger:hover {
-  color: var(--gold-200);
+  color: var(--slate-200);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .main-nav .active,
 .site-header.home-header:not(.past-hero):not(.menu-open) .main-nav > .nav-item-dropdown > button.active {
-  color: var(--gold-200) !important;
-  border-color: var(--gold-200) !important;
+  color: var(--slate-200) !important;
+  border-color: var(--slate-200) !important;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
@@ -317,7 +317,7 @@
 
 .premium-search-trigger:hover {
   color: var(--gold);
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
 }
 
 .nav-auth-pill-btn {
@@ -357,8 +357,8 @@
   height: 34px;
   min-height: 34px;
   box-sizing: border-box;
-  background: var(--gold-900);
-  border: 1.5px solid var(--gold-900);
+  background: var(--slate-900);
+  border: 1.5px solid var(--slate-900);
   border-radius: var(--radius-full);
   font-family: var(--font-body, 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif);
   font-size: var(--text-sm);
@@ -394,8 +394,8 @@
 }
 
 .nav-account-pill-btn:hover {
-  background: var(--gold-900);
-  border-color: var(--gold-900);
+  background: var(--slate-900);
+  border-color: var(--slate-900);
   color: var(--color-bg-surface);
 }
 
@@ -424,9 +424,9 @@
 }
 
 .nav-supplier-pill-btn:hover {
-  background: rgba(183, 134, 70, 0.05);
-  border-color: var(--gold-900);
-  color: var(--gold-900);
+  background: color-mix(in srgb, var(--slate-700) 5%, transparent);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
 }
 
 .nav-supplier-pill-btn .supplier-prefix {
@@ -511,7 +511,7 @@
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
-  border: 1px solid rgba(183, 134, 70, 0.15);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 15%, transparent);
   border-radius: var(--radius-2xl);
   padding: 48px;
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
@@ -528,7 +528,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  border-bottom: 2px solid rgba(183, 134, 70, 0.25);
+  border-bottom: 2px solid color-mix(in srgb, var(--slate-700) 25%, transparent);
   padding-bottom: 16px;
   position: relative;
 }
@@ -645,10 +645,10 @@
 
 .preset-tag-btn:hover {
   border-color: var(--gold);
-  background: rgba(183, 134, 70, 0.06);
+  background: color-mix(in srgb, var(--slate-700) 6%, transparent);
   color: var(--gold-dark);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(183, 134, 70, 0.08);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-700) 8%, transparent);
 }
 
 .quick-access-list {
@@ -752,9 +752,9 @@
 
 .premium-search-result-card:hover {
   background: var(--surface-soft);
-  border-color: rgba(183, 134, 70, 0.15);
+  border-color: color-mix(in srgb, var(--slate-700) 15%, transparent);
   transform: translateY(-4px);
-  box-shadow: 0 10px 30px rgba(183, 134, 70, 0.06);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--slate-700) 6%, transparent);
 }
 
 .result-img-wrapper {
@@ -841,7 +841,7 @@
   background: var(--gold);
   color: var(--color-bg-surface);
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(183, 134, 70, 0.2);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--slate-700) 20%, transparent);
 }
 
 /* No Results State */
@@ -892,7 +892,7 @@
 
 .reset-search-btn:hover {
   border-color: var(--gold);
-  background: rgba(183, 134, 70, 0.06);
+  background: color-mix(in srgb, var(--slate-700) 6%, transparent);
   color: var(--gold-dark);
 }
 
@@ -983,7 +983,7 @@
   --footer-ink-subtle: var(--slate-600);
   --footer-border: var(--slate-200);
   --footer-focus: var(--slate-700);
-  --footer-watermark: rgba(15, 23, 42, 0.055);
+  --footer-watermark: color-mix(in srgb, var(--slate-900) 9%, transparent);
 
   --footer-header-offset: 75px;
 
@@ -1334,7 +1334,7 @@
   --footer-ink-subtle: rgba(255, 255, 255, 0.60);
   --footer-border: rgba(255, 255, 255, 0.14);
   --footer-focus: var(--slate-300);
-  --footer-watermark: rgba(255, 255, 255, 0.055);
+  --footer-watermark: rgba(255, 255, 255, 0.09);
   background-color: var(--footer-bg-dark);
   border-block-start-color: rgba(255, 255, 255, 0.1);
 }
@@ -1638,9 +1638,9 @@
   justify-content: center;
   gap: 9px;
   padding: 11px 16px;
-  background: rgba(183, 134, 70, 0.07);
+  background: color-mix(in srgb, var(--slate-700) 7%, transparent);
   color: var(--gold-dark);
-  border: 1px solid rgba(183, 134, 70, 0.2);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 20%, transparent);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -1650,9 +1650,9 @@
 
 .mobile-subpanel-wa:hover,
 .mobile-subpanel-wa:active {
-  background: rgba(183, 134, 70, 0.14);
-  color: var(--gold-900);
-  border-color: rgba(183, 134, 70, 0.32);
+  background: color-mix(in srgb, var(--slate-700) 14%, transparent);
+  color: var(--slate-900);
+  border-color: color-mix(in srgb, var(--slate-700) 32%, transparent);
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(132, 95, 47, 0.08);
 }
@@ -1700,7 +1700,7 @@
 
 .mobile-menu-item:hover,
 .mobile-menu-item:active {
-  background: rgba(183, 134, 70, 0.06);
+  background: color-mix(in srgb, var(--slate-700) 6%, transparent);
 }
 
 .mobile-menu-icon {
@@ -1727,7 +1727,7 @@
 
 .mobile-menu-item:hover,
 .mobile-menu-item:active {
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
 }
 
 .mobile-menu-label {
@@ -2211,7 +2211,7 @@
 
   .search-box:focus-within {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(183, 134, 70, 0.12);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-700) 12%, transparent);
   }
 
   .search-box input {
@@ -2235,7 +2235,7 @@
   color: var(--gold-dark);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  border-bottom: 1px solid rgba(183, 134, 70, 0.12);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-700) 12%, transparent);
   margin-bottom: 6px;
 }
 

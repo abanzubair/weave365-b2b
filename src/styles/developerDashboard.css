@@ -126,7 +126,7 @@
   height: 56px;
   border-radius: var(--admin-radius-14);
   background: var(--admin-accent-subtle);
-  border: 1px solid rgba(183, 134, 70, 0.2);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 20%, transparent);
   color: var(--admin-accent-hover);
   display: flex;
   align-items: center;
@@ -237,7 +237,7 @@
 .dev-form-input:focus {
   outline: none;
   border-color: var(--admin-accent-hover);
-  box-shadow: 0 0 0 3px rgba(128, 93, 49, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-900) 12%, transparent);
 }
 
 .dev-activate-btn {
@@ -278,7 +278,7 @@
   margin-top: 1.5rem;
   padding: 0.875rem 1.25rem;
   background: var(--admin-accent-subtle);
-  border: 1px solid rgba(183, 134, 70, 0.25);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 25%, transparent);
   border-radius: var(--admin-radius-10);
   display: flex;
   align-items: center;
@@ -521,7 +521,7 @@
 
 .dev-client-link:hover {
   color: var(--admin-accent-hover);
-  border-color: rgba(183, 134, 70, 0.3);
+  border-color: color-mix(in srgb, var(--slate-700) 30%, transparent);
   background: var(--admin-accent-subtle);
 }
 
@@ -612,7 +612,7 @@
    ========================================================================== */
 .dev-new-secret-alert {
   background: var(--admin-accent-subtle);
-  border: 1px solid rgba(183, 134, 70, 0.28);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 28%, transparent);
   border-radius: var(--admin-radius-lg);
   padding: 1.125rem 2.75rem 1.125rem 1.25rem;
   display: flex;
@@ -620,7 +620,7 @@
   justify-content: space-between;
   gap: 1.25rem;
   position: relative;
-  box-shadow: 0 1px 4px rgba(128, 93, 49, 0.06);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--slate-900) 6%, transparent);
 }
 
 .dev-alert-left {
@@ -684,7 +684,7 @@
 
 .dev-secret-key-input:focus {
   border-color: var(--admin-accent-hover);
-  box-shadow: 0 0 0 3px rgba(128, 93, 49, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-900) 10%, transparent);
 }
 
 .dev-close-secret {
@@ -706,7 +706,7 @@
 .dev-close-secret:hover {
   opacity: 1;
   color: var(--admin-text-heading);
-  background-color: rgba(128, 93, 49, 0.08);
+  background-color: color-mix(in srgb, var(--slate-900) 8%, transparent);
 }
 
 @media (max-width: 768px) {
@@ -1373,7 +1373,7 @@
 .dev-cred-input:focus {
   border-color: var(--admin-accent-hover);
   background: var(--admin-surface);
-  box-shadow: 0 0 0 3px rgba(128, 93, 49, 0.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-900) 8%, transparent);
 }
 
 .dev-icon-btn {
@@ -2073,7 +2073,7 @@
 
 .dev-test-input-group:focus-within {
   border-color: var(--admin-accent-hover);
-  box-shadow: 0 0 0 3px rgba(128, 93, 49, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-900) 10%, transparent);
 }
 
 .dev-http-badge {
@@ -3390,7 +3390,7 @@
 .dev-curator-search-input:focus {
   background: var(--admin-surface);
   border-color: var(--admin-accent-hover);
-  box-shadow: 0 0 0 3px rgba(128, 93, 49, 0.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-900) 8%, transparent);
 }
 
 .dev-clear-search {
@@ -3539,7 +3539,7 @@
 .dev-curator-card-item.selected {
   border-color: var(--admin-accent-hover);
   background: var(--admin-accent-subtle);
-  box-shadow: 0 0 0 2px rgba(128, 93, 49, 0.25);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--slate-900) 25%, transparent);
 }
 
 .dev-item-checkbox-wrap {
@@ -5522,7 +5522,7 @@
 .dev-form-textarea:focus {
   outline: none;
   border-color: var(--admin-accent-hover);
-  box-shadow: 0 0 0 3px rgba(128, 93, 49, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-900) 12%, transparent);
 }
 
 .dev-api-submit-wrap {

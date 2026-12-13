@@ -21,15 +21,15 @@
 .concierge-narrative-section {
   padding: 1.5rem 0 2rem;
   margin-bottom: 2.5rem;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 15%, transparent);
 }
 
 .concierge-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(198, 158, 106, 0.07);
-  border: 1px solid rgba(198, 158, 106, 0.25);
+  background: color-mix(in srgb, var(--slate-500) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   color: var(--gold-dark);
   padding: 0.45rem 1rem;
   border-radius: 99px;
@@ -38,7 +38,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 1.25rem;
-  box-shadow: 0 2px 8px rgba(198, 158, 106, 0.05);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--slate-500) 5%, transparent);
 }
 
 .concierge-badge svg {
@@ -111,7 +111,7 @@
 
 .craft-process-card {
   background: var(--neutral-75);
-  border: 1px solid rgba(198, 158, 106, 0.08);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 8%, transparent);
   border-radius: 12px;
   padding: 2.2rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
@@ -145,7 +145,7 @@
   top: 15px;
   bottom: 15px;
   width: 1px;
-  background: rgba(198, 158, 106, 0.2);
+  background: color-mix(in srgb, var(--slate-500) 20%, transparent);
 }
 
 .sourcing-timeline-step {
@@ -168,7 +168,7 @@
   font-weight: 700;
   font-size: var(--text-base);
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(198, 158, 106, 0.1);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--slate-500) 10%, transparent);
   transition: all 0.3s ease;
 }
 
@@ -188,10 +188,10 @@
 /* Right Column: Custom Order/Sourcing Desk Card */
 .concierge-sourcing-form-card {
   background: var(--neutral-0);
-  border: 1px solid rgba(198, 158, 106, 0.2);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 20%, transparent);
   border-radius: 14px;
   padding: 2.2rem;
-  box-shadow: 0 10px 35px rgba(198, 158, 106, 0.05);
+  box-shadow: 0 10px 35px color-mix(in srgb, var(--slate-500) 5%, transparent);
   position: sticky;
   top: 100px;
 }
@@ -209,7 +209,7 @@
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: rgba(198, 158, 106, 0.08);
+  background: color-mix(in srgb, var(--slate-500) 8%, transparent);
   color: var(--primary-color, var(--color-accent));
   display: flex;
   align-items: center;
@@ -285,10 +285,10 @@
 }
 
 .qty-preset-chip.active {
-  background: rgba(198, 158, 106, 0.08);
+  background: color-mix(in srgb, var(--slate-500) 8%, transparent);
   border-color: var(--gold-dark);
   color: var(--gold-dark);
-  box-shadow: 0 2px 8px rgba(198, 158, 106, 0.1);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--slate-500) 10%, transparent);
 }
 
 .qty-preset-chip .check-icon {
@@ -331,7 +331,7 @@
 .sourcing-select:focus {
   border-color: var(--primary-color, var(--color-accent));
   background: var(--neutral-0);
-  box-shadow: 0 0 0 4px rgba(198, 158, 106, 0.08);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--slate-500) 8%, transparent);
 }
 
 .sourcing-textarea {
@@ -389,14 +389,14 @@
   border: 1px solid var(--gold-dark);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.15);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 15%, transparent);
 }
 
 .sourcing-submit-btn:hover {
   background: var(--primary-color, var(--color-accent));
   border-color: var(--primary-color, var(--color-accent));
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(198, 158, 106, 0.25);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--slate-500) 25%, transparent);
 }
 
 .sourcing-submit-btn .send-arrow {
@@ -417,7 +417,7 @@
 
 /* 3. Alternative Active Collections (SEO Internal Links Grid) */
 .sourcing-alternatives-section {
-  border-top: 1px solid rgba(198, 158, 106, 0.15);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 15%, transparent);
   padding-top: 4rem;
   margin-top: 1.5rem;
 }
@@ -452,7 +452,7 @@
   padding: 1.6rem;
   border-radius: 8px;
   text-decoration: none;
-  border: 1px solid rgba(198, 158, 106, 0.1);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 10%, transparent);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.01);
   text-align: left;
   cursor: pointer;
@@ -506,7 +506,7 @@
 .alternative-card:hover {
   border-color: var(--primary-color, var(--color-accent));
   transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(198, 158, 106, 0.08);
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--slate-500) 8%, transparent);
 }
 
 .alternative-card:hover .alt-action-row .arrow {

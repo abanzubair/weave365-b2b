@@ -4,7 +4,7 @@
  * Business, Affiliate, Personal, and Supplier glass option cards.
  */
 import { ArrowRight, Factory, Share2, ShoppingBag, Store } from '../icons.jsx';
-import { GlassButton } from '../ui/GlassPrimitives.jsx';
+import { GlassButton } from '../liquid-glass/glass-button';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 import { USER_TYPES } from './signupConstants.js';
 
@@ -73,13 +73,14 @@ export function RoleEntryCards({
       {selectedType && (
         <BlurFade>
           <GlassButton
-            variant="glass"
-            size="sm"
+            material="tinted"
+            size="md"
+            icon={<ArrowRight size={15} aria-hidden="true" />}
+            iconPosition="end"
             onClick={onContinue}
-            className="signup-entry-continue-btn"
+            className="bg-neutral-900 text-white"
           >
-            <span>Continue as {USER_TYPES.find((t) => t.id === selectedType)?.title}</span>
-            <ArrowRight size={15} aria-hidden="true" />
+            Continue as {USER_TYPES.find((t) => t.id === selectedType)?.title}
           </GlassButton>
         </BlurFade>
       )}

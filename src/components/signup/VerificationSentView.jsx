@@ -7,7 +7,7 @@
  */
 import { ArrowRight, Mail } from '../icons.jsx';
 import { ProfileCompletionCard } from '../ProfileCompletionCard.jsx';
-import { GlassButton } from '../ui/GlassPrimitives.jsx';
+import { GlassButton } from '../liquid-glass/glass-button';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 
 export function VerificationSentView({
@@ -43,10 +43,10 @@ export function VerificationSentView({
 
           <div className="seller-verify-actions">
             <GlassButton
-              variant="dark"
+              material="tinted"
               size="sm"
               onClick={onBackToLogin}
-              className="seller-verify-primary-btn"
+              className="seller-verify-primary-btn bg-neutral-900 text-white"
             >
               Back to Sign In
             </GlassButton>
@@ -106,25 +106,15 @@ export function VerificationSentView({
             : 'Please confirm your email address to activate your account and unlock factory wholesale pricing.'}
         </p>
 
-        <div className="signup-verify-progress-wrap">
-          <ProfileCompletionCard
-            completion={completion}
-            compact
-            subtitleOverride={
-              selectedUserType === 'affiliate'
-                ? 'Once you verify your email, go to Account → Affiliates to submit your 4-step affiliate application.'
-                : 'Once you verify your email, complete the remaining steps in your profile to unlock all features.'
-            }
-          />
-        </div>
-
         <GlassButton
-          variant="primary"
-          fullWidth
+          material="tinted"
+          size="lg"
+          icon={<ArrowRight size={16} aria-hidden="true" />}
+          iconPosition="end"
           onClick={onBackToLogin}
+          className="mt-2 w-full bg-neutral-900 text-white"
         >
-          <span>Back to Login</span>
-          <ArrowRight size={16} aria-hidden="true" />
+          Back to Login
         </GlassButton>
       </div>
     </BlurFade>

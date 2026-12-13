@@ -181,12 +181,12 @@
 .vertical-thumbs button:hover {
   border-color: var(--gold-soft);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(183, 134, 70, 0.12);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-700) 12%, transparent);
 }
 
 .vertical-thumbs button.active {
   border-color: var(--gold-dark);
-  box-shadow: 0 0 0 2px rgba(183, 134, 70, 0.22);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--slate-700) 22%, transparent);
   transform: scale(1.02);
 }
 
@@ -208,7 +208,7 @@
   display: grid;
   place-items: center;
   color: var(--color-bg-surface);
-  background: linear-gradient(135deg, rgba(128, 93, 49, 0.82), rgba(191, 146, 88, 0.86)) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--slate-900) 82%, transparent), color-mix(in srgb, var(--slate-600) 86%, transparent)) !important;
   font-size: var(--text-lg);
   font-weight: 700;
 }
@@ -252,7 +252,7 @@
 .video-thumb:hover .play-overlay {
   background: var(--gold-dark);
   transform: translate(-50%, -50%) scale(1.1);
-  box-shadow: 0 4px 12px rgba(183, 134, 70, 0.3);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-700) 30%, transparent);
 }
 
 .video-container {
@@ -318,7 +318,7 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(183, 134, 70, 0.15);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 15%, transparent);
   border-radius: 50%;
   background: rgba(255, 253, 249, 0.85);
   backdrop-filter: blur(8px);
@@ -334,7 +334,7 @@
   transform: scale(1.08);
   border-color: var(--gold-soft);
   color: var(--gold-dark);
-  box-shadow: 0 12px 32px rgba(183, 134, 70, 0.16);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--slate-700) 16%, transparent);
 }
 
 .main-image-nav-btn {
@@ -344,7 +344,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(183, 134, 70, 0.2);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 20%, transparent);
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -420,14 +420,14 @@
   color: var(--gold-dark);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.06);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 6%, transparent);
 }
 
 .info-fav:hover {
   background: var(--white);
   transform: scale(1.08);
   border-color: var(--gold-soft);
-  box-shadow: 0 6px 16px rgba(128, 93, 49, 0.12);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--slate-900) 12%, transparent);
 }
 
 .product-title-serif {
@@ -526,7 +526,7 @@
   font-weight: 500;
   margin: 0 0 28px 0;
   padding: 14px 20px;
-  background: rgba(183, 134, 70, 0.035);
+  background: color-mix(in srgb, var(--slate-700) 3.5%, transparent);
   border-left: 3px solid var(--gold-soft);
   border-radius: 0 8px 8px 0;
   box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.5);
@@ -542,7 +542,7 @@
   background: rgba(255, 253, 249, 0.45);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(183, 134, 70, 0.15);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 15%, transparent);
   border-radius: var(--radius-lg);
   padding: 12px 18px;
   margin-bottom: 10px;
@@ -610,8 +610,8 @@
 /* Hover Card State - Spatial Lift (Static) */
 .trusted-partner-card-v2:hover {
   background: rgba(255, 253, 249, 0.65);
-  border-color: rgba(183, 134, 70, 0.28);
-  box-shadow: 0 10px 25px rgba(183, 134, 70, 0.05),
+  border-color: color-mix(in srgb, var(--slate-700) 28%, transparent);
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--slate-700) 5%, transparent),
               inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
@@ -651,7 +651,7 @@
 }
 
 .b2b-price-card.wholesale-highlight {
-  border: 1.5px solid rgba(183, 134, 70, 0.55);
+  border: 1.5px solid color-mix(in srgb, var(--slate-700) 55%, transparent);
   background: var(--color-bg-surface);
 }
 
@@ -747,7 +747,7 @@
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   margin: 4px 0 12px;
-  box-shadow: 0 6px 16px rgba(183, 134, 70, 0.06);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--slate-700) 6%, transparent);
 }
 
 .guest-price-notice:hover {
@@ -755,7 +755,7 @@
   color: var(--white);
   border-color: var(--gold-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(183, 134, 70, 0.16);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--slate-700) 16%, transparent);
 }
 
 /* Shipping / Logistics (Distilled & Quieter, Unboxed) */
@@ -924,9 +924,9 @@
 }
 
 .price-tier-tag.tag-reseller {
-  background: rgba(183, 134, 70, 0.1);
-  color: var(--gold-800);
-  border: 1px solid rgba(183, 134, 70, 0.25);
+  background: color-mix(in srgb, var(--slate-700) 10%, transparent);
+  color: var(--slate-800);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 25%, transparent);
 }
 
 .price-tier-tag.tag-wholesale {
@@ -973,7 +973,7 @@
 }
 
 .tier-column:last-child {
-  background: rgba(183, 134, 70, 0.07);
+  background: color-mix(in srgb, var(--slate-700) 7%, transparent);
 }
 
 .tier-column:last-child::before {
@@ -984,7 +984,7 @@
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--gold-dark);
-  background: rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
   padding: 2px 6px;
   border-radius: var(--radius-xs);
 }
@@ -1190,7 +1190,7 @@
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--gold-dark);
-  background: rgba(183, 134, 70, 0.1);
+  background: color-mix(in srgb, var(--slate-700) 10%, transparent);
   padding: 2px 7px;
   border-radius: var(--radius-xs);
   letter-spacing: 0.03em;
@@ -1282,12 +1282,12 @@
 .swatch-btn:hover {
   transform: translateY(-2px);
   border-color: var(--gold-soft);
-  box-shadow: 0 4px 10px rgba(183, 134, 70, 0.15);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--slate-700) 15%, transparent);
 }
 
 .swatch-btn.active {
   border-color: var(--gold-dark);
-  box-shadow: 0 0 0 3px rgba(183, 134, 70, 0.25);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-700) 25%, transparent);
   transform: scale(1.06) translateY(-1px);
 }
 
@@ -1323,7 +1323,7 @@
 .reseller-profit-card {
   margin-top: 20px;
   background: var(--neutral-50);
-  border: 1px solid rgba(183, 134, 70, 0.2);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 20%, transparent);
   border-radius: 10px;
   padding: 16px 18px;
 }
@@ -1404,7 +1404,7 @@
 .profit-fullset-row {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(183, 134, 70, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--slate-700) 18%, transparent);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -1754,7 +1754,7 @@
   z-index: 1002;
   background: var(--color-bg-surface);
   border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(191, 146, 87, 0.2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16), 0 0 0 1px color-mix(in srgb, var(--slate-600) 20%, transparent);
   padding: 6px 0 8px;
   animation: pagePopoverSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
@@ -1782,7 +1782,7 @@
   justify-content: center;
   padding: 8px 12px 6px;
   position: relative;
-  border-bottom: 1px solid rgba(191, 146, 87, 0.08);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-600) 8%, transparent);
 }
 
 .product-page-popover .sheet-title {
@@ -1790,7 +1790,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--gold-600);
+  color: var(--slate-600);
 }
 
 .product-page-popover .sheet-close {
@@ -1800,9 +1800,9 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(191, 146, 87, 0.05);
-  border: 1px solid rgba(191, 146, 87, 0.1);
-  color: var(--gold-600);
+  background: color-mix(in srgb, var(--slate-600) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slate-600) 10%, transparent);
+  color: var(--slate-600);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1812,7 +1812,7 @@
 }
 
 .product-page-popover .sheet-close:hover {
-  background: rgba(191, 146, 87, 0.15);
+  background: color-mix(in srgb, var(--slate-600) 15%, transparent);
   transform: rotate(90deg);
 }
 
@@ -1934,16 +1934,16 @@
 }
 
 .page-action-sell-btn {
-  border: 1.5px solid rgba(183, 134, 70, 0.28) !important;
-  background: rgba(183, 134, 70, 0.08) !important;
+  border: 1.5px solid color-mix(in srgb, var(--slate-700) 28%, transparent) !important;
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent) !important;
   color: var(--gold-dark) !important;
   box-shadow: none !important;
 }
 
 .page-action-sell-btn:hover {
-  background: rgba(183, 134, 70, 0.16) !important;
+  background: color-mix(in srgb, var(--slate-700) 16%, transparent) !important;
   border-color: var(--gold-dark) !important;
-  color: var(--gold-900) !important;
+  color: var(--slate-900) !important;
   transform: translateY(-1px) !important;
 }
 
@@ -2020,15 +2020,15 @@
 }
 
 .catalog-add-button {
-  background: rgba(191, 146, 87, 0.08);
+  background: color-mix(in srgb, var(--slate-600) 8%, transparent);
   color: var(--brown-900);
-  border: 1px solid rgba(191, 146, 87, 0.25);
+  border: 1px solid color-mix(in srgb, var(--slate-600) 25%, transparent);
   box-shadow: none;
 }
 
 .catalog-add-button:hover {
-  background: rgba(191, 146, 87, 0.16);
-  border-color: var(--gold-600);
+  background: color-mix(in srgb, var(--slate-600) 16%, transparent);
+  border-color: var(--slate-600);
   color: var(--brown-900);
 }
 
@@ -2164,7 +2164,7 @@
   background: var(--neutral-50);
   padding: 8px 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(183, 134, 70, 0.14);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 14%, transparent);
 }
 
 .saree-length-pill strong {
@@ -2181,7 +2181,7 @@
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   background: var(--white);
-  box-shadow: 0 12px 32px rgba(128, 93, 49, 0.09);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--slate-900) 9%, transparent);
   max-width: 380px;
 }
 
@@ -2365,8 +2365,8 @@
   height: 32px;
   display: grid;
   place-items: center;
-  background: rgba(183, 134, 70, 0.08);
-  border: 1px solid rgba(183, 134, 70, 0.15);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 15%, transparent);
   color: var(--gold-dark);
   border-radius: var(--radius-md);
   flex-shrink: 0;
@@ -2512,7 +2512,7 @@
   display: inline-flex;
   padding: 7px 12px;
   border-radius: 999px;
-  background: rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
   color: var(--gold-dark);
   font-family: var(--font-footer);
   font-size: var(--text-xs);
@@ -2724,9 +2724,9 @@
 .auth-success-card {
   margin-top: 14px;
   padding: 16px;
-  border: 1px solid rgba(183, 134, 70, 0.22);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 22%, transparent);
   border-radius: var(--radius-md);
-  background: rgba(183, 134, 70, 0.06);
+  background: color-mix(in srgb, var(--slate-700) 6%, transparent);
 }
 
 .auth-success-card strong {
@@ -2826,7 +2826,7 @@
 .auth-input-styled:focus {
   border-color: var(--gold) !important;
   background: var(--color-bg-surface) !important;
-  box-shadow: 0 0 0 4px rgba(183, 134, 70, 0.08) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--slate-700) 8%, transparent) !important;
   outline: none !important;
 }
 
@@ -2976,7 +2976,7 @@
 }
 
 .auth-secondary-outline-btn:hover {
-  background: rgba(183, 134, 70, 0.04);
+  background: color-mix(in srgb, var(--slate-700) 4%, transparent);
   border-color: var(--gold-dark);
 }
 
@@ -3165,9 +3165,9 @@
   gap: 5px;
   margin: 16px 0;
   padding: 14px;
-  border: 1px solid rgba(183, 134, 70, 0.22);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 22%, transparent);
   border-radius: var(--radius-md);
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
 }
 
 .account-profile-card span {
@@ -3210,8 +3210,8 @@
   padding: 30px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--white) 0%, rgba(183, 134, 70, 0.05) 100%);
-  box-shadow: 0 10px 30px rgba(128, 93, 49, 0.03);
+  background: linear-gradient(135deg, var(--white) 0%, color-mix(in srgb, var(--slate-700) 5%, transparent) 100%);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--slate-900) 3%, transparent);
   margin-bottom: 24px;
 }
 
@@ -3231,7 +3231,7 @@
   align-items: center;
   justify-content: center;
   border: 2px solid var(--white);
-  box-shadow: 0 8px 20px rgba(183, 134, 70, 0.22);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--slate-700) 22%, transparent);
   flex-shrink: 0;
 }
 
@@ -3263,7 +3263,7 @@
 .account-badge-top {
   display: inline-flex;
   width: fit-content;
-  background: rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
   color: var(--gold-dark);
   font-size: var(--text-xs);
   font-weight: 900;
@@ -3316,15 +3316,15 @@
 
 .account-summary-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(128, 93, 49, 0.06);
-  border-color: rgba(183, 134, 70, 0.25);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--slate-900) 6%, transparent);
+  border-color: color-mix(in srgb, var(--slate-700) 25%, transparent);
 }
 
 .card-icon-wrapper {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3377,11 +3377,11 @@
 
 .account-tab-btn:hover {
   color: var(--ink);
-  background: rgba(183, 134, 70, 0.04);
+  background: color-mix(in srgb, var(--slate-700) 4%, transparent);
 }
 
 .account-tab-btn.active {
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
   color: var(--gold-dark);
 }
 
@@ -3589,7 +3589,7 @@
     align-items: stretch;
     padding: 20px;
     gap: 18px;
-    background: linear-gradient(135deg, var(--white) 0%, rgba(183, 134, 70, 0.07) 100%);
+    background: linear-gradient(135deg, var(--white) 0%, color-mix(in srgb, var(--slate-700) 7%, transparent) 100%);
     border-radius: var(--radius-lg);
     margin-bottom: 16px;
   }
@@ -3650,7 +3650,7 @@
     flex: 0 0 74%;
     scroll-snap-align: center;
     min-height: 125px;
-    box-shadow: 0 8px 24px rgba(128, 93, 49, 0.05);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--slate-900) 5%, transparent);
     border-radius: 10px;
   }
 
@@ -3894,7 +3894,7 @@
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--color-bg-surface) 0%, rgba(183, 134, 70, 0.08) 100%);
+  background: linear-gradient(135deg, var(--color-bg-surface) 0%, color-mix(in srgb, var(--slate-700) 8%, transparent) 100%);
 }
 
 .admin-hero span,
@@ -3939,7 +3939,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--white);
-  box-shadow: 0 14px 34px rgba(128, 93, 49, 0.06);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--slate-900) 6%, transparent);
 }
 
 .admin-metric-card {
@@ -4194,7 +4194,7 @@
 }
 
 .admin-status.new {
-  background: rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
   color: var(--brand-primary) !important;
 }
 
@@ -4580,7 +4580,7 @@
   background: rgba(251, 246, 238, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(183, 134, 70, 0.18);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 18%, transparent);
   border-radius: var(--radius-lg);
   box-shadow: 0 8px 24px rgba(36, 25, 18, 0.03);
 }
@@ -4656,7 +4656,7 @@
   background: linear-gradient(135deg, rgba(251, 246, 238, 0.7), rgba(255, 255, 255, 0.8));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(183, 134, 70, 0.22);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 22%, transparent);
   border-radius: var(--radius-2xl);
   padding: 44px 36px;
   box-shadow: 0 20px 40px rgba(36, 25, 18, 0.04);
@@ -4672,7 +4672,7 @@
   right: -50px;
   width: 150px;
   height: 150px;
-  background: radial-gradient(circle, rgba(183, 134, 70, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--slate-700) 8%, transparent) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -4706,7 +4706,7 @@
 
 .editorial-divider {
   height: 1px;
-  background: linear-gradient(to right, rgba(183, 134, 70, 0.25), rgba(183, 134, 70, 0.02));
+  background: linear-gradient(to right, color-mix(in srgb, var(--slate-700) 25%, transparent), color-mix(in srgb, var(--slate-700) 2%, transparent));
   margin: 32px 0;
 }
 
@@ -4736,7 +4736,7 @@
 }
 
 .accordion-row {
-  border-bottom: 1px solid rgba(183, 134, 70, 0.12);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-700) 12%, transparent);
   transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
   background-color: transparent;
 }
@@ -5037,7 +5037,7 @@
 .custom-select-trigger:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(183, 134, 70, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--slate-700) 15%, transparent);
 }
 
 .custom-select-value {
@@ -5099,12 +5099,12 @@
 }
 
 .custom-select-option:hover {
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
   color: var(--ink);
 }
 
 .custom-select-option.selected {
-  background: rgba(183, 134, 70, 0.15);
+  background: color-mix(in srgb, var(--slate-700) 15%, transparent);
   font-weight: 600;
   color: var(--ink);
 }
@@ -5124,8 +5124,8 @@
   grid-column: 1 / -1;
   margin-top: 10px;
   padding: 14px 18px;
-  background: rgba(183, 134, 70, 0.03);
-  border: 1px solid rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 12%, transparent);
   border-radius: var(--radius-md);
   text-align: left;
 }
@@ -5173,8 +5173,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(183, 134, 70, 0.05);
-  border: 1px solid rgba(183, 134, 70, 0.15);
+  background: color-mix(in srgb, var(--slate-700) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 15%, transparent);
   border-radius: var(--radius-md);
   padding: 6px 12px;
   margin: 0 0 14px 0;
@@ -5341,7 +5341,7 @@
 }
 
 .dark-mode .trust-item-title {
-  color: var(--gold-250);
+  color: var(--slate-200);
 }
 
 .dark-mode .trust-item-subtitle {
@@ -5505,7 +5505,7 @@
   padding: 16px 20px;
   background: var(--color-bg-surface);
   scrollbar-width: thin;
-  scrollbar-color: rgba(183, 134, 70, 0.2) transparent;
+  scrollbar-color: color-mix(in srgb, var(--slate-700) 20%, transparent) transparent;
 }
 
 /* Color swatch preview */
@@ -5563,7 +5563,7 @@
 
 .drawer-color-row button.active {
   border-color: var(--gold-dark);
-  box-shadow: 0 0 0 2.5px rgba(183, 134, 70, 0.3);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--slate-700) 30%, transparent);
 }
 
 .drawer-color-row img {
@@ -5638,12 +5638,12 @@
 }
 
 .variation-quantity-row:hover {
-  border-color: rgba(183, 134, 70, 0.25);
+  border-color: color-mix(in srgb, var(--slate-700) 25%, transparent);
 }
 
 .variation-quantity-row.has-qty {
   background: var(--neutral-50);
-  border-color: rgba(183, 134, 70, 0.35);
+  border-color: color-mix(in srgb, var(--slate-700) 35%, transparent);
 }
 
 /* Clickable Color Target */
@@ -5741,7 +5741,7 @@
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   background: var(--neutral-50);
-  border: 1px solid rgba(183, 134, 70, 0.18);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 18%, transparent);
   font-size: var(--text-xs);
   font-weight: var(--fw-small);
   color: var(--muted);
@@ -5922,7 +5922,7 @@
   -webkit-backdrop-filter: blur(12px);
   display: grid;
   place-items: center;
-  color: var(--gold-750);
+  color: var(--slate-700);
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }

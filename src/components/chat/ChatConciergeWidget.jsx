@@ -1131,7 +1131,7 @@ const CHAT_WIDGET_STYLES = `
   padding: 6px 8px;
   border-radius: 10px;
   background: var(--neutral-0);
-  border: 1px solid var(--gold-250);
+  border: 1px solid var(--slate-200);
 }
 
 .wc-upload-thumb {
@@ -1173,14 +1173,14 @@ const CHAT_WIDGET_STYLES = `
   min-height: 28px;
   border-radius: 6px;
   border: none;
-  background: var(--gold-100);
+  background: var(--slate-100);
   color: var(--slate-700);
   cursor: pointer;
   padding: 0;
 }
 
 .wc-upload-remove:hover {
-  background: var(--gold-250);
+  background: var(--slate-200);
   color: var(--slate-900);
 }
 

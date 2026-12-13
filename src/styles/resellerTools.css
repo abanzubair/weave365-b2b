@@ -235,7 +235,7 @@
 }
 
 .rt-empty-catalog-icon.unconfigured {
-  background: rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
   color: var(--gold-dark);
 }
 
@@ -1211,7 +1211,7 @@
 }
 
 .rt-theme-card.active .rt-theme-footer {
-  border-top-color: var(--gold-250);
+  border-top-color: var(--slate-200);
 }
 
 .rt-theme-status-tag {

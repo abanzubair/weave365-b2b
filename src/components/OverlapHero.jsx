@@ -7,12 +7,12 @@ const OVERLAP_HERO_CSS = `
 .overlap-hero {
   --hero-bg: var(--slate-900);
   --hero-ink: var(--neutral-0);
-  --hero-accent: var(--gold-300);
+  --hero-accent: var(--slate-300);
   --hero-desc: var(--neutral-0);
   --hero-rule: rgba(255, 255, 255, 0.34);
   --hero-bar-bg: rgba(8, 18, 17, 0.34);
   --hero-bar-border: rgba(255, 255, 255, 0.14);
-  --hero-bar-check: var(--gold-300);
+  --hero-bar-check: var(--slate-300);
   --hero-trust: var(--neutral-0);
   --hero-trust-link: var(--neutral-0);
   --hero-primary-bg: var(--neutral-0);
@@ -273,7 +273,7 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-micro-link:hover {
-  color: var(--gold-200);
+  color: var(--slate-200);
 }
 
 .overlap-hero-micro-link:focus-visible {

@@ -6,7 +6,7 @@
  * is already complete or locked pending profile completion.
  */
 import { ArrowRight, Lock } from '../icons.jsx';
-import { GlassButton } from '../ui/GlassPrimitives.jsx';
+import { GlassButton } from '../liquid-glass/glass-button';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 import { LegalDisclaimer } from './LegalDisclaimer.jsx';
 
@@ -35,12 +35,14 @@ export function SignedInAccountView({
 
             <div className="signup-signedin-actions">
               <GlassButton
-                variant="primary"
-                fullWidth
+                material="tinted"
+                size="lg"
+                icon={<ArrowRight size={16} aria-hidden="true" />}
+                iconPosition="end"
                 onClick={onGoToAccount}
+                className="w-full bg-neutral-900 text-white"
               >
-                <span>Complete Profile in My Account</span>
-                <ArrowRight size={16} aria-hidden="true" />
+                Complete Profile in My Account
               </GlassButton>
             </div>
 
@@ -73,15 +75,19 @@ export function SignedInAccountView({
 
           <div className="signup-signedin-actions">
             <GlassButton
-              variant="primary"
+              material="tinted"
+              size="md"
+              icon={<ArrowRight size={16} aria-hidden="true" />}
+              iconPosition="end"
               onClick={onBrowseCatalogue}
-              className="signup-signedin-btn"
+              className="signup-signedin-btn bg-neutral-900 text-white"
             >
-              <span>Browse Catalogue</span>
-              <ArrowRight size={16} aria-hidden="true" />
+              Browse Catalogue
             </GlassButton>
             <GlassButton
-              variant="glass"
+              material="clear"
+              tint={0.12}
+              size="md"
               onClick={onGoToAccount}
               className="signup-signedin-btn"
             >

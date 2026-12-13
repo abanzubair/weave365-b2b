@@ -175,7 +175,7 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
         zIndex: 1050,
         width: 'min(292px, calc(100vw - 32px))',
         background: 'var(--color-bg-surface)',
-        border: '1px solid var(--gold-250)',
+        border: '1px solid var(--slate-200)',
         borderRadius: '14px',
         padding: '14px 16px',
         boxShadow: 'var(--shadow-lg)',
@@ -193,8 +193,8 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
             width: '12px',
             height: '12px',
             background: 'var(--color-bg-surface)',
-            borderTop: '1px solid var(--gold-250)',
-            borderLeft: '1px solid var(--gold-250)',
+            borderTop: '1px solid var(--slate-200)',
+            borderLeft: '1px solid var(--slate-200)',
             transform: 'rotate(45deg)',
           }}
         />
@@ -209,7 +209,7 @@ export function ProfileCompletionPopup({ user, buyerProfile, pathname, navigate 
             fontWeight: 700,
             letterSpacing: '0.06em',
             textTransform: 'uppercase',
-            color: 'var(--gold-700)',
+            color: 'var(--slate-700)',
             marginBottom: '5px',
           }}>
             {completion.percentage}% complete

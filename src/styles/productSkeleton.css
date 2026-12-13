@@ -128,8 +128,8 @@
 }
 
 .product-skeleton .quick-facts {
-  border-top: 1px solid rgba(183, 134, 70, 0.1);
-  border-bottom: 1px solid rgba(183, 134, 70, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--slate-700) 10%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-700) 10%, transparent);
   padding: 16px 0;
 }
 

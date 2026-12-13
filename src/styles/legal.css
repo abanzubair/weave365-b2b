@@ -111,7 +111,7 @@
 }
 
 .legal-menu-btn:hover {
-  background: rgba(183, 134, 70, 0.04);
+  background: color-mix(in srgb, var(--slate-700) 4%, transparent);
   color: var(--ink);
 }
 
@@ -121,7 +121,7 @@
 }
 
 .legal-menu-btn.active {
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
   border-left-color: var(--gold-dark);
   color: var(--gold-dark);
   font-weight: var(--fw-semibold);
@@ -236,7 +236,7 @@
 /* HIGHLIGHT BOX (Refined Ivory Accent) */
 .legal-highlight-box {
   background: var(--neutral-50);
-  border: 1px solid rgba(183, 134, 70, 0.18);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 18%, transparent);
   border-left: 3px solid var(--gold-dark);
   border-radius: var(--radius-sm);
   padding: 16px 20px;
@@ -353,14 +353,14 @@
 }
 
 .dark-mode .legal-menu-btn.active {
-  background: rgba(183, 134, 70, 0.18);
+  background: color-mix(in srgb, var(--slate-700) 18%, transparent);
   border-left-color: var(--gold);
   color: var(--gold);
 }
 
 .dark-mode .legal-highlight-box {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(183, 134, 70, 0.3);
+  border-color: color-mix(in srgb, var(--slate-700) 30%, transparent);
   border-left-color: var(--gold);
 }
 

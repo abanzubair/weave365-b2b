@@ -141,10 +141,10 @@
 }
 
 .affiliate-btn-primary {
-  border: 1.5px solid var(--gold-900);
-  background: var(--gold-900);
+  border: 1.5px solid var(--slate-900);
+  background: var(--slate-900);
   color: var(--neutral-0);
-  box-shadow: 0 4px 14px rgba(128, 93, 49, 0.15);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--slate-900) 15%, transparent);
 }
 
 .affiliate-btn-primary .affiliate-btn-arrow {
@@ -152,9 +152,9 @@
 }
 
 .affiliate-btn-primary:hover {
-  background: var(--gold-900);
-  border-color: var(--gold-900);
-  box-shadow: 0 6px 18px rgba(128, 93, 49, 0.22);
+  background: var(--slate-900);
+  border-color: var(--slate-900);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--slate-900) 22%, transparent);
 }
 
 .affiliate-btn-primary:hover .affiliate-btn-arrow {
@@ -162,16 +162,16 @@
 }
 
 .affiliate-btn-secondary {
-  border: 1.5px solid rgba(198, 158, 106, 0.55);
+  border: 1.5px solid color-mix(in srgb, var(--slate-500) 55%, transparent);
   background: var(--neutral-0);
   color: var(--neutral-750);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .affiliate-btn-secondary:hover {
-  border-color: var(--gold-900);
-  color: var(--gold-900);
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.08);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 8%, transparent);
 }
 
 /* Visual Stage */
@@ -190,9 +190,9 @@
   max-width: 680px;
   border-radius: 6px;
   overflow: hidden;
-  border: 1px solid rgba(198, 158, 106, 0.35);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   aspect-ratio: 4 / 3;
-  background: var(--gold-100);
+  background: var(--slate-100);
 }
 
 .affiliate-hero-photo {
@@ -205,9 +205,9 @@
 
 /* 2. Verified Varanasi Credibility Strip */
 .affiliate-credibility-section {
-  background: var(--gold-100);
-  border-top: 1px solid rgba(198, 158, 106, 0.28);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.28);
+  background: var(--slate-100);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 28%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 28%, transparent);
   padding: 1.5rem 0;
 }
 
@@ -311,9 +311,9 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  background: var(--gold-250);
-  border-top: 1px solid var(--gold-250);
-  border-bottom: 1px solid var(--gold-250);
+  background: var(--slate-200);
+  border-top: 1px solid var(--slate-200);
+  border-bottom: 1px solid var(--slate-200);
 }
 
 .affiliate-persona-cell {
@@ -412,7 +412,7 @@
 .aff-data-table tbody th,
 .aff-data-table tbody td {
   padding: 1.1rem 1.25rem 1.1rem 0;
-  border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   font-size: var(--text-base);
   line-height: 1.55;
   color: var(--neutral-750);
@@ -438,7 +438,7 @@
 
 .aff-rate-cell {
   font-weight: 700;
-  color: var(--gold-900) !important;
+  color: var(--slate-900) !important;
   white-space: nowrap;
 }
 
@@ -473,13 +473,13 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
-  border-bottom: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .affiliate-example-card {
   padding: 1.5rem 1.5rem 1.5rem 0;
-  border-right: 1px solid rgba(198, 158, 106, 0.22);
+  border-right: 1px solid color-mix(in srgb, var(--slate-500) 22%, transparent);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -513,7 +513,7 @@
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: var(--text-4xl);
   line-height: 1.15;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 700;
   font-size-adjust: from-font;
   margin: 0.1rem 0;
@@ -548,7 +548,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  border-top: 2px solid rgba(198, 158, 106, 0.45);
+  border-top: 2px solid color-mix(in srgb, var(--slate-500) 45%, transparent);
   padding-top: 1.4rem;
 }
 
@@ -588,16 +588,16 @@
 .aff-matrix-table thead th a {
   color: var(--neutral-880);
   text-decoration: underline;
-  text-decoration-color: rgba(128, 93, 49, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--slate-900) 40%, transparent);
   text-underline-offset: 4px;
 }
 
 .aff-matrix-table thead th a:hover {
-  color: var(--gold-900);
+  color: var(--slate-900);
 }
 
 .aff-col-highlight {
-  background: var(--gold-100) !important;
+  background: var(--slate-100) !important;
   color: var(--neutral-750) !important;
 }
 
@@ -608,8 +608,8 @@
   min-block-size: 40px;
   padding: 0.45rem 0.95rem;
   border-radius: 4px;
-  border: 1px solid var(--gold-900);
-  background: var(--gold-900);
+  border: 1px solid var(--slate-900);
+  background: var(--slate-900);
   color: var(--neutral-0);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -617,7 +617,7 @@
 }
 
 .matrix-inline-btn:hover {
-  background: var(--gold-900);
+  background: var(--slate-900);
 }
 
 .matrix-inline-link {
@@ -625,7 +625,7 @@
   align-items: center;
   gap: 5px;
   min-block-size: 40px;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-weight: 700;
   font-size: var(--text-sm);
   text-decoration: none;
@@ -648,7 +648,7 @@
 }
 
 .toolkit-card {
-  border-top: 2px solid rgba(198, 158, 106, 0.4);
+  border-top: 2px solid color-mix(in srgb, var(--slate-500) 40%, transparent);
   padding: 1.35rem 0 0;
   display: flex;
   flex-direction: column;
@@ -656,7 +656,7 @@
 }
 
 .toolkit-card-accent {
-  border-top-color: var(--gold-900);
+  border-top-color: var(--slate-900);
 }
 
 .toolkit-card h3 {
@@ -683,13 +683,13 @@
 }
 
 .toolkit-card code {
-  background: var(--gold-100);
-  border: 1px solid rgba(198, 158, 106, 0.3);
+  background: var(--slate-100);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   padding: 1px 6px;
   border-radius: 4px;
   font-size: var(--text-sm);
   font-weight: var(--fw-small);
-  color: var(--gold-900);
+  color: var(--slate-900);
   overflow-wrap: anywhere;
 }
 
@@ -708,7 +708,7 @@
   padding-block: 0.125rem;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--gold-900);
+  color: var(--slate-900);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -826,10 +826,10 @@
 
 .term-cell code {
   background: var(--neutral-0);
-  border: 1px solid rgba(198, 158, 106, 0.3);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   padding: 1px 6px;
   border-radius: 3px;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-size: var(--text-sm);
   font-weight: var(--fw-small);
   overflow-wrap: anywhere;
@@ -838,7 +838,7 @@
 .affiliate-payout-callout {
   margin-block-start: 2rem;
   padding: 0.25rem 0 0.25rem 1.25rem;
-  border-left: 2px solid var(--gold-900);
+  border-left: 2px solid var(--slate-900);
   max-inline-size: 100%;
   display: flex;
   flex-direction: column;
@@ -862,15 +862,15 @@
 }
 
 .affiliate-payout-callout a {
-  color: var(--gold-900);
+  color: var(--slate-900);
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
 /* 10. Bottom Dual CTA */
 .affiliate-bottom-cta {
-  background: var(--gold-100);
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  background: var(--slate-100);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   padding: 3.5rem 0;
 }
 
@@ -887,7 +887,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-900);
+  color: var(--slate-900);
   margin-bottom: 0.45rem;
 }
 
@@ -945,7 +945,7 @@
 
   .aff-data-table tbody tr {
     background: var(--neutral-0);
-    border: 1px solid rgba(198, 158, 106, 0.35);
+    border: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
     margin-bottom: 1rem;
   }
 
@@ -954,15 +954,15 @@
   }
 
   .aff-data-table tbody th {
-    background: var(--gold-100);
-    border-bottom: 1px solid rgba(198, 158, 106, 0.25);
+    background: var(--slate-100);
+    border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
     padding: 0.85rem 1rem;
     font-size: var(--text-md);
   }
 
   .aff-data-table tbody td {
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--gold-250);
+    border-bottom: 1px solid var(--slate-200);
     white-space: normal;
   }
 
@@ -1009,7 +1009,7 @@
   .affiliate-example-card:not(:first-child) {
     padding: 1.15rem 0;
     border-right: none;
-    border-bottom: 1px solid rgba(198, 158, 106, 0.22);
+    border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 22%, transparent);
   }
 
   .affiliate-example-card:last-child {
@@ -1115,7 +1115,7 @@
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid rgba(198, 158, 106, 0.4);
+    border-top: 1px solid color-mix(in srgb, var(--slate-500) 40%, transparent);
     box-shadow: 0 -6px 24px rgba(26, 22, 19, 0.08);
     padding: 0.65rem max(1rem, env(safe-area-inset-right, 0px)) max(0.65rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
     box-sizing: border-box;

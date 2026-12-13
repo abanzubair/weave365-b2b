@@ -8,7 +8,8 @@
 
 import '../styles/signupPage.css';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { normalizePincodeInput } from '../storefrontShared.jsx';
 import { syncProfileFromUser, loadProfileForUser, isProfileComplete } from '../utils/profileHelpers.js';
@@ -18,17 +19,57 @@ import { clearCachedAuth } from '../utils/authCache.js';
 
 import { ConfettiCanvas } from '../components/ui/ConfettiCanvas.jsx';
 import { GradientBackground } from '../components/ui/GradientBackground.jsx';
-import { RoleEntryCards } from '../components/signup/RoleEntryCards.jsx';
-import { BusinessQualificationForm } from '../components/signup/BusinessQualificationForm.jsx';
-import { SupplierOnboardingForm } from '../components/signup/SupplierOnboardingForm.jsx';
 import { SignupBrandHeader } from '../components/signup/SignupBrandHeader.jsx';
 import { SteppedLoginForm } from '../components/signup/SteppedLoginForm.jsx';
-import { SteppedRegisterForm } from '../components/signup/SteppedRegisterForm.jsx';
-import { ForgotPasswordForm, ResetPasswordForm } from '../components/signup/ForgotResetPasswordViews.jsx';
-import { VerificationSentView } from '../components/signup/VerificationSentView.jsx';
-import { SignedInAccountView } from '../components/signup/SignedInAccountView.jsx';
-import { SignupStatusModal } from '../components/signup/SignupStatusModal.jsx';
+import { RoleEntryCards } from '../components/signup/RoleEntryCards.jsx';
 import { LegalDisclaimer } from '../components/signup/LegalDisclaimer.jsx';
+import { COHESION, GOOEY, MIRROR, PULL } from '../components/liquid-glass/engine';
+
+const BusinessQualificationForm = dynamic(() =>
+  import('../components/signup/BusinessQualificationForm.jsx').then((m) => ({
+    default: m.BusinessQualificationForm,
+  }))
+);
+const SupplierOnboardingForm = dynamic(() =>
+  import('../components/signup/SupplierOnboardingForm.jsx').then((m) => ({
+    default: m.SupplierOnboardingForm,
+  }))
+);
+const SteppedRegisterForm = dynamic(() =>
+  import('../components/signup/SteppedRegisterForm.jsx').then((m) => ({
+    default: m.SteppedRegisterForm,
+  }))
+);
+const ForgotPasswordForm = dynamic(() =>
+  import('../components/signup/ForgotResetPasswordViews.jsx').then((m) => ({
+    default: m.ForgotPasswordForm,
+  }))
+);
+const ResetPasswordForm = dynamic(() =>
+  import('../components/signup/ForgotResetPasswordViews.jsx').then((m) => ({
+    default: m.ResetPasswordForm,
+  }))
+);
+const VerificationSentView = dynamic(() =>
+  import('../components/signup/VerificationSentView.jsx').then((m) => ({
+    default: m.VerificationSentView,
+  }))
+);
+const SignedInAccountView = dynamic(() =>
+  import('../components/signup/SignedInAccountView.jsx').then((m) => ({
+    default: m.SignedInAccountView,
+  }))
+);
+const SignupStatusModal = dynamic(() =>
+  import('../components/signup/SignupStatusModal.jsx').then((m) => ({
+    default: m.SignupStatusModal,
+  }))
+);
+const ProfileCompletionCard = dynamic(() =>
+  import('../components/ProfileCompletionCard.jsx').then((m) => ({
+    default: m.ProfileCompletionCard,
+  }))
+);
 
 import {
   validateBusinessQualification,
@@ -63,6 +104,23 @@ export function SignupPage({
   const isResettingPassword =
     initialMode === 'reset-password' ||
     (typeof window !== 'undefined' && window.location.hash.includes('type=recovery'));
+
+  // Keep pointer hover/press glow active while disabling surrounding mirror, pull stretch,
+  // and neighbour cohesion passes for smooth FPS on /signup.
+  useEffect(() => {
+    PULL.on = false;
+    COHESION.on = false;
+    MIRROR.line = 0;
+    MIRROR.band = 0;
+    MIRROR.tint = 0;
+    GOOEY.itemsAt = 0.45;
+    GOOEY.itemsGap = 0.008;
+    GOOEY.itemsFade = 0.14;
+    MIRROR.fade = 0;
+    MIRROR.reach = 0;
+    MIRROR.reachMin = 0;
+    MIRROR.reachMax = 0;
+  }, []);
 
   const isOnboarding = Boolean(
     !isResettingPassword &&
@@ -464,26 +522,28 @@ export function SignupPage({
   }
 
   async function handleForgotPassword(event) {
-    event.preventDefault();
+    event?.preventDefault?.();
     setMessage('');
     setLoading(true);
 
     try {
       const cleanEmail = String(email || '').trim().toLowerCase();
       if (!cleanEmail) {
-        setMessage('Please enter your email address.');
-        return;
+        const errMsg = 'Please enter your email address.';
+        setMessage(errMsg);
+        throw new Error(errMsg);
       }
 
       if (!isSupabaseConfigured) {
-        setMessage('Password reset is temporarily unavailable.');
-        return;
+        const errMsg = 'Password reset is temporarily unavailable.';
+        setMessage(errMsg);
+        throw new Error(errMsg);
       }
 
       const exists = await checkEmailExists(cleanEmail);
       if (!exists) {
         setMessage('account-not-found');
-        return;
+        throw new Error('account-not-found');
       }
 
       const redirectUrl =
@@ -495,46 +555,56 @@ export function SignupPage({
         redirectTo: redirectUrl,
       });
 
-      setMessage(error ? error.message : 'reset-link-sent');
+      if (error) {
+        setMessage(error.message);
+        throw new Error(error.message);
+      }
+
+      setMessage('reset-link-sent');
+      return true;
     } finally {
       setLoading(false);
     }
   }
 
   async function handleResetPassword(event) {
-    event.preventDefault();
+    event?.preventDefault?.();
     setMessage('');
     setLoading(true);
 
     try {
       if (!newPassword || newPassword.length < 6) {
-        setMessage('Password must be at least 6 characters.');
-        return;
+        const errMsg = 'Password must be at least 6 characters.';
+        setMessage(errMsg);
+        throw new Error(errMsg);
       }
 
       if (!isSupabaseConfigured) {
-        setMessage('Password update is temporarily unavailable.');
-        return;
+        const errMsg = 'Password update is temporarily unavailable.';
+        setMessage(errMsg);
+        throw new Error(errMsg);
       }
 
       const { error } = await supabase.auth.updateUser({ password: newPassword });
 
       if (error) {
         setMessage(error.message);
-      } else {
-        await supabase.auth.signOut().catch(() => {});
-        setUser?.(null);
-        setBuyerProfile?.(null);
-        setMessage('Password updated successfully! Please sign in with your new password.');
-        setTimeout(() => {
-          setMode('login');
-          setNewPassword('');
-          setMessage('');
-          if (typeof window !== 'undefined') {
-            window.history.replaceState({}, '', '/signup?mode=login');
-          }
-        }, 1500);
+        throw new Error(error.message);
       }
+
+      await supabase.auth.signOut().catch(() => {});
+      setUser?.(null);
+      setBuyerProfile?.(null);
+      setMessage('Password updated successfully! Please sign in with your new password.');
+      setTimeout(() => {
+        setMode('login');
+        setNewPassword('');
+        setMessage('');
+        if (typeof window !== 'undefined') {
+          window.history.replaceState({}, '', '/signup?mode=login');
+        }
+      }, 1500);
+      return true;
     } finally {
       setLoading(false);
     }
@@ -607,18 +677,22 @@ export function SignupPage({
   }
 
   async function handleAuthSubmit(event) {
-    event.preventDefault();
-    if (loading) return;
+    event?.preventDefault?.();
+    if (loading) throw new Error('Request already in progress.');
     setMessage('');
     setLoading(true);
+
+    const failWith = (msg) => {
+      setMessage(msg);
+      setLoading(false);
+      throw new Error(msg);
+    };
 
     try {
       if (mode === 'complete-profile') {
         if (!selectedUserType) {
-          setMessage('Please select which best describes you.');
           setSignupStep('select-type');
-          setLoading(false);
-          return;
+          failWith('Please select which best describes you.');
         }
 
         if (selectedUserType === 'business') {
@@ -628,7 +702,7 @@ export function SignupPage({
             setQualErrorField(bVal.field);
             setSignupStep('business-qualification');
             setLoading(false);
-            return;
+            throw new Error(bVal.error);
           }
         } else if (selectedUserType === 'supplier') {
           const sVal = validateSupplierQualification(supplierForm);
@@ -637,7 +711,7 @@ export function SignupPage({
             setQualErrorField(sVal.field);
             setSignupStep('supplier-qualification');
             setLoading(false);
-            return;
+            throw new Error(sVal.error);
           }
         }
 
@@ -653,17 +727,13 @@ export function SignupPage({
           cleanWhatsapp.length > 15 ||
           cleanPincode.trim().length < 3
         ) {
-          setMessage(
+          failWith(
             'Please complete every required field. Please enter a valid WhatsApp / phone number and postal / pincode.'
           );
-          setLoading(false);
-          return;
         }
 
         if (selectedUserType === 'business' && !(profile.businessName || '').trim()) {
-          setMessage('Please enter your Business / Brand Name.');
-          setLoading(false);
-          return;
+          failWith('Please enter your Business / Brand Name.');
         }
 
         setModalStatus('loading');
@@ -690,9 +760,7 @@ export function SignupPage({
           if (authErr) {
             setModalErrorMessage(authErr.message);
             setModalStatus('error');
-            setMessage(authErr.message);
-            setLoading(false);
-            return;
+            failWith(authErr.message);
           }
 
           const targetUser = updatedAuth?.user || user;
@@ -721,15 +789,13 @@ export function SignupPage({
             navigate(newProfile.buyer_type === 'vendor' ? 'account' : 'home');
           }
         }, 1250);
-        return;
+        return true;
       }
 
       if (mode === 'register') {
         if (!selectedUserType) {
-          setMessage('Please select which best describes you.');
           setSignupStep('select-type');
-          setLoading(false);
-          return;
+          failWith('Please select which best describes you.');
         }
 
         const cleanName = toTitleCaseName(profile.fullName);
@@ -739,34 +805,22 @@ export function SignupPage({
         const cleanEmail = String(email || '').trim();
 
         if (!cleanName) {
-          setMessage('Please enter your full name.');
-          setLoading(false);
-          return;
+          failWith('Please enter your full name.');
         }
         if (selectedUserType === 'business' && !cleanBusinessName) {
-          setMessage('Please enter your Business / Brand Name.');
-          setLoading(false);
-          return;
+          failWith('Please enter your Business / Brand Name.');
         }
         if (selectedUserType === 'affiliate' && !cleanCountry) {
-          setMessage('Please select or enter your country.');
-          setLoading(false);
-          return;
+          failWith('Please select or enter your country.');
         }
         if (cleanWhatsapp.length < 6 || cleanWhatsapp.length > 15) {
-          setMessage('Please enter a valid WhatsApp number (6-15 digits).');
-          setLoading(false);
-          return;
+          failWith('Please enter a valid WhatsApp number (6-15 digits).');
         }
         if (!isValidEmail(cleanEmail)) {
-          setMessage('Please enter a valid email address.');
-          setLoading(false);
-          return;
+          failWith('Please enter a valid email address.');
         }
         if (!password || password.length < 6) {
-          setMessage('Password must be at least 6 characters.');
-          setLoading(false);
-          return;
+          failWith('Password must be at least 6 characters.');
         }
 
         if (selectedUserType === 'supplier') {
@@ -807,9 +861,7 @@ export function SignupPage({
         selectedUserType === 'affiliate' || registeredProfile.user_type === 'affiliate';
 
       if (!isSupabaseConfigured) {
-        setMessage('Authentication service is temporarily unavailable. Please try again later.');
-        setLoading(false);
-        return;
+        failWith('Authentication service is temporarily unavailable. Please try again later.');
       }
 
       if (mode === 'register') {
@@ -848,12 +900,10 @@ export function SignupPage({
           setModalStatus('error');
         }
         if (result.error.message?.toLowerCase().includes('email not confirmed')) {
-          setMessage('email-not-confirmed');
+          failWith('email-not-confirmed');
         } else {
-          setMessage(result.error.message);
+          failWith(result.error.message);
         }
-        setLoading(false);
-        return;
       }
 
       if (mode === 'register') {
@@ -865,7 +915,7 @@ export function SignupPage({
           confettiRef.current?.fireSideCannons();
           setMessage(isVendorRegister ? 'seller-registered' : 'verification-email-sent');
           setLoading(false);
-          return;
+          return true;
         }
 
         if (result.data.user && setUser) setUser(result.data.user);
@@ -888,7 +938,7 @@ export function SignupPage({
             navigate('home');
           }
         }, 1250);
-        return;
+        return true;
       }
 
       const loggedUser = result.data.user;
@@ -905,13 +955,16 @@ export function SignupPage({
         activeProf?.qualification?.user_type === 'affiliate' ||
         String(activeProf?.buyer_subtype || '').toLowerCase().trim() === 'affiliate';
 
-      if (userIsLocked) {
-        navigate('account');
-      } else if (isAffiliateLogin) {
-        navigate('account', 'influencer');
-      } else {
-        navigate('home');
-      }
+      setLoading(false);
+      return () => {
+        if (userIsLocked) {
+          navigate('account');
+        } else if (isAffiliateLogin) {
+          navigate('account', 'influencer');
+        } else {
+          navigate('home');
+        }
+      };
     } catch (err) {
       if (mode === 'register' || mode === 'complete-profile') {
         setModalErrorMessage(err.message || 'An unexpected error occurred.');
@@ -919,6 +972,7 @@ export function SignupPage({
       }
       setMessage(err.message || 'An unexpected error occurred.');
       setLoading(false);
+      throw err;
     }
   }
 
@@ -981,7 +1035,8 @@ export function SignupPage({
 
       <main className="signup-canvas-main">
         <div className={`signup-canvas-inner ${isWideQualification ? 'is-wide' : ''}`}>
-          {isVerificationSent ? (
+          <Suspense fallback={null}>
+            {isVerificationSent ? (
             <div className="signup-canvas-stage is-wide">
               <VerificationSentView
                 variant={message}
@@ -1175,6 +1230,7 @@ export function SignupPage({
               </div>
             </div>
           )}
+          </Suspense>
         </div>
       </main>
     </div>

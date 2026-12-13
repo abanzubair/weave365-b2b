@@ -57,7 +57,7 @@
   cursor: pointer;
   border-radius: 6px;
   text-decoration: none !important;
-  box-shadow: 0 4px 14px rgba(128, 93, 49, 0.2);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--slate-900) 20%, transparent);
   transition: var(--blog-transition, all 0.3s cubic-bezier(0.16, 1, 0.3, 1));
 }
 
@@ -66,12 +66,12 @@
   border-color: var(--blog-gold);
   color: var(--neutral-0) !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(128, 93, 49, 0.3);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--slate-900) 30%, transparent);
 }
 
 .home-blog-header-right .blog-filter-btn:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(128, 93, 49, 0.2);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--slate-900) 20%, transparent);
 }
 
 .home-blog-header-right .blog-filter-btn svg {
