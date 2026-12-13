@@ -13,20 +13,24 @@ import '../../styles/partnerHeroPillars.css';
 export function PartnerHeroPillars({ activeType, pillars }) {
   const cards = useMemo(() => {
     if (!Array.isArray(pillars)) return [];
-    return pillars.map((item) => {
-      const Icon = item.icon;
-      return {
-        label: `${item.code} ${item.title}: ${item.line}`,
-        content: (
-          <div className="pillar-deal-card">
-            <div className="pillar-deal-card-inner">
+    return pillars.map((item) => ({
+      label: `${item.code} ${item.title}: ${item.line}`,
+      content: (
+        <div className="pillar-deal-card">
+          <div className="pillar-deal-card-inner">
+            <div className="pillar-deal-media" aria-hidden="true">
+              {item.image && (
+                <img
+                  src={item.image}
+                  alt=""
+                  className="pillar-deal-img"
+                />
+              )}
+            </div>
+
+            <div className="pillar-deal-copy">
               <div className="pillar-deal-card-top">
                 <span className="pillar-deal-code">{item.code}</span>
-                {Icon && (
-                  <span className="pillar-deal-icon" aria-hidden="true">
-                    <Icon size={18} />
-                  </span>
-                )}
               </div>
 
               <div className="pillar-deal-body">
@@ -35,9 +39,9 @@ export function PartnerHeroPillars({ activeType, pillars }) {
               </div>
             </div>
           </div>
-        ),
-      };
-    });
+        </div>
+      ),
+    }));
   }, [pillars]);
 
   if (cards.length === 0) return null;
@@ -54,7 +58,6 @@ export function PartnerHeroPillars({ activeType, pillars }) {
         headroom={0.11}
         footroom={0.07}
         tint="var(--indigo-600)"
-        tintInk="var(--neutral-0)"
         shade="var(--slate-900)"
         curl={95}
       >

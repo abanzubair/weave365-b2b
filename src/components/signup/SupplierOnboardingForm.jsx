@@ -3,6 +3,7 @@
  * @description Supplier / Vendor Onboarding Form for Weave 365 (Sections 5.1 - 5.4).
  */
 import { ArrowLeft, ArrowRight, AlertCircle, Check } from '../icons.jsx';
+import { GlassButton } from '../liquid-glass/glass-button';
 import {
   SUPPLIER_EXPERIENCE_OPTIONS,
   SUPPLIER_PRICE_RANGES,
@@ -567,15 +568,17 @@ export function SupplierOnboardingForm({
         </div>
       )}
 
-      <button
+      <GlassButton
         type="button"
+        material="tinted"
+        size="lg"
+        icon={<ArrowRight size={16} aria-hidden="true" />}
+        iconPosition="end"
         onClick={onContinue}
-        className="signup-submit-btn"
-        style={{ marginTop: '20px' }}
+        className="w-full bg-neutral-900 text-white signup-qual-continue-btn"
       >
-        <span>Continue to Account Creation</span>
-        <ArrowRight size={16} />
-      </button>
+        Continue to Account Creation
+      </GlassButton>
     </div>
   );
 }

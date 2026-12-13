@@ -33,8 +33,10 @@ export const partnerPages = {
     heroImage: 'https://assets.weave365.com/assets/banner/collab-brand-hero2.jpg',
     heroShowcase: {
       ariaLabel:
-        'Mobile preview of Weave 365 Order Tracking delivery timeline framed by White Label catalog card.',
+        'Mobile preview of Weave 365 Order Tracking delivery timeline alongside White Label Banarasi silk catalog swatches.',
       leftCardTitle: 'White Label Catalog',
+      backdropImage: '/boutique-hero.webp',
+      secondaryImage: '/reseller_premium_catalog_display.webp',
       url: 'weave365.com/order-tracking',
       orderNumber: '#W365-8492',
       orderDate: '13 Dec 2026',
@@ -57,24 +59,28 @@ export const partnerPages = {
         code: 'Margin',
         title: '40% – 70% Net',
         line: 'Direct Varanasi loom wholesale pricing built for 2.0x to 3.0x luxury retail markups.',
+        image: '/reseller_premium_catalog_display.webp',
         icon: Coins,
       },
       {
         code: 'Branding',
         title: 'Private Label Packaging',
         line: 'Custom brand tags, woven labels, and foil-stamped gift boxes tailored to your label.',
+        image: 'https://assets.weave365.com/assets/banner/sourcing-partner/banarasi-muslin-dispatch.avif',
         icon: Tags,
       },
       {
         code: 'Media',
         title: 'Unbranded HD Catalogs',
         line: 'Watermark-free product photography and reels ready for WhatsApp, Instagram, and your store.',
+        image: '/boutique-hero.webp',
         icon: Image,
       },
       {
         code: 'Fulfillment',
         title: 'Blind Worldwide Dropship',
         line: 'Direct client dispatch across 45+ countries with zero Weave 365 branding or invoices.',
+        image: '/artisan_at_loom_premium.webp',
         icon: Truck,
       },
     ],
@@ -100,6 +106,7 @@ export const partnerPages = {
         title: 'Choose Your Collection',
         content:
           'Browse our ready-stock catalogue of authentic Banarasi sarees and suits, including Katan Silk, Organza, Chanderi, Georgette, Tissue, Soft Silk and unstitched suit sets. Select products based on fabric, weave, colour, design, and wholesale price.',
+        image: '/reseller_premium_catalog_display.webp',
         icon: Compass,
       },
       {
@@ -107,6 +114,7 @@ export const partnerPages = {
         title: 'Add Your Brand Identity',
         content:
           'We customise your orders with your brand name using custom tags, brand labels, branded packaging, and branding materials, helping you build your own ethnic wear brand while maintaining complete brand confidentiality.',
+        image: 'https://assets.weave365.com/assets/banner/sourcing-partner/banarasi-muslin-dispatch.avif',
         icon: Tags,
       },
       {
@@ -114,6 +122,7 @@ export const partnerPages = {
         title: 'Share, Download & List Products',
         content:
           'Access high-resolution, unbranded product images and catalogues to share on WhatsApp, Instagram, Facebook, and online marketplaces, or list products on your own website without Weave 365 branding. Start selling without holding inventory.',
+        image: '/boutique-hero.webp',
         icon: Image,
       },
       {
@@ -121,6 +130,7 @@ export const partnerPages = {
         title: 'Blind Fulfilment & Shipping',
         content:
           'After you receive an order, we pack your products using your branded packaging and dispatch them directly to your customer. Every shipment is sent with blind fulfilment, without Weave 365 branding, helping you deliver a consistent branded customer experience.',
+        image: '/banarasi_loom_detail.webp',
         icon: Truck,
       },
     ],
@@ -163,8 +173,10 @@ export const partnerPages = {
     heroImage: 'https://assets.weave365.com/assets/banner/weaver-partner.jpg',
     heroShowcase: {
       ariaLabel:
-        'Mobile preview of Weave 365 Order Tracking delivery timeline framed by Varanasi loom catalog card.',
-      leftCardTitle: 'Varanasi Loom Lot',
+        'Mobile preview of Weave 365 Order Tracking delivery timeline alongside Varanasi handloom catalog swatches.',
+      leftCardTitle: 'Varanasi Loom',
+      backdropImage: '/artisan_at_loom_premium.webp',
+      secondaryImage: '/banarasi_loom_detail.webp',
       url: 'weave365.com/order-tracking',
       orderNumber: '#W365-4108',
       orderDate: '13 Dec 2026',
@@ -187,24 +199,28 @@ export const partnerPages = {
         code: 'MOQ',
         title: 'Flexible Tiered Slabs',
         line: 'Wholesale MOQ slabs tailored for boutiques, multi-store buyers, and export volume.',
+        image: '/banarasi_loom_detail.webp',
         icon: Boxes,
       },
       {
         code: 'QC',
         title: '5-Point Loom Inspection',
         line: 'Every saree and suit audited for silk purity, zari grade, weave density, and finish.',
+        image: 'https://assets.weave365.com/assets/banner/sourcing-partner/banarasi-zari-inspection.avif',
         icon: ShieldCheck,
       },
       {
         code: 'Stock',
         title: 'Real-Time Loom Sync',
         line: 'Live weaver cluster availability updates so you commit bulk orders with certainty.',
+        image: '/wholesale-banarasi-saree-hero.webp',
         icon: ScanSearch,
       },
       {
         code: 'Sourcing',
         title: 'Direct Artisan Weavers',
         line: 'Direct Varanasi loom-gate pricing with zero middleman markups or hidden broker fees.',
+        image: '/artisan_at_loom_premium.webp',
         icon: Factory,
       },
     ],
@@ -230,6 +246,7 @@ export const partnerPages = {
         title: 'Weaver & Loom Coordination',
         content:
           'Link buyer demand directly with authentic Varanasi weaving looms, clarifying silk purity, zari grade, colorways, and weave readiness before orders begin.',
+        image: '/artisan_at_loom_premium.webp',
         icon: Factory,
       },
       {
@@ -237,6 +254,7 @@ export const partnerPages = {
         title: 'Quality Documentation & Specs',
         content:
           'Audit zari purity, finishing, fabric weight, and weave density. Document catalog specs and photographs so buyers receive identical pieces.',
+        image: 'https://assets.weave365.com/assets/banner/sourcing-partner/banarasi-zari-inspection.avif',
         icon: ScanSearch,
       },
       {
@@ -244,6 +262,7 @@ export const partnerPages = {
         title: 'Timeline & Logistics Control',
         content:
           'Track loom weaving progress, dyeing schedules, finishing, and dispatch risks to guarantee order fulfillment for boutique launches and export shipments.',
+        image: '/wholesale-banarasi-saree-hero.webp',
         icon: Truck,
       },
       {
@@ -251,6 +270,7 @@ export const partnerPages = {
         title: 'Bulk & Custom Sourcing',
         content:
           'Support bulk orders with clear MOQ slabs, custom color dyeing, motif customization, and alternate suggestions when stock shifts.',
+        image: 'https://assets.weave365.com/assets/banner/sourcing-partner/banarasi-muslin-dispatch.avif',
         icon: Boxes,
       },
     ],

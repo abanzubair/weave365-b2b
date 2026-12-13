@@ -198,7 +198,7 @@ export default function BuyerPipeline({
   }, [adminData.profiles, adminData.userPresence, adminData.optional, userCartMap, userFavoriteMap]);
 
   const storefrontsByReseller = useMemo(() => {
-    const list = adminData?.optional?.boutique_tenants || adminData?.optional?.reseller_storefronts || [];
+    const list = adminData?.optional?.boutique_tenants || [];
     const map = {};
     list.forEach((sf) => {
       const rid = sf?.reseller_id || sf?.owner_id || sf?.about_text?.match(/"reseller_id":"([^"]+)"/)?.[1];
@@ -207,14 +207,19 @@ export default function BuyerPipeline({
       }
     });
     return map;
-  }, [adminData?.optional?.boutique_tenants, adminData?.optional?.reseller_storefronts]);
+  }, [adminData?.optional?.boutique_tenants]);
 
   const getProfileRoleKey = (p) => {
     if (!p) return 'customer';
     if (isVendorProfile(p) || p.user_type === 'supplier' || p.role === 'vendor' || p.buyer_type === 'vendor') {
       return 'supplier';
     }
+    const userType = String(p.user_type || '').toLowerCase().trim();
     const subtype = String(p.buyer_subtype || '').toLowerCase().trim();
+    const qualUserType = String(p.qualification?.user_type || '').toLowerCase().trim();
+    if (userType === 'affiliate' || subtype === 'affiliate' || qualUserType === 'affiliate') {
+      return 'affiliate';
+    }
     // Explicit Customer assignment takes precedence over fallback heuristics
     if (
       (p.user_type === 'customer' || p.role === 'customer' || p.buyer_type === 'customer' || subtype === 'customer') &&
@@ -246,7 +251,7 @@ export default function BuyerPipeline({
 
   const handleRoleSelectionChange = (newRole) => {
     setSelectedRoleToSet(newRole);
-    if (newRole !== 'customer') {
+    if (newRole === 'reseller' || newRole === 'supplier') {
       const isComplete = isCategoryDetailsComplete(inspectProfile, newRole);
       setLockStatusToSet(!isComplete || isDropOffAccount(inspectProfile));
     } else {
@@ -273,14 +278,19 @@ export default function BuyerPipeline({
         newRole = 'reseller';
         newBuyerType = 'business';
         const existingSub = String(inspectProfile.buyer_subtype || '').toLowerCase().trim();
-        const isBuyerSub = existingSub && !['customer', 'user', 'supplier', 'vendor', 'weaver', 'cluster'].includes(existingSub);
+        const isBuyerSub = existingSub && !['customer', 'user', 'supplier', 'vendor', 'weaver', 'cluster', 'affiliate'].includes(existingSub);
         newBuyerSubtype = inspectProfile.qualification?.business_type_label || (isBuyerSub ? inspectProfile.buyer_subtype : 'Reseller');
+      } else if (selectedRoleToSet === 'affiliate') {
+        newUserType = 'affiliate';
+        newRole = 'customer';
+        newBuyerType = 'customer';
+        newBuyerSubtype = 'Affiliate';
       } else if (selectedRoleToSet === 'supplier') {
         newUserType = 'supplier';
         newRole = 'vendor';
         newBuyerType = 'vendor';
         const existingSub = String(inspectProfile.buyer_subtype || '').toLowerCase().trim();
-        const isVendorSub = existingSub && !['customer', 'user', 'reseller', 'wholesaler', 'wholeseller', 'boutique', 'buyer', 'retailer'].includes(existingSub);
+        const isVendorSub = existingSub && !['customer', 'user', 'reseller', 'wholesaler', 'wholeseller', 'boutique', 'buyer', 'retailer', 'affiliate'].includes(existingSub);
         newBuyerSubtype = inspectProfile.qualification?.business_type || (isVendorSub ? inspectProfile.buyer_subtype : 'Supplier');
       }
 
@@ -290,7 +300,8 @@ export default function BuyerPipeline({
       const existingQual = (typeof inspectProfile.qualification === 'object' && inspectProfile.qualification) ? inspectProfile.qualification : {};
       const newQual = {
         ...existingQual,
-        ...(selectedRoleToSet === 'customer' ? { business_type: null, business_type_label: null, user_type: 'customer' } : {}),
+        user_type: newUserType,
+        ...((selectedRoleToSet === 'customer' || selectedRoleToSet === 'affiliate') ? { business_type: null, business_type_label: null } : {}),
         account_locked: finalLockStatus,
         locked_reason: finalLockStatus ? (existingQual.locked_reason || 'switched_by_admin_pending_details') : null,
         ...(finalLockStatus === false ? { form_completed: true } : {}),
@@ -324,8 +335,14 @@ export default function BuyerPipeline({
           locked_reason: finalLockStatus ? 'switched_by_admin_pending_details' : null,
         };
         setInspectProfile(updated);
+        const roleLabelMap = {
+          reseller: 'Business & Reseller',
+          affiliate: 'Affiliate',
+          customer: 'Customer',
+          supplier: 'Supplier',
+        };
         setRoleSwitchSuccess(
-          `Account type updated to ${selectedRoleToSet === 'supplier' ? 'Supplier' : (selectedRoleToSet === 'reseller' ? 'Business & Reseller' : 'Customer')}! ${finalLockStatus ? 'Account is locked pending required profile details.' : 'Account is unlocked.'}`
+          `Account type updated to ${roleLabelMap[selectedRoleToSet] || 'Customer'}! ${finalLockStatus ? 'Account is locked pending required profile details.' : 'Account is unlocked.'}`
         );
         if (loadAdminData) loadAdminData();
       } else {
@@ -354,6 +371,9 @@ export default function BuyerPipeline({
         const roleKey = getProfileRoleKey(p);
         if (roleFilter === 'reseller' || roleFilter === 'business') {
           return roleKey === 'reseller';
+        }
+        if (roleFilter === 'affiliate') {
+          return roleKey === 'affiliate';
         }
         if (roleFilter === 'customer') {
           return roleKey === 'customer';
@@ -466,6 +486,7 @@ export default function BuyerPipeline({
       const roleLabels = {
         reseller: 'Role: Business',
         business: 'Role: Business',
+        affiliate: 'Role: Affiliate',
         customer: 'Role: Customer',
         supplier: 'Role: Seller',
         vendor: 'Role: Seller',
@@ -559,6 +580,9 @@ export default function BuyerPipeline({
     if (!profile) return 'Customer';
     if (isIncomplete(profile)) return 'Drop Off';
     const roleKey = getProfileRoleKey(profile);
+    if (roleKey === 'affiliate') {
+      return 'Affiliate';
+    }
     if (roleKey === 'customer') {
       return 'Customer';
     }
@@ -588,6 +612,7 @@ export default function BuyerPipeline({
   const getBuyerRoleClass = (profile) => {
     if (isIncomplete(profile)) return 'type-dropoff';
     const label = String(getBuyerTypeLabel(profile) || '').toLowerCase();
+    if (label.includes('affiliate')) return 'type-affiliate';
     if (label.includes('store') || label.includes('boutique')) return 'type-store';
     if (label.includes('reseller') || label.includes('business') || label.includes('wholesale')) return 'type-reseller';
     if (label.includes('vendor') || label.includes('supplier')) return 'type-supplier';
@@ -786,6 +811,7 @@ export default function BuyerPipeline({
             >
               <option value="all">All Roles</option>
               <option value="business">Business (Reseller)</option>
+              <option value="affiliate">Affiliate (Partner)</option>
               <option value="customer">Customer (Retail)</option>
               <option value="supplier">Seller (Supplier)</option>
             </select>
@@ -955,7 +981,7 @@ export default function BuyerPipeline({
                 const favoriteRows = userFavoriteMap.get(profile.id) || [];
 
                 const storefront = storefrontsByReseller[profile.id] || (profile.user_id ? storefrontsByReseller[profile.user_id] : null);
-                const storeSlug = storefront?.slug || profile.reseller_slug || profile.store_slug;
+                const storeSlug = storefront?.slug;
                 const rawCustomDomain = storefront?.custom_domain || profile.custom_domain;
                 const storeUrl = rawCustomDomain
                   ? (rawCustomDomain.startsWith('http') ? rawCustomDomain : `https://${rawCustomDomain}`)
@@ -1405,9 +1431,15 @@ export default function BuyerPipeline({
                   <span className="pipeline-switch-hint">Takes effect on save</span>
                 </div>
 
-                <div className="pipeline-role-selector-row" style={{ marginBottom: 'var(--admin-space-0)' }}>
+                <div
+                  className="pipeline-role-selector-row"
+                  role="group"
+                  aria-label="Account Type"
+                  style={{ marginBottom: 'var(--admin-space-0)' }}
+                >
                   <button
                     type="button"
+                    aria-pressed={selectedRoleToSet === 'reseller'}
                     className={`pipeline-role-chip ${selectedRoleToSet === 'reseller' ? 'active' : ''}`}
                     onClick={() => handleRoleSelectionChange('reseller')}
                   >
@@ -1417,6 +1449,17 @@ export default function BuyerPipeline({
 
                   <button
                     type="button"
+                    aria-pressed={selectedRoleToSet === 'affiliate'}
+                    className={`pipeline-role-chip ${selectedRoleToSet === 'affiliate' ? 'active' : ''}`}
+                    onClick={() => handleRoleSelectionChange('affiliate')}
+                  >
+                    <span className="role-chip-name">Affiliate</span>
+                    <span className="role-chip-sub">Referral partner</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={selectedRoleToSet === 'customer'}
                     className={`pipeline-role-chip ${selectedRoleToSet === 'customer' ? 'active' : ''}`}
                     onClick={() => handleRoleSelectionChange('customer')}
                   >
@@ -1426,6 +1469,7 @@ export default function BuyerPipeline({
 
                   <button
                     type="button"
+                    aria-pressed={selectedRoleToSet === 'supplier'}
                     className={`pipeline-role-chip ${selectedRoleToSet === 'supplier' ? 'active' : ''}`}
                     onClick={() => handleRoleSelectionChange('supplier')}
                   >
@@ -1534,18 +1578,6 @@ export default function BuyerPipeline({
                           </div>
                         );
                       })()}
-                    </span>
-                  </div>
-                  <div className="pipeline-detail-item">
-                    <span className="pipeline-detail-label">Reseller Storefront</span>
-                    <span className="pipeline-detail-val">
-                      {storefrontsByReseller[inspectProfile.id]?.slug ? (
-                        <a href={`/s/${storefrontsByReseller[inspectProfile.id].slug}`} target="_blank" rel="noopener noreferrer">
-                          /s/{storefrontsByReseller[inspectProfile.id].slug} ↗
-                        </a>
-                      ) : (
-                        'None'
-                      )}
                     </span>
                   </div>
                 </div>
@@ -1680,7 +1712,7 @@ export default function BuyerPipeline({
                     />
                     <span>Lock account until user completes profile</span>
                   </label>
-                  {selectedRoleToSet !== 'customer' && !isCategoryDetailsComplete(inspectProfile, selectedRoleToSet) && (
+                  {(selectedRoleToSet === 'reseller' || selectedRoleToSet === 'supplier') && !isCategoryDetailsComplete(inspectProfile, selectedRoleToSet) && (
                     <span className="pipeline-lock-auto-badge" title="Required profile details have not been submitted">
                       <Lock size={11} /> Required details missing
                     </span>

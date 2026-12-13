@@ -5,7 +5,8 @@
  * 2. A backward-compatibility import/re-export gateway for extracted visual components.
  */
 import { storeConfig, getProductCategorySlug, siteUrl } from './config.js';
-import { priceForBuyer, priceNoticeForAccess } from './utils/buyerAccess.js';
+import { priceForBuyer, priceNoticeForAccess, normalizePincodeInput } from './utils/buyerAccess.js';
+export { normalizePincodeInput };
 import {
   formatMoney,
   formatWeight,
@@ -319,10 +320,6 @@ export function buildSingleProductWhatsappUrl(product, variant, quantity = 1, pi
   return `https://wa.me/${storeConfig.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
-
-export function normalizePincodeInput(value) {
-  return String(value || '').replace(/[^a-zA-Z0-9\s-]/g, '').slice(0, 12);
-}
 
 export function calculateComboDiscount(items, priceAccess) {
   if (!items || !items.length) return 0;

@@ -298,6 +298,34 @@ export function validateBusinessQualification(form) {
  * @param {typeof INITIAL_SUPPLIER_FORM} form
  * @returns {{ isValid: boolean, error?: string, field?: string }}
  */
+export const SIGNUP_FLOW_STORAGE_KEY = 'weave365_signup_flow';
+
+export const INITIAL_PROFILE_DRAFT = {
+  fullName: '',
+  countryCode: '+91',
+  whatsapp: '',
+  businessName: '',
+  website: '',
+  socialHandle: '',
+  buyerType: '',
+  buyerSubtype: '',
+  buyingBehavior: 'instant',
+  city: '',
+  state: '',
+  pincode: '',
+  country: 'India',
+  interestedCategories: [],
+  rememberMe: false,
+};
+
+export const SIGNUP_MODAL_STEPS = [
+  'Creating your Weave 365 account...',
+  'Configuring wholesale access...',
+  'Finalizing your profile...',
+];
+
+export const TEXT_LOOP_INTERVAL_SECONDS = 1.25;
+
 export function validateSupplierQualification(form) {
   // Business Information
   if (!form?.contact_person?.trim()) {

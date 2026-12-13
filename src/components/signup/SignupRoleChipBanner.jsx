@@ -1,6 +1,6 @@
 /**
  * @file SignupRoleChipBanner.jsx
- * @description Minimal, modular role indicator bar for Customer, Business, and Supplier signup flows.
+ * @description Compact frosted-glass role indicator chip for Customer, Business, Affiliate, and Supplier flows.
  */
 import { ArrowLeft } from '../icons.jsx';
 
@@ -39,13 +39,18 @@ export function getSignupRoleConfig(userType) {
   return SIGNUP_ROLE_CONFIG[userType] || SIGNUP_ROLE_CONFIG.customer;
 }
 
-export function SignupRoleChipBanner({ userType, isOnboarding = false, onBack }) {
+export function SignupRoleChipBanner({
+  userType,
+  isOnboarding = false,
+  onBack,
+}) {
   const role = getSignupRoleConfig(userType);
-  const backLabel = isOnboarding ? role.onboardingBackLabel : 'Change';
+  const backLabel = isOnboarding ? role.onboardingBackLabel : 'Change role';
 
   return (
     <div className="signup-role-chip-banner">
       <span className="signup-role-chip-badge">{role.pill}</span>
+      <span className="signup-role-chip-sep" aria-hidden="true">·</span>
       <button
         type="button"
         onClick={onBack}

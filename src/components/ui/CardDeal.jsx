@@ -9,30 +9,12 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t) => t * t * (3 - 2 * t);
 
 /**
- * Renders the card face twice: plain landed face and light-tinted in-flight face
- * revealed through a soft radial mask, plus curl shading overlays.
+ * Renders the white card face plus curl shading overlays.
  */
 function Face({ card }) {
   return (
     <>
       <div className="card-deal-face-layer">{card.content}</div>
-      <div
-        className="card-deal-face-layer"
-        style={{
-          '--deal-bg': 'var(--tint)',
-          '--deal-ink': 'var(--tint-ink)',
-          '--deal-mute': 'color-mix(in srgb, var(--tint-ink) 80%, transparent)',
-          '--deal-badge-bg': 'color-mix(in srgb, var(--tint-ink) 18%, transparent)',
-          '--deal-badge-ink': 'var(--tint-ink)',
-          '--deal-border': 'color-mix(in srgb, var(--tint-ink) 28%, transparent)',
-          maskImage:
-            'radial-gradient(circle at 100% 0%, black calc(var(--fill) * 150% - 40%), transparent calc(var(--fill) * 150%))',
-          WebkitMaskImage:
-            'radial-gradient(circle at 100% 0%, black calc(var(--fill) * 150% - 40%), transparent calc(var(--fill) * 150%))',
-        }}
-      >
-        {card.content}
-      </div>
       <span
         className="card-deal-shade"
         style={{ background: 'var(--shade)', opacity: 'var(--sh)' }}
@@ -100,8 +82,7 @@ function Strip({ card, side, k }) {
 
 /**
  * Scroll-driven 3D paper-curl grid section. Cards rise from alternating lower corners,
- * illuminate with the accent tint, untwist into a responsive grid, and reveal a
- * pointer-following light glow between cells.
+ * untwist into a responsive grid, and reveal a pointer-following light glow between cells.
  */
 export function CardDeal({
   cards,
@@ -110,7 +91,6 @@ export function CardDeal({
   radius = 20,
   length = 2.8,
   tint = 'var(--indigo-600)',
-  tintInk = 'var(--neutral-0)',
   shade = 'var(--slate-900)',
   curl = 95,
   headroom = 0.16,
@@ -184,7 +164,11 @@ export function CardDeal({
       const cols = phone ? 1 : Math.min(cfgCols, n);
       const rows = Math.ceil(n / cols);
       const gap = phone ? 14 : Math.min(22, Math.max(12, W * 0.015));
-      const availW = Math.min(W * 0.92, 1360);
+      const gutterEl = pane.querySelector('[data-gutter]');
+      const pad = gutterEl
+        ? parseFloat(getComputedStyle(gutterEl).paddingLeft) || 0
+        : Math.min(48, Math.max(14, W * 0.035));
+      const availW = Math.max(280, W - pad * 2);
       const availH = H * (1 - cfgHead - cfgFoot);
       const w = phone
         ? Math.min(availW, 520)
@@ -282,13 +266,6 @@ export function CardDeal({
         el.style.setProperty('--edge-r', s < 0 ? edge : '0');
         el.style.setProperty('--edge-l', s < 0 ? '0' : edge);
 
-        el.style.setProperty(
-          '--fill',
-          (reduced
-            ? 0
-            : smooth(clamp(t / 0.55)) * (1 - smooth(clamp((run - 0.95) / 0.4)))
-          ).toFixed(3),
-        );
         landed += smooth(clamp((t - 0.6) / 0.4)) / n;
       });
       pane.style.setProperty('--form', landed.toFixed(3));
@@ -369,7 +346,6 @@ export function CardDeal({
         className="card-deal-panel"
         style={{
           '--tint': tint,
-          '--tint-ink': tintInk,
           '--shade': shade,
           '--radius': `${radius}px`,
           '--p': 0,
@@ -378,6 +354,7 @@ export function CardDeal({
         }}
       >
         {children}
+        <div data-gutter aria-hidden="true" className="card-deal-gutter" />
         <div
           data-light
           aria-hidden="true"

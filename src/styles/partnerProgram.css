@@ -10,9 +10,11 @@
 }
 
 .atelier-container {
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0 2rem;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--site-padding);
 }
 
 /* --------------------------------------------------------------------------
@@ -73,9 +75,11 @@
   --hero-accent-mid: color-mix(in srgb, var(--indigo-600) 34%, var(--neutral-0));
   --hero-accent-soft: var(--indigo-100);
   --hero-accent-tint: var(--indigo-50);
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: clamp(2.5rem, 4vw, 3.75rem) 2rem clamp(3rem, 5vw, 5rem) 2rem;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(3.5rem, 5.5vw, 5.75rem) var(--site-padding) clamp(4.5rem, 7vw, 7rem);
   position: relative;
 }
 
@@ -88,8 +92,8 @@
 /* Main Split Grid */
 .maison-hero-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
-  gap: clamp(2.5rem, 4vw, 4.5rem);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: clamp(3rem, 5vw, 6rem);
   align-items: center;
 }
 
@@ -97,25 +101,27 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 34rem;
+  max-width: 44rem;
 }
 
 .maison-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.25rem, 4.5vw, 3rem);
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: -0.025em;
   color: var(--slate-900);
-  margin: 0 0 1.25rem;
+  max-width: 34rem;
+  text-wrap: balance;
+  margin: 0 0 1.5rem;
 }
 
 .maison-lead-text {
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
-  line-height: 1.7;
+  font-size: clamp(1.125rem, 1.45vw, 1.25rem);
+  line-height: 1.68;
   color: var(--slate-600);
-  margin: 0 0 1.75rem;
-  max-width: 48ch;
+  margin: 0 0 2.25rem;
+  max-width: 46ch;
   font-weight: 400;
 }
 
@@ -129,13 +135,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 46px;
-  min-height: 46px;
-  padding: 0 24px;
+  gap: 8px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 32px;
   border-radius: var(--radius-md);
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
@@ -215,7 +221,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: clamp(2.5rem, 5vw, 5rem);
-  max-width: 1480px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
 }
 
@@ -518,7 +525,8 @@
 }
 
 .packaging-interactive-container {
-  max-width: 1480px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
 }
 
@@ -644,7 +652,8 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: clamp(3rem, 7vw, 7rem);
-  max-width: 1480px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
 }
 
@@ -922,7 +931,7 @@
   }
 
   .atelier-hero-section {
-    padding: 1rem 1rem 3rem;
+    padding: 1.5rem var(--site-padding) 3.5rem;
   }
 
   .maison-title {

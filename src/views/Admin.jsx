@@ -432,7 +432,6 @@ export function Admin({
         optional[key] = result.data;
       });
 
-      optional.reseller_storefronts = secondaryTenants;
       optional.boutique_tenants = secondaryTenants;
 
       // Fetch administrative auth presence (last_sign_in_at, last_seen_at)

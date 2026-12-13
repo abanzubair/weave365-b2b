@@ -22,6 +22,14 @@
   pointer-events: none;
 }
 
+.card-deal-gutter {
+  position: absolute;
+  inset: 0;
+  padding-inline: var(--site-padding, 3rem);
+  pointer-events: none;
+  visibility: hidden;
+}
+
 .card-deal-stage {
   position: absolute;
   inset-block-start: 50%;

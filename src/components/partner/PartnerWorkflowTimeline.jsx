@@ -107,7 +107,20 @@ export function PartnerWorkflowTimeline({ activeType, title, subtitle, steps }) 
                   <span className="journey-step-dot" />
                 </div>
 
-                <div className="journey-step-spacer" aria-hidden="true" />
+                <div className="journey-step-spacer" aria-hidden="true">
+                  {item.image && (
+                    <figure className="journey-step-media">
+                      <div className="journey-step-media-frame">
+                        <img
+                          src={item.image}
+                          alt=""
+                          className="journey-step-img"
+                          loading="lazy"
+                        />
+                      </div>
+                    </figure>
+                  )}
+                </div>
               </div>
             );
           })}

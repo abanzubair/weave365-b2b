@@ -80,66 +80,81 @@
   color: var(--pillar-accent);
 }
 
-/* Card Face Layout (reacts dynamically to --deal-* variables during flight) */
+/* Editorial Lookbook Split Card */
 .pillar-deal-card {
   inline-size: 100%;
   block-size: 100%;
-  background: var(--deal-bg, var(--neutral-0));
-  color: var(--deal-ink, var(--slate-900));
-  border: 1px solid var(--deal-border, var(--slate-200));
+  background: var(--neutral-0);
+  color: var(--slate-900);
+  border: 1px solid var(--slate-200);
   border-radius: inherit;
   container-type: size;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .pillar-deal-card-inner {
   block-size: 100%;
-  padding: 6cqw;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.pillar-deal-media {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--slate-100);
+  overflow: hidden;
+}
+
+.pillar-deal-img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.pillar-deal-copy {
+  padding: 5.5cqw;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 3cqw;
+  gap: 2.5cqw;
+  min-inline-size: 0;
   box-sizing: border-box;
-  text-align: left;
 }
 
 .pillar-deal-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .pillar-deal-code {
   font-family: var(--font-ui, 'Manrope', sans-serif);
-  font-size: clamp(1.5rem, 8cqw, 2.5rem);
+  font-size: clamp(1.25rem, 6.2cqw, 2rem);
   font-weight: var(--fw-semibold);
   line-height: 1;
   letter-spacing: var(--tracking-tight);
   color: inherit;
 }
 
-.pillar-deal-icon {
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: var(--radius-md);
-  background: var(--deal-badge-bg, var(--indigo-50));
-  color: var(--deal-badge-ink, var(--indigo-600));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .pillar-deal-body {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .pillar-deal-title {
   font-family: var(--font-ui, 'Manrope', sans-serif);
-  font-size: clamp(1rem, 4.4cqw, 1.25rem);
+  font-size: clamp(1rem, 3.8cqw, 1.25rem);
   font-weight: var(--fw-semibold);
   line-height: 1.25;
   letter-spacing: var(--tracking-tight);
@@ -149,10 +164,9 @@
 
 .pillar-deal-line {
   font-family: var(--font-ui, 'Manrope', sans-serif);
-  font-size: clamp(0.875rem, 3.6cqw, 1rem);
+  font-size: clamp(0.875rem, 3cqw, 1rem);
   font-weight: var(--fw-medium);
-  line-height: 1.4;
-  color: var(--deal-mute, var(--slate-600));
+  line-height: 1.42;
+  color: var(--slate-600);
   margin: 0;
-  max-inline-size: 78%;
 }

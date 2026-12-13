@@ -4,7 +4,7 @@
  * bottom-right gradient accent block, and front mobile Order Tracking delivery timeline viewport.
  */
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -28,6 +28,42 @@ const TRACKING_STEPS = [
 ];
 
 export function PartnerHeroVisual({ showcase }) {
+  const wrapRef = useRef(null);
+  const composeRef = useRef(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const inner = composeRef.current;
+    if (!wrap || !inner || typeof ResizeObserver === 'undefined') return undefined;
+
+    const DESIGN_WIDTH = 680;
+    const syncScale = () => {
+      const avail = wrap.clientWidth;
+      if (avail > 0 && avail < DESIGN_WIDTH) {
+        const s = avail / DESIGN_WIDTH;
+        wrap.classList.add('is-scaled');
+        inner.style.width = `${DESIGN_WIDTH}px`;
+        inner.style.maxInlineSize = 'none';
+        inner.style.transform = `scale(${s.toFixed(4)})`;
+        inner.style.transformOrigin = 'top left';
+        wrap.style.height = `${Math.ceil(inner.offsetHeight * s)}px`;
+      } else {
+        wrap.classList.remove('is-scaled');
+        inner.style.width = '';
+        inner.style.maxInlineSize = '';
+        inner.style.transform = '';
+        inner.style.transformOrigin = '';
+        wrap.style.height = '';
+      }
+    };
+
+    syncScale();
+    const ro = new ResizeObserver(syncScale);
+    ro.observe(wrap);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, [showcase]);
+
   if (!showcase) return null;
 
   const activeIdx = Number.isInteger(showcase.activeStepIndex)
@@ -35,43 +71,23 @@ export function PartnerHeroVisual({ showcase }) {
     : 2;
 
   return (
-    <div
-      className="hero-compose"
-      role="img"
-      aria-label={showcase.ariaLabel}
-    >
-      {/* Back-Left Slate Backdrop + Dashed Curves + Frosted Mini Card */}
+    <div ref={wrapRef} className="hero-compose-scale-wrap">
+      <div
+        ref={composeRef}
+        className="hero-compose"
+        role="img"
+        aria-label={showcase.ariaLabel}
+      >
+      {/* Back-Left Handloom Photo Backdrop + Frosted Catalog Swatch Card */}
       <div className="hero-compose-left-backdrop" aria-hidden="true">
-        <svg
-          className="hero-compose-arcs"
-          viewBox="0 0 320 320"
-          fill="none"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M 175 -10 Q 125 140 245 275"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="5 6"
-            strokeLinecap="round"
+        {showcase.backdropImage && (
+          <img
+            src={showcase.backdropImage}
+            alt=""
+            className="hero-compose-bg-photo"
           />
-          <path
-            d="M -10 215 Q 50 250 110 325"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="5 6"
-            strokeLinecap="round"
-          />
-          <line
-            x1="0"
-            y1="292"
-            x2="320"
-            y2="292"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="5 6"
-          />
-        </svg>
+        )}
+        <div className="hero-compose-bg-veil" />
 
         <div className="hero-compose-left-card">
           <div className="hero-left-card-head">
@@ -88,20 +104,19 @@ export function PartnerHeroVisual({ showcase }) {
         </div>
       </div>
 
-      {/* Back-Right Gradient Accent Shape */}
-      <div className="hero-compose-right-accent" aria-hidden="true" />
+      {/* Back-Right Framed Saree Detail Photography */}
+      <div className="hero-compose-right-accent" aria-hidden="true">
+        {showcase.secondaryImage && (
+          <img
+            src={showcase.secondaryImage}
+            alt=""
+            className="hero-compose-bg-photo"
+          />
+        )}
+      </div>
 
       {/* Front Mobile Order Tracking Screen */}
       <div className="hero-compose-phone" aria-hidden="true">
-        <div className="hero-mobile-topbar">
-          <div className="hero-mobile-dots">
-            <span />
-            <span />
-            <span />
-          </div>
-          <div className="hero-mobile-url">{showcase.url}</div>
-        </div>
-
         <div className="hero-mobile-card">
           {/* Meta Header (matches OrderTracking.jsx .tracking-meta-header) */}
           <div className="hero-track-meta">
@@ -202,6 +217,7 @@ export function PartnerHeroVisual({ showcase }) {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
