@@ -23,12 +23,12 @@
   --surface-accent: var(--neutral-300);
   --surface-strong: var(--neutral-400);
 
-  --gold: var(--gold-700);
-  --gold-dark: var(--gold-900);
-  --gold-mid: var(--gold-800);
-  --gold-light: var(--gold-600);
-  --gold-soft: var(--gold-500);
-  --gold-pale: var(--gold-400);
+  --gold: var(--slate-900);
+  --gold-dark: var(--slate-900);
+  --gold-mid: var(--slate-800);
+  --gold-light: var(--slate-600);
+  --gold-soft: var(--slate-500);
+  --gold-pale: var(--slate-300);
 
   --brown-900: var(--neutral-900);
   --brown-800: var(--neutral-800);
@@ -43,7 +43,7 @@
   --premium-glass-border: var(--glass-surface-border);
   --premium-shadow: var(--shadow-premium);
   --hero-blush: var(--neutral-0);
-  --hero-mist: var(--gold-300);
+  --hero-mist: var(--slate-200);
   --white: var(--neutral-0);
   --shadow: var(--shadow-gold);
 

@@ -40,7 +40,7 @@
   flex-shrink: 0;
   font-size: var(--text-sm);
   font-weight: var(--fw-bold);
-  color: var(--gold-750);
+  color: var(--slate-700);
   font-variant-numeric: tabular-nums;
 }
 
@@ -86,7 +86,7 @@ button.profile-completion-step:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--gold-750);
+  color: var(--slate-700);
   font-weight: var(--fw-bold);
 }
 
@@ -96,7 +96,7 @@ button.profile-completion-step:hover {
 
 .profile-completion-step-pts {
   font-weight: var(--fw-semibold);
-  color: var(--gold-750);
+  color: var(--slate-700);
 }
 
 .profile-completion-actions {

@@ -506,7 +506,7 @@ export function ReviewsPage({ navigate, user }) {
           <div className="reviews-rotating-seal-wrap">
             <svg viewBox="0 0 100 100" className="reviews-rotating-seal">
               <path d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" id="reviewsSealPath" fill="none" />
-              <text fill="#c69e6a" fontSize="8" fontFamily="var(--font-hero-body)" letterSpacing="2.8" fontWeight="600">
+              <text fill="var(--color-accent)" fontSize="8" fontFamily="var(--font-hero-body)" letterSpacing="2.8" fontWeight="600">
                 <textPath href="#reviewsSealPath" startOffset="0%">
                   TRUSTED PARTNER • VERIFIED REVIEWS • 100% TRANSPARENT • 
                 </textPath>

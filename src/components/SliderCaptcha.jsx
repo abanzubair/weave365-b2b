@@ -190,7 +190,7 @@ export default function SliderCaptcha({ onVerify, isReset }) {
 
         .slider-captcha-container.dragging {
           border-color: var(--gold-light);
-          box-shadow: 0 0 10px rgba(183, 134, 70, 0.08);
+          box-shadow: 0 0 10px color-mix(in srgb, var(--slate-700) 8%, transparent);
         }
 
         .slider-captcha-container.verified {
@@ -204,7 +204,7 @@ export default function SliderCaptcha({ onVerify, isReset }) {
           left: 0;
           top: 0;
           height: 100%;
-          background: linear-gradient(90deg, rgba(183, 134, 70, 0.02) 0%, rgba(183, 134, 70, 0.15) 100%);
+          background: linear-gradient(90deg, color-mix(in srgb, var(--slate-700) 2%, transparent) 0%, color-mix(in srgb, var(--slate-700) 15%, transparent) 100%);
           border-radius: 26px 0 0 26px;
           pointer-events: none;
         }

@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Partner Hero Pillars — Light Indigo CardDeal Feature Integration
+   Built strictly from Weave 365 design tokens (zero raw hex, zero px font sizes)
+   ========================================================================== */
+
+.pillars-deal-wrap {
+  --pillar-accent: var(--indigo-600);
+  --pillar-soft: var(--indigo-100);
+  --pillar-tint: var(--indigo-50);
+  position: relative;
+  background: var(--neutral-0);
+}
+
+.pillars-deal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--neutral-0);
+  pointer-events: none;
+}
+
+.pillars-deal-bloom-wrap {
+  position: absolute;
+  inset-inline: -16%;
+  inset-block-end: 0;
+  block-size: 105svh;
+  pointer-events: none;
+}
+
+.pillars-deal-bloom {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    56% 62% at 50% 100%,
+    color-mix(in srgb, var(--pillar-accent) 26%, var(--neutral-0)) 0%,
+    var(--pillar-soft) 30%,
+    var(--pillar-tint) 58%,
+    transparent 92%
+  );
+}
+
+.pillars-deal-edge-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--neutral-0) 0%,
+    transparent 16%,
+    transparent 84%,
+    var(--neutral-0) 100%
+  );
+  pointer-events: none;
+}
+
+.pillars-deal-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-5);
+  padding-block-end: 6svh;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pillars-deal-heading {
+  font-family: var(--font-hero-heading, 'Marcellus', serif);
+  font-size: clamp(2rem, 5.2vw, 3rem);
+  font-weight: var(--fw-medium);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-tight);
+  color: var(--slate-900);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.pillars-deal-heading-sub {
+  display: block;
+  margin-block-start: var(--space-2);
+  color: var(--pillar-accent);
+}
+
+/* Card Face Layout (reacts dynamically to --deal-* variables during flight) */
+.pillar-deal-card {
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--deal-bg, var(--neutral-0));
+  color: var(--deal-ink, var(--slate-900));
+  border: 1px solid var(--deal-border, var(--slate-200));
+  border-radius: inherit;
+  container-type: size;
+  box-sizing: border-box;
+}
+
+.pillar-deal-card-inner {
+  block-size: 100%;
+  padding: 6cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3cqw;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.pillar-deal-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pillar-deal-code {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: clamp(1.5rem, 8cqw, 2.5rem);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: inherit;
+}
+
+.pillar-deal-icon {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--deal-badge-bg, var(--indigo-50));
+  color: var(--deal-badge-ink, var(--indigo-600));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pillar-deal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pillar-deal-title {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: clamp(1rem, 4.4cqw, 1.25rem);
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-tight);
+  margin: 0;
+  color: inherit;
+}
+
+.pillar-deal-line {
+  font-family: var(--font-ui, 'Manrope', sans-serif);
+  font-size: clamp(0.875rem, 3.6cqw, 1rem);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+  color: var(--deal-mute, var(--slate-600));
+  margin: 0;
+  max-inline-size: 78%;
+}

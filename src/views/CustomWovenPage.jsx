@@ -629,7 +629,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
           </div>
 
-          <div className="cw-table-note" style={{ borderLeft: '3px solid var(--gold-700)', paddingLeft: '1.25rem' }}>
+          <div className="cw-table-note" style={{ borderLeft: '3px solid var(--slate-700)', paddingLeft: '1.25rem' }}>
             <span>Loom development is a critical stage because it directly influences the appearance, fabric quality, weaving accuracy, durability, and production efficiency of the finished Banarasi saree.</span>
           </div>
         </div>
@@ -833,7 +833,7 @@ export function CustomWovenPage({ navigate }) {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', marginTop: '2.5rem', alignItems: 'start' }}>
             {/* CATEGORY 1 */}
-            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Traditional Banarasi Weaving Techniques
               </h3>
@@ -851,7 +851,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 2 */}
-            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Design & Motif Weaving Styles
               </h3>
@@ -866,7 +866,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 3 */}
-            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Fabric Base Weaves
               </h3>
@@ -885,7 +885,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 4 */}
-            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Blended Fabric Weaves
               </h3>
@@ -901,7 +901,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
 
             {/* CATEGORY 5 */}
-            <div style={{ borderTop: '1px solid var(--gold-300)', paddingTop: '1.5rem' }}>
+            <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
               <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Traditional & Specialty Banarasi Weaves
               </h3>
@@ -945,7 +945,7 @@ export function CustomWovenPage({ navigate }) {
             </div>
           </div>
 
-          <div className="cw-table-note" style={{ borderLeft: '3px solid var(--gold-700)', paddingLeft: '1.25rem', marginTop: '2.25rem' }}>
+          <div className="cw-table-note" style={{ borderLeft: '3px solid var(--slate-700)', paddingLeft: '1.25rem', marginTop: '2.25rem' }}>
             <span>Custom weaving is suitable for businesses that want to develop exclusive Banarasi saree collections under their own brand.</span>
           </div>
         </div>
@@ -1005,7 +1005,7 @@ export function CustomWovenPage({ navigate }) {
               <p className="cw-inquiry-note" style={{ marginBottom: '1.75rem' }}>
                 <Info size={16} className="cw-gold-icon" style={{ display: 'inline', marginRight: 6 }} />
                 If your current requirement is only 5–10 pieces, we recommend selecting from our existing{' '}
-                <AppLink to="wholesale-catalogue" navigate={navigate} style={{ color: 'var(--gold-700)', textDecoration: 'underline', marginLeft: 4 }}>
+                <AppLink to="wholesale-catalogue" navigate={navigate} style={{ color: 'var(--slate-700)', textDecoration: 'underline', marginLeft: 4 }}>
                   Banarasi Saree Wholesale Collections
                 </AppLink>. Custom loom development is generally recommended for brands, designers, boutiques, wholesalers, exporters, and private-label businesses planning larger production quantities.
               </p>
@@ -1017,7 +1017,7 @@ export function CustomWovenPage({ navigate }) {
                 Whether you are developing a private label collection, designer collection, bridal collection, or an exclusive Banarasi saree range, our team can guide you through every stage of the process—from loom development and yarn preparation to weaving, quality inspection, finishing, packing, and dispatch.
               </p>
 
-              <div style={{ margin: '2rem 0', background: 'var(--color-bg-surface)', padding: '2rem 2.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--gold-300)', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
+              <div style={{ margin: '2rem 0', background: 'var(--color-bg-surface)', padding: '2rem 2.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--slate-300)', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
                 <p style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: '1.25rem', fontSize: 'var(--h5-size)', fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)" }}>
                   Share your design with us to receive:
                 </p>
@@ -1049,7 +1049,7 @@ export function CustomWovenPage({ navigate }) {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px dashed var(--gold-300)' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px dashed var(--slate-300)' }}>
                 <div style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap' }}>
                   <div>
                     <span style={{ color: 'var(--muted)', display: 'block', fontSize: 'var(--small-size)', fontWeight: 'var(--fw-small)', marginBottom: '0.2rem' }}>Direct Email</span>

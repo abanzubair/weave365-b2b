@@ -290,7 +290,7 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 40px;
-  box-shadow: var(--shadow, 0 18px 45px rgba(128, 93, 49, 0.08));
+  box-shadow: var(--shadow, 0 18px 45px color-mix(in srgb, var(--slate-900) 8%, transparent));
   display: flex;
   flex-direction: column;
   position: relative;

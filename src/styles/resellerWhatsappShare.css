@@ -171,10 +171,10 @@
 }
 
 .reseller-markup-tabs button.active {
-  border-color: var(--gold-700);
-  background: rgba(183, 134, 70, 0.12);
-  color: var(--gold-900);
-  box-shadow: 0 0 0 1px var(--gold-700);
+  border-color: var(--slate-700);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
+  color: var(--slate-900);
+  box-shadow: 0 0 0 1px var(--slate-700);
 }
 
 .reseller-share-controls input {
@@ -194,8 +194,8 @@
 }
 
 .reseller-share-controls input:focus {
-  border-color: var(--gold-700);
-  box-shadow: 0 0 0 3px rgba(183, 134, 70, 0.15);
+  border-color: var(--slate-700);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-700) 15%, transparent);
 }
 
 .reseller-message-preview {
@@ -225,7 +225,7 @@
 }
 
 .reseller-message-preview textarea:focus {
-  border-color: var(--gold-700);
+  border-color: var(--slate-700);
   background: var(--neutral-0);
 }
 
@@ -239,10 +239,10 @@
   flex: 1;
   min-height: 46px;
   padding: 0 16px;
-  border: 1.5px solid var(--gold-700);
+  border: 1.5px solid var(--slate-700);
   border-radius: 8px;
   background: transparent;
-  color: var(--gold-900);
+  color: var(--slate-900);
   font: inherit;
   font-size: var(--text-xs);
   font-weight: 700;
@@ -256,7 +256,7 @@
 }
 
 .reseller-share-actions .secondary-button:hover {
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
 }
 
 .reseller-share-actions .primary-button {

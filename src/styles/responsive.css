@@ -703,12 +703,12 @@
 
   .category-dot.active::before {
     width: 22px;
-    background: var(--primary, var(--gold-750));
+    background: var(--primary, var(--slate-700));
     border-radius: 999px;
   }
 
   .category-dot:focus-visible {
-    outline: 2px solid var(--primary, var(--gold-750));
+    outline: 2px solid var(--primary, var(--slate-700));
     outline-offset: 1px;
     border-radius: 999px;
   }
@@ -901,7 +901,7 @@
     width: 36px !important;
     height: 36px !important;
     display: flex !important;
-    border-color: rgba(183, 134, 70, 0.25) !important;
+    border-color: color-mix(in srgb, var(--slate-700) 25%, transparent) !important;
     background: rgba(255, 255, 255, 0.94) !important;
     color: var(--brown-900) !important;
     box-shadow: 0 4px 12px rgba(31, 20, 13, 0.12) !important;
@@ -989,7 +989,7 @@
   }
 
   .reset-filters-btn:active {
-    background: rgba(183, 134, 70, 0.12);
+    background: color-mix(in srgb, var(--slate-700) 12%, transparent);
     transform: scale(0.95);
   }
 
@@ -1018,13 +1018,13 @@
     background: var(--white);
     border: 1.5px solid var(--surface-accent);
     border-radius: var(--radius-md);
-    box-shadow: 0 4px 16px rgba(128, 93, 49, 0.06);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--slate-900) 6%, transparent);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .catalog-search-input:focus-within {
     border-color: var(--gold);
-    box-shadow: 0 6px 20px rgba(128, 93, 49, 0.12);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--slate-900) 12%, transparent);
   }
 
   .catalog-search-input svg {
@@ -1110,7 +1110,7 @@
 
   .filter-dropdown.open .filter-dropdown-trigger {
     border-color: var(--gold);
-    box-shadow: 0 2px 8px rgba(183, 134, 70, 0.15);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--slate-700) 15%, transparent);
   }
 
   .filter-label-wrap {
@@ -1751,7 +1751,7 @@
 
   .color-swatch-row button.active {
     border-color: var(--gold-dark) !important;
-    box-shadow: 0 0 0 3px rgba(183, 134, 70, 0.25) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-700) 25%, transparent) !important;
   }
 
   .catalog-table div {

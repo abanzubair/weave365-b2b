@@ -49,7 +49,7 @@
   display: block;
   font-style: normal;
   font-weight: 500;
-  color: var(--gold-900);
+  color: var(--slate-900);
   margin-top: 4px;
 }
 
@@ -69,7 +69,7 @@
   justify-content: space-between;
   gap: 1.25rem;
   padding: 1.25rem 0 0 0;
-  border-top: 1px solid rgba(198, 158, 106, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   margin-top: 2rem;
 }
 
@@ -83,7 +83,7 @@
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.75rem, 2.2vw, 2rem);
   font-weight: 600;
-  color: var(--gold-900);
+  color: var(--slate-900);
   line-height: 1.1;
 }
 
@@ -98,7 +98,7 @@
 .ds-metric-divider {
   width: 1px;
   height: 38px;
-  background: rgba(198, 158, 106, 0.35);
+  background: color-mix(in srgb, var(--slate-500) 35%, transparent);
   flex-shrink: 0;
 }
 
@@ -138,10 +138,10 @@
 }
 
 .dropshipping-btn-primary {
-  border: 1.5px solid var(--gold-900);
-  background: var(--gold-900);
+  border: 1.5px solid var(--slate-900);
+  background: var(--slate-900);
   color: var(--neutral-0);
-  box-shadow: 0 4px 14px rgba(128, 93, 49, 0.15);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--slate-900) 15%, transparent);
 }
 
 .dropshipping-btn-primary .ds-btn-arrow {
@@ -149,9 +149,9 @@
 }
 
 .dropshipping-btn-primary:hover {
-  background: var(--gold-900);
-  border-color: var(--gold-900);
-  box-shadow: 0 6px 18px rgba(128, 93, 49, 0.22);
+  background: var(--slate-900);
+  border-color: var(--slate-900);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--slate-900) 22%, transparent);
 }
 
 .dropshipping-btn-primary:hover .ds-btn-arrow {
@@ -159,16 +159,16 @@
 }
 
 .dropshipping-btn-secondary {
-  border: 1.5px solid rgba(198, 158, 106, 0.5);
+  border: 1.5px solid color-mix(in srgb, var(--slate-500) 50%, transparent);
   background: var(--neutral-0);
   color: var(--neutral-750);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .dropshipping-btn-secondary:hover {
-  border-color: var(--gold-900);
-  color: var(--gold-900);
-  box-shadow: 0 4px 12px rgba(128, 93, 49, 0.08);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 8%, transparent);
 }
 
 .dropshipping-assurance-note {
@@ -181,7 +181,7 @@
 }
 
 .ds-assurance-icon {
-  color: var(--gold-900);
+  color: var(--slate-900);
   flex-shrink: 0;
 }
 
@@ -200,10 +200,10 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 18px 48px rgba(54, 37, 18, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(198, 158, 106, 0.35);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   aspect-ratio: 16/11;
   min-height: 360px;
-  background: var(--gold-100);
+  background: var(--slate-100);
 }
 
 .dropshipping-hero-photo {
@@ -243,7 +243,7 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--gold-dark);
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
   padding: 4px 10px;
   border-radius: 4px;
 }
@@ -999,7 +999,7 @@
 }
 
 .calc-badge-input {
-  background: rgba(183, 134, 70, 0.08);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
   color: var(--gold-dark);
   font-weight: 700;
   padding: 4px 8px;
@@ -1384,7 +1384,7 @@
   background: var(--gold-dark);
   color: var(--paper);
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(183, 134, 70, 0.15);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--slate-700) 15%, transparent);
 }
 
 .cta-trust-signals {
@@ -1405,7 +1405,7 @@
 }
 
 .dot-separator {
-  color: rgba(183, 134, 70, 0.3);
+  color: color-mix(in srgb, var(--slate-700) 30%, transparent);
 }
 
 /* Responsive adjustments */

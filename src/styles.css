@@ -118,7 +118,7 @@ img.product-image,
   color: var(--ink);
   font-weight: 500;
   text-decoration: none;
-  border-bottom: 1px solid rgba(183, 134, 70, 0.45);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate-700) 45%, transparent);
   padding-bottom: 1px;
   transition: all var(--transition-normal);
 }

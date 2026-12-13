@@ -14,277 +14,31 @@
 import React, { useState, useMemo } from 'react';
 import {
   ArrowRight,
-  BadgeCheck,
   Boxes,
   CheckCircle2,
   ChevronDown,
-  ClipboardCheck,
   Coins,
-  Compass,
   Factory,
   PackageCheck,
-  PackagePlus,
-  ScanSearch,
   ShieldCheck,
-  Image,
   Store,
   Tags,
   Truck,
 } from '../components/icons.jsx';
-import { storeConfig, siteUrl } from '../config.js';
-import Breadcrumb from '../components/Breadcrumb.jsx';
+import PartnerHeroVisual from '../components/partner/PartnerHeroVisual.jsx';
+import PartnerHeroPillars from '../components/partner/PartnerHeroPillars.jsx';
+import PartnerWorkflowTimeline from '../components/partner/PartnerWorkflowTimeline.jsx';
+import {
+  partnerPages,
+  comparisonData,
+} from '../components/partner/partnerProgramData.js';
 import '../styles/partnerProgram.css';
-
-// Configuration data for White Label & Sourcing Partner pages
-const partnerPages = {
-  'white-label': {
-    slug: 'white-label',
-    metaTitle: 'White Label Banarasi Sarees & Suits Brand Program | Weave 365',
-    metaDescription:
-      'Build a high-margin ethnic wear business with authentic Banarasi sarees and suits from Varanasi. Weave 365 provides direct loom sourcing, unbranded HD catalogues, white label support, and blind dropshipping to your customers.',
-    badge: 'Private Label Program',
-    h1: 'Sell Authentic Banarasi Weaves Under Your Own Brand',
-    intro:
-      'Launch or scale your ethnic boutique with direct Varanasi loom sourcing, unbranded HD digital catalogues, branded packaging support, and 100% blind dropshipping to your clients.',
-    role:
-      'A White Label Brand owns customer trust, brand identity, product curation, and retail growth, while Weave 365 acts as your silent, direct-from-loom manufacturing and white-label fulfillment backbone.',
-    ctaText: 'Start White Label Inquiry',
-    ctaRoute: 'bulk-inquiry',
-    heroImage: 'https://assets.weave365.com/assets/banner/collab-brand-hero2.jpg',
-    stats: [
-      ['Margin', '40% – 70% Net'],
-      ['Branding', 'Private Label Packaging'],
-      ['Media', 'Unbranded HD Catalogs'],
-      ['Fulfillment', 'Blind Worldwide Dropship'],
-    ],
-    responsibilities: [
-      'Build your brand positioning and customer pricing strategy.',
-      'Curate Banarasi saree and suit collections for your target customers.',
-      'Provide your logo and brand artwork for custom tags and packaging.',
-      'Market your brand through WhatsApp, social media, marketplaces, or your own website.',
-      'Manage customer enquiries, sales, and after-sales support.',
-      'Set your retail prices and profit margins.',
-    ],
-    accountability: [
-      'Supply authentic Banarasi sarees and suits sourced from Varanasi.',
-      'Strict Zero-Poaching Guarantee, your customers always remain your customers.',
-      'Perform a 5-point quality inspection before every dispatch.',
-      'Pack every order using your approved branded packaging.',
-      'Provide custom tagging, White Label fulfilment, and blind shipping.',
-      'Maintain live stock availability and updated White Label catalogues.',
-    ],
-    guide: [
-      {
-        step: '01',
-        title: 'Choose Your Collection',
-        content:
-          'Browse our ready-stock catalogue of authentic Banarasi sarees and suits, including Katan Silk, Organza, Chanderi, Georgette, Tissue, Soft Silk and unstitched suit sets. Select products based on fabric, weave, colour, design, and wholesale price.',
-        icon: Compass,
-      },
-      {
-        step: '02',
-        title: 'Add Your Brand Identity',
-        content:
-          'We customise your orders with your brand name using custom tags, brand labels, branded packaging, and branding materials, helping you build your own ethnic wear brand while maintaining complete brand confidentiality.',
-        icon: Tags,
-      },
-      {
-        step: '03',
-        title: 'Share, Download & List Products',
-        content:
-          'Access high-resolution, unbranded product images and catalogues to share on WhatsApp, Instagram, Facebook, and online marketplaces, or list products on your own website without Weave 365 branding. Start selling without holding inventory.',
-        icon: Image,
-      },
-      {
-        step: '04',
-        title: 'Blind Fulfilment & Shipping',
-        content:
-          'After you receive an order, we pack your products using your branded packaging and dispatch them directly to your customer. Every shipment is sent with blind fulfilment, without Weave 365 branding, helping you deliver a consistent branded customer experience.',
-        icon: Truck,
-      },
-    ],
-    faqs: [
-      {
-        q: 'What is included in the Weave 365 White Label Program?',
-        a: 'The Weave 365 White Label Program includes unbranded HD catalogues, direct wholesale access to authentic Banarasi sarees and suits, custom tags, brand labels, branded packaging, White Label fulfilment, and blind dropshipping directly to your customers.',
-      },
-      {
-        q: 'What is the Minimum Order Quantity (MOQ) for custom branded products?',
-        a: 'We offer flexible MOQs starting from 5 to 10 pieces for White Label packaging. For custom branding, the initial setup requires a minimum order of 200 custom tags, which are securely stored at our fulfilment centre for future orders.',
-      },
-      {
-        q: 'Will Weave 365 contact or sell directly to my customers?',
-        a: 'No. We follow a strict Zero-Poaching Policy. Your customers always remain your customers. Every order is shipped through blind fulfilment using your brand name, and no Weave 365 invoices, promotional materials, or branding are included in the shipment.',
-      },
-      {
-        q: 'What is required before placing a White Label order?',
-        a: 'Before placing a White Label order, you need to finalise your brand name, provide your logo artwork, approve your custom tags and packaging design, and complete the initial custom tag setup. Once your branding materials are ready, all future orders can be fulfilled under your brand.',
-      },
-      {
-        q: 'How do the unbranded White Label catalogues work?',
-        a: 'After joining the Weave 365 White Label Program, you receive access to high-resolution, unbranded product images and catalogues of authentic Banarasi sarees and suits. You can add your own logo, pricing, and branding before sharing them on WhatsApp, Instagram, Facebook, online marketplaces, or your own website.',
-      },
-    ],
-  },
-  'sourcing-partners': {
-    slug: 'sourcing-partners',
-    metaTitle: 'Sourcing Partners for Banarasi Sarees & Suits | Weave 365',
-    metaDescription:
-      'Become a Banarasi saree and suit sourcing partner with Weave 365. Coordinate weavers, MOQ, wholesale pricing, catalog support, quality checks, stock updates, and dispatch.',
-    badge: 'Backend Supply Chain Network',
-    h1: 'Direct Loom Sourcing for Wholesale & Export Buyers',
-    intro:
-      'Bridge global boutique demand with Varanasi master weaving looms. Coordinate custom production, 5-point quality inspection, tiered MOQ pricing slabs, and on-time dispatch.',
-    role:
-      'A Sourcing Partner coordinates, inspects, and manages the supply chain between artisan looms, master weavers, wholesalers, boutiques, and export networks.',
-    ctaText: 'Start Sourcing Inquiry',
-    ctaRoute: 'bulk-inquiry',
-    heroImage: 'https://assets.weave365.com/assets/banner/weaver-partner.jpg',
-    stats: [
-      ['MOQ', 'Flexible Tiered Slabs'],
-      ['QC', '5-Point Loom Inspection'],
-      ['Stock', 'Real-Time Loom Sync'],
-      ['Sourcing', 'Direct Artisan Weavers'],
-    ],
-    responsibilities: [
-      'Coordinate directly with weavers and master artisans',
-      'Arrange latest Banarasi saree and suit weave collections',
-      'Negotiate wholesale pricing, MOQ slabs, and fabric quality',
-      'Maintain live stock availability and inventory communication',
-      'Track production and dispatch timelines',
-      'Inspect product quality before final packaging',
-    ],
-    accountability: [
-      'Correct product delivery & weave specification match',
-      'Consistent quality maintenance across bulk lots',
-      'On-time dispatch SLA enforcement',
-      'Transparent & competitive wholesale pricing',
-      'Low defect ratio & instant replacement policy',
-      'Ethical sourcing & genuine Banarasi artisan welfare',
-    ],
-    guide: [
-      {
-        step: '01',
-        title: 'Weaver & Loom Coordination',
-        content:
-          'Link buyer demand directly with authentic Varanasi weaving looms, clarifying silk purity, zari grade, colorways, and weave readiness before orders begin.',
-        icon: Factory,
-      },
-      {
-        step: '02',
-        title: 'Quality Documentation & Specs',
-        content:
-          'Audit zari purity, finishing, fabric weight, and weave density. Document catalog specs and photographs so buyers receive identical pieces.',
-        icon: ScanSearch,
-      },
-      {
-        step: '03',
-        title: 'Timeline & Logistics Control',
-        content:
-          'Track loom weaving progress, dyeing schedules, finishing, and dispatch risks to guarantee order fulfillment for boutique launches and export shipments.',
-        icon: Truck,
-      },
-      {
-        step: '04',
-        title: 'Bulk & Custom Sourcing',
-        content:
-          'Support bulk orders with clear MOQ slabs, custom color dyeing, motif customization, and alternate suggestions when stock shifts.',
-        icon: Boxes,
-      },
-    ],
-    faqs: [
-      {
-        q: 'Who is a Sourcing Partner best suited for?',
-        a: 'This role is designed for textile professionals, agents, and coordinators with strong manufacturer/artisan connections in Varanasi who can manage quality control, stock updates, and dispatch accuracy.',
-      },
-      {
-        q: 'Does a Sourcing Partner build their own consumer brand?',
-        a: 'Not primarily. Sourcing partners focus on backend supply chain efficiency, quality control, loom coordination, and bulk fulfillment rather than consumer-facing retail branding.',
-      },
-      {
-        q: 'Can Sourcing Partners manage custom bulk orders for export?',
-        a: 'Yes. Custom bulk sourcing—including silk certification, custom colorways, zari customization, and export packaging—is a core capability of our sourcing partner network.',
-      },
-    ],
-  },
-};
-
-// Packaging options dataset for White Label Brands
-const packagingOptions = [
-  {
-    id: 'brand-tags',
-    title: 'Custom Brand Tags & Cards',
-    desc: 'Custom brand tags and insert cards packed with your orders displaying your boutique name, logo, and care instructions.',
-    icon: Tags,
-    badge: 'Brand Identity',
-    previewText: 'YOUR BRAND NAME • BANARASI SILK',
-  },
-  {
-    id: 'gift-boxes',
-    title: 'Rigid Gold-Foil Gift Boxes',
-    desc: 'Luxurious rigid boxes with gold or silver foil logo embossing, silk ribbon pulls, and tissue wraps that create an unforgettable unboxing experience.',
-    icon: PackagePlus,
-    badge: 'Luxury Unboxing',
-    previewText: 'STAMPED WITH YOUR LOGO IN METALLIC GOLD',
-  },
-  {
-    id: 'hd-catalogs',
-    title: 'Unbranded HD Digital Catalogs',
-    desc: 'Access watermark-free, unbranded model photos and video reels ready to post directly to your website, Instagram feed, or WhatsApp catalogs.',
-    icon: Image,
-    badge: 'Marketing Ready',
-    previewText: 'WATERMARK-FREE HD IMAGES & VIDEO REELS',
-  },
-  {
-    id: 'blind-shipping',
-    title: 'Blind Direct-to-Client Fulfillment',
-    desc: 'We pack and ship directly to your end-customers. Shipping labels display YOUR brand name as the sender with zero Weave 365 invoices or branding.',
-    icon: Truck,
-    badge: 'White-Label Drop',
-    previewText: 'SENDER: YOUR BRAND NAME • DESTINATION: CLIENT',
-  },
-];
-
-// Side-by-side comparison data
-const comparisonData = [
-  {
-    feature: 'Primary Focus',
-    whiteLabel: 'Frontend Retail Brand, Marketing & Customer Retention',
-    sourcingPartner: 'Backend Supply Chain, Weaver Coordination & QC',
-    traditionalRetail: 'Reselling Generic Stock from Wholesalers',
-  },
-  {
-    feature: 'Product Branding',
-    whiteLabel: '100% Your Brand (Custom Packaging, Invoices & Cards)',
-    sourcingPartner: 'Unbranded / Mill Tags for Bulk Trade',
-    traditionalRetail: 'Third-party Mill / Supplier Branding',
-  },
-  {
-    feature: 'Marketing Assets',
-    whiteLabel: 'Unbranded HD Photos, Video Clips & Digital Catalogs',
-    sourcingPartner: 'Technical Spec Sheets & Live Inventory Lists',
-    traditionalRetail: 'Low-res Supplier Photos with Watermarks',
-  },
-  {
-    feature: 'Order Fulfillment',
-    whiteLabel: 'Blind Direct Shipping to End-Clients under Your Brand',
-    sourcingPartner: 'Bulk Warehouse / Dispatch to Retailers & Exporters',
-    traditionalRetail: 'Self-handling & Storage in Local Store',
-  },
-  {
-    feature: 'Profit Margin Potential',
-    whiteLabel: '40% – 65% Net Margins (2.0x – 3.0x Retail Markup)',
-    sourcingPartner: 'High-Volume Wholesale Spread & Sourcing Commissions',
-    traditionalRetail: '15% – 25% Limited Margin After Middlemen',
-  },
-];
 
 export function PartnerProgramPage({ type = 'white-label', navigate }) {
   const activeType = partnerPages[type] ? type : 'white-label';
   const page = partnerPages[activeType];
 
   const [expandedFaq, setExpandedFaq] = useState(0);
-  const [selectedPkg, setSelectedPkg] = useState('brand-tags');
 
   // Profit Calculator State
   const [calcPriceRange, setCalcPriceRange] = useState('3000-4999');
@@ -330,127 +84,54 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
     <div className="partner-atelier-view">
       {/* Hero Master Section */}
       <section className="atelier-hero-section">
-        <Breadcrumb
-          items={[
-            { name: 'Home', url: '/', route: 'home' },
-            { name: activeType === 'white-label' ? 'White Label Brands' : 'Sourcing Partners' }
-          ]}
-          navigate={navigate}
-        />
         <div className="maison-hero-stage">
           <div className="maison-hero-main-grid">
             {/* Left Editorial Narrative Column */}
             <div className="maison-content-col">
-              <h1 className="maison-title">
-                {activeType === 'white-label' ? (
-                  <>
-                    Sell Authentic Banarasi Weaves
-                    <span className="maison-title-accent">Under Your Own Brand.</span>
-                  </>
-                ) : (
-                  <>
-                    Direct Loom Sourcing for
-                    <span className="maison-title-accent">Wholesale & Export Buyers.</span>
-                  </>
-                )}
-              </h1>
+              <h1 className="maison-title">{page.h1}</h1>
 
               <p className="maison-lead-text">{page.intro}</p>
 
-              {/* Atelier Specification Ledger */}
-              <div className="maison-spec-ledger">
-                {page.stats.map(([lbl, val], idx) => (
-                  <div key={lbl} className="ledger-entry">
-                    <div className="ledger-index">0{idx + 1}</div>
-                    <div className="ledger-body">
-                      <span className="ledger-label">{lbl}</span>
-                      <span className="ledger-value">{val}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Action Suite & Operational Commitment */}
-              <div className="maison-action-suite">
-                <div className="maison-buttons-row">
-                  <button
-                    type="button"
-                    className="maison-btn-primary"
-                    onClick={handleInquiry}
-                  >
-                    <span>{page.ctaText}</span>
-                    <ArrowRight size={16} className="btn-arrow-motion" />
-                  </button>
-                  <button
-                    type="button"
-                    className="maison-btn-secondary"
-                    onClick={() => navigate('catalogue')}
-                  >
-                    <span>Explore Ready Stock</span>
-                  </button>
-                </div>
-
-                <div className="maison-assurance-note">
-                  <BadgeCheck size={16} className="assurance-icon" />
-                  <span>
-                    {activeType === 'white-label'
-                      ? 'Flexible MOQ • Zero Stock Risk • Strict Zero-Poaching Guarantee'
-                      : 'Tiered Bulk MOQ Slabs • Pre-Dispatch 5-Point Quality Inspection'}
-                  </span>
-                </div>
+              <div className="maison-buttons-row">
+                <button
+                  type="button"
+                  className="maison-btn-primary"
+                  onClick={handleInquiry}
+                >
+                  <span>{page.ctaText}</span>
+                  <ArrowRight size={16} className="btn-arrow-motion" />
+                </button>
               </div>
             </div>
 
             {/* Right Visual Stage */}
             <div className="maison-visual-stage">
               <div className="atelier-composition-frame">
-                <div className="atelier-hero-photo-wrap">
-                  <img
-                    src={page.heroImage}
-                    alt={page.h1}
-                    className="atelier-hero-photo"
-                    loading="eager"
-                  />
-                </div>
+                <PartnerHeroVisual showcase={page.heroShowcase} />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Light Workflow Stepper */}
-      <section className="atelier-capabilities-section">
-        <div className="atelier-container">
-          <div className="atelier-section-head">
-            <h2>
-              {activeType === 'white-label'
-                ? 'How White Label Catalog, Fulfilment & Dropshipping Services Work'
-                : 'How the Sourcing Program Works'}
-            </h2>
-            <p>
-              {activeType === 'white-label'
-                ? 'A simple process to source authentic Banarasi sarees and suits, access unbranded catalogues, and sell under your own brand with White Label fulfilment and dropshipping services.'
-                : 'Designed for clarity, fast execution, and seamless business scaling.'}
-            </p>
-          </div>
+      {/* Scroll-Dealt 4 Core Feature Pillars */}
+      <PartnerHeroPillars activeType={activeType} pillars={page.pillars} />
 
-          <div className="light-workflow-stepper">
-            {page.guide.map((item) => {
-              const StepIcon = item.icon;
-              return (
-                <div key={item.step} className="light-step-col">
-                  <div className="light-step-header">
-                    <span className="light-step-badge">{item.step}</span>
-                    <StepIcon size={22} className="light-step-icon" />
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.content}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Scroll-Driven Vertical Workflow Timeline */}
+      <PartnerWorkflowTimeline
+        activeType={activeType}
+        title={
+          activeType === 'white-label'
+            ? 'How White Label Catalog, Fulfilment & Dropshipping Services Work'
+            : 'How the Sourcing Program Works'
+        }
+        subtitle={
+          activeType === 'white-label'
+            ? 'A simple process to source authentic Banarasi sarees and suits, access unbranded catalogues, and sell under your own brand with White Label fulfilment and dropshipping services.'
+            : 'Designed for clarity, fast execution, and seamless business scaling.'
+        }
+        steps={page.guide}
+      />
 
       {/* Related Services — White Label only */}
       {activeType === 'white-label' && (
@@ -550,7 +231,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
             <p>
               {activeType === 'white-label'
                 ? 'Everything you need to source, brand, and sell authentic Banarasi sarees and suits from Varanasi.'
-                : 'Direct Varanasi loom infrastructure built for rapid business growth.'}
+                : 'Direct Varanasi loom infrastructure built for rapid business growth with verified silk quality and dependable dispatch.'}
             </p>
           </div>
 
@@ -559,7 +240,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
               <>
                 <div className="capability-row">
                   <div className="capability-icon">
-                    <Factory size={24} />
+                    <Factory size={38} />
                   </div>
                   <div className="capability-text">
                     <h3>Direct Loom Sourcing</h3>
@@ -569,7 +250,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
 
                 <div className="capability-row">
                   <div className="capability-icon">
-                    <Tags size={24} />
+                    <Tags size={38} />
                   </div>
                   <div className="capability-text">
                     <h3>Private Label Support</h3>
@@ -579,7 +260,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
 
                 <div className="capability-row">
                   <div className="capability-icon">
-                    <Boxes size={24} />
+                    <Boxes size={38} />
                   </div>
                   <div className="capability-text">
                     <h3>Zero Risk Inventory Model</h3>
@@ -589,7 +270,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
 
                 <div className="capability-row">
                   <div className="capability-icon">
-                    <Coins size={24} />
+                    <Coins size={38} />
                   </div>
                   <div className="capability-text">
                     <h3>High Retail Margins</h3>
@@ -601,17 +282,17 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
               <>
                 <div className="capability-row">
                   <div className="capability-icon">
-                    <Factory size={24} />
+                    <Factory size={38} />
                   </div>
                   <div className="capability-text">
                     <h3>Direct Loom Rates</h3>
-                    <p>Eliminate middleman commissions with pure master-weaver wholesale pricing straight from Varanasi looms.</p>
+                    <p>Eliminate middleman commissions with master-weaver wholesale pricing from Varanasi looms.</p>
                   </div>
                 </div>
 
                 <div className="capability-row">
                   <div className="capability-icon">
-                    <ShieldCheck size={24} />
+                    <ShieldCheck size={38} />
                   </div>
                   <div className="capability-text">
                     <h3>Pre-Dispatch Inspection</h3>
@@ -621,7 +302,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
 
                 <div className="capability-row">
                   <div className="capability-icon">
-                    <Truck size={24} />
+                    <Truck size={38} />
                   </div>
                   <div className="capability-text">
                     <h3>Global Logistics SLAs</h3>
@@ -739,36 +420,55 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
       {/* Split Responsibility */}
       <section className="atelier-split-section">
         <div className="atelier-container">
+          <div className="split-section-head">
+            <h2>
+              {activeType === 'white-label' ? (
+                <>
+                  <span>Clear brand ownership</span>
+                  <span>backed by Weave 365</span>
+                </>
+              ) : (
+                <>
+                  <span>Clear sourcing ownership</span>
+                  <span>built around Weave 365</span>
+                </>
+              )}
+            </h2>
+          </div>
+
           <div className="split-grid-cols">
             <div className="split-col">
               <div className="col-head">
-                <ClipboardCheck size={20} />
-                <h2>Your Primary Focus</h2>
+                <h3>Your Primary Focus</h3>
               </div>
               <ul className="split-list">
                 {page.responsibilities.map((item) => (
-                  <li key={item}>
-                    <PackageCheck size={16} />
-                    <span>{item}</span>
-                  </li>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
 
             <div className="split-col">
               <div className="col-head">
-                <BadgeCheck size={20} />
-                <h2>Our Service Commitment</h2>
+                <h3>Our Service Commitment</h3>
               </div>
               <ul className="split-list">
                 {page.accountability.map((item) => (
-                  <li key={item}>
-                    <ShieldCheck size={16} />
-                    <span>{item}</span>
-                  </li>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
+          </div>
+
+          <div className="split-section-cta">
+            <button
+              type="button"
+              className="split-cta-link"
+              onClick={handleInquiry}
+            >
+              <span>{page.ctaText}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>

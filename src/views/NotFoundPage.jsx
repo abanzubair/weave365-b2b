@@ -31,14 +31,14 @@ const NOT_FOUND_STYLES = `
   height: 600px;
   top: -150px;
   right: -150px;
-  background: radial-gradient(circle, rgba(183, 134, 70, 0.07) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--slate-700) 7%, transparent) 0%, transparent 70%);
 }
 .nf-orb-2 {
   width: 500px;
   height: 500px;
   bottom: -100px;
   left: -100px;
-  background: radial-gradient(circle, rgba(234, 216, 191, 0.4) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--slate-300) 40%, transparent) 0%, transparent 70%);
 }
 .nf-main {
   position: relative;
@@ -59,8 +59,8 @@ const NOT_FOUND_STYLES = `
   line-height: 1;
   letter-spacing: -0.04em;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(183, 134, 70, 0.2);
-  background: linear-gradient(135deg, rgba(183, 134, 70, 0.12) 0%, rgba(183, 134, 70, 0.04) 100%);
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--slate-700) 20%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--slate-700) 12%, transparent) 0%, color-mix(in srgb, var(--slate-700) 4%, transparent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   margin-bottom: 0.75rem;
@@ -81,8 +81,8 @@ const NOT_FOUND_STYLES = `
   letter-spacing: 0.2em;
   color: var(--gold);
   padding: 0.45rem 1.25rem;
-  background: rgba(183, 134, 70, 0.08);
-  border: 1px solid rgba(183, 134, 70, 0.2);
+  background: color-mix(in srgb, var(--slate-700) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 20%, transparent);
   border-radius: 100px;
 }
 .nf-heading {
@@ -128,23 +128,23 @@ const NOT_FOUND_STYLES = `
 .nf-btn-primary {
   background: var(--gold);
   color: var(--neutral-0);
-  box-shadow: 0 4px 16px rgba(183, 134, 70, 0.3);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--slate-700) 30%, transparent);
 }
 .nf-btn-primary:hover {
   background: var(--gold-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(183, 134, 70, 0.35);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--slate-700) 35%, transparent);
 }
 .nf-btn-secondary {
   background: var(--white);
   color: var(--gold-dark);
-  border: 1px solid rgba(183, 134, 70, 0.25);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 25%, transparent);
 }
 .nf-btn-secondary:hover {
   border-color: var(--gold);
   background: var(--surface-soft);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(183, 134, 70, 0.1);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--slate-700) 10%, transparent);
 }
 .nf-btn-ghost {
   background: transparent;

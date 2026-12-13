@@ -139,12 +139,12 @@
   --color-border-subtle: var(--slate-150);
   --color-border-strong: var(--slate-300);
 
-  /* Brand & Accent */
-  --color-brand: var(--gold-700);
-  --color-brand-hover: var(--gold-900);
-  --color-brand-soft: var(--gold-100);
-  --color-brand-border: var(--gold-200);
-  --color-accent: var(--gold-500);
+  /* Brand & Accent (Footer Slate Palette) */
+  --color-brand: var(--slate-900);
+  --color-brand-hover: var(--slate-800);
+  --color-brand-soft: var(--slate-100);
+  --color-brand-border: var(--slate-200);
+  --color-accent: var(--slate-700);
 
   /* Status */
   --color-danger: var(--red-600);
@@ -172,21 +172,21 @@
   --color-info-text: var(--blue-800);
 
   /* Editorial, Blog & Luxury Showcase Tokens (absorbed from scoped stylesheets) */
-  --blog-gold-light: var(--gold-600);
-  --blog-gold: var(--gold-700);
-  --blog-gold-dark: var(--gold-900);
+  --blog-gold-light: var(--slate-600);
+  --blog-gold: var(--slate-900);
+  --blog-gold-dark: var(--slate-900);
   --blog-dark: var(--neutral-930);
   --blog-light-grey: var(--neutral-75);
   --blog-border-color: var(--neutral-200);
 
-  --color-gold-light: var(--gold-250);
-  --color-gold-med: var(--gold-500);
-  --color-gold-dark: var(--gold-850);
+  --color-gold-light: var(--slate-100);
+  --color-gold-med: var(--slate-700);
+  --color-gold-dark: var(--slate-900);
   --color-charcoal-lux: var(--neutral-940);
   --color-cream-lux: var(--neutral-50);
 
   --editorial-bg: var(--neutral-25);
   --editorial-text: var(--neutral-750);
-  --editorial-gold: var(--gold-500);
-  --editorial-gold-dark: var(--gold-900);
+  --editorial-gold: var(--slate-700);
+  --editorial-gold-dark: var(--slate-900);
 }

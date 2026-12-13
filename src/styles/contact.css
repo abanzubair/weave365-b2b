@@ -140,7 +140,7 @@
 .form-group textarea:focus {
   background: var(--white);
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(183, 134, 70, 0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-700) 10%, transparent);
 }
 
 .form-group input:disabled,

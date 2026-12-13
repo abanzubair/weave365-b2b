@@ -1,0 +1,88 @@
+/* ==========================================================================
+   CardDeal — Reusable 3D Scroll-Driven Card Dealing Primitive
+   Built strictly from Weave 365 design tokens (zero raw hex, zero px font sizes)
+   ========================================================================== */
+
+.card-deal-section {
+  position: relative;
+  inline-size: 100%;
+}
+
+.card-deal-panel {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100svh;
+  block-size: 100dvh;
+  overflow: clip;
+}
+
+.card-deal-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.card-deal-stage {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.card-deal-card {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.card-deal-strips,
+.card-deal-flat,
+.card-deal-face-layer,
+.card-deal-strip-child {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.card-deal-flat {
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.card-deal-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.card-deal-strip {
+  position: absolute;
+  inset-block-start: 0;
+  block-size: 100%;
+  transform-style: preserve-3d;
+}
+
+.card-deal-strip-clip {
+  position: absolute;
+  inset-block-start: 0;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.card-deal-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

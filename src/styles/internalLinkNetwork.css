@@ -32,7 +32,7 @@
   font-size: var(--text-xs);
   font-weight: var(--fw-bold);
   letter-spacing: var(--tracking-widest);
-  color: var(--gold-900);
+  color: var(--slate-900);
   text-transform: uppercase;
   display: block;
   margin-bottom: 0.5rem;

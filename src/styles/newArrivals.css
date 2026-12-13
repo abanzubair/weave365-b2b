@@ -17,7 +17,7 @@
   left: -10%;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(198, 158, 106, 0.05) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--slate-500) 5%, transparent) 0%, transparent 70%);
   pointer-events: none;
   z-index: 1;
 }
@@ -29,7 +29,7 @@
   right: -10%;
   width: 800px;
   height: 800px;
-  background: radial-gradient(circle, rgba(198, 158, 106, 0.04) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--slate-500) 4%, transparent) 0%, transparent 70%);
   pointer-events: none;
   z-index: 1;
 }
@@ -45,7 +45,7 @@
 .arrivals-hero-banner {
   position: relative;
   background: linear-gradient(145deg, var(--neutral-940) 0%, var(--neutral-880) 100%);
-  border: 1px solid rgba(198, 158, 106, 0.25);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 25%, transparent);
   border-radius: 20px;
   padding: 90px 80px;
   margin-bottom: 70px;
@@ -61,7 +61,7 @@
   width: 100%;
   height: 100%;
   background: 
-    radial-gradient(circle at 80% 20%, rgba(198, 158, 106, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--slate-500) 12%, transparent) 0%, transparent 50%),
     radial-gradient(circle at 10% 80%, rgba(140, 107, 62, 0.08) 0%, transparent 40%);
   pointer-events: none;
 }
@@ -100,11 +100,11 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 20px;
-  border: 1px solid rgba(198, 158, 106, 0.3);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   padding: 6px 16px;
   border-radius: 30px;
-  background: rgba(198, 158, 106, 0.05);
-  box-shadow: 0 4px 15px rgba(198, 158, 106, 0.05);
+  background: color-mix(in srgb, var(--slate-500) 5%, transparent);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--slate-500) 5%, transparent);
 }
 
 .arrivals-hero-title {
@@ -138,7 +138,7 @@
 .arrivals-hero-stats {
   display: flex;
   gap: 50px;
-  border-top: 1px solid rgba(198, 158, 106, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 18%, transparent);
   padding-top: 30px;
 }
 
@@ -155,7 +155,7 @@
   top: 15%;
   height: 70%;
   width: 1px;
-  background-color: rgba(198, 158, 106, 0.2);
+  background-color: color-mix(in srgb, var(--slate-500) 20%, transparent);
 }
 
 .arrivals-stat-value {
@@ -197,8 +197,8 @@
 .glass-lux-card:hover {
   transform: translateY(-4px);
   box-shadow: 
-    0 25px 50px rgba(198, 158, 106, 0.08),
-    0 1px 4px rgba(198, 158, 106, 0.02);
+    0 25px 50px color-mix(in srgb, var(--slate-500) 8%, transparent),
+    0 1px 4px color-mix(in srgb, var(--slate-500) 2%, transparent);
 }
 
 .artisan-card-layout {
@@ -233,7 +233,7 @@
   left: 20px;
   background: rgba(18, 17, 15, 0.75);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(198, 158, 106, 0.4);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 40%, transparent);
   padding: 8px 16px;
   border-radius: 30px;
   font-family: var(--font-hero-body, "Manrope", sans-serif);
@@ -339,7 +339,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 90% 90%, rgba(198, 158, 106, 0.06) 0%, transparent 60%);
+  background: radial-gradient(circle at 90% 90%, color-mix(in srgb, var(--slate-500) 6%, transparent) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -381,7 +381,7 @@
   left: 10%;
   width: 80%;
   height: 1px;
-  background: linear-gradient(to right, transparent, rgba(198, 158, 106, 0.4) 15%, rgba(198, 158, 106, 0.4) 85%, transparent);
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--slate-500) 40%, transparent) 15%, color-mix(in srgb, var(--slate-500) 40%, transparent) 85%, transparent);
   z-index: 1;
 }
 
@@ -400,7 +400,7 @@
   height: 60px;
   border-radius: 50%;
   background: var(--neutral-850);
-  border: 1px solid rgba(198, 158, 106, 0.3);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 30%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -418,7 +418,7 @@
   color: var(--neutral-850);
   border-color: var(--color-gold-med);
   transform: scale(1.1) translateY(-2px);
-  box-shadow: 0 8px 25px rgba(198, 158, 106, 0.35);
+  box-shadow: 0 8px 25px color-mix(in srgb, var(--slate-500) 35%, transparent);
 }
 
 .journey-step-title {
@@ -473,7 +473,7 @@
 
 .arrivals-chip {
   background-color: var(--neutral-0);
-  border: 1px solid rgba(198, 158, 106, 0.15);
+  border: 1px solid color-mix(in srgb, var(--slate-500) 15%, transparent);
   border-radius: 40px;
   padding: 12px 28px;
   font-family: var(--font-hero-body, "Manrope", sans-serif);
@@ -489,7 +489,7 @@
   border-color: var(--color-gold-med);
   color: var(--color-gold-med);
   transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(198, 158, 106, 0.1);
+  box-shadow: 0 6px 15px color-mix(in srgb, var(--slate-500) 10%, transparent);
 }
 
 .arrivals-chip.active {
@@ -612,7 +612,7 @@
   flex-direction: column;
   gap: 8px;
   margin-bottom: 28px;
-  border-top: 1px solid rgba(198, 158, 106, 0.15);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 15%, transparent);
   padding-top: 16px;
 }
 
@@ -637,7 +637,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid rgba(198, 158, 106, 0.15);
+  border-top: 1px solid color-mix(in srgb, var(--slate-500) 15%, transparent);
   padding-top: 20px;
   margin-bottom: 12px;
 }
@@ -686,7 +686,7 @@
   justify-content: center;
   gap: 8px;
   transition: all 0.3s;
-  box-shadow: 0 4px 12px rgba(198, 158, 106, 0.2);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-500) 20%, transparent);
 }
 
 .featured-card-btn:hover {

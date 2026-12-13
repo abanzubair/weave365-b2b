@@ -835,7 +835,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
                             {u.business_name && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-border)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{u.business_name}</span>}
                             {appPersonal.country && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{appPersonal.country}</span>}
-                            {appMarketing.primary_channel && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-accent-subtle)', color: 'var(--gold-900)', border: '1px solid var(--admin-accent-border)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{appMarketing.primary_channel}</span>}
+                            {appMarketing.primary_channel && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-accent-subtle)', color: 'var(--slate-900)', border: '1px solid var(--admin-accent-border)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{appMarketing.primary_channel}</span>}
                             {appMarketing.audience_size && <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', background: 'var(--admin-info-bg)', color: 'var(--admin-info-text)', padding: '1px 5px', borderRadius: 'var(--admin-radius-xs)' }}>{appMarketing.audience_size}</span>}
                           </div>
                           {appDetails && (
@@ -1013,7 +1013,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--admin-border)', paddingBottom: '12px' }}>
                 <div>
-                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-bold)', textTransform: 'uppercase', color: 'var(--gold-900)' }}>Affiliate Application</span>
+                  <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-bold)', textTransform: 'uppercase', color: 'var(--slate-900)' }}>Affiliate Application</span>
                   <h3 style={{ margin: '2px 0 0', fontSize: 'var(--text-md)', color: 'var(--admin-text-heading)' }}>
                     {p.full_name || inspectAffiliate.profiles?.full_name || 'Applicant'} · <code>{inspectAffiliate.referral_code}</code>
                   </h3>

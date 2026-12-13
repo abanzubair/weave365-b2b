@@ -100,8 +100,8 @@
   width: 62px;
   height: 62px;
   border-radius: 50%;
-  background: var(--gold-100);
-  border: 1px solid rgba(183, 134, 70, 0.28);
+  background: var(--slate-100);
+  border: 1px solid color-mix(in srgb, var(--slate-700) 28%, transparent);
   color: var(--gold-dark);
   display: flex;
   align-items: center;
@@ -176,9 +176,9 @@
 }
 
 .account-chip.role {
-  background: var(--gold-100);
-  color: var(--gold-900);
-  border: 1px solid var(--gold-300);
+  background: var(--slate-100);
+  color: var(--slate-900);
+  border: 1px solid var(--slate-300);
 }
 
 .account-sub-meta {
@@ -228,7 +228,7 @@
 .account-action-outline-btn:hover {
   border-color: var(--gold);
   color: var(--gold-dark);
-  background: rgba(183, 134, 70, 0.04);
+  background: color-mix(in srgb, var(--slate-700) 4%, transparent);
 }
 
 .account-action-logout-btn {
@@ -261,7 +261,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 18px;
-  background: var(--gold-100);
+  background: var(--slate-100);
   border: 1px solid var(--orange-100);
   border-radius: 10px;
   margin-bottom: 20px;
@@ -370,7 +370,7 @@
 }
 
 .account-nav-item.active .nav-count {
-  background: rgba(183, 134, 70, 0.12);
+  background: color-mix(in srgb, var(--slate-700) 12%, transparent);
   color: var(--gold-dark);
 }
 
@@ -1260,7 +1260,7 @@
 }
 
 .draft-cart-group-card:hover {
-  border-color: rgba(183, 134, 70, 0.3);
+  border-color: color-mix(in srgb, var(--slate-700) 30%, transparent);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
 }
 
@@ -1497,7 +1497,7 @@
 
 .account-favorite-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(183, 134, 70, 0.35);
+  border-color: color-mix(in srgb, var(--slate-700) 35%, transparent);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
@@ -1557,8 +1557,8 @@
 }
 
 .account-address-card-minimal.is-default {
-  border-color: var(--gold-500);
-  background: var(--gold-100);
+  border-color: var(--slate-500);
+  background: var(--slate-100);
   box-shadow: 0 4px 18px rgba(181, 130, 69, 0.09);
 }
 
@@ -1596,7 +1596,7 @@
   padding: 3.5px 9.5px;
   border-radius: var(--radius-full);
   background: rgba(181, 130, 69, 0.12);
-  color: var(--gold-900);
+  color: var(--slate-900);
   border: 1px solid rgba(181, 130, 69, 0.25);
   flex-shrink: 0;
 }
@@ -1710,7 +1710,7 @@
 }
 
 .address-action-link.default-action:hover {
-  color: var(--gold-900);
+  color: var(--slate-900);
   background: rgba(181, 130, 69, 0.08);
 }
 
@@ -1817,7 +1817,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 20px 22px;
-  background: var(--gold-100);
+  background: var(--slate-100);
   margin-bottom: 24px;
 }
 
@@ -3328,7 +3328,7 @@
 .account-form-select:focus {
   outline: none;
   border-color: var(--gold-dark);
-  box-shadow: 0 0 0 3px rgba(183, 134, 70, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-700) 15%, transparent);
 }
 
 .account-form-input.readonly {
@@ -3394,7 +3394,7 @@
 .account-country-select:focus {
   outline: none;
   border-color: var(--gold-dark);
-  box-shadow: 0 0 0 3px rgba(183, 134, 70, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slate-700) 15%, transparent);
 }
 
 .account-country-select-wrap .account-select-arrow {

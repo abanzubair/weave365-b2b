@@ -183,7 +183,7 @@
 }
 
 .segment-card.tone-obsidian .segment-card-placeholder {
-  background: radial-gradient(circle at 72% 72%, rgba(198, 158, 106, 0.24), transparent 58%),
+  background: radial-gradient(circle at 72% 72%, color-mix(in srgb, var(--slate-500) 24%, transparent), transparent 58%),
     linear-gradient(160deg, var(--neutral-940) 0%, var(--neutral-800) 100%);
 }
 

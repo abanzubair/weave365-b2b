@@ -2485,7 +2485,7 @@ export function Account({
                               <td style={{ padding: '8px 12px', fontWeight: 600 }}>{formatMoney(ref.sale_amount)}</td>
                               <td style={{ padding: '8px 12px', fontWeight: 700, color: 'var(--gold-dark)' }}>{formatMoney(ref.commission_amount)}</td>
                               <td style={{ padding: '8px 12px' }}>
-                                <span style={{ textTransform: 'uppercase', fontSize: 'var(--text-xs)', fontWeight: 700, padding: '2px 6px', borderRadius: '4px', background: ref.status === 'paid' ? 'var(--green-50)' : 'var(--amber-50)', color: ref.status === 'paid' ? 'var(--green-700)' : 'var(--gold-700)' }}>
+                                <span style={{ textTransform: 'uppercase', fontSize: 'var(--text-xs)', fontWeight: 700, padding: '2px 6px', borderRadius: '4px', background: ref.status === 'paid' ? 'var(--green-50)' : 'var(--amber-50)', color: ref.status === 'paid' ? 'var(--green-700)' : 'var(--slate-700)' }}>
                                   {ref.status}
                                 </span>
                               </td>
@@ -2532,8 +2532,8 @@ export function Account({
                   width: '48px',
                   height: '48px',
                   borderRadius: '50%',
-                  background: 'rgba(183, 134, 70, 0.08)',
-                  border: '1px solid rgba(183, 134, 70, 0.22)',
+                  background: 'color-mix(in srgb, var(--slate-700) 8%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--slate-700) 22%, transparent)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2582,8 +2582,8 @@ export function Account({
                   width: '48px',
                   height: '48px',
                   borderRadius: '50%',
-                  background: 'rgba(183, 134, 70, 0.08)',
-                  border: '1px solid rgba(183, 134, 70, 0.22)',
+                  background: 'color-mix(in srgb, var(--slate-700) 8%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--slate-700) 22%, transparent)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',

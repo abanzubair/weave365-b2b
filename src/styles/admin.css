@@ -584,14 +584,14 @@
   background: var(--admin-surface);
   border: 1.5px solid var(--admin-border-subtle);
   border-radius: var(--admin-radius-md);
-  box-shadow: 0 4px 16px rgba(128, 93, 49, 0.06);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--slate-900) 6%, transparent);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   width: 280px;
 }
 
 .header-search-bar:focus-within {
   border-color: var(--admin-accent);
-  box-shadow: 0 6px 20px rgba(128, 93, 49, 0.12);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--slate-900) 12%, transparent);
 }
 
 .header-search-icon {
@@ -614,7 +614,7 @@
 }
 
 .header-search-input-box::placeholder {
-  color: rgba(183, 134, 70, 0.45);
+  color: color-mix(in srgb, var(--slate-700) 45%, transparent);
 }
 
 .header-search-shortcut {
@@ -7172,9 +7172,9 @@ button.card-gradient-purple:hover,
 }
 
 .badge-dropship {
-  background: var(--gold-100);
-  color: var(--gold-850);
-  border: 1px solid var(--gold-300);
+  background: var(--slate-100);
+  color: var(--slate-800);
+  border: 1px solid var(--slate-300);
 }
 
 .badge-direct {
@@ -8053,9 +8053,9 @@ dialog.admin-modal-dialog::backdrop {
 }
 
 .badge-dropship-mini {
-  background: var(--gold-100);
-  color: var(--gold-850);
-  border: 1px solid var(--gold-300);
+  background: var(--slate-100);
+  color: var(--slate-800);
+  border: 1px solid var(--slate-300);
   padding: 0.125rem 0.45rem;
   border-radius: 6px;
   font-size: var(--admin-text-xs);
@@ -8236,11 +8236,11 @@ dialog.admin-modal-dialog::backdrop {
 .admin-status-card-opt.opt-red .admin-status-dot-sm { background: var(--red-800); }
 
 .admin-status-card-opt.opt-amber.selected {
-  background: var(--gold-100);
-  border-color: var(--gold-300);
+  background: var(--slate-100);
+  border-color: var(--slate-300);
 }
 .admin-status-card-opt.opt-amber.selected .admin-status-card-name {
-  color: var(--gold-850);
+  color: var(--slate-800);
   font-weight: 600;
 }
 

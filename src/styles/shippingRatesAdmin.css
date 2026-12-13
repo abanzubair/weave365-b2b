@@ -1124,7 +1124,7 @@
 
 .sra-weights-table tbody tr.sra-extra-row .sra-rate-cell.is-unquoted {
   background: rgba(255, 255, 255, 0.5);
-  border-color: rgba(183, 134, 70, 0.22);
+  border-color: color-mix(in srgb, var(--slate-700) 22%, transparent);
 }
 
 .sra-weights-table tbody tr.sra-extra-row .sra-rate-cell.is-unquoted:hover,
