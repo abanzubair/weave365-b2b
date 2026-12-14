@@ -107,7 +107,7 @@
 .maison-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(2.25rem, 4.5vw, 3rem);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.025em;
   color: var(--slate-900);
@@ -139,7 +139,7 @@
   height: 54px;
   min-height: 54px;
   padding: 0 32px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-family: var(--font-body, 'Manrope', sans-serif);
   font-size: var(--text-base);
   font-weight: 600;
@@ -543,7 +543,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.85rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--neutral-350);
   background: var(--neutral-50);
   font-family: var(--font-hero-body);
@@ -847,7 +847,7 @@
 .related-service-header h3 {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-860);
   margin: 0;
 }

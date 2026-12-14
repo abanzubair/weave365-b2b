@@ -310,7 +310,7 @@
   background-color: var(--neutral-950);
   color: var(--color-text-inverse);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--text-base);
   font-weight: 600;
   display: flex;
@@ -371,7 +371,7 @@
 .shipping-mode-btn {
   padding: 10px 14px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--muted);
   font-size: var(--text-sm);
@@ -904,7 +904,7 @@
   background-color: var(--slate-900);
   color: var(--color-text-inverse);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-base);
   font-weight: 600;
   display: flex;
@@ -1130,7 +1130,7 @@
   .checkout-submit-btn {
     height: 48px;
     font-size: var(--text-base);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-btn);
   }
 }
 
@@ -1300,7 +1300,7 @@ div[id*="cf-"] iframe {
   position: relative;
   flex-shrink: 0;
   padding: 8px 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1448,7 +1448,7 @@ div[id*="cf-"] iframe {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--text-xs);
   font-weight: 600;
   gap: 4px;
@@ -1741,7 +1741,7 @@ div[id*="cf-"] iframe {
 .paypal-retry-btn {
   min-height: 44px;
   padding: 10px 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   border: none;
   background: var(--blue-700);
   color: var(--color-text-inverse);
@@ -1767,7 +1767,7 @@ div[id*="cf-"] iframe {
 .paypal-secondary-btn {
   min-height: 44px;
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--slate-300);
   background: var(--color-bg-surface);
   color: var(--slate-900);
@@ -2213,7 +2213,7 @@ div[id*="cf-"] iframe {
   background-color: var(--neutral-850);
   color: var(--color-text-inverse);
   border: 1px solid var(--neutral-850);
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.25;
@@ -2244,7 +2244,7 @@ div[id*="cf-"] iframe {
   background-color: var(--color-bg-surface);
   color: var(--neutral-600);
   border: 1px solid var(--slate-150);
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1.25;

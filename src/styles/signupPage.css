@@ -202,7 +202,7 @@
 .signup-canvas-title {
   font-family: var(--font-heading);
   font-size: clamp(2.25rem, 5vw, 3rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: var(--neutral-950);
@@ -688,7 +688,7 @@
   font-weight: var(--fw-semibold);
   cursor: pointer;
   padding: 0.25rem 0.375rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
 }
 
 .signup-forgot-btn:hover {
@@ -893,7 +893,7 @@
   gap: 0.375rem;
   font-family: var(--font-heading);
   font-size: var(--text-xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--slate-900);
   margin: 0;
 }
@@ -975,7 +975,7 @@
 .seller-verify-title {
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--slate-900);
   margin: 0;
 }
@@ -1101,7 +1101,7 @@
 .signup-form-title {
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--slate-900);
   margin: 0;
 }
@@ -1209,7 +1209,7 @@
   font-size: var(--text-xs);
   font-weight: var(--fw-semibold);
   padding: 0.375rem 0.75rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
 }
 
@@ -1279,7 +1279,7 @@
   color: var(--color-text-inverse);
   background: var(--red-600);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
 }
 
@@ -1631,7 +1631,7 @@
   font-size: var(--text-xs);
   font-weight: var(--fw-semibold);
   padding: 0.375rem 0.75rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   white-space: nowrap;
 }

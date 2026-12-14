@@ -112,7 +112,7 @@ button.profile-completion-step:hover {
   align-items: center;
   gap: 6px;
   padding: 10px 18px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   border: none;
   background: var(--neutral-900);
   color: var(--color-text-inverse);
@@ -132,7 +132,7 @@ button.profile-completion-step:hover {
   align-items: center;
   gap: 6px;
   padding: 10px 16px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg-surface);
   color: var(--slate-700);

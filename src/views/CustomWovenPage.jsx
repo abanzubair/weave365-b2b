@@ -1018,7 +1018,7 @@ export function CustomWovenPage({ navigate }) {
               </p>
 
               <div style={{ margin: '2rem 0', background: 'var(--color-bg-surface)', padding: '2rem 2.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--slate-300)', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
-                <p style={{ fontWeight: 'var(--fw-medium)', color: 'var(--ink)', marginBottom: '1.25rem', fontSize: 'var(--h5-size)', fontFamily: 'var(--font-heading)' }}>
+                <p style={{ fontWeight: 'var(--fw-regular)', color: 'var(--ink)', marginBottom: '1.25rem', fontSize: 'var(--h5-size)', fontFamily: 'var(--font-heading)' }}>
                   Share your design with us to receive:
                 </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem 2.5rem' }}>

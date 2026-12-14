@@ -2552,7 +2552,7 @@ export function Account({
                   <button
                     type="button"
                     className="primary-button"
-                    style={{ padding: '10px 24px', fontSize: 'var(--text-sm)', borderRadius: '8px', fontWeight: 600 }}
+                    style={{ padding: '10px 24px', fontSize: 'var(--text-sm)', borderRadius: 'var(--radius-btn)', fontWeight: 600 }}
                     onClick={() => handleSelectTab('profile')}
                   >
                     Switch to Business Account
@@ -2601,7 +2601,7 @@ export function Account({
                 <button
                   type="button"
                   className="primary-button"
-                  style={{ padding: '10px 24px', fontSize: 'var(--text-sm)', borderRadius: '8px', fontWeight: 600 }}
+                  style={{ padding: '10px 24px', fontSize: 'var(--text-sm)', borderRadius: 'var(--radius-btn)', fontWeight: 600 }}
                   onClick={() => {
                     if (navigate) navigate('account', null, null, { tab: 'profile' });
                     else handleSelectTab('profile');

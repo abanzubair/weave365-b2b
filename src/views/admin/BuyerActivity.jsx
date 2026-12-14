@@ -899,13 +899,13 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
         </div>
 
         <div style={{ display: 'flex', gap: 'var(--admin-space-2, 10px)', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', background: 'var(--admin-surface-muted)', padding: 'var(--admin-space-1)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border-strong)' }}>
+          <div style={{ display: 'flex', background: 'var(--admin-surface-muted)', padding: 'var(--admin-space-1)', borderRadius: 'var(--radius-btn)', border: '1px solid var(--admin-border-strong)' }}>
             <button
               type="button"
               onClick={() => handleSwitchView('interactions')}
               style={{
                 padding: '7px 16px',
-                borderRadius: '6px',
+                borderRadius: 'var(--radius-btn)',
                 border: 'none',
                 background: viewMode === 'interactions' ? 'var(--admin-surface)' : 'transparent',
                 color: viewMode === 'interactions' ? 'var(--admin-text-heading)' : 'var(--admin-text-muted)',
@@ -925,7 +925,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
               onClick={() => handleSwitchView('traffic')}
               style={{
                 padding: '7px 16px',
-                borderRadius: '6px',
+                borderRadius: 'var(--radius-btn)',
                 border: 'none',
                 background: viewMode === 'traffic' ? 'var(--admin-surface)' : 'transparent',
                 color: viewMode === 'traffic' ? 'var(--admin-info)' : 'var(--admin-text-muted)',

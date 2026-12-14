@@ -193,7 +193,7 @@
   color: var(--admin-text-inverse);
   border: 1px solid var(--admin-primary);
   padding: 9px 18px;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -214,7 +214,7 @@
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
   padding: 8px 14px;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
@@ -301,7 +301,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
   transition: color 0.15s ease, transform 0.1s ease;
 }
 
@@ -398,7 +398,7 @@
 .coupon-icon-btn {
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   width: 32px;
   height: 32px;
   display: inline-flex;
@@ -578,7 +578,7 @@
   font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-muted);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   display: flex;

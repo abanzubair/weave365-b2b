@@ -86,7 +86,7 @@
   margin: 0;
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   line-height: 1.25;
   color: var(--slate-900);
 }
@@ -155,7 +155,7 @@
 .reseller-markup-tabs button {
   height: 42px;
   border: 1px solid var(--slate-300);
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   background: var(--neutral-0);
   color: var(--slate-700);
   font: inherit;
@@ -240,7 +240,7 @@
   min-height: 46px;
   padding: 0 16px;
   border: 1.5px solid var(--slate-700);
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--slate-900);
   font: inherit;
@@ -264,7 +264,7 @@
   min-height: 46px;
   padding: 0 18px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   background: var(--neutral-860);
   color: var(--neutral-0);
   font: inherit;

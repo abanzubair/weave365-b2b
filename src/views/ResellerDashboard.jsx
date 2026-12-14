@@ -67,7 +67,7 @@ export function ResellerDashboard({ user, buyerProfile, navigate }) {
             <button 
               type="button" 
               onClick={() => navigate('account')} 
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--slate-100)', border: '1px solid var(--color-border-default)', borderRadius: '6px', padding: '6px 12px', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--slate-700)', cursor: 'pointer' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--slate-100)', border: '1px solid var(--color-border-default)', borderRadius: 'var(--radius-btn)', padding: '6px 12px', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--slate-700)', cursor: 'pointer' }}
             >
               <ArrowLeft size={15} /> Back to My Account
             </button>
@@ -94,7 +94,7 @@ export function ResellerDashboard({ user, buyerProfile, navigate }) {
             <button 
               type="button" 
               onClick={() => navigate('account')} 
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--slate-100)', border: '1px solid var(--color-border-default)', borderRadius: '6px', padding: '6px 12px', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--slate-700)', cursor: 'pointer' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--slate-100)', border: '1px solid var(--color-border-default)', borderRadius: 'var(--radius-btn)', padding: '6px 12px', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--slate-700)', cursor: 'pointer' }}
             >
               <ArrowLeft size={15} /> Back to My Account
             </button>

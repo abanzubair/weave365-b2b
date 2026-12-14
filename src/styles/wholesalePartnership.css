@@ -91,7 +91,7 @@
   color: var(--ink);
   margin: 0 0 18px 0;
   letter-spacing: -0.015em;
-  font-weight: 500;
+  font-weight: 400;
   text-wrap: balance;
 }
 
@@ -125,7 +125,7 @@
 .feature-heading {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0;
   line-height: 1.25;
@@ -148,7 +148,7 @@
   gap: 8px;
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   text-decoration: none;
   position: relative;

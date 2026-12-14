@@ -55,7 +55,7 @@ const NOT_FOUND_STYLES = `
   font-size: var(--text-6xl);
   transform: scale(2.4);
   transform-origin: center bottom;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: -0.04em;
   color: transparent;
@@ -88,7 +88,7 @@ const NOT_FOUND_STYLES = `
 .nf-heading {
   font-family: var(--font-hero-heading);
   font-size: var(--h1-size);
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink);
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -115,7 +115,7 @@ const NOT_FOUND_STYLES = `
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  border-radius: 100px;
+  border-radius: var(--radius-btn);
   font-family: var(--font-modern-heading, 'Manrope', sans-serif);
   font-size: var(--button-size);
   font-weight: var(--button-weight);

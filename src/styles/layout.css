@@ -140,38 +140,36 @@
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn,
 .site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn {
   color: var(--color-bg-surface);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn,
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn {
+  color: var(--color-bg-surface);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
   background: rgba(255, 255, 255, 0.08);
   box-shadow: none;
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger::before,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn:not(.is-incomplete)::before {
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn::before {
   display: none;
-}
-
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete {
-  border: none;
-}
-
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete::before {
-  inset: 0;
-  padding: 1.5px;
-  background: conic-gradient(
-    rgba(255, 255, 255, 0.92) var(--profile-pct, 100%),
-    rgba(255, 255, 255, 0.25) 0
-  );
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger:hover,
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger.is-open,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn:hover,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn:hover,
 .site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn:hover {
+  color: var(--color-bg-surface);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn:hover,
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn:hover {
   color: var(--color-bg-surface);
   border-color: rgba(255, 255, 255, 0.75);
   background: rgba(255, 255, 255, 0.16);
@@ -412,9 +410,7 @@
     var(--color-4) var(--stop-4),
     var(--color-5) var(--stop-5)
   );
-  box-shadow:
-    0 4px 12px rgba(79, 70, 229, 0.14),
-    0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: none;
   transition: box-shadow 150ms ease-out;
 }
 
@@ -496,9 +492,7 @@
   --border-color-1: rgba(59, 130, 246, 0.22);
   --border-color-2: rgba(79, 70, 229, 0.55);
   color: var(--slate-900);
-  box-shadow:
-    0 6px 18px rgba(79, 70, 229, 0.2),
-    0 2px 6px rgba(15, 23, 42, 0.08);
+  box-shadow: none;
 }
 
 .nav-supplier-pill-btn {
@@ -671,7 +665,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all var(--transition-normal);
 }
@@ -740,7 +734,7 @@
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 500;
-  border-radius: 30px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -931,7 +925,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  border-radius: 30px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -986,7 +980,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-radius: 30px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   margin-top: 8px;
   transition: all 0.25s ease;
@@ -1422,7 +1416,7 @@
 .footer-watermark-text {
   font-family: var(--font-cormorant, 'Play', sans-serif);
   font-size: calc(var(--text-6xl) * 3.8333);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   letter-spacing: 0.045em;
   font-variant-numeric: lining-nums;
   fill: var(--footer-watermark);

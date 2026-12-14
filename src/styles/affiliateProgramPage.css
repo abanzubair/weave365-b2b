@@ -70,7 +70,7 @@
   color: var(--neutral-880);
   letter-spacing: -0.015em;
   margin: 0 0 1.1rem;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .affiliate-hero-description {
@@ -128,7 +128,7 @@
   gap: 8px;
   min-block-size: 48px;
   padding: 0.65rem 1.75rem;
-  border-radius: 4px;
+  border-radius: var(--radius-btn);
   font-family: var(--font-body, 'Manrope', sans-serif);
   font-size: var(--text-base);
   font-weight: 600;
@@ -258,7 +258,7 @@
 .affiliate-section-header h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-880);
   margin: 0 0 0.75rem;
 }
@@ -292,7 +292,7 @@
 .affiliate-overview-head h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-880);
   margin: 0 0 0.85rem;
   line-height: 1.18;
@@ -459,7 +459,7 @@
 .examples-block-head h3 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-2xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-880);
   margin: 0;
 }
@@ -514,7 +514,7 @@
   font-size: var(--text-4xl);
   line-height: 1.15;
   color: var(--slate-900);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   font-size-adjust: from-font;
   margin: 0.1rem 0;
 }
@@ -607,7 +607,7 @@
   justify-content: center;
   min-block-size: 40px;
   padding: 0.45rem 0.95rem;
-  border-radius: 4px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--slate-900);
   background: var(--slate-900);
   color: var(--neutral-0);
@@ -725,7 +725,7 @@
   gap: 8px;
   min-block-size: 44px;
   padding: 0.65rem 1.25rem;
-  border-radius: 4px;
+  border-radius: var(--radius-btn);
   background: var(--emerald-600);
   color: var(--neutral-0);
   font-size: var(--text-base);
@@ -756,7 +756,7 @@
 .affiliate-terms-head h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-880);
   margin: 0 0 0.85rem;
   line-height: 1.18;
@@ -894,7 +894,7 @@
 .bottom-cta-copy h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-880);
   margin: 0 0 0.55rem;
 }

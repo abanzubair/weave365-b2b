@@ -973,7 +973,7 @@
     gap: 6px;
     padding: 0 12px;
     border: 1.5px solid var(--gold);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-btn);
     background: transparent;
     color: var(--gold-dark);
     font-family: var(--font-body);
@@ -1205,7 +1205,7 @@
     font-size: var(--text-base);
     font-weight: 500;
     padding: 10px 16px;
-    border-radius: 10px;
+    border-radius: var(--radius-btn);
     touch-action: manipulation;
     width: 100%;
     text-align: left;
@@ -1305,7 +1305,7 @@
     min-height: 48px;
     font-size: var(--text-sm);
     font-weight: var(--fw-small);
-    border-radius: 10px;
+    border-radius: var(--radius-btn);
   }
 
   /* --- Favorites Header Mobile Styles --- */
@@ -1485,7 +1485,7 @@
     width: 68px !important;
     height: 90px !important;
     aspect-ratio: 3/4 !important;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-btn);
     touch-action: manipulation;
     scroll-snap-align: start;
     user-select: none;

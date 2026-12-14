@@ -95,7 +95,7 @@
   background: var(--slate-900);
   color: var(--neutral-0);
   border: 1px solid var(--slate-900);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-btn);
   padding: 0 1.25rem;
   height: 2.25rem;
   font-size: var(--text-sm);
@@ -194,7 +194,7 @@
   font-weight: 500;
   background: transparent;
   border: 1px solid var(--slate-200);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-btn);
   color: var(--slate-600);
   cursor: pointer;
   transition: all 0.12s ease;
@@ -788,7 +788,7 @@
   background: var(--green-600);
   color: var(--neutral-0) !important;
   border: 1px solid var(--green-600);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-btn);
   padding: 0 1.25rem;
   height: 2.25rem;
   font-weight: 600;
@@ -811,7 +811,7 @@
   background: var(--neutral-0);
   color: var(--slate-700);
   border: 1px solid var(--slate-300);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-btn);
   padding: 0 1.25rem;
   height: 2.25rem;
   font-weight: 600;

@@ -337,14 +337,14 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
           type="button"
           className="admin-refresh-btn"
           onClick={() => loadAdminData && loadAdminData()}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: 'var(--admin-space-2) var(--admin-space-3)', background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-sm)', cursor: 'pointer' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: 'var(--admin-space-2) var(--admin-space-3)', background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', borderRadius: 'var(--radius-btn)', cursor: 'pointer' }}
         >
           <RefreshCw size={15} /> Refresh
         </button>
       </div>
 
       {/* Search Bar */}
-      <div style={{ display: 'flex', gap: 'var(--admin-space-4)', marginBottom: 'var(--admin-space-5)', background: 'var(--admin-surface)', padding: 'var(--admin-space-4)', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border)' }}>
+      <div style={{ display: 'flex', gap: 'var(--admin-space-4)', marginBottom: 'var(--admin-space-5)', background: 'var(--admin-surface)', padding: 'var(--admin-space-4)', borderRadius: 'var(--radius-btn)', border: '1px solid var(--admin-border)' }}>
         <div style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center' }}>
           <Search size={16} style={{ position: 'absolute', left: 'var(--admin-space-3)', color: 'var(--admin-text-dim)' }} />
           <input
@@ -554,7 +554,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                         <button
                           type="button"
                           onClick={() => handlePrintInvoice(inq)}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: '6px var(--admin-space-3)', background: 'var(--admin-info)', color: 'var(--admin-text-inverse)', border: 'none', borderRadius: 'var(--admin-radius-sm)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', cursor: 'pointer' }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: '6px var(--admin-space-3)', background: 'var(--admin-info)', color: 'var(--admin-text-inverse)', border: 'none', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', cursor: 'pointer' }}
                           title="Print Commercial Pro-Forma Invoice"
                         >
                           <Printer size={13} /> Invoice
@@ -562,7 +562,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                         <button
                           type="button"
                           onClick={() => handlePrintCourierSlip(inq)}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: '6px var(--admin-space-3)', background: 'var(--admin-metric-green)', color: 'var(--admin-text-inverse)', border: 'none', borderRadius: 'var(--admin-radius-sm)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', cursor: 'pointer' }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: '6px var(--admin-space-3)', background: 'var(--admin-metric-green)', color: 'var(--admin-text-inverse)', border: 'none', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', cursor: 'pointer' }}
                           title="Print Courier Shipping Slip"
                         >
                           <Truck size={13} /> Courier Slip
@@ -570,7 +570,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                         <button
                           type="button"
                           onClick={() => handleCopy(`Invoice #${invCode}\nBuyer: ${inq.buyer_name || ''}\nCarrier: ${inq.tracking_carrier || 'Delhivery'}\nTracking: ${inq.tracking_number || 'N/A'}`, inq.id)}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: '6px var(--admin-space-2)', background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', border: '1px solid var(--admin-border-strong)', borderRadius: 'var(--admin-radius-sm)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)', padding: '6px var(--admin-space-2)', background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', border: '1px solid var(--admin-border-strong)', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
                           title="Copy Info"
                         >
                           {isCopied ? <Check size={13} style={{ color: 'var(--admin-success)' }} /> : <Copy size={13} />}

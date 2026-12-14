@@ -159,7 +159,7 @@
   padding: 0 !important;
   flex: 1;
   height: 52px;
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
 }
 
 /* Related Section Title */

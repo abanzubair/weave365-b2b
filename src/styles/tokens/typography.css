@@ -69,10 +69,10 @@ html {
   --h4-weight: var(--fw-regular);
 
   --h5-size: clamp(0.875rem, 1.4vw, 1.125rem);
-  --h5-weight: var(--fw-semibold);
+  --h5-weight: var(--fw-regular);
 
   --h6-size: clamp(0.875rem, 1.1vw, 1rem);
-  --h6-weight: var(--fw-semibold);
+  --h6-weight: var(--fw-regular);
 
   --body-large-size: clamp(1rem, 1.3vw, 1.125rem);
   --body-large-weight: var(--fw-regular);

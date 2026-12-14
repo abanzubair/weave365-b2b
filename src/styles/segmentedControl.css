@@ -252,7 +252,7 @@
   padding: var(--seg-item-py, 0.2rem) 0.875rem;
   font-size: var(--text-sm);
   font-weight: var(--fw-small);
-  border-radius: var(--seg-pill-radius);
+  border-radius: var(--radius-btn);
   gap: 0.4rem;
 }
 

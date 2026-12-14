@@ -139,7 +139,7 @@
   color: var(--admin-text-secondary);
   width: 28px;
   height: 28px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1187,7 +1187,7 @@ button.card-gradient-purple:hover,
   font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 5px 12px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   user-select: none;
@@ -1232,7 +1232,7 @@ button.card-gradient-purple:hover,
   border: 1px solid var(--admin-border-strong);
   color: var(--admin-text-secondary);
   padding: 6px 12px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -1556,7 +1556,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-10);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
@@ -1611,7 +1611,7 @@ button.card-gradient-purple:hover,
     font-size: var(--admin-text-xs);
     font-weight: var(--admin-font-medium);
     gap: 5px;
-    border-radius: var(--admin-radius-md);
+    border-radius: var(--radius-btn);
   }
   .admin-sync-sheets-btn .sync-icon {
     width: 13px;
@@ -1758,7 +1758,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   justify-content: center;
   padding: 4px;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
 }
 
 .table-action-icon-btn:hover {
@@ -1796,7 +1796,7 @@ button.card-gradient-purple:hover,
   background: transparent;
   border: 1px solid var(--admin-border-strong);
   color: var(--admin-text-secondary);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   padding: 6px 12px;
   font-size: var(--admin-text-sm);
   font-weight: 600;
@@ -2040,7 +2040,7 @@ button.card-gradient-purple:hover,
   padding: 10px 24px;
   background-color: var(--admin-primary);
   color: var(--admin-text-inverse);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -2168,7 +2168,7 @@ button.card-gradient-purple:hover,
   gap: 6px;
   padding: 8px 16px;
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   font-size: var(--admin-text-sm);
@@ -2339,7 +2339,7 @@ button.card-gradient-purple:hover,
   gap: 6px;
   height: 38px;
   padding: 0 12px;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--admin-border-subtle);
   background: var(--admin-surface);
   color: var(--admin-text-muted);
@@ -2466,7 +2466,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-metric-purple);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -2800,7 +2800,7 @@ button.card-gradient-purple:hover,
   height: 26px !important;
   max-height: 26px !important;
   box-sizing: border-box !important;
-  border-radius: var(--admin-radius-sm) !important;
+  border-radius: var(--radius-btn) !important;
   font-family: inherit !important;
   vertical-align: middle;
 }
@@ -2978,7 +2978,7 @@ button.card-gradient-purple:hover,
   height: 23px !important;
   max-height: 23px !important;
   box-sizing: border-box !important;
-  border-radius: var(--admin-radius-sm) !important;
+  border-radius: var(--radius-btn) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3018,7 +3018,7 @@ button.card-gradient-purple:hover,
   padding: 0 !important;
   background: var(--admin-surface) !important;
   border: 1px solid var(--admin-border) !important;
-  border-radius: var(--admin-radius-sm) !important;
+  border-radius: var(--radius-btn) !important;
   color: var(--admin-text-muted) !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
@@ -3267,7 +3267,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   justify-content: center;
   padding: 5px 12px;
-  border-radius: var(--admin-radius-10) !important;
+  border-radius: var(--radius-btn) !important;
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -3306,7 +3306,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: var(--admin-radius-10) !important;
+  border-radius: var(--radius-btn) !important;
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -3353,7 +3353,7 @@ button.card-gradient-purple:hover,
 .pipeline-table-container .pipeline-table .pipeline-social-badge,
 .pipeline-table-container .pipeline-table select,
 .pipeline-table-container .pipeline-table span[class*="status"] {
-  border-radius: var(--admin-radius-10) !important;
+  border-radius: var(--radius-btn) !important;
 }
 
 /* Cart & Favourites Combined Cell */
@@ -3662,7 +3662,7 @@ button.card-gradient-purple:hover,
   line-height: 1;
   width: 28px;
   height: 28px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3711,7 +3711,7 @@ button.card-gradient-purple:hover,
   font-family: inherit;
   font-size: var(--admin-text-xs);
   font-weight: 500;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   line-height: 1.2;
@@ -4157,7 +4157,7 @@ button.card-gradient-purple:hover,
   border: 1px solid var(--admin-border-strong);
   color: var(--admin-text-secondary);
   padding: 8px 18px;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -4346,7 +4346,7 @@ button.card-gradient-purple:hover,
   height: 32px;
   padding: 0 10px;
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   font-size: var(--admin-text-xs);
@@ -4375,7 +4375,7 @@ button.card-gradient-purple:hover,
 .pipeline-page-quick-nav .pipeline-page-nav-btn {
   height: 38px;
   padding: 0 10px;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
 }
 .pipeline-footer-summary {
   padding: 14px 16px;
@@ -4453,7 +4453,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-info);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0,0,0,0.15);
@@ -4521,7 +4521,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-info);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 500;
   cursor: pointer;
@@ -4538,7 +4538,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-danger);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 500;
   cursor: pointer;
@@ -4555,7 +4555,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 500;
   text-decoration: none;
@@ -4743,7 +4743,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
@@ -4848,7 +4848,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-metric-purple);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
@@ -4873,7 +4873,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-danger);
   cursor: pointer;
   padding: 6px;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
   transition: background 0.15s ease;
 }
 .admin-btn-delete-faq:hover {
@@ -4972,7 +4972,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -4989,7 +4989,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-info);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -5390,7 +5390,7 @@ button.card-gradient-purple:hover,
   gap: 6px;
   padding: 8px 16px;
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   font-size: var(--admin-text-xs);
@@ -5416,7 +5416,7 @@ button.card-gradient-purple:hover,
   gap: 6px;
   padding: 8px 16px;
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   font-size: var(--admin-text-xs);
@@ -5568,7 +5568,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-success);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(16,185,129,0.2);
   transition: all 0.15s ease;
@@ -5591,7 +5591,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-danger-bg);
   color: var(--admin-danger);
   border: 1px solid var(--admin-danger-border);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: 'Inter', system-ui, sans-serif;
@@ -5702,7 +5702,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
@@ -5935,7 +5935,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
@@ -5959,7 +5959,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 500;
   cursor: pointer;
@@ -6154,7 +6154,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-info-bg);
   color: var(--admin-info-hover);
   border: 1px solid var(--admin-info-border);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: 'Inter', system-ui, sans-serif !important;
@@ -6201,7 +6201,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: 'Inter', system-ui, sans-serif !important;
@@ -6221,7 +6221,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-info);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: background 0.15s ease;
   font-family: 'Inter', system-ui, sans-serif !important;
@@ -6357,7 +6357,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-info);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
@@ -6387,7 +6387,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-success);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -6397,7 +6397,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-danger-bg);
   color: var(--admin-danger);
   border: 1px solid var(--admin-danger-border);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -6414,7 +6414,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -6505,7 +6505,7 @@ button.card-gradient-purple:hover,
   font-weight: 600;
   cursor: pointer;
   padding: 2px 6px;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
 }
 .admin-bank-copy-btn:hover {
   background: var(--admin-info-bg);
@@ -6549,7 +6549,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-success);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
 }
 .admin-btn-status-flag {
@@ -6559,7 +6559,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-metric-orange-bg);
   color: var(--admin-warning-hover);
   border: 1px solid var(--admin-metric-orange-border);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
 }
 .admin-primary-bold {
@@ -6584,7 +6584,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-info);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
 }
 .admin-btn-wa-signup {
@@ -6592,7 +6592,7 @@ button.card-gradient-purple:hover,
   background: var(--admin-success);
   color: var(--admin-text-inverse);
   border: none;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-weight: 600;
   text-decoration: none;
   font-size: var(--admin-text-sm);
@@ -6909,7 +6909,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-muted);
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   box-sizing: border-box;
@@ -6989,7 +6989,7 @@ button.card-gradient-purple:hover,
   .admin-btn-reset-filters {
     height: 38px;
     padding: 0 12px;
-    border-radius: var(--admin-radius-md);
+    border-radius: var(--radius-btn);
     font-size: var(--admin-text-xs);
     font-weight: var(--admin-font-medium);
   }
@@ -7257,7 +7257,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-dim);
   background: none;
   border: none;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.12s ease;
   text-decoration: none;
@@ -7776,7 +7776,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-primary);
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -7827,7 +7827,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-secondary);
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -7864,7 +7864,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-text-muted);
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -8311,7 +8311,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border);
-  border-radius: 6px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.12s ease;
 }
@@ -8512,7 +8512,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-secondary);
   background: var(--admin-surface-subtle);
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   text-decoration: none;
@@ -8536,7 +8536,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-primary);
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
-  border-radius: 9px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   text-decoration: none;
@@ -8561,7 +8561,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--neutral-0);
   background: var(--slate-800);
   border: 1px solid var(--slate-800);
-  border-radius: 9px;
+  border-radius: var(--radius-btn);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -8586,7 +8586,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--green-700);
   background: var(--emerald-50);
   border: 1px solid var(--green-200);
-  border-radius: 9px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   text-decoration: none;
   transition: all 0.15s ease;
@@ -8611,7 +8611,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--neutral-0);
   background: var(--slate-800);
   border: 1px solid var(--slate-800);
-  border-radius: 9px;
+  border-radius: var(--radius-btn);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -9589,7 +9589,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-muted);
   background: transparent;
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
@@ -9617,7 +9617,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
@@ -9735,7 +9735,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-muted);
   background: transparent;
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
@@ -9852,7 +9852,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-surface-muted);
   color: var(--admin-text-secondary);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
 }
 
@@ -9931,7 +9931,7 @@ dialog.admin-modal-dialog::backdrop {
   padding: 10px 18px;
   font-size: var(--admin-text-sm);
   font-weight: 600;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
@@ -10126,7 +10126,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-secondary);
   width: 32px;
   height: 32px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -10195,7 +10195,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
   transition: background 0.15s ease;
 }
 
@@ -10243,7 +10243,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-secondary);
   width: 28px;
   height: 28px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -10345,7 +10345,7 @@ dialog.admin-modal-dialog::backdrop {
   background: transparent;
   color: var(--admin-success);
   border: 1px solid var(--admin-success);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -10783,7 +10783,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-info);
   background: var(--admin-info-bg);
   border: 1px solid var(--admin-info-border);
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
@@ -10840,7 +10840,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 5px;
   height: 28px;
   padding: 0 9px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   cursor: pointer;
   border: 1px solid transparent;
@@ -10933,7 +10933,7 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid transparent;
   background: transparent;
   color: var(--admin-text-dim);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
   flex-shrink: 0;
@@ -11004,7 +11004,7 @@ dialog.admin-modal-dialog::backdrop {
   padding: 8px 16px;
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-secondary);
@@ -11191,7 +11191,7 @@ dialog.admin-modal-dialog::backdrop {
   height: 30px;
   padding: 0 12px;
   border: none;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--admin-text-muted);
   font-size: var(--admin-text-sm);
@@ -11610,7 +11610,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 4px;
   height: 28px;
   padding: 0 9px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   background: var(--admin-success-bg);
   color: var(--admin-success-text);
   font-size: var(--admin-text-xs);
@@ -11631,7 +11631,7 @@ dialog.admin-modal-dialog::backdrop {
 .btn-icon-soft {
   width: 28px;
   height: 28px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--admin-border);
   background: var(--admin-surface);
   color: var(--admin-text-muted);
@@ -11655,7 +11655,7 @@ dialog.admin-modal-dialog::backdrop {
   gap: 4px;
   height: 28px;
   padding: 0 8px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--admin-border);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
@@ -11885,7 +11885,7 @@ dialog.admin-modal-dialog::backdrop {
 .btn-tiny-copy {
   width: 26px;
   height: 26px;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--admin-border);
   background: var(--admin-surface);
   display: flex;
@@ -13235,7 +13235,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 7px;
   padding: 9px 16px;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -13467,7 +13467,7 @@ dialog.admin-modal-dialog::backdrop {
   background: transparent;
   border: none;
   padding: 6px 10px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   color: var(--admin-text-muted);
   cursor: pointer;
   display: flex;
@@ -13567,7 +13567,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 5px;
   padding: 6px 12px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
@@ -13646,7 +13646,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 700;
   border: 1px solid transparent;
@@ -13670,7 +13670,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-inverse);
   border: none;
   padding: 6px 12px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   cursor: pointer;
@@ -13924,7 +13924,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   background: var(--admin-surface-subtle);
   border: 1px solid var(--admin-border-subtle);
   font-size: var(--admin-text-xs);
@@ -14206,7 +14206,7 @@ dialog.admin-modal-dialog::backdrop {
   align-items: center;
   gap: 5px;
   padding: 4px 8px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   background: var(--admin-surface-subtle);
@@ -14355,7 +14355,7 @@ dialog.admin-modal-dialog::backdrop {
 .admin-page-nav-btn {
   padding: 5px 12px;
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   font-size: var(--admin-text-xs);
@@ -14383,7 +14383,7 @@ dialog.admin-modal-dialog::backdrop {
   width: 32px;
   height: 32px;
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   background: var(--admin-surface);
   color: var(--admin-text-secondary);
   font-size: var(--admin-text-xs);
@@ -14437,7 +14437,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-text-inverse);
   border: none;
   padding: 8px 18px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -14599,7 +14599,7 @@ dialog.admin-modal-dialog::backdrop {
     color: var(--admin-text-secondary);
     width: 32px;
     height: 32px;
-    border-radius: var(--admin-radius-md);
+    border-radius: var(--radius-btn);
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -14649,7 +14649,7 @@ dialog.admin-modal-dialog::backdrop {
   .admin-mobile-menu-btn {
     width: 38px;
     height: 38px;
-    border-radius: var(--admin-radius-md);
+    border-radius: var(--radius-btn);
     border: 1px solid var(--admin-border);
     background: var(--admin-surface-subtle);
     color: var(--admin-text-heading);
@@ -14729,7 +14729,7 @@ dialog.admin-modal-dialog::backdrop {
     font-size: var(--admin-text-xs);
     font-weight: 500;
     gap: 5px;
-    border-radius: var(--admin-radius-md);
+    border-radius: var(--radius-btn);
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -15321,7 +15321,7 @@ dialog.admin-modal-dialog::backdrop {
   font-weight: 500;
   height: 30px;
   padding: 0 11px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   text-decoration: none;
   transition: all 0.15s ease;
   box-sizing: border-box;
@@ -15650,7 +15650,7 @@ dialog.admin-modal-dialog::backdrop {
   padding: 0 12px;
   background: var(--admin-surface);
   border: 1px solid var(--admin-border-strong);
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-text-secondary);
@@ -15675,7 +15675,7 @@ dialog.admin-modal-dialog::backdrop {
   border: none;
   font-size: var(--admin-text-xs);
   font-weight: 600;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.15s ease;
 }

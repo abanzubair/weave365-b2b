@@ -21,7 +21,7 @@
   margin: 0 0 8px;
   font-family: var(--font-heading);
   font-size: var(--text-xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
 }
 
@@ -47,7 +47,7 @@
   background: var(--emerald-600);
   color: var(--color-text-inverse);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-base);
   font-weight: var(--fw-bold);
   text-decoration: none;

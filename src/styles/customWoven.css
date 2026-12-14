@@ -68,7 +68,7 @@
 .cw-section-header h2 {
   font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-860);
   letter-spacing: -0.01em;
   margin-bottom: 0.75rem;
@@ -117,7 +117,7 @@
 .cw-hero-masthead {
   font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(2.5rem, 3.8vw, 3rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   line-height: 1.08;
   color: var(--neutral-860);
   letter-spacing: -0.02em;
@@ -128,7 +128,7 @@
 .cw-hero-subhead {
   font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1rem, 1.6vw, 1.25rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   font-style: italic;
   color: var(--slate-700);
   margin-bottom: 1.25rem;
@@ -335,7 +335,7 @@
   padding: 0.65rem 1.5rem;
   font-size: var(--text-sm);
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   text-decoration: none;
   transition: all 0.25s ease;
   cursor: pointer;
@@ -375,7 +375,7 @@
   font-size: var(--text-sm);
   font-weight: var(--fw-small);
   width: auto;
-  border-radius: 6px;
+  border-radius: var(--radius-btn);
 }
 
 .cw-btn-text {
@@ -485,7 +485,7 @@
 .cw-input-title {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0 !important;
   line-height: 1.25;
@@ -563,7 +563,7 @@
 .cw-assist-heading {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(2rem, 3.5vw, 2.5rem);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--neutral-880);
   line-height: 1.15;
   margin-bottom: 1.5rem;
@@ -676,7 +676,7 @@
 .cw-assist-step-num {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--h2-size);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--slate-700);
   line-height: 1.2;
   flex-shrink: 0;
@@ -685,7 +685,7 @@
 .cw-assist-step-body h4 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-880);
   margin-bottom: 0.6rem;
   transition: color 0.3s ease;
@@ -865,7 +865,7 @@
   font-family: var(--font-heading, 'Play', sans-serif);
   font-feature-settings: "lnum";
   font-size: var(--text-base);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--slate-500);
 }
 
@@ -922,7 +922,7 @@
 .cw-step-card-header-pro h3 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--neutral-860);
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -1038,7 +1038,7 @@
   color: var(--neutral-860);
   background: var(--neutral-0);
   border: 1px solid var(--slate-300);
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   padding: 0.65rem 1.25rem;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1156,7 +1156,7 @@
 .cw-loom-text h2 {
   font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.85rem;
   line-height: 1.2;
@@ -1198,7 +1198,7 @@
 .cw-loom-num {
   font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: var(--h4-size);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--gold);
   line-height: 1;
   flex-shrink: 0;
@@ -1223,7 +1223,7 @@
 .cw-impact-header h3 {
   font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.5rem, 2vw, 2rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0.35rem 0 0.65rem 0;
   line-height: 1.2;
@@ -1318,7 +1318,7 @@
 .cw-comm-card h3 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0 !important;
   line-height: 1.2;
@@ -1435,7 +1435,7 @@
 .cw-table-title {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 1.35rem;
 }
@@ -1493,7 +1493,7 @@
 .cw-spec-col h4 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-md);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 1rem;
 }
@@ -1532,7 +1532,7 @@
 .cw-audience-card h3 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.45rem;
 }
@@ -1605,7 +1605,7 @@
 .cw-inquiry-intro h2 {
   font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.75rem;
 }
@@ -1780,7 +1780,7 @@
     font-size: var(--text-sm);
     line-height: 1.2;
     white-space: nowrap;
-    border-radius: 6px;
+    border-radius: var(--radius-btn);
   }
 
   .cw-section {

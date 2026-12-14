@@ -95,7 +95,7 @@
   gap: var(--space-2);
   min-height: var(--min-touch-target);
   padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-brand);
   background: var(--color-brand);
   color: var(--color-text-inverse);
@@ -119,7 +119,7 @@
   gap: var(--space-2);
   min-height: var(--min-touch-target);
   padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg-surface);
   color: var(--color-text-primary);

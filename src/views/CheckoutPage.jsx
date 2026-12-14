@@ -2501,7 +2501,7 @@ export function CheckoutPage({
                     <button
                       type="button"
                       onClick={() => copyBankField(label, val)}
-                      style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--slate-200)', background: 'transparent', cursor: 'pointer', color: 'var(--slate-600)' }}
+                      style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', padding: '2px 6px', borderRadius: 'var(--radius-btn)', border: '1px solid var(--slate-200)', background: 'transparent', cursor: 'pointer', color: 'var(--slate-600)' }}
                     >
                       {copiedBankField === label ? 'Copied' : 'Copy'}
                     </button>
@@ -2537,12 +2537,12 @@ export function CheckoutPage({
                   value={wireSenderBankInput}
                   onChange={(e) => setWireSenderBankInput(e.target.value)}
                   disabled={wireProofStatus.state === 'submitted'}
-                  style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--slate-200)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--slate-900)' }}
+                  style={{ padding: '8px 10px', borderRadius: 'var(--radius-btn)', border: '1px solid var(--slate-200)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--slate-900)' }}
                 />
                 <button
                   type="submit"
                   disabled={wireProofStatus.state === 'submitting' || wireProofStatus.state === 'submitted'}
-                  style={{ padding: '9px 12px', borderRadius: '6px', border: 'none', background: 'var(--slate-900)', color: 'var(--neutral-0)', fontWeight: '600', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
+                  style={{ padding: '9px 12px', borderRadius: 'var(--radius-btn)', border: 'none', background: 'var(--slate-900)', color: 'var(--neutral-0)', fontWeight: '600', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
                 >
                   {wireProofStatus.state === 'submitting' ? 'Submitting...' : wireProofStatus.state === 'submitted' ? 'Reference Submitted' : 'Submit Reference'}
                 </button>

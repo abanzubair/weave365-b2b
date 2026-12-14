@@ -98,7 +98,7 @@ button {
   text-transform: capitalize !important;
   color: var(--ink) !important;
   transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  border-radius: var(--radius-md) !important;
+  border-radius: var(--radius-btn) !important;
   box-sizing: border-box !important;
 }
 
@@ -186,7 +186,7 @@ button {
   text-transform: none !important;
   color: var(--neutral-850) !important;
   transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  border-radius: var(--radius-sm) !important;
+  border-radius: var(--radius-btn) !important;
   white-space: nowrap;
   box-sizing: border-box !important;
 }
@@ -356,7 +356,7 @@ button {
   background: transparent;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-btn);
 }
 
 .search-suggestions button:hover {
@@ -517,7 +517,7 @@ button {
   font-family: var(--font-heading);
   font-size: clamp(2.5rem, 5.4vw, 3rem);
   line-height: 1.02;
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
 }
 
 .hero h1 span,
@@ -552,7 +552,7 @@ button {
   justify-content: center;
   gap: 10px;
   padding: 0 24px;
-  border-radius: 5px;
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 800;
   letter-spacing: 0.2px;
@@ -735,7 +735,7 @@ button {
   font-family: var(--font-heading);
   font-size: var(--text-base);
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.03em;
   text-transform: none;
 }
@@ -746,7 +746,7 @@ button {
   font-family: var(--font-heading);
   font-size: clamp(2.25rem, 3.3vw, 3rem);
   line-height: 1.02;
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
 }
 
@@ -779,7 +779,7 @@ button {
   color: var(--ink);
   font-family: var(--font-heading);
   font-size: var(--text-4xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   line-height: 1;
   text-align: center;
 }
@@ -871,7 +871,7 @@ button {
   overflow: hidden;
   font-size: var(--text-xl);
   line-height: 1.06;
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -914,7 +914,7 @@ button {
   gap: 8px;
   padding: 0 17px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   background: var(--brown-900);
   color: var(--color-text-inverse);
   font-size: var(--text-sm);

@@ -253,7 +253,7 @@ export default function AdminsManager({ adminData, user, toggleResellerDashboard
                       <button
                         type="button"
                         onClick={() => handleCopyEmail(adm.email)}
-                        style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border-strong)', borderRadius: 'var(--admin-radius-sm)', padding: 'var(--admin-space-1) var(--admin-space-2)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-medium)', color: 'var(--admin-text-secondary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)' }}
+                        style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border-strong)', borderRadius: 'var(--radius-btn)', padding: 'var(--admin-space-1) var(--admin-space-2)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-medium)', color: 'var(--admin-text-secondary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 'var(--admin-space-1)' }}
                         title="Copy Admin Email"
                       >
                         {isCopied ? <Check size={12} style={{ color: 'var(--admin-success)' }} /> : <Copy size={12} />}

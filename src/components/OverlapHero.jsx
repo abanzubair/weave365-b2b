@@ -84,7 +84,7 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-description {
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
-  font-size: clamp(0.875rem, 3.6vw, 1rem);
+  font-size: var(--body-large-size);
   font-weight: var(--fw-small);
   color: var(--hero-desc);
   line-height: 1.52;
@@ -118,7 +118,7 @@ const OVERLAP_HERO_CSS = `
 .overlap-hero-tagline {
   font-family: var(--font-heading, 'Play', sans-serif) !important;
   font-size: clamp(1.5rem, 6.2vw, 2.25rem) !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-regular, 400) !important;
   color: var(--hero-ink) !important;
   line-height: 1.08 !important;
   letter-spacing: -0.02em !important;
@@ -507,7 +507,7 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-description {
-    font-size: var(--text-base);
+    font-size: var(--text-md);
     max-width: 390px;
   }
 
@@ -548,7 +548,7 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-description {
-    font-size: clamp(0.875rem, 1.04vw, 1rem);
+    font-size: var(--body-large-size);
     line-height: 1.58;
     max-width: 440px;
     margin-right: clamp(0rem, 4vw, 4.5rem);
@@ -622,13 +622,6 @@ const OVERLAP_HERO_CSS = `
 `;
 
 export function OverlapHero({ navigate }) {
-  const highlights = [
-    'Direct from Varanasi Looms',
-    'MOQ: 1 Piece Only',
-    'White-Label Dropshipping',
-    'Free India • Low-Cost Worldwide Shipping',
-  ];
-
   return (
     <section className="overlap-hero" aria-label="Wholesale Banarasi Sarees, Suits & Custom Weaving Direct from Varanasi">
       <style dangerouslySetInnerHTML={{ __html: OVERLAP_HERO_CSS }} />
@@ -739,33 +732,6 @@ export function OverlapHero({ navigate }) {
                 Custom Weaving
               </AppLink>
             </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Features Strip */}
-      <div className="overlap-hero-features-bar">
-        {/* Desktop View (>= 900px) */}
-        <div className="overlap-hero-features-desktop">
-          {highlights.map((hl) => (
-            <div key={hl} className="overlap-hero-feature-item">
-              <span className="feature-text">{hl}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Mobile / Tablet View (< 900px): Continuous Smooth Marquee Ticker */}
-        <div className="overlap-hero-features-mobile-marquee">
-          <div className="overlap-hero-features-track">
-            {[...highlights, ...highlights].map((hl, i) => (
-              <div
-                key={`${hl}-${i}`}
-                className="overlap-hero-feature-item"
-                aria-hidden={i >= highlights.length ? 'true' : undefined}
-              >
-                <span className="feature-text">{hl}</span>
-              </div>
-            ))}
           </div>
         </div>
       </div>

@@ -200,7 +200,7 @@ export function SellerUploadsModeration() {
           onClick={() => loadSellerProducts(true)}
           disabled={refreshing}
           className="admin-btn-refresh-partners"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 'var(--admin-radius-md)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', background: 'var(--admin-surface-muted)', border: '1px solid var(--admin-border-strong)', cursor: 'pointer' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', background: 'var(--admin-surface-muted)', border: '1px solid var(--admin-border-strong)', cursor: 'pointer' }}
         >
           <RefreshCw size={14} className={refreshing ? 'spin' : ''} />
           <span>{refreshing ? 'Refreshing...' : 'Refresh Uploads'}</span>
@@ -775,14 +775,14 @@ export function SellerUploadsModeration() {
                       type="button"
                       onClick={() => handleReject(inspectItem)}
                       disabled={actionLoadingId === inspectItem.id}
-                      style={{ background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-sm)', padding: '8px 16px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', cursor: 'pointer' }}
+                      style={{ background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--radius-btn)', padding: '8px 16px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', cursor: 'pointer' }}
                     >
                       Confirm Rejection
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowRejectInput(false)}
-                      style={{ background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', border: 'none', borderRadius: 'var(--admin-radius-sm)', padding: 'var(--admin-space-2) var(--admin-space-3)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
+                      style={{ background: 'var(--admin-surface-muted)', color: 'var(--admin-text-secondary)', border: 'none', borderRadius: 'var(--radius-btn)', padding: 'var(--admin-space-2) var(--admin-space-3)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
                     >
                       Cancel
                     </button>
@@ -794,7 +794,7 @@ export function SellerUploadsModeration() {
                 <button
                   type="button"
                   onClick={() => setInspectItem(null)}
-                  style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border-strong)', borderRadius: 'var(--admin-radius-md)', padding: '8px 18px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)', cursor: 'pointer' }}
+                  style={{ background: 'var(--admin-surface)', border: '1px solid var(--admin-border-strong)', borderRadius: 'var(--radius-btn)', padding: '8px 18px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-secondary)', cursor: 'pointer' }}
                 >
                   Close
                 </button>
@@ -803,7 +803,7 @@ export function SellerUploadsModeration() {
                     type="button"
                     onClick={() => handleApprove(inspectItem)}
                     disabled={actionLoadingId === inspectItem.id}
-                    style={{ background: 'var(--admin-success)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-md)', padding: '8px 22px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    style={{ background: 'var(--admin-success)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--radius-btn)', padding: '8px 22px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
                   >
                     <CheckCircle2 size={16} />
                     <span>{actionLoadingId === inspectItem.id ? 'Approving...' : 'Approve & Publish Live'}</span>

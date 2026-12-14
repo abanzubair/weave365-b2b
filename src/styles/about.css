@@ -36,7 +36,7 @@
 .hero-headline {
   font-family: var(--font-heading);
   font-size: var(--h1-size);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   line-height: 1.15;
   color: var(--ink);
   margin: 0;
@@ -136,7 +136,7 @@
 .metric-title {
   font-family: var(--font-heading);
   font-size: var(--text-base);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.2rem;
 }
@@ -164,7 +164,7 @@
 .section-header-centered h2 {
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.8vw, 2rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.75rem;
 }
@@ -196,7 +196,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 16px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
@@ -287,7 +287,7 @@
 .flow-node h3 {
   font-family: var(--font-heading);
   font-size: 1.25rem;
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.4rem;
 }
@@ -346,7 +346,7 @@
 .story-text-block h2 {
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.5vw, 2rem);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.25;
   color: var(--ink);
   margin-bottom: 1rem;
@@ -398,7 +398,7 @@
 .standard-card h3 {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
@@ -429,7 +429,7 @@
 .founder-spotlight-centered h2 {
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.8vw, 2rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 1.25rem;
 }
@@ -472,7 +472,7 @@
 .founder-name {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   display: block;
 }
@@ -501,7 +501,7 @@
   text-decoration: none;
   border: 1px solid var(--line);
   padding: 6px 14px;
-  border-radius: 4px;
+  border-radius: var(--radius-btn);
   transition: all 0.15s ease;
 }
 
@@ -523,7 +523,7 @@
   background-color: var(--cream);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
   text-align: center;
   position: relative;
@@ -551,7 +551,7 @@
 .about-cta-card-content h2 {
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 3.2vw, 2.25rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin-bottom: 0.75rem;
   line-height: 1.25;
@@ -589,7 +589,7 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 10px 24px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   transition: background-color var(--transition-fast);
 }
 
@@ -611,7 +611,7 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 9px 22px;
-  border-radius: 4px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--gold);
   transition: all 0.15s ease;
 }

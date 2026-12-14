@@ -46,7 +46,7 @@
 .segmentation-heading {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(2rem, 3.6vw, 3rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--heading);
   line-height: 1.12;
   margin: 0 0 0.5rem 0;

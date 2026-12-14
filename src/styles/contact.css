@@ -43,7 +43,7 @@
 .contact-h1 {
   font-family: var(--font-hero-heading);
   font-size: var(--h1-size);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--heading);
   text-align: center;
   margin-bottom: 2rem;
@@ -164,7 +164,7 @@
   font-weight: var(--fw-semibold);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  border-radius: 6px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 0.5rem;
@@ -359,7 +359,7 @@
   padding: 1rem 0.5rem;
   background: rgba(255, 255, 255, 0.5);
   border: 1px solid rgba(234, 219, 200, 0.4);
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   text-decoration: none;
   color: var(--muted);
   transition: all 0.2s ease;

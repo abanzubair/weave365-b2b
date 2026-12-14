@@ -62,7 +62,7 @@ export default function GlobalError({ error, reset }) {
             backgroundColor: 'var(--neutral-950)',
             color: 'var(--neutral-0)',
             border: 'none',
-            borderRadius: '4px',
+            borderRadius: 'var(--radius-btn)',
             cursor: 'pointer',
             fontSize: 'var(--button-size)',
             fontWeight: 'var(--button-weight)'
@@ -81,7 +81,7 @@ export default function GlobalError({ error, reset }) {
             backgroundColor: 'transparent',
             color: 'var(--gold-dark)',
             border: '1px solid var(--gold-dark)',
-            borderRadius: '4px',
+            borderRadius: 'var(--radius-btn)',
             cursor: 'pointer',
             fontSize: 'var(--button-size)',
             fontWeight: 'var(--button-weight)',

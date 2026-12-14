@@ -29,7 +29,7 @@
 .weave-guide-hero h1 {
   font-family: var(--font-hero-heading, serif);
   font-size: var(--h1-size);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   line-height: 1.2;
   color: var(--editorial-gold-dark);
   margin-bottom: 1.5rem;
@@ -212,7 +212,7 @@
   color: var(--editorial-gold-dark);
   font-family: var(--font-hero-heading, serif);
   font-size: var(--text-base);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   padding: 1.2rem 1.5rem;
   border-bottom: 2px solid var(--editorial-border);
 }
@@ -289,7 +289,7 @@
   font-family: var(--font-hero-heading, serif);
   font-size: var(--text-6xl);
   color: color-mix(in srgb, var(--slate-500) 10%, transparent);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   position: absolute;
   top: -0.5rem;
   right: 0.5rem;
@@ -323,7 +323,7 @@
   margin: 0 auto;
   background: linear-gradient(135deg, var(--neutral-25) 0%, var(--slate-100) 100%);
   border: 1px solid var(--editorial-border);
-  border-radius: 16px;
+  border-radius: var(--radius-btn);
   padding: 4rem 2rem;
   text-align: center;
   box-shadow: var(--editorial-shadow);
@@ -358,7 +358,7 @@
   text-transform: uppercase;
   letter-spacing: 0.12em;
   padding: 1rem 2.2rem;
-  border-radius: 40px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.3s ease;
   text-decoration: none;

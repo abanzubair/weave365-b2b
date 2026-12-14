@@ -66,7 +66,7 @@
 .pillars-deal-heading {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(2rem, 5.2vw, 3rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   line-height: 1.08;
   letter-spacing: var(--tracking-tight);
   color: var(--slate-900);

@@ -83,7 +83,7 @@
 .placeholder-title {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   letter-spacing: 0.04em;
   color: var(--ink);
 }
@@ -153,7 +153,7 @@
   color: var(--ink);
   margin: 0 0 16px 0;
   letter-spacing: -0.02em;
-  font-weight: 500;
+  font-weight: 400;
   text-wrap: balance;
 }
 
@@ -217,7 +217,7 @@
 .subblock-heading {
   font-family: var(--font-heading);
   font-size: var(--text-md);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0 0 4px 0;
   line-height: 1.25;
@@ -247,7 +247,7 @@
   gap: 8px;
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   text-decoration: none;
   position: relative;

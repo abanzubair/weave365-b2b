@@ -165,7 +165,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   background: var(--surface-muted);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1181,7 +1181,7 @@
   color: var(--brown-900);
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -1481,7 +1481,7 @@
   height: 44px;
   min-height: 44px;
   width: 100%;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1898,7 +1898,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 600;
   font-family: var(--font-ui);
@@ -1920,7 +1920,7 @@
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: var(--radius-btn) !important;
   font-size: var(--text-sm) !important;
   font-weight: 800 !important;
   font-family: var(--font-ui) !important;
@@ -2332,7 +2332,7 @@
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   color: var(--ink);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
@@ -2481,7 +2481,7 @@
 .thumbs button {
   padding: 0;
   border: 2px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   overflow: hidden;
   background: var(--white);
 }
@@ -2623,7 +2623,7 @@
 
 .pincode-box button {
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-btn);
   background: var(--brown-900);
   color: var(--color-bg-surface);
   font-weight: 800;
@@ -2921,7 +2921,7 @@
   background: var(--neutral-880);
   color: var(--color-bg-surface);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-base);
   font-weight: 700;
   cursor: pointer;
@@ -2967,7 +2967,7 @@
   gap: 10px;
   background: transparent;
   border: 1px solid var(--gold);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -3238,7 +3238,7 @@
 .account-avatar-text {
   color: var(--white);
   font-size: var(--text-xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   letter-spacing: -0.02em;
   font-family: var(--font-heading);
 }
@@ -3365,7 +3365,7 @@
   gap: 8px;
   padding: 10px 20px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--muted);
   font-size: var(--text-sm);
@@ -3503,7 +3503,7 @@
   border: 1px solid var(--line);
   background: var(--surface-soft);
   color: var(--ink);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   padding: 8px 10px;
   font: inherit;
   font-size: var(--text-sm);
@@ -4530,7 +4530,7 @@
     width: 68px !important;
     height: 90px !important;
     aspect-ratio: 3/4 !important;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-btn);
     touch-action: manipulation;
     scroll-snap-align: start;
     user-select: none;
@@ -4777,7 +4777,7 @@
 .accordion-number {
   font-family: var(--font-heading);
   font-size: var(--text-md);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--gold-dark);
   letter-spacing: 0.02em;
   opacity: 1;
@@ -4879,7 +4879,7 @@
 .exploration-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   letter-spacing: -0.01em;
   margin: 0 0 6px 0;
@@ -4920,7 +4920,7 @@
 .exploration-column-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-sm);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink);
@@ -5347,7 +5347,8 @@
 .dark-mode .trust-item-subtitle {
   color: var(--neutral-400);
 }
-/*
+
+/*
  * EnquiryPopup Scoped Stylesheet
  * Purpose: Styles the overlay popup that prompts users to open/resume 
  * their bulk B2B inquiry details inside native WhatsApp chats.
@@ -5370,7 +5371,7 @@
   margin: 0 0 8px;
   font-family: var(--font-heading);
   font-size: var(--text-xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
 }
 
@@ -5396,7 +5397,7 @@
   background: var(--teal-600);
   color: var(--color-bg-surface);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-base);
   font-weight: 700;
   text-decoration: none;
@@ -5472,7 +5473,7 @@
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--brown-900);
   letter-spacing: -0.01em;
 }
@@ -5819,7 +5820,7 @@
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   background: var(--brown-900);
   color: var(--color-bg-surface);
   font-size: var(--text-sm);
@@ -5959,7 +5960,7 @@
 .clean-reviews-heading {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-xl);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0;
   letter-spacing: -0.01em;
@@ -5979,7 +5980,7 @@
 .clean-reviews-score {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   line-height: 1;
 }
@@ -6008,7 +6009,7 @@
   color: var(--ink);
   border: 1px solid var(--ink);
   padding: 9px 20px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   font-family: var(--font-modern-heading, inherit);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -6050,7 +6051,7 @@
 .clean-form-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0 0 0.35rem 0;
 }
@@ -6175,7 +6176,7 @@
   background: var(--color-bg-surface);
   border: 1px solid var(--line);
   padding: 8px 16px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   font-family: var(--font-body, system-ui, sans-serif);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -6288,7 +6289,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 11px 26px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -6347,7 +6348,7 @@
 .clean-success-heading {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0 0 0.5rem 0;
 }
@@ -6379,7 +6380,7 @@
 .clean-customer-photos-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-base);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -6502,7 +6503,7 @@
 .clean-empty-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-md);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0 0 0.5rem 0;
 }
@@ -6522,7 +6523,7 @@
   color: var(--ink);
   border: 1px solid var(--ink);
   padding: 8px 18px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   font-family: var(--font-modern-heading, inherit);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -6600,7 +6601,7 @@
 .clean-review-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-base);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 0 0 0.4rem 0;
 }
@@ -6626,7 +6627,7 @@
   position: relative;
   width: 68px;
   height: 68px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   overflow: hidden;
   border: 1px solid var(--line);
   padding: 0;
@@ -6675,7 +6676,7 @@
   color: var(--ink);
   border: 1px solid var(--line);
   padding: 8px 22px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   font-family: var(--font-body, system-ui, sans-serif);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -6860,7 +6861,7 @@
 .clean-lightbox-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-base);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--ink);
   margin: 4px 0 0 0;
 }

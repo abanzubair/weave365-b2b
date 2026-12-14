@@ -644,7 +644,7 @@ const CHAT_WIDGET_STYLES = `
   min-height: 26px;
   padding: 0;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--slate-500);
   cursor: pointer;
@@ -747,7 +747,7 @@ const CHAT_WIDGET_STYLES = `
   width: 100%;
   min-block-size: 38px;
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-btn);
   border: none;
   background: transparent;
   color: var(--slate-800);
@@ -1001,7 +1001,7 @@ const CHAT_WIDGET_STYLES = `
   gap: 6px;
   min-block-size: 36px;
   padding: 7px 12px;
-  border-radius: 9px;
+  border-radius: var(--radius-btn);
   background: var(--slate-900);
   color: var(--neutral-0);
   font-size: var(--text-sm);

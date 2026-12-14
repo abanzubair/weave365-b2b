@@ -140,7 +140,7 @@
   padding: 0.45rem 0.85rem;
   font-size: var(--admin-text-sm);
   font-weight: 500;
-  border-radius: var(--admin-radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   font-family: inherit;
@@ -905,7 +905,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--admin-radius-sm);
+  border-radius: var(--radius-btn);
   background: transparent;
   border: none;
   color: var(--admin-text-dim);

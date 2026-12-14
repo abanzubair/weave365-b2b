@@ -508,7 +508,7 @@ export default function PageBuilder({
             </div>
 
             {builderBuyerGuideSections.map((section, idx) => (
-              <div key={idx} style={{ border: '1px solid var(--admin-border)', padding: 'var(--admin-space-4)', borderRadius: 'var(--admin-radius-sm)', marginBottom: 'var(--admin-space-4)', backgroundColor: 'var(--admin-surface-subtle)', position: 'relative' }}>
+              <div key={idx} style={{ border: '1px solid var(--admin-border)', padding: 'var(--admin-space-4)', borderRadius: 'var(--radius-btn)', marginBottom: 'var(--admin-space-4)', backgroundColor: 'var(--admin-surface-subtle)', position: 'relative' }}>
                 <button
                   type="button"
                   onClick={() => handleRemoveGuideSection(idx)}
@@ -554,7 +554,7 @@ export default function PageBuilder({
             </div>
 
             {builderFaqs.map((faq, idx) => (
-              <div key={idx} style={{ border: '1px solid var(--admin-border)', padding: 'var(--admin-space-4)', borderRadius: 'var(--admin-radius-sm)', marginBottom: 'var(--admin-space-4)', backgroundColor: 'var(--admin-surface-subtle)', position: 'relative' }}>
+              <div key={idx} style={{ border: '1px solid var(--admin-border)', padding: 'var(--admin-space-4)', borderRadius: 'var(--radius-btn)', marginBottom: 'var(--admin-space-4)', backgroundColor: 'var(--admin-surface-subtle)', position: 'relative' }}>
                 <button
                   type="button"
                   onClick={() => handleRemoveFaq(idx)}

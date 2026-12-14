@@ -67,7 +67,7 @@
 .drawer-head h2 {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--brown-900);
   margin: 0;
   letter-spacing: -0.01em;
@@ -144,7 +144,7 @@
 .empty-title {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--brown-900);
   margin: 0 0 6px 0;
 }
@@ -166,7 +166,7 @@
   background: var(--brown-900);
   color: var(--color-text-inverse);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 600;
   font-family: var(--font-ui);
@@ -256,7 +256,7 @@
   background: transparent;
   color: var(--neutral-400);
   cursor: pointer;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-btn);
   padding: 0;
   transition: all 0.15s ease;
   flex-shrink: 0;
@@ -564,7 +564,7 @@
   background: var(--brown-900);
   color: var(--color-text-inverse);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 600;
   font-family: var(--font-ui);
@@ -594,7 +594,7 @@
   background: rgba(18, 140, 126, 0.06);
   color: var(--emerald-600);
   border: 1px solid rgba(18, 140, 126, 0.25);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   font-size: var(--text-sm);
   font-weight: 600;
   font-family: var(--font-ui);
@@ -1102,7 +1102,7 @@
   background: var(--surface-soft);
   color: var(--gold-dark);
   font-weight: 700;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-btn);
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -1123,7 +1123,7 @@
   background: var(--ink) !important;
   color: var(--color-text-inverse) !important;
   border: none !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: var(--radius-btn) !important;
   font-size: var(--text-sm) !important;
   font-weight: 800 !important;
   text-transform: uppercase;
@@ -1151,7 +1151,7 @@
 .address-form h3 {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   margin: 0;
 }
 

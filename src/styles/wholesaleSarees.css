@@ -126,7 +126,7 @@
   font-weight: 700;
   height: 52px;
   padding: 0 1.85rem;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   border: 1.5px solid var(--slate-900);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -153,7 +153,7 @@
   font-weight: 700;
   height: 52px;
   padding: 0 1.85rem;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   border: 1.5px solid color-mix(in srgb, var(--slate-500) 50%, transparent);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -460,7 +460,7 @@
   gap: 0.625rem;
   height: 52px;
   padding: 0 2rem;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   border: 1.5px solid var(--slate-900);
   background: var(--slate-900);
   color: var(--neutral-0);
@@ -487,7 +487,7 @@
   gap: 0.625rem;
   height: 52px;
   padding: 0 2rem;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   border: 1.5px solid color-mix(in srgb, var(--slate-500) 50%, transparent);
   background: var(--neutral-0);
   color: var(--neutral-860);
@@ -626,7 +626,7 @@
 .ws-process-num {
   font-family: var(--font-heading);
   font-size: var(--h3-size);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-regular);
   color: var(--color-text-heading);
   line-height: var(--leading-none);
 }

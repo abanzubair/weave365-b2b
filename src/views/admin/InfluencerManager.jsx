@@ -414,7 +414,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
           className="admin-ea-refresh-btn"
           onClick={loadData}
           disabled={loading}
-          style={{ display: 'flex', gap: '6px', alignItems: 'center', background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', padding: '6px 12px', borderRadius: 'var(--admin-radius-sm)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
+          style={{ display: 'flex', gap: '6px', alignItems: 'center', background: 'var(--admin-surface)', border: '1px solid var(--admin-border)', padding: '6px 12px', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
         >
           <RefreshCw size={14} className={loading ? 'spin' : ''} />
           {loading ? 'Refreshing…' : 'Refresh'}
@@ -422,7 +422,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
       </div>
 
       <div className="admin-dashboard-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-md)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--radius-btn)', padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0, background: 'var(--admin-accent-subtle)', color: 'var(--admin-accent)' }}>
             <Users size={20} />
           </div>
@@ -758,7 +758,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleReferralStatus(ref.id, 'paid')}
                               disabled={isActioning}
-                              style={{ padding: '4px 8px', background: 'var(--admin-success)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-success)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                             >
                               <Check size={12} /> Mark Paid
                             </button>
@@ -766,7 +766,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleReferralStatus(ref.id, 'cancelled')}
                               disabled={isActioning}
-                              style={{ padding: '4px 8px', background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                             >
                               <X size={12} /> Cancel
                             </button>
@@ -887,14 +887,14 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                             <button
                               type="button"
                               onClick={() => handleUpdateCommission(inf.id)}
-                              style={{ padding: '4px 8px', background: 'var(--admin-accent)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-accent)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
                             >
                               Save
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditCommissionId(null)}
-                              style={{ padding: '4px 8px', background: 'var(--admin-border)', color: 'var(--admin-text-heading)', border: 'none', borderRadius: 'var(--admin-radius-xs)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
+                              style={{ padding: '4px 8px', background: 'var(--admin-border)', color: 'var(--admin-text-heading)', border: 'none', borderRadius: 'var(--radius-btn)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', cursor: 'pointer' }}
                             >
                               X
                             </button>
@@ -936,7 +936,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleStatusChange(inf.id, true)}
                               disabled={isActioning}
-                              style={{ padding: '6px 12px', background: 'var(--admin-accent)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)' }}
+                              style={{ padding: '6px 12px', background: 'var(--admin-accent)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--radius-btn)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)' }}
                             >
                               <Check size={14} /> Approve
                             </button>
@@ -944,7 +944,7 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                               type="button"
                               onClick={() => handleStatusChange(inf.id, false)}
                               disabled={isActioning}
-                              style={{ padding: '6px 12px', background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--admin-radius-xs)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)' }}
+                              style={{ padding: '6px 12px', background: 'var(--admin-danger)', color: 'var(--admin-surface)', border: 'none', borderRadius: 'var(--radius-btn)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)' }}
                             >
                               <X size={14} /> Reject
                             </button>
@@ -1022,14 +1022,14 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
                   type="button"
                   onClick={() => setInspectAffiliate(null)}
                   aria-label="Close application details"
-                  style={{ background: 'var(--admin-surface-muted)', border: 'none', borderRadius: 'var(--admin-radius-sm)', padding: '6px', cursor: 'pointer', color: 'var(--admin-text-secondary)' }}
+                  style={{ background: 'var(--admin-surface-muted)', border: 'none', borderRadius: 'var(--radius-btn)', padding: '6px', cursor: 'pointer', color: 'var(--admin-text-secondary)' }}
                 >
                   <X size={16} />
                 </button>
               </div>
 
               <div style={{ display: 'grid', gap: '12px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-secondary)' }}>
-                <div style={{ background: 'var(--admin-surface-subtle)', padding: '12px', borderRadius: 'var(--admin-radius-md)', border: '1px solid var(--admin-border)' }}>
+                <div style={{ background: 'var(--admin-surface-subtle)', padding: '12px', borderRadius: 'var(--radius-btn)', border: '1px solid var(--admin-border)' }}>
                   <strong style={{ display: 'block', marginBottom: '6px', color: 'var(--admin-text-heading)' }}>Step 1 · Personal Information</strong>
                   <div>Name: <strong>{p.full_name || 'N/A'}</strong></div>
                   <div>Email: <strong>{p.email || 'N/A'}</strong></div>
