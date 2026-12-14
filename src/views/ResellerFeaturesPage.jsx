@@ -198,8 +198,8 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
 
         <div className="rf-photo-frame">
           <img
-            src="/reseller_premium_catalog_display.webp"
-            alt="Resell Banarasi Sarees Online"
+            src="https://assets.weave365.com/assets/banner/resell-sarees-online/resell-banarasi-hero.avif"
+            alt="Boutique reseller photographing folded royal blue and silver zari Banarasi silk sarees in a bright studio for catalog sharing"
             className="rf-hero-photo"
             loading="eager"
           />
@@ -342,12 +342,6 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                 <h2 className="rf-arch-title">
                   Explore
                   <span className="rf-arch-title-line">
-                    <img
-                      src="/banarasi_loom_detail.webp"
-                      alt=""
-                      aria-hidden="true"
-                      className="rf-arch-inline-img"
-                    />
                     <span>Reselling Features</span>
                   </span>
                 </h2>
@@ -365,12 +359,12 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                   id: 'whatsapp',
                   icon: Share2,
                   title: 'WhatsApp Catalog Share',
-                  desc: 'Send clean, unbranded product cards with your custom retail markup directly to buyers on WhatsApp and social groups.',
+                  desc: 'Send clean, unbranded product cards with your custom retail markup directly to buyers on WhatsApp.',
                 },
                 {
                   id: 'api',
                   icon: Code2,
-                  title: 'REST API & Lead CRM',
+                  title: 'REST API & Live Lead CRM',
                   desc: 'Sync live inventory via REST endpoints and track every customer inquiry from your reseller dashboard.',
                   featured: true,
                 },
@@ -383,8 +377,8 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                 {
                   id: 'download',
                   icon: Download,
-                  title: 'Catalog Media Export',
-                  desc: 'Download studio-grade saree photos and weave specifications in bulk for Instagram Reels, Pinterest, and storefront feeds.',
+                  title: 'Bulk Catalog Media Export',
+                  desc: 'Download studio-grade saree photos and weave specs in bulk for Instagram, Pinterest, and storefronts.',
                 },
               ].map((feat) => {
                 const Icon = feat.icon;
@@ -394,7 +388,7 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                     className={`rf-arch-col ${feat.featured ? 'is-active' : ''}`}
                   >
                     <div className="rf-arch-block">
-                      <Icon className="rf-arch-icon" size={24} aria-hidden="true" />
+                      <Icon className="rf-arch-icon" size={40} strokeWidth={1.5} aria-hidden="true" />
                       <h3 className="rf-arch-col-title">{feat.title}</h3>
                       <p className="rf-arch-col-desc">{feat.desc}</p>
                     </div>

@@ -12,16 +12,16 @@ html {
   /* ------------------------------------------------------------------------
      1. FONT FAMILIES
      ------------------------------------------------------------------------ */
-  --font-heading: 'Play', sans-serif;
+  --font-heading: 'Lora', serif;
   --font-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-ui: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
   /* Existing Family Aliases */
-  --font-cormorant: 'Play', sans-serif;
+  --font-cormorant: 'Lora', serif;
   --font-manrope-google: 'Manrope', system-ui, sans-serif;
   --font-modern-heading: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-hero-heading: 'Play', sans-serif;
+  --font-hero-heading: 'Lora', serif;
   --font-hero-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-modern-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-inter: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
