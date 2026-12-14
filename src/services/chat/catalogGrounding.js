@@ -299,7 +299,7 @@ export async function loadLiveCatalog({ supabase, forceRefresh = false, catalogO
           const { data } = await client.from('vendor_product_stock').select('*');
           return Array.isArray(data) ? data : [];
         },
-        { ttlSeconds: 300, bypass: !useEdgeCache }
+        { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
       ),
       getOrFetchEdgeCached(
         'table:seller_products_approved',
@@ -307,7 +307,7 @@ export async function loadLiveCatalog({ supabase, forceRefresh = false, catalogO
           const { data } = await client.from('seller_products').select('*').eq('status', 'approved');
           return Array.isArray(data) ? data : [];
         },
-        { ttlSeconds: 300, bypass: !useEdgeCache }
+        { ttlSeconds: 600, r2TtlSeconds: 3600, bypass: !useEdgeCache }
       ),
     ]);
 

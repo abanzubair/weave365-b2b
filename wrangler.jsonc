@@ -6,6 +6,12 @@
     "nodejs_compat"
   ],
   "pages_build_output_dir": ".vercel/output/static",
+  "r2_buckets": [
+    {
+      "binding": "CACHE_R2_BUCKET",
+      "bucket_name": "weave365-cache"
+    }
+  ],
   "vars": {
     "NEXT_PUBLIC_SUPABASE_URL": "https://kvnwribvwaqgpvpmvqwr.supabase.co",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bndyaWJ2d2FxZ3B2cG12cXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc1MzcwNzQsImV4cCI6MjA5MzExMzA3NH0.gOxwGzICPQARkunsFj-Zj4FfrmfyVY7k-Rd2C89sU0I",

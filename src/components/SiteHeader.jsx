@@ -515,17 +515,22 @@ export function SiteHeader(props) {
           {(() => {
             const pct = profileCompletion ? profileCompletion.percentage : 100;
             const isDone = pct >= 100;
-            const ringColor = 'var(--indigo-600)';
+            const pageAccentMap = {
+              'wholesale-banarasi-sarees': { cls: 'accent-teal', ring: '#1d7874' },
+              'resell-sarees-online': { cls: 'accent-blue', ring: 'var(--blue-600)' },
+              'sourcing-partners': { cls: 'accent-indigo', ring: 'var(--indigo-600)' },
+            };
+            const pageAccent = pageAccentMap[route] || { cls: 'accent-indigo', ring: 'var(--indigo-600)' };
             const pillStyle = activeUser
               ? {
                   '--profile-pct': `${pct}%`,
-                  '--profile-ring-color': ringColor,
+                  '--profile-ring-color': pageAccent.ring,
                 }
               : undefined;
             return (
               <button
                 type="button"
-                className={`${activeUser ? `nav-account-pill-btn${!isDone ? ' is-incomplete' : ''}` : 'nav-auth-pill-btn'} desktop-only-action`}
+                className={`${activeUser ? `nav-account-pill-btn${!isDone ? ' is-incomplete' : ''}` : 'nav-auth-pill-btn'} ${pageAccent.cls} desktop-only-action`}
                 style={pillStyle}
                 title={activeUser ? `Profile ${pct}% complete` : undefined}
                 onClick={(e) => {

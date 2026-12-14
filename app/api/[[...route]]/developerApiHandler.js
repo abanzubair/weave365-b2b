@@ -197,7 +197,7 @@ async function fetchCountryPricingConfigs(supabase) {
           .select('*');
         return !res?.error && Array.isArray(res?.data) ? res.data : [];
       },
-      { ttlSeconds: 300, bypass: !useEdgeCache }
+      { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: !useEdgeCache }
     );
   } catch (err) {
     console.warn('[developerApi] country_pricing_configs fetch note:', err?.message || err);
@@ -631,7 +631,7 @@ async function getCachedCatalogProducts(supabase) {
         const { data } = await supabase.from('vendor_product_stock').select('*');
         return Array.isArray(data) ? data : [];
       },
-      { ttlSeconds: 300, bypass: !useEdgeCache }
+      { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
     ),
   ]);
 
@@ -716,28 +716,44 @@ export async function authenticateApiKey(request, supabase) {
   let keyRecord = null;
 
   const keyHash = await hashApiKey(rawKey);
+  const useEdgeKeyCache = isRealSupabaseClient(supabase);
   const cached = keyMemoryCache.get(keyHash);
-  if (
-    cached &&
-    (now - cached.timestamp < KEY_CACHE_TTL_MS) &&
-    cached.data?.is_active &&
-    cached.data?.subscription_status === 'active'
-  ) {
-    keyRecord = cached.data;
-  } else {
-    const { data, error } = await supabase
-      .from('api_keys')
-      .select('*')
-      .eq('key_hash', keyHash)
-      .maybeSingle();
+  if (cached && (now - cached.timestamp < KEY_CACHE_TTL_MS)) {
+    if (cached.notFound) {
+      keyRecord = null;
+    } else if (cached.data?.is_active && cached.data?.subscription_status === 'active') {
+      keyRecord = cached.data;
+    }
+  }
 
-    if (!error && data) {
-      keyRecord = data;
+  if (!keyRecord && !(cached && cached.notFound && (now - cached.timestamp < KEY_CACHE_TTL_MS))) {
+    const fetchKeyLookup = async () => {
+      const { data, error } = await supabase
+        .from('api_keys')
+        .select('*')
+        .eq('key_hash', keyHash)
+        .maybeSingle();
+      if (error) return null;
+      return data ? { found: true, data } : { found: false };
+    };
+
+    const lookupResult = useEdgeKeyCache
+      ? await getOrFetchEdgeCached(
+          `auth:api_key:${keyHash}`,
+          fetchKeyLookup,
+          { ttlSeconds: 60, skipR2: true }
+        )
+      : await fetchKeyLookup();
+
+    if (lookupResult?.found && lookupResult.data) {
+      keyRecord = lookupResult.data;
       if (keyRecord.is_active && keyRecord.subscription_status === 'active') {
         keyMemoryCache.set(keyHash, { data: keyRecord, timestamp: now });
       } else {
         keyMemoryCache.delete(keyHash);
       }
+    } else if (useEdgeKeyCache && lookupResult && lookupResult.found === false) {
+      keyMemoryCache.set(keyHash, { notFound: true, timestamp: now });
     }
   }
 

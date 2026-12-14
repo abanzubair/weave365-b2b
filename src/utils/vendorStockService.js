@@ -130,16 +130,37 @@ export async function fetchVendorStockOverrides(forceRefresh = false) {
 
   inFlightFetchPromise = (async () => {
     try {
-      const supabase = await getSupabase();
-      if (!supabase) return localOverrides;
+      let data = null;
 
-      const { data, error } = await supabase
-        .from('vendor_product_stock')
-        .select('*');
+      // For passive storefront hydration in the browser, read from the CDN-cached Edge endpoint
+      // instead of hitting Supabase PostgREST directly on every page visit.
+      if (!forceRefresh && typeof window !== 'undefined') {
+        try {
+          const res = await fetch('/api/catalog?type=stock');
+          if (res.ok) {
+            const apiRows = await res.json();
+            if (Array.isArray(apiRows)) {
+              data = apiRows;
+            }
+          }
+        } catch {
+          // Fall through to Supabase fallback
+        }
+      }
 
-      if (error) {
-        console.warn('[vendorStockService] Remote fetch error (using local cache):', error.message);
-        return localOverrides;
+      if (!Array.isArray(data)) {
+        const supabase = await getSupabase();
+        if (!supabase) return localOverrides;
+
+        const { data: sbData, error } = await supabase
+          .from('vendor_product_stock')
+          .select('*');
+
+        if (error) {
+          console.warn('[vendorStockService] Remote fetch error (using local cache):', error.message);
+          return localOverrides;
+        }
+        data = sbData;
       }
 
       if (Array.isArray(data)) {

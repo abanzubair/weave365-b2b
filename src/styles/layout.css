@@ -367,6 +367,24 @@
   color: var(--gold);
 }
 
+.nav-auth-pill-btn.accent-teal:hover {
+  border-color: #1d7874;
+  color: #1d7874;
+  background: rgba(29, 120, 116, 0.06);
+}
+
+.nav-auth-pill-btn.accent-blue:hover {
+  border-color: var(--blue-600);
+  color: var(--blue-600);
+  background: var(--blue-50);
+}
+
+.nav-auth-pill-btn.accent-indigo:hover {
+  border-color: var(--indigo-600);
+  color: var(--indigo-600);
+  background: var(--indigo-50);
+}
+
 .nav-account-pill-btn {
   position: relative;
   display: inline-flex;
@@ -464,7 +482,7 @@
   padding: 2px;
   background: conic-gradient(
     var(--profile-ring-color, var(--indigo-600)) var(--profile-pct, 100%),
-    rgba(79, 70, 229, 0.18) 0
+    var(--profile-ring-track, rgba(79, 70, 229, 0.18)) 0
   );
   -webkit-mask: linear-gradient(var(--color-bg-surface) 0 0) content-box, linear-gradient(var(--color-bg-surface) 0 0);
   mask: linear-gradient(var(--color-bg-surface) 0 0) content-box, linear-gradient(var(--color-bg-surface) 0 0);
@@ -493,6 +511,47 @@
   --border-color-2: rgba(79, 70, 229, 0.55);
   color: var(--slate-900);
   box-shadow: none;
+}
+
+/* Page-Scoped Accent Themes for Navbar Profile Pill */
+.nav-account-pill-btn.accent-teal {
+  --color-1: var(--neutral-0);
+  --color-2: #f0fdfa;
+  --color-3: color-mix(in oklab, #1d7874 14%, var(--neutral-0));
+  --color-4: color-mix(in oklab, #1d7874 9%, var(--neutral-0));
+  --color-5: var(--slate-100);
+  --border-color-1: rgba(29, 120, 116, 0.45);
+  --border-color-2: rgba(29, 120, 116, 0.2);
+  --profile-ring-track: rgba(29, 120, 116, 0.18);
+}
+
+.nav-account-pill-btn.accent-teal:hover {
+  --color-2: color-mix(in oklab, #1d7874 12%, var(--neutral-0));
+  --color-3: color-mix(in oklab, #1d7874 20%, var(--neutral-0));
+  --color-4: #f0fdfa;
+  --color-5: var(--slate-100);
+  --border-color-1: rgba(29, 120, 116, 0.28);
+  --border-color-2: rgba(29, 120, 116, 0.65);
+}
+
+.nav-account-pill-btn.accent-blue {
+  --color-1: var(--neutral-0);
+  --color-2: var(--blue-50);
+  --color-3: var(--blue-100);
+  --color-4: #e0f2fe;
+  --color-5: var(--blue-50);
+  --border-color-1: rgba(37, 99, 235, 0.38);
+  --border-color-2: rgba(14, 165, 233, 0.18);
+  --profile-ring-track: rgba(37, 99, 235, 0.18);
+}
+
+.nav-account-pill-btn.accent-blue:hover {
+  --color-2: var(--blue-100);
+  --color-3: var(--blue-200);
+  --color-4: #e0f2fe;
+  --color-5: var(--blue-50);
+  --border-color-1: rgba(14, 165, 233, 0.24);
+  --border-color-2: rgba(37, 99, 235, 0.58);
 }
 
 .nav-supplier-pill-btn {

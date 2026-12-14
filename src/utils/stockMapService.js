@@ -279,7 +279,7 @@ export async function pregenerateAndSaveStockMap(supabase) {
 
   await Promise.all([
     invalidateSheetDataCache('stock_map'),
-    invalidateEdgeDataCache('table:vendor_product_stock'),
+    invalidateEdgeDataCache(['table:vendor_product_stock', 'table:vendor_product_stock_full']),
   ]);
 
   return stockMap;
@@ -394,7 +394,7 @@ export async function updateStockMapWriteThrough(supabase, updates) {
 
     await Promise.all([
       invalidateSheetDataCache('stock_map'),
-      invalidateEdgeDataCache('table:vendor_product_stock'),
+      invalidateEdgeDataCache(['table:vendor_product_stock', 'table:vendor_product_stock_full']),
     ]);
 
     return true;

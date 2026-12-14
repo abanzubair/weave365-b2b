@@ -146,7 +146,7 @@ export async function fetchServiceReviews() {
         if (error) return null;
         return Array.isArray(rows) ? rows : [];
       },
-      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+      { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
     );
 
     if (!Array.isArray(data) || data.length === 0) {

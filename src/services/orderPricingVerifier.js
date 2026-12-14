@@ -240,7 +240,7 @@ export async function loadVerifiedCatalog(supabase) {
           : await sellerQuery;
         return Array.isArray(data) ? data : [];
       },
-      { ttlSeconds: 300, bypass: !useEdgeCache }
+      { ttlSeconds: 600, r2TtlSeconds: 3600, bypass: !useEdgeCache }
     );
     if (Array.isArray(sellerRows) && sellerRows.length > 0) {
       const mapped = sellerRows.map(mapSellerProduct).filter(Boolean);
@@ -287,7 +287,7 @@ export async function loadVerifiedCountryConfigs(supabase) {
           if (dbErr) return null;
           return Array.isArray(data) ? data : [];
         },
-        { ttlSeconds: 300, bypass: !useEdgeCache }
+        { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: !useEdgeCache }
       );
       if (Array.isArray(dbRows) && dbRows.length > 0) {
         return dbRows.map((r) => {

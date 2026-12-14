@@ -6,7 +6,7 @@
 
 export const runtime = 'edge';
 
-import { invalidateSheetDataCache } from '../../../src/utils/edgeDataCache.js';
+import { invalidateEdgeDataCache, invalidateSheetDataCache } from '../../../src/utils/edgeDataCache.js';
 
 import {
   DEFAULT_WEIGHT_SLABS,
@@ -384,11 +384,16 @@ async function persistShippingPartners(writeClient, partners) {
     throw new Error(`Failed to persist shipping rates: ${sheetError?.message || 'database write failed'}`);
   }
 
+  await invalidateEdgeDataCache('table:shipping_partners_hydrated');
+
   // Re-read canonical hydrated partners when normalized tables are active so generated UUIDs are returned
   let canonicalPartners = partners;
   if (normalizedTablesReady) {
     try {
-      const reloaded = await loadShippingPartnersFromSupabase(writeClient, { fallbackToSeed: false });
+      const reloaded = await loadShippingPartnersFromSupabase(writeClient, {
+        fallbackToSeed: false,
+        bypassCache: true,
+      });
       if (reloaded.hasConfiguredPartners) {
         canonicalPartners = reloaded.partners;
       }

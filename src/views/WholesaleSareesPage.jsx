@@ -10,7 +10,6 @@
 
 import { useState } from 'react';
 import { 
-  ArrowRight, 
   CheckCircle, 
   Building2, 
   Globe, 
@@ -59,7 +58,7 @@ export function WholesaleSareesPage({ navigate }) {
     {
       icon: Truck,
       title: 'Dispatch from Varanasi',
-      desc: 'We carefully pack your sarees and ship them to your address. Courier tracking details are shared once your order is dispatched.'
+      desc: 'We carefully inspect, pack, and ship your trial Banarasi sarees directly from Varanasi to your doorstep. Live courier tracking details are shared once your order is dispatched.'
     }
   ];
 
@@ -224,7 +223,7 @@ export function WholesaleSareesPage({ navigate }) {
             </h1>
 
             <p className="ws-hero-description">
-              We source authentic Banarasi sarees directly from master artisans and weaving clusters in Varanasi. Our order-based manufacturing model keeps the supply chain direct, allowing us to offer genuine Banarasi sarees at competitive loom-level wholesale prices, without middlemen or distributor markups. We cater to bulk requirements of boutiques, retailers, wholesalers, exporters and fashion designers across India and worldwide.
+              Source authentic Banarasi sarees from Varanasi weavers at loom-level wholesale prices, no middlemen. Order-based bulk supply for wholesalers, boutiques, retailers, designers &amp; exporters worldwide
             </p>
 
             <div className="ws-hero-actions">
@@ -234,8 +233,7 @@ export function WholesaleSareesPage({ navigate }) {
                 navigate={navigate}
                 className="ws-btn-primary"
               >
-                <span>Browse Wholesale Catalog</span>
-                <ArrowRight size={17} />
+                <span>Browse Catalog</span>
               </AppLink>
 
               <button 
@@ -243,31 +241,8 @@ export function WholesaleSareesPage({ navigate }) {
                 className="ws-btn-secondary"
                 onClick={scrollToTrialPack}
               >
-                <span>Order Starter Trial Pack</span>
+                <span>Order Trial Pack</span>
               </button>
-            </div>
-
-            {/* Metrics Trust Strip */}
-            <div className="ws-metrics-strip">
-              <div className="ws-metric-item">
-                <span className="ws-metric-stat">4–5 Pcs</span>
-                <span className="ws-metric-label">Starter Trial Pack</span>
-              </div>
-              <div className="ws-metric-divider" />
-              <div className="ws-metric-item">
-                <span className="ws-metric-stat">50+</span>
-                <span className="ws-metric-label">Master Weavers</span>
-              </div>
-              <div className="ws-metric-divider" />
-              <div className="ws-metric-item">
-                <span className="ws-metric-stat">100%</span>
-                <span className="ws-metric-label">Authentic Banarasi Sarees</span>
-              </div>
-              <div className="ws-metric-divider" />
-              <div className="ws-metric-item">
-                <span className="ws-metric-stat">10+</span>
-                <span className="ws-metric-label">Export Countries</span>
-              </div>
             </div>
           </div>
 
@@ -285,46 +260,87 @@ export function WholesaleSareesPage({ navigate }) {
         </div>
       </section>
 
-      <div className="ws-section-divider" />
+      {/* Metrics Trust Strip (Below Hero) */}
+      <div className="ws-metrics-band">
+        <div className="ws-metrics-strip">
+          <div className="ws-metric-item">
+            <span className="ws-metric-stat">4–5 Pcs</span>
+            <span className="ws-metric-label">Starter Trial Pack</span>
+          </div>
+          <div className="ws-metric-item">
+            <span className="ws-metric-stat">50+</span>
+            <span className="ws-metric-label">Master Weavers</span>
+          </div>
+          <div className="ws-metric-item">
+            <span className="ws-metric-stat">100%</span>
+            <span className="ws-metric-label">Authentic Banarasi Sarees</span>
+          </div>
+          <div className="ws-metric-item">
+            <span className="ws-metric-stat">10+</span>
+            <span className="ws-metric-label">Export Countries</span>
+          </div>
+        </div>
+      </div>
 
       {/* 2. B2B STARTER TRIAL PACK SECTION (The Core Trust Driver) */}
       <section id="b2b-trial-pack" className="ws-trial-pack-section">
         <div className="ws-trial-pack-inner">
-          <h2 className="ws-trial-title">
-            B2B Starter Trial Pack: Buy Any 4–5 Sarees at True Wholesale Rates
-          </h2>
+          <div className="ws-trial-header">
+            <h2 className="ws-trial-title">
+              B2B Starter Trial Pack: Buy Any 4–5 Sarees at True Wholesale Rates
+            </h2>
 
-          <p className="ws-trial-subtitle">
-            Not sure about the fabric quality, zari work or weaving finish? Start with our 4–5 piece Banarasi Saree Trial Pack, sourced directly from weaving clusters in Varanasi. Check the fabric, zari details and craftsmanship first-hand before committing to a larger wholesale order. Ideal for boutiques, retailers, wholesalers and exporters who want to assess authentic Varanasi Banarasi sarees before buying in bulk.
-          </p>
-
-          <div className="ws-trial-guarantee-box">
-            <div className="ws-trial-guarantee-icon">
-              <Award size={22} />
-            </div>
-            <div className="ws-trial-guarantee-content">
-              <h3 className="ws-trial-guarantee-heading">Trial Pack Cost Adjustment Guarantee</h3>
-              <p className="ws-trial-guarantee-text">
-                Place a bulk order after your trial pack, and we will credit 10% of each subsequent bulk order value towards your original trial pack cost, until the full trial pack amount is adjusted.
-              </p>
-            </div>
+            <p className="ws-trial-subtitle">
+              Not sure about the fabric quality, zari work or weaving finish? Start with our 4–5 piece Banarasi Saree Trial Pack, sourced directly from weaving clusters in Varanasi. Check the fabric, zari details and craftsmanship first-hand before committing to a larger wholesale order. Ideal for boutiques, retailers, wholesalers and exporters who want to assess authentic Varanasi Banarasi sarees before buying in bulk.
+            </p>
           </div>
 
-          <div className="ws-trial-features-grid">
-            {trialPackAssurances.map((feat, idx) => {
-              const FeatIcon = feat.icon;
-              return (
-                <div className="ws-trial-feature-item" key={idx}>
-                  <div className="ws-trial-feature-icon">
-                    <FeatIcon size={20} />
-                  </div>
-                  <div className="ws-trial-feature-text">
-                    <h3 className="ws-trial-feature-title">{feat.title}</h3>
-                    <p className="ws-trial-feature-desc">{feat.desc}</p>
-                  </div>
+          <div className="ws-trial-bento">
+            <div className="ws-trial-bento-row ws-trial-bento-row--wide-left">
+              <div className="ws-trial-bento-cell">
+                <div className="ws-trial-bento-icon">
+                  <Award size={42} strokeWidth={1.5} />
                 </div>
-              );
-            })}
+                <div className="ws-trial-bento-body">
+                  <h3 className="ws-trial-bento-title">Trial Pack Cost Adjustment Guarantee</h3>
+                  <p className="ws-trial-bento-desc">
+                    Place a bulk order after your trial pack, and we will credit 10% of each subsequent bulk order value towards your original trial pack cost, until the full trial pack amount is adjusted.
+                  </p>
+                </div>
+              </div>
+
+              {(() => {
+                const FirstIcon = trialPackAssurances[0].icon;
+                return (
+                  <div className="ws-trial-bento-cell">
+                    <div className="ws-trial-bento-icon">
+                      <FirstIcon size={42} strokeWidth={1.5} />
+                    </div>
+                    <div className="ws-trial-bento-body">
+                      <h3 className="ws-trial-bento-title">{trialPackAssurances[0].title}</h3>
+                      <p className="ws-trial-bento-desc">{trialPackAssurances[0].desc}</p>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            <div className="ws-trial-bento-row ws-trial-bento-row--wide-right">
+              {trialPackAssurances.slice(1).map((feat, idx) => {
+                const FeatIcon = feat.icon;
+                return (
+                  <div className="ws-trial-bento-cell" key={idx}>
+                    <div className="ws-trial-bento-icon">
+                      <FeatIcon size={42} strokeWidth={1.5} />
+                    </div>
+                    <div className="ws-trial-bento-body">
+                      <h3 className="ws-trial-bento-title">{feat.title}</h3>
+                      <p className="ws-trial-bento-desc">{feat.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div className="ws-trial-actions">
@@ -335,7 +351,6 @@ export function WholesaleSareesPage({ navigate }) {
               className="ws-btn-trial-catalog"
             >
               <span>Select Sarees from Catalog</span>
-              <ArrowRight size={17} />
             </AppLink>
 
             <a 
@@ -350,8 +365,6 @@ export function WholesaleSareesPage({ navigate }) {
           </div>
         </div>
       </section>
-
-      <div className="ws-section-divider" />
 
       {/* 3. CAPTIVE MANUFACTURING & PROCESS STEPS */}
       <section className="ws-process-section">
@@ -369,7 +382,7 @@ export function WholesaleSareesPage({ navigate }) {
               <div className="ws-process-card" key={idx}>
                 <div className="ws-process-top">
                   <div className="ws-process-icon-box">
-                    <Icon size={20} />
+                    <Icon size={22} />
                   </div>
                   <span className="ws-process-num">{step.num}</span>
                 </div>
@@ -398,7 +411,7 @@ export function WholesaleSareesPage({ navigate }) {
             return (
               <div className="ws-buyer-card" key={idx}>
                 <div className="ws-buyer-icon-wrap">
-                  <Icon size={19} />
+                  <Icon size={22} />
                 </div>
                 <h3 className="ws-buyer-title">{buyer.title}</h3>
                 <p className="ws-buyer-desc">{buyer.desc}</p>
@@ -424,7 +437,7 @@ export function WholesaleSareesPage({ navigate }) {
           {weavingClusters.map((cluster, idx) => (
             <div className="ws-cluster-card" key={idx}>
               <div className="ws-cluster-icon-box">
-                <MapPin size={18} />
+                <MapPin size={22} />
               </div>
               <h3 className="ws-cluster-name">{cluster.name}</h3>
               <p className="ws-cluster-craft">{cluster.craft}</p>
@@ -475,7 +488,6 @@ export function WholesaleSareesPage({ navigate }) {
               className="ws-btn-primary ws-btn-large"
             >
               <span>Open Full Wholesale Catalog</span>
-              <ArrowRight size={16} />
             </AppLink>
           </div>
         </div>

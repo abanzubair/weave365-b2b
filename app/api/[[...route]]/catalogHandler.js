@@ -290,7 +290,7 @@ export async function GET(request) {
               .select('product_id, stock_status, stock_status_label, updated_at, updated_at_ist');
             return Array.isArray(rows) ? rows : [];
           },
-          { ttlSeconds: 300, bypass: !useEdgeCache }
+          { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
         ),
         getOrFetchEdgeCached(
           'table:seller_products_approved',
@@ -301,7 +301,7 @@ export async function GET(request) {
               .eq('status', 'approved');
             return Array.isArray(rows) ? rows : [];
           },
-          { ttlSeconds: 300, bypass: !useEdgeCache }
+          { ttlSeconds: 600, r2TtlSeconds: 3600, bypass: !useEdgeCache }
         ),
       ]);
 
@@ -354,7 +354,7 @@ export async function GET(request) {
               .select('product_id, stock_status, stock_status_label, updated_at, updated_at_ist');
             return Array.isArray(rows) ? rows : [];
           },
-          { ttlSeconds: 300, bypass: !useEdgeCache }
+          { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
         ),
         getOrFetchEdgeCached(
           'table:seller_products_approved',
@@ -365,7 +365,7 @@ export async function GET(request) {
               .eq('status', 'approved');
             return Array.isArray(rows) ? rows : [];
           },
-          { ttlSeconds: 300, bypass: !useEdgeCache }
+          { ttlSeconds: 600, r2TtlSeconds: 3600, bypass: !useEdgeCache }
         ),
       ]);
 
@@ -391,6 +391,22 @@ export async function GET(request) {
       const responsePayload = processed.isPaginated ? processed.data : processed.data;
 
       return respondAndCache(JSON.stringify(responsePayload));
+    }
+
+    if (type === 'stock') {
+      const useEdgeCache = isRealSupabaseClient(supabase);
+      const rows = await getOrFetchEdgeCached(
+        'table:vendor_product_stock_full',
+        async () => {
+          const { data: stockRows, error } = await supabase
+            .from('vendor_product_stock')
+            .select('*');
+          if (error) return null;
+          return Array.isArray(stockRows) ? stockRows : [];
+        },
+        { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
+      );
+      return respondAndCache(JSON.stringify(Array.isArray(rows) ? rows : []));
     }
 
     const targetKey = typeToKey[type] || 'products_json';

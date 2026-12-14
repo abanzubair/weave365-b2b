@@ -16,7 +16,7 @@
 import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 import { roundCurrency } from './pricingService.js';
-import { getCachedSheetDataRow } from '../utils/edgeDataCache.js';
+import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } from '../utils/edgeDataCache.js';
 
 export const DEFAULT_WEIGHT_SLABS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
@@ -1012,7 +1012,7 @@ async function safeSelectAll(supabase, table, orderCol = null) {
  */
 export async function loadShippingPartnersFromSupabase(
   supabase,
-  { fallbackToSeed = true, activeOnly = false } = {}
+  { fallbackToSeed = true, activeOnly = false, bypassCache = false } = {}
 ) {
   const applyFilter = (list) => (activeOnly ? list.filter((p) => p.enabled !== false) : list);
 
@@ -1025,29 +1025,40 @@ export async function loadShippingPartnersFromSupabase(
     };
   }
 
-  // 1. Try normalized shipping_* tables
+  // 1. Try normalized shipping_* tables (cached via L1 -> L2 -> L3 R2)
   try {
-    const partnersRes = await safeSelectAll(supabase, 'shipping_partners', 'sort_order');
-    if (!partnersRes?.error && Array.isArray(partnersRes?.data) && partnersRes.data.length > 0) {
-      const [zonesRes, countriesRes, slabsRes] = await Promise.all([
-        safeSelectAll(supabase, 'shipping_partner_zones', 'sort_order'),
-        safeSelectAll(supabase, 'shipping_zone_countries', 'country_code'),
-        safeSelectAll(supabase, 'shipping_rate_slabs', 'weight_kg'),
-      ]);
+    const useEdgeCache = !bypassCache && isRealSupabaseClient(supabase);
+    const hydrated = await getOrFetchEdgeCached(
+      'table:shipping_partners_hydrated',
+      async () => {
+        const partnersRes = await safeSelectAll(supabase, 'shipping_partners', 'sort_order');
+        if (!partnersRes?.error && Array.isArray(partnersRes?.data) && partnersRes.data.length > 0) {
+          const [zonesRes, countriesRes, slabsRes] = await Promise.all([
+            safeSelectAll(supabase, 'shipping_partner_zones', 'sort_order'),
+            safeSelectAll(supabase, 'shipping_zone_countries', 'country_code'),
+            safeSelectAll(supabase, 'shipping_rate_slabs', 'weight_kg'),
+          ]);
 
-      if (!zonesRes?.error && !countriesRes?.error && !slabsRes?.error) {
-        const hydrated = hydratePartnersFromDbRows({
-          partners: partnersRes.data,
-          zones: zonesRes?.data || [],
-          countries: countriesRes?.data || [],
-          slabs: slabsRes?.data || [],
-        });
-        return {
-          partners: applyFilter(hydrated),
-          source: 'database',
-          hasConfiguredPartners: true,
-        };
-      }
+          if (!zonesRes?.error && !countriesRes?.error && !slabsRes?.error) {
+            return hydratePartnersFromDbRows({
+              partners: partnersRes.data,
+              zones: zonesRes?.data || [],
+              countries: countriesRes?.data || [],
+              slabs: slabsRes?.data || [],
+            });
+          }
+        }
+        return null;
+      },
+      { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: !useEdgeCache }
+    );
+
+    if (Array.isArray(hydrated) && hydrated.length > 0) {
+      return {
+        partners: applyFilter(hydrated),
+        source: 'database',
+        hasConfiguredPartners: true,
+      };
     }
   } catch {
     // Fall through to sheet_data backup

@@ -318,7 +318,7 @@
   gap: 6px;
   height: 40px;
   min-height: 40px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-md);
   border: 1.5px solid var(--blue-200) !important;
   background: var(--blue-50) !important;
   color: var(--blue-800) !important;
@@ -352,7 +352,7 @@
   gap: 6px;
   height: 40px;
   min-height: 40px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-md);
   border: 1.5px solid rgba(18, 140, 126, 0.15) !important;
   background: rgba(18, 140, 126, 0.06) !important;
   color: var(--teal-600) !important;
@@ -401,7 +401,7 @@
   gap: 6px;
   height: 40px;
   min-height: 40px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-md);
   border: 1.5px solid var(--neutral-300);
   background: var(--color-bg-surface);
   color: var(--color-text-muted);
@@ -982,7 +982,7 @@
   }
 
   .image-button {
-    border-radius: var(--radius-btn);
+    border-radius: 0;
   }
 
   /* Compact card copy for 2-col */
@@ -1013,8 +1013,8 @@
   /* Info grid: Side-by-side compact columns */
   .card-info-grid {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
     margin-top: auto;
     padding-top: 6px;
     border-top: 1px solid var(--surface-accent);
@@ -1022,8 +1022,9 @@
   }
 
   .info-left {
+    min-width: 0;
     border-right: 1px solid var(--surface-accent);
-    padding-right: 4px;
+    padding-right: 6px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -1038,9 +1039,10 @@
   }
 
   .info-left strong {
-    font-size: var(--text-sm);
+    font-size: clamp(0.75rem, 3.3vw, 0.875rem);
     font-weight: var(--fw-small);
     line-height: 1.1;
+    white-space: nowrap;
   }
 
   .info-left strong span,
@@ -1059,12 +1061,13 @@
   }
 
   .info-right {
-    padding-left: 4px;
+    padding-left: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
     gap: 3px;
+    white-space: nowrap;
   }
 
   .info-item {
@@ -1073,6 +1076,7 @@
     line-height: 1.1;
     gap: 3px;
     margin: 0;
+    white-space: nowrap;
   }
 
   .info-item svg {
@@ -1111,7 +1115,7 @@
     font-weight: 800;
     letter-spacing: 0;
     gap: 4px;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;

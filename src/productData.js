@@ -33,7 +33,7 @@ const moneyColumns = {
 
 // In-memory cache for Edge Worker isolates to prevent CPU limit exceeded (Error 1102) on Cloudflare Pages
 const memoryCache = new Map();
-const DEFAULT_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const DEFAULT_CACHE_TTL_MS = typeof window === 'undefined' ? 15 * 60 * 1000 : 5 * 60 * 1000;
 const BROWSER_CACHE_PREFIX = 'weave_cache_';
 const BROWSER_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes (aligned with edge cache)
 
@@ -66,7 +66,7 @@ function setBrowserStorageCache(key, data) {
 
 let normalizedProductsCache = null;
 let normalizedProductsTimestamp = 0;
-const NORMALIZED_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const NORMALIZED_CACHE_TTL_MS = typeof window === 'undefined' ? 15 * 60 * 1000 : 5 * 60 * 1000;
 
 export function clearProductDataCache() {
   memoryCache.clear();
@@ -78,6 +78,7 @@ export function clearProductDataCache() {
     'sheet_data:hero_json',
     'sheet_data:stock_map',
     'table:vendor_product_stock',
+    'table:vendor_product_stock_full',
     'table:seller_products_approved',
   ]);
   if (typeof window !== 'undefined') {
@@ -430,7 +431,7 @@ export const fetchProducts = safeCache(async function fetchProducts() {
                 .select('product_id, stock_status, stock_status_label, updated_at, updated_at_ist');
               return Array.isArray(data) ? data : [];
             },
-            { ttlSeconds: 300, bypass: !useEdgeCache }
+            { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
           ),
           getOrFetchEdgeCached(
             'table:seller_products_approved',
@@ -441,7 +442,7 @@ export const fetchProducts = safeCache(async function fetchProducts() {
                 .eq('status', 'approved');
               return Array.isArray(data) ? data : [];
             },
-            { ttlSeconds: 300, bypass: !useEdgeCache }
+            { ttlSeconds: 600, r2TtlSeconds: 3600, bypass: !useEdgeCache }
           ),
         ]);
 
@@ -1543,7 +1544,7 @@ export const fetchSupabaseBlogPosts = safeCache(async function fetchSupabaseBlog
         if (error) throw error;
         return Array.isArray(rows) ? rows : [];
       },
-      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+      { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
     );
     let dbResults = [];
     if (Array.isArray(data)) {
@@ -1618,7 +1619,7 @@ export const fetchSupabasePageSeoSettings = safeCache(async function fetchSupaba
         }
         return Array.isArray(rows) ? rows : [];
       },
-      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+      { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
     );
     if (!data) {
       return cached ? cached.data : [];
@@ -1780,7 +1781,7 @@ export const fetchSupabaseLandingPages = safeCache(async function fetchSupabaseL
         }
         return Array.isArray(rows) ? rows : [];
       },
-      { ttlSeconds: 600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
+      { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase) }
     );
     if (!data) {
       const res = Array.from(pagesMap.values());

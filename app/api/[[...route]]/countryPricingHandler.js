@@ -213,7 +213,7 @@ export async function GET(request) {
             if (dbError) return null;
             return Array.isArray(data) ? data : [];
           },
-          { ttlSeconds: 300, bypass: !useEdgeCache }
+          { ttlSeconds: 1800, r2TtlSeconds: 21600, bypass: !useEdgeCache }
         );
 
         if (Array.isArray(dbRows) && dbRows.length > 0) {

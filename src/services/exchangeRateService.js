@@ -7,7 +7,13 @@
  */
 
 import { supabase, isSupabaseConfigured } from '../supabaseClient.js';
-import { getCachedSheetDataRow, invalidateSheetDataCache } from '../utils/edgeDataCache.js';
+import {
+  getCachedSheetDataRow,
+  getOrFetchEdgeCached,
+  invalidateEdgeDataCache,
+  invalidateSheetDataCache,
+  isRealSupabaseClient,
+} from '../utils/edgeDataCache.js';
 
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 export { DEFAULT_BASELINE_RATES };
@@ -45,14 +51,26 @@ export function getCacheTtlMs() {
 async function loadPersistentCache() {
   if (!isSupabaseConfigured || !supabase) return null;
   try {
-    // 1. Primary: exchange_rates_cache table
-    const { data, error } = await supabase
-      .from('exchange_rates_cache')
-      .select('*')
-      .eq('id', 'INR')
-      .maybeSingle();
+    // 1. Primary: exchange_rates_cache table (via Edge Cache + R2 on server)
+    const data = await getOrFetchEdgeCached(
+      'table:exchange_rates_cache_inr',
+      async () => {
+        const { data: row, error } = await supabase
+          .from('exchange_rates_cache')
+          .select('*')
+          .eq('id', 'INR')
+          .maybeSingle();
+        if (error) return null;
+        return row || null;
+      },
+      {
+        ttlSeconds: 1800,
+        r2TtlSeconds: 21600,
+        bypass: typeof window !== 'undefined' || !isRealSupabaseClient(supabase),
+      }
+    );
 
-    if (!error && data?.rates && typeof data.rates === 'object' && Object.keys(data.rates).length > 0) {
+    if (data?.rates && typeof data.rates === 'object' && Object.keys(data.rates).length > 0) {
       return {
         rates: data.rates,
         provider: data.provider || DEFAULT_PROVIDER,
@@ -105,7 +123,10 @@ async function savePersistentCache(cacheData) {
       csv_data: JSON.stringify(cacheData),
       updated_at: cacheData.lastUpdated,
     });
-    await invalidateSheetDataCache('exchange_rates_cache');
+    await Promise.all([
+      invalidateSheetDataCache('exchange_rates_cache'),
+      invalidateEdgeDataCache('table:exchange_rates_cache_inr'),
+    ]);
   } catch (err) {
     console.warn('[ExchangeRateService] Persistent cache save error:', err.message);
   }

@@ -6,17 +6,9 @@
 
 export const runtime = 'edge';
 
-import { getRequestContext } from '@cloudflare/next-on-pages';
-import { registerEdgeKvResolver } from '../../../src/utils/edgeDataCache.js';
+import { registerEdgeBindings } from '../../../src/utils/registerEdgeBindings.js';
 
-registerEdgeKvResolver(() => {
-  try {
-    const ctx = getRequestContext();
-    return ctx?.env?.SHEET_CACHE_KV || ctx?.env?.CACHE_KV || null;
-  } catch {
-    return null;
-  }
-});
+registerEdgeBindings();
 
 // Import handler logic
 import { POST as contactPost } from './contactHandler.js';

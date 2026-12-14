@@ -3,6 +3,9 @@ import { siteUrl } from '../src/config.js';
 import SchemaMarkup from '../src/components/SchemaMarkup.jsx';
 import { AppShell } from '../src/components/AppShell.jsx';
 import Script from 'next/script';
+import { registerEdgeBindings } from '../src/utils/registerEdgeBindings.js';
+
+registerEdgeBindings();
 
 
 export const metadata = {

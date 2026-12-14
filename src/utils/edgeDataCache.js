@@ -19,6 +19,7 @@ const memoryCache = new Map();
 const inFlightReads = new Map();
 
 let registeredKvResolver = null;
+let registeredR2Resolver = null;
 
 /**
  * Registers an optional server-side resolver that returns a Cloudflare KV namespace
@@ -30,6 +31,16 @@ let registeredKvResolver = null;
  */
 export function registerEdgeKvResolver(resolver) {
   registeredKvResolver = typeof resolver === 'function' ? resolver : null;
+}
+
+/**
+ * Registers an optional server-side resolver that returns a private Cloudflare R2 bucket
+ * binding (e.g., `env.CACHE_R2_BUCKET`) for zero-egress, cross-PoP global caching.
+ *
+ * @param {(() => any)|null} resolver
+ */
+export function registerEdgeR2Resolver(resolver) {
+  registeredR2Resolver = typeof resolver === 'function' ? resolver : null;
 }
 
 /**
@@ -78,6 +89,24 @@ function resolveKvNamespace(explicitKv) {
   return null;
 }
 
+function resolveR2Bucket(explicitR2) {
+  if (isBrowser()) return null;
+  if (explicitR2 && typeof explicitR2.get === 'function' && typeof explicitR2.put === 'function') return explicitR2;
+  if (registeredR2Resolver) {
+    try {
+      const r2 = registeredR2Resolver();
+      if (r2 && typeof r2.get === 'function' && typeof r2.put === 'function') return r2;
+    } catch {
+      // Ignore outside request context
+    }
+  }
+  return null;
+}
+
+function r2ObjectKey(key) {
+  return `edge_cache/v1/${encodeURIComponent(String(key))}.json`;
+}
+
 function buildCacheRequest(key) {
   return new Request(`${EDGE_CACHE_ORIGIN}${encodeURIComponent(String(key))}`, {
     method: 'GET',
@@ -107,7 +136,7 @@ function getMemoryEntry(key) {
   return entry.value;
 }
 
-async function readFromEdgeLayers(key, { kv } = {}) {
+async function readFromEdgeLayers(key, { kv, r2, skipR2 = false, ttlSeconds = 300 } = {}) {
   // L1: Isolate memory cache
   const memValue = getMemoryEntry(key);
   if (memValue !== undefined) {
@@ -131,11 +160,34 @@ async function readFromEdgeLayers(key, { kv } = {}) {
         }
       }
     } catch {
-      // Ignore Edge Cache read error and continue to KV / origin
+      // Ignore Edge Cache read error and continue to R2 / KV / origin
     }
   }
 
-  // L3: Optional Cloudflare KV (global across PoPs if bound)
+  // L3a: Private Cloudflare R2 Bucket (global across all PoPs, zero egress cost)
+  const r2Bucket = skipR2 ? null : resolveR2Bucket(r2);
+  if (r2Bucket) {
+    try {
+      const obj = await r2Bucket.get(r2ObjectKey(key));
+      if (obj) {
+        const raw = typeof obj.json === 'function' ? await obj.json() : JSON.parse(await obj.text());
+        if (raw && Object.prototype.hasOwnProperty.call(raw, 'data')) {
+          const globalTtlMs = Number(raw.r2TtlMs || raw.ttlMs) || 21600000;
+          const remainingGlobalMs = (Number(raw.cachedAt) || Date.now()) + globalTtlMs - Date.now();
+          if (remainingGlobalMs > 0) {
+            const localTtlMs = Math.min(remainingGlobalMs, Math.max(1, ttlSeconds) * 1000);
+            setMemoryEntry(key, raw.data, localTtlMs);
+            await writeToEdgeCacheApi(key, raw.data, Math.max(1, Math.floor(localTtlMs / 1000)), Date.now());
+            return raw.data;
+          }
+        }
+      }
+    } catch {
+      // Ignore R2 read error and continue to KV / origin
+    }
+  }
+
+  // L3b: Optional Cloudflare KV (global across PoPs if bound)
   const kvNs = resolveKvNamespace(kv);
   if (kvNs) {
     try {
@@ -175,13 +227,33 @@ async function writeToEdgeCacheApi(key, value, ttlSeconds, cachedAt = Date.now()
   }
 }
 
-async function writeToAllEdgeLayers(key, value, { ttlSeconds = 300, kv } = {}) {
+async function writeToAllEdgeLayers(key, value, { ttlSeconds = 300, r2TtlSeconds, kv, r2, skipR2 = false } = {}) {
   if (value === undefined || value === null) return;
   const cachedAt = Date.now();
   const ttlMs = Math.max(1, ttlSeconds) * 1000;
+  const effectiveR2TtlSeconds =
+    typeof r2TtlSeconds === 'number' && r2TtlSeconds > 0
+      ? r2TtlSeconds
+      : Math.max(ttlSeconds, 3600);
+  const r2TtlMs = Math.max(1, effectiveR2TtlSeconds) * 1000;
   setMemoryEntry(key, value, ttlMs);
 
   const tasks = [writeToEdgeCacheApi(key, value, ttlSeconds, cachedAt)];
+
+  const r2Bucket = skipR2 ? null : resolveR2Bucket(r2);
+  if (r2Bucket) {
+    tasks.push(
+      Promise.resolve()
+        .then(() =>
+          r2Bucket.put(
+            r2ObjectKey(key),
+            JSON.stringify({ data: value, cachedAt, ttlMs: r2TtlMs, r2TtlMs }),
+            { httpMetadata: { contentType: 'application/json' } }
+          )
+        )
+        .catch(() => {})
+    );
+  }
 
   const kvNs = resolveKvNamespace(kv);
   if (kvNs) {
@@ -209,17 +281,25 @@ async function writeToAllEdgeLayers(key, value, { ttlSeconds = 300, kv } = {}) {
  * @template T
  * @param {string} key
  * @param {() => Promise<T>} fetcher
- * @param {{ ttlSeconds?: number, bypass?: boolean, kv?: any, forceCache?: boolean }} [options]
+ * @param {{ ttlSeconds?: number, r2TtlSeconds?: number, bypass?: boolean, kv?: any, r2?: any, skipR2?: boolean, forceCache?: boolean }} [options]
  * @returns {Promise<T>}
  */
 export async function getOrFetchEdgeCached(key, fetcher, options = {}) {
-  const { ttlSeconds = 300, bypass = false, kv = null, forceCache = false } = options;
+  const {
+    ttlSeconds = 300,
+    r2TtlSeconds,
+    bypass = false,
+    kv = null,
+    r2 = null,
+    skipR2 = false,
+    forceCache = false,
+  } = options;
 
   if (bypass || (isBrowser() && !forceCache)) {
     return fetcher();
   }
 
-  const cached = await readFromEdgeLayers(key, { kv });
+  const cached = await readFromEdgeLayers(key, { kv, r2, skipR2, ttlSeconds });
   if (cached !== undefined) {
     return cached;
   }
@@ -232,7 +312,7 @@ export async function getOrFetchEdgeCached(key, fetcher, options = {}) {
     try {
       const value = await fetcher();
       if (value !== undefined && value !== null) {
-        await writeToAllEdgeLayers(key, value, { ttlSeconds, kv });
+        await writeToAllEdgeLayers(key, value, { ttlSeconds, r2TtlSeconds, kv, r2, skipR2 });
       }
       return value;
     } finally {
@@ -245,10 +325,10 @@ export async function getOrFetchEdgeCached(key, fetcher, options = {}) {
 }
 
 /**
- * Invalidates one or more cache keys across L1 memory, L2 Edge Cache, and L3 KV.
+ * Invalidates one or more cache keys across L1 memory, L2 Edge Cache, L3 R2, and L3 KV.
  *
  * @param {string|string[]} keys
- * @param {{ kv?: any }} [options]
+ * @param {{ kv?: any, r2?: any }} [options]
  * @returns {Promise<void>}
  */
 export async function invalidateEdgeDataCache(keys, options = {}) {
@@ -256,6 +336,7 @@ export async function invalidateEdgeDataCache(keys, options = {}) {
   if (!keyList.length) return;
 
   const edgeCache = getDefaultEdgeCache();
+  const r2Bucket = resolveR2Bucket(options.r2);
   const kvNs = resolveKvNamespace(options.kv);
   const ops = [];
 
@@ -264,6 +345,13 @@ export async function invalidateEdgeDataCache(keys, options = {}) {
     inFlightReads.delete(key);
     if (edgeCache) {
       ops.push(edgeCache.delete(buildCacheRequest(key)).catch(() => false));
+    }
+    if (r2Bucket) {
+      ops.push(
+        Promise.resolve()
+          .then(() => r2Bucket.delete(r2ObjectKey(key)))
+          .catch(() => {})
+      );
     }
     if (kvNs) {
       ops.push(
@@ -288,15 +376,27 @@ export function clearEdgeMemoryCache() {
 }
 
 const DEFAULT_SHEET_DATA_TTLS = {
-  products_json: 300,
-  config_json: 300,
-  hero_json: 300,
+  products_json: 1800,
+  config_json: 1800,
+  hero_json: 1800,
   stock_map: 300,
-  country_pricing_config: 300,
-  international_shipping_rates: 300,
-  exchange_rates_cache: 300,
-  google_shopping_xml: 600,
-  sitemap_xml: 600,
+  country_pricing_config: 1800,
+  international_shipping_rates: 1800,
+  exchange_rates_cache: 1800,
+  google_shopping_xml: 3600,
+  sitemap_xml: 3600,
+};
+
+const DEFAULT_SHEET_DATA_R2_TTLS = {
+  products_json: 21600,
+  config_json: 21600,
+  hero_json: 21600,
+  stock_map: 1800,
+  country_pricing_config: 21600,
+  international_shipping_rates: 21600,
+  exchange_rates_cache: 21600,
+  google_shopping_xml: 43200,
+  sitemap_xml: 43200,
 };
 
 function getSheetDataKey(id) {
@@ -305,7 +405,12 @@ function getSheetDataKey(id) {
 
 function getSheetDataTtl(id, explicitTtl) {
   if (typeof explicitTtl === 'number' && explicitTtl > 0) return explicitTtl;
-  return DEFAULT_SHEET_DATA_TTLS[id] || 300;
+  return DEFAULT_SHEET_DATA_TTLS[id] || 1800;
+}
+
+function getSheetDataR2Ttl(id, explicitR2Ttl) {
+  if (typeof explicitR2Ttl === 'number' && explicitR2Ttl > 0) return explicitR2Ttl;
+  return DEFAULT_SHEET_DATA_R2_TTLS[id] || 21600;
 }
 
 /**
@@ -339,9 +444,13 @@ export async function getCachedSheetDataRow(supabase, id, options = {}) {
   }
 
   const ttlSeconds = getSheetDataTtl(id, options.ttlSeconds);
+  const r2TtlSeconds = getSheetDataR2Ttl(id, options.r2TtlSeconds);
   return getOrFetchEdgeCached(getSheetDataKey(id), fetchFromSupabase, {
     ttlSeconds,
+    r2TtlSeconds,
     kv: options.kv,
+    r2: options.r2,
+    skipR2: options.skipR2,
     forceCache: options.forceCache,
   });
 }
@@ -373,7 +482,12 @@ export async function getCachedSheetDataBatch(supabase, ids = [], options = {}) 
 
   await Promise.all(
     uniqueIds.map(async (id) => {
-      const cached = await readFromEdgeLayers(getSheetDataKey(id), { kv: options.kv });
+      const cached = await readFromEdgeLayers(getSheetDataKey(id), {
+        kv: options.kv,
+        r2: options.r2,
+        skipR2: options.skipR2,
+        ttlSeconds: getSheetDataTtl(id, options.ttlSeconds),
+      });
       if (cached !== undefined && cached !== null) {
         resolved.set(id, cached);
       } else {
@@ -396,7 +510,10 @@ export async function getCachedSheetDataBatch(supabase, ids = [], options = {}) 
         writeTasks.push(
           writeToAllEdgeLayers(getSheetDataKey(row.id), row, {
             ttlSeconds: getSheetDataTtl(row.id, options.ttlSeconds),
+            r2TtlSeconds: getSheetDataR2Ttl(row.id, options.r2TtlSeconds),
             kv: options.kv,
+            r2: options.r2,
+            skipR2: options.skipR2,
           })
         );
       }

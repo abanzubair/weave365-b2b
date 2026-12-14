@@ -204,13 +204,6 @@ export function SteppedLoginForm({
           </div>
         </div>
 
-        <div className="signup-switch-link">
-          Don&apos;t have an account?{' '}
-          <button type="button" onClick={onSwitchToRegister}>
-            Sign up
-          </button>
-        </div>
-
         <LegalDisclaimer />
 
         {isEmailNotConfirmed ? (
