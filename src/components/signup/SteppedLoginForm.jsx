@@ -5,7 +5,7 @@
  * @description Centered full-canvas liquid-glass Sign-In form with WebGL2 refracting
  * inputs, sliding checkbox, OAuth pill, and morphing action button.
  */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { AlertCircle, Check, Eye, EyeOff, Lock, Mail } from '../icons.jsx';
 import { GlassActionButton } from '../liquid-glass/glass-action-button';
 import { GlassButton } from '../liquid-glass/glass-button';
@@ -35,7 +35,6 @@ export function SteppedLoginForm({
   onSubmit,
   onCompleteNavigation,
 }) {
-  const pendingNavRef = useRef(null);
   const [fieldErrors, setFieldErrors] = useState({});
 
   const isEmailNotConfirmed =
@@ -57,7 +56,12 @@ export function SteppedLoginForm({
     }
 
     setFieldErrors({});
-    pendingNavRef.current = await onSubmit();
+    const navFn = await onSubmit();
+    if (typeof navFn === 'function') {
+      navFn();
+    } else {
+      onCompleteNavigation?.();
+    }
   };
 
   return (
@@ -191,15 +195,6 @@ export function SteppedLoginForm({
             pendingLabel="Signing in"
             successLabel="Signed in"
             onAction={handleSignInAction}
-            sweep={{
-              change: () => {
-                if (typeof pendingNavRef.current === 'function') {
-                  pendingNavRef.current();
-                } else {
-                  onCompleteNavigation?.();
-                }
-              },
-            }}
             className="w-full justify-between bg-neutral-900 text-white"
           >
             Sign in

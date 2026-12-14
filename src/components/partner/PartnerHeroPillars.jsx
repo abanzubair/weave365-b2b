@@ -46,6 +46,25 @@ export function PartnerHeroPillars({ activeType, pillars }) {
 
   if (cards.length === 0) return null;
 
+  if (activeType === 'sourcing-partners') {
+    return (
+      <section className="pillars-static-section">
+        <div className="atelier-container">
+          <h2 className="pillars-deal-heading pillars-static-heading">
+            Four Pillars of Direct Sourcing.
+          </h2>
+          <div className="pillars-static-grid">
+            {cards.map((card, i) => (
+              <div key={pillars[i].code} className="pillars-static-card">
+                {card.content}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="pillars-deal-wrap">
       <CardDeal
