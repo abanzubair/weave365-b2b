@@ -66,7 +66,7 @@
 }
 
 .cw-section-header h2 {
-  font-family: var(--font-hero-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 4vw, 2.25rem);
   font-weight: 700;
   color: var(--neutral-860);
@@ -115,7 +115,7 @@
 }
 
 .cw-hero-masthead {
-  font-family: var(--font-hero-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(2.5rem, 3.8vw, 3rem);
   font-weight: 700;
   line-height: 1.08;
@@ -126,7 +126,7 @@
 }
 
 .cw-hero-subhead {
-  font-family: var(--font-hero-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1rem, 1.6vw, 1.25rem);
   font-weight: 600;
   font-style: italic;
@@ -483,7 +483,7 @@
 
 .cw-card-header h3,
 .cw-input-title {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--ink);
@@ -561,7 +561,7 @@
 }
 
 .cw-assist-heading {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(2rem, 3.5vw, 2.5rem);
   font-weight: 500;
   color: var(--neutral-880);
@@ -600,7 +600,7 @@
 }
 
 .cw-assist-metric-val {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-6xl);
   font-weight: 400;
   color: var(--neutral-880);
@@ -655,7 +655,7 @@
   right: 1%;
   top: 50%;
   transform: translateY(-50%);
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-6xl);
   font-weight: var(--fw-regular);
   color: color-mix(in srgb, var(--slate-700) 3%, transparent);
@@ -674,7 +674,7 @@
 }
 
 .cw-assist-step-num {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--h2-size);
   font-weight: 600;
   color: var(--slate-700);
@@ -683,7 +683,7 @@
 }
 
 .cw-assist-step-body h4 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--neutral-880);
@@ -862,7 +862,7 @@
 }
 
 .cw-step-tab-num-pro {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-feature-settings: "lnum";
   font-size: var(--text-base);
   font-weight: 700;
@@ -920,7 +920,7 @@
 }
 
 .cw-step-card-header-pro h3 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 3.5vw, 2.25rem);
   font-weight: 600;
   color: var(--neutral-860);
@@ -1154,7 +1154,7 @@
 }
 
 .cw-loom-text h2 {
-  font-family: var(--font-hero-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 2.4vw, 2.25rem);
   font-weight: 700;
   color: var(--ink);
@@ -1196,7 +1196,7 @@
 }
 
 .cw-loom-num {
-  font-family: var(--font-hero-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: var(--h4-size);
   font-weight: 700;
   color: var(--gold);
@@ -1221,7 +1221,7 @@
 }
 
 .cw-impact-header h3 {
-  font-family: var(--font-hero-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.5rem, 2vw, 2rem);
   font-weight: 700;
   color: var(--ink);
@@ -1316,7 +1316,7 @@
 }
 
 .cw-comm-card h3 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--ink);
@@ -1433,7 +1433,7 @@
 }
 
 .cw-table-title {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--ink);
@@ -1491,7 +1491,7 @@
 }
 
 .cw-spec-col h4 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink);
@@ -1530,7 +1530,7 @@
 }
 
 .cw-audience-card h3 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--ink);
@@ -1603,7 +1603,7 @@
 }
 
 .cw-inquiry-intro h2 {
-  font-family: var(--font-hero-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 4vw, 2.25rem);
   font-weight: 700;
   color: var(--ink);

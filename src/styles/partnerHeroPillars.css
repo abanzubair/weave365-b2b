@@ -189,7 +189,7 @@
 }
 
 .pillars-static-card {
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   aspect-ratio: 1 / 0.54;
 }

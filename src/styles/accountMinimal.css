@@ -45,7 +45,7 @@
 
 .empty-page h1 {
   margin: 16px 0 10px;
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   color: var(--ink);
   font-weight: 600;
@@ -106,7 +106,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -141,7 +141,7 @@
 
 .account-user-name {
   margin: 0;
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.5rem, 2.6vw, 2rem);
   font-weight: 700;
   color: var(--ink);
@@ -3117,7 +3117,7 @@
 
 .account-profile-heading {
   margin: 0;
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-2xl);
   font-weight: 700;
   color: var(--slate-900);

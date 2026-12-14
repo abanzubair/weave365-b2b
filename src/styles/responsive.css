@@ -208,7 +208,6 @@
   .nf-heading,
   .legal-h1,
   .cw-hero-masthead,
-  .rf-hero-title,
   .affiliate-hero-title {
     font-size: clamp(1.5rem, 5.5vw, 2.25rem) !important;
     line-height: 1.18 !important;
@@ -1359,7 +1358,6 @@
   .nf-heading,
   .legal-h1,
   .cw-hero-masthead,
-  .rf-hero-title,
   .affiliate-hero-title {
     font-size: clamp(1.25rem, 6.8vw, 1.5rem) !important;
     line-height: 1.18 !important;

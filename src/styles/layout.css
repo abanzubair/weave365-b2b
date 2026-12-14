@@ -1318,7 +1318,7 @@
 }
 
 .footer-watermark-text {
-  font-family: var(--font-cormorant, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-cormorant, 'Play', sans-serif);
   font-size: calc(var(--text-6xl) * 3.8333);
   font-weight: 600;
   letter-spacing: 0.045em;

@@ -12,7 +12,7 @@
    ========================================================================== */
 
 .api-docs-page {
-  /* Override global serif tokens specifically inside documentation to prevent Cormorant Garamond or Georgia */
+  /* Override global serif tokens specifically inside documentation to prevent Play or Georgia */
   --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
   --font-cormorant: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
   --font-hero-heading: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;

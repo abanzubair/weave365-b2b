@@ -44,7 +44,7 @@
 }
 
 .segmentation-heading {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(2rem, 3.6vw, 3rem);
   font-weight: 600;
   color: var(--heading);

@@ -66,6 +66,10 @@ html {
   box-sizing: border-box;
 }
 
+h1, .h1, h2, .h2, h3, .h3, h4, .h4 {
+  font-synthesis-weight: none;
+}
+
 h1, .h1 {
   font-family: var(--font-heading);
   font-size: var(--h1-size);

@@ -126,7 +126,7 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-tagline {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif) !important;
+  font-family: var(--font-heading, 'Play', sans-serif) !important;
   font-size: clamp(1.5rem, 6.2vw, 2.25rem) !important;
   font-weight: 800 !important;
   color: var(--hero-ink) !important;
@@ -157,7 +157,7 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-tagline .hero-accent-word,
 .overlap-hero-tagline .hero-accent-italic {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif) !important;
+  font-family: var(--font-heading, 'Play', sans-serif) !important;
   font-style: normal !important;
   font-weight: inherit !important;
   color: inherit !important;

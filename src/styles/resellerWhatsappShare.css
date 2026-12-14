@@ -84,7 +84,7 @@
 
 .reseller-share-head h3 {
   margin: 0;
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
   font-weight: 700;
   line-height: 1.25;

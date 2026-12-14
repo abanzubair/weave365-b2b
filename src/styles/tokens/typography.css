@@ -12,16 +12,16 @@ html {
   /* ------------------------------------------------------------------------
      1. FONT FAMILIES
      ------------------------------------------------------------------------ */
-  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --font-heading: 'Play', sans-serif;
   --font-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-ui: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
   /* Existing Family Aliases */
-  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+  --font-cormorant: 'Play', sans-serif;
   --font-manrope-google: 'Manrope', system-ui, sans-serif;
   --font-modern-heading: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-hero-heading: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
+  --font-hero-heading: 'Play', sans-serif;
   --font-hero-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-modern-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-inter: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -57,16 +57,16 @@ html {
      All clamp() min/max bounds strictly use values from the rem scale above.
      ------------------------------------------------------------------------ */
   --h1-size: clamp(1.5rem, 3.1vw, 3rem);
-  --h1-weight: var(--fw-bold);
+  --h1-weight: var(--fw-regular);
 
   --h2-size: clamp(1.25rem, 3.8vw, 2rem);
-  --h2-weight: var(--fw-bold);
+  --h2-weight: var(--fw-regular);
 
   --h3-size: clamp(1.125rem, 2.2vw, 1.5rem);
-  --h3-weight: var(--fw-semibold);
+  --h3-weight: var(--fw-regular);
 
   --h4-size: clamp(1rem, 2vw, 1.25rem);
-  --h4-weight: var(--fw-semibold);
+  --h4-weight: var(--fw-regular);
 
   --h5-size: clamp(0.875rem, 1.4vw, 1.125rem);
   --h5-weight: var(--fw-semibold);

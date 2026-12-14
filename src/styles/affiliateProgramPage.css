@@ -256,7 +256,7 @@
 }
 
 .affiliate-section-header h2 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
   font-weight: 700;
   color: var(--neutral-880);
@@ -290,7 +290,7 @@
 }
 
 .affiliate-overview-head h2 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
   font-weight: 700;
   color: var(--neutral-880);
@@ -457,7 +457,7 @@
 }
 
 .examples-block-head h3 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-2xl);
   font-weight: 700;
   color: var(--neutral-880);
@@ -510,7 +510,7 @@
 }
 
 .example-payout-value {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-4xl);
   line-height: 1.15;
   color: var(--slate-900);
@@ -553,7 +553,7 @@
 }
 
 .affiliate-step-num {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
   font-weight: 400;
   color: var(--gold-dark);
@@ -754,7 +754,7 @@
 }
 
 .affiliate-terms-head h2 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
   font-weight: 700;
   color: var(--neutral-880);
@@ -892,7 +892,7 @@
 }
 
 .bottom-cta-copy h2 {
-  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
   font-weight: 700;
   color: var(--neutral-880);

@@ -834,7 +834,7 @@ export function CustomWovenPage({ navigate }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', marginTop: '2.5rem', alignItems: 'start' }}>
             {/* CATEGORY 1 */}
             <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
-              <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "var(--font-heading, 'Play', sans-serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Traditional Banarasi Weaving Techniques
               </h3>
               <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
@@ -852,7 +852,7 @@ export function CustomWovenPage({ navigate }) {
 
             {/* CATEGORY 2 */}
             <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
-              <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "var(--font-heading, 'Play', sans-serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Design & Motif Weaving Styles
               </h3>
               <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
@@ -867,7 +867,7 @@ export function CustomWovenPage({ navigate }) {
 
             {/* CATEGORY 3 */}
             <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
-              <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "var(--font-heading, 'Play', sans-serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Fabric Base Weaves
               </h3>
               <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
@@ -886,7 +886,7 @@ export function CustomWovenPage({ navigate }) {
 
             {/* CATEGORY 4 */}
             <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
-              <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "var(--font-heading, 'Play', sans-serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Banarasi Blended Fabric Weaves
               </h3>
               <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
@@ -902,7 +902,7 @@ export function CustomWovenPage({ navigate }) {
 
             {/* CATEGORY 5 */}
             <div style={{ borderTop: '1px solid var(--slate-300)', paddingTop: '1.5rem' }}>
-              <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
+              <h3 style={{ fontFamily: "var(--font-heading, 'Play', sans-serif)", fontSize: 'var(--h4-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.5rem' }}>
                 Traditional & Specialty Banarasi Weaves
               </h3>
               <p style={{ fontSize: 'var(--body-size)', color: 'var(--neutral-600)', fontStyle: 'italic', marginBottom: '1.25rem', lineHeight: '1.6' }}>
@@ -1010,7 +1010,7 @@ export function CustomWovenPage({ navigate }) {
                 </AppLink>. Custom loom development is generally recommended for brands, designers, boutiques, wholesalers, exporters, and private-label businesses planning larger production quantities.
               </p>
 
-              <h3 style={{ fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)", fontSize: 'var(--h3-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontFamily: "var(--font-heading, 'Play', sans-serif)", fontSize: 'var(--h3-size)', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
                 Ready to Bring Your Design to the Loom?
               </h3>
               <p style={{ marginBottom: '1.25rem', lineHeight: '1.65' }}>
@@ -1018,7 +1018,7 @@ export function CustomWovenPage({ navigate }) {
               </p>
 
               <div style={{ margin: '2rem 0', background: 'var(--color-bg-surface)', padding: '2rem 2.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--slate-300)', boxShadow: '0 4px 20px rgba(0,0,0,0.02)' }}>
-                <p style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: '1.25rem', fontSize: 'var(--h5-size)', fontFamily: "var(--font-heading, 'Cormorant Garamond', Georgia, serif)" }}>
+                <p style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: '1.25rem', fontSize: 'var(--h5-size)', fontFamily: "var(--font-heading, 'Play', sans-serif)" }}>
                   Share your design with us to receive:
                 </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem 2.5rem' }}>

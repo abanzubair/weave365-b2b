@@ -44,7 +44,7 @@
   box-sizing: border-box;
 }
 
-/* Enforce existing project Inter/Manrope typography on all headings and text (never Cormorant Garamond) */
+/* Enforce existing project Inter/Manrope typography on all headings and text (never Play) */
 .dev-dashboard-container h1,
 .dev-dashboard-container h2,
 .dev-dashboard-container h3,

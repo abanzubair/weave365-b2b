@@ -28,18 +28,10 @@ import {
   FileText,
   HeartHandshake
 } from '../components/icons.jsx';
-import Breadcrumb from '../components/Breadcrumb.jsx';
 import '../styles/resellerFeatures.css';
 
 export function ResellerFeaturesPage({ user, navigate, openAuth }) {
-  const [activeTab, setActiveTab] = useState('whatsapp');
-  const [markupPercent, setMarkupPercent] = useState(25);
   const [openFaq, setOpenFaq] = useState(null);
-
-  // Dynamic calculations for custom markup demo
-  const basePrice = 2000;
-  const markupAmount = Math.round((basePrice * markupPercent) / 100);
-  const finalPrice = basePrice + markupAmount;
 
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
@@ -168,76 +160,69 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
 
   return (
     <div className="reseller-features-container">
-      {/* 1. Hero Section */}
+      {/* 1. Centered Editorial Hero */}
       <section className="rf-hero">
-        <Breadcrumb items={[{ name: 'Home', url: '/', route: 'home' }, { name: 'Reseller Features' }]} navigate={navigate} />
-        <div className="rf-hero-inner">
-          <div className="rf-hero-content">
-            <h1 className="rf-hero-title">
-              The Modern Toolkit to
-              <span className="rf-title-accent">Resell Banarasi Sarees Online.</span>
-            </h1>
-            
-            <p className="rf-hero-desc">
-              Source authentic Varanasi weaves at direct artisan wholesale rates. Share unbranded HD catalogs across WhatsApp & Instagram, set your own profit margins, and deliver orders blindly to your clients.
-            </p>
-            
-            {/* Distilled 3-Pillar Reseller Workflow */}
-            <div className="rf-distilled-strip">
-              <div className="rf-distilled-col">
-                <span className="rf-distilled-num">01</span>
-                <h3 className="rf-distilled-title">Share Catalogs</h3>
-                <p className="rf-distilled-text">Watermark-free HD media for social&nbsp;channels.</p>
-              </div>
+        <div className="rf-hero-masthead">
+          <h1 className="rf-hero-title">
+            The Modern Toolkit to
+            <span className="rf-title-accent">Resell Banarasi Sarees Online.</span>
+          </h1>
+          <p className="rf-hero-desc">
+            Source authentic Varanasi weaves at direct artisan wholesale rates. Share unbranded HD catalogs, set your own profit margins, and ship blindly to your clients.
+          </p>
+          <div className="rf-buttons-row">
+            <button
+              type="button"
+              className="rf-btn-primary"
+              onClick={handleStartSharing}
+            >
+              <span>Start Reseller</span>
+              <ArrowRight size={15} className="rf-btn-arrow" />
+            </button>
+            <button
+              type="button"
+              className="rf-btn-secondary"
+              onClick={() => navigate('catalogue')}
+            >
+              Explore Stock
+            </button>
+          </div>
+          <div className="rf-assurance-note">
+            <span>Single-Piece Orders</span>
+            <span aria-hidden="true">·</span>
+            <span>Zero Inventory</span>
+            <span aria-hidden="true">·</span>
+            <span>Free India Delivery</span>
+          </div>
+        </div>
 
-              <div className="rf-distilled-col">
-                <span className="rf-distilled-num">02</span>
-                <h3 className="rf-distilled-title">Add Your Margin</h3>
-                <p className="rf-distilled-text">Set your own retail price & keep 100% of&nbsp;profit.</p>
-              </div>
+        <div className="rf-photo-frame">
+          <img
+            src="/reseller_premium_catalog_display.webp"
+            alt="Resell Banarasi Sarees Online"
+            className="rf-hero-photo"
+            loading="eager"
+          />
+        </div>
 
-              <div className="rf-distilled-col">
-                <span className="rf-distilled-num">03</span>
-                <h3 className="rf-distilled-title">Blind Dispatch</h3>
-                <p className="rf-distilled-text">Packed & shipped under your boutique&nbsp;name.</p>
-              </div>
-            </div>
-
-            {/* Action Suite */}
-            <div className="rf-action-suite">
-              <div className="rf-buttons-row">
-                <button 
-                  type="button" 
-                  className="rf-btn-primary" 
-                  onClick={handleStartSharing}
-                >
-                  <span>Start Reselling Now</span>
-                  <ArrowRight size={15} className="rf-btn-arrow" />
-                </button>
-                <button 
-                  type="button" 
-                  className="rf-btn-secondary" 
-                  onClick={() => navigate('catalogue')}
-                >
-                  Explore Ready Stock
-                </button>
-              </div>
-              <div className="rf-assurance-note">
-                <ShieldCheck size={16} className="rf-assurance-icon" />
-                <span>Single-Piece Orders Supported • Zero Inventory Required • Pan-India Free Delivery</span>
-              </div>
-            </div>
+        {/* Distilled 3-Pillar Reseller Strip */}
+        <div className="rf-distilled-strip">
+          <div className="rf-distilled-col">
+            <span className="rf-distilled-num">01</span>
+            <h3 className="rf-distilled-title">Share Catalogs</h3>
+            <p className="rf-distilled-text">Watermark-free HD media for social&nbsp;channels.</p>
           </div>
 
-          <div className="rf-hero-visual">
-            <div className="rf-photo-frame">
-              <img
-                src="https://assets.weave365.com/assets/banner/affiliate-hero.jpg"
-                alt="Resell Banarasi Sarees Online"
-                className="rf-hero-photo"
-                loading="eager"
-              />
-            </div>
+          <div className="rf-distilled-col">
+            <span className="rf-distilled-num">02</span>
+            <h3 className="rf-distilled-title">Add Your Margin</h3>
+            <p className="rf-distilled-text">Set your own retail price &amp; keep 100% of&nbsp;profit.</p>
+          </div>
+
+          <div className="rf-distilled-col">
+            <span className="rf-distilled-num">03</span>
+            <h3 className="rf-distilled-title">Blind Dispatch</h3>
+            <p className="rf-distilled-text">Packed &amp; shipped under your boutique&nbsp;name.</p>
           </div>
         </div>
       </section>
@@ -278,367 +263,147 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
         </div>
 
         <div className="rf-personas-layout">
-          {/* Persona 1: WhatsApp Group & Social Sellers */}
-          <div className="rf-persona-row">
-            <div className="rf-persona-card-visual">
-              <div className="rf-persona-workflow-box">
-                <div className="rf-wf-step">
-                  <span className="rf-wf-num">1</span>
-                  <div className="rf-wf-text">
-                    <strong>Choose Designs</strong>
-                    <p>Select Banarasi sarees from Weave 365</p>
-                  </div>
-                </div>
-                <div className="rf-wf-step">
-                  <span className="rf-wf-num">2</span>
-                  <div className="rf-wf-text">
-                    <strong>Set Selling Price</strong>
-                    <p>Markup gets embedded in your share links</p>
-                  </div>
-                </div>
-                <div className="rf-wf-step">
-                  <span className="rf-wf-num">3</span>
-                  <div className="rf-wf-text">
-                    <strong>WhatsApp Broadcast</strong>
-                    <p>Forward beautiful product cards to buyers</p>
-                  </div>
-                </div>
+          <div className="rf-persona-quad rf-persona-steps">
+            <div className="rf-wf-step">
+              <span className="rf-wf-num">1</span>
+              <div className="rf-wf-text">
+                <strong>Choose Designs</strong>
+                <p>Select Banarasi sarees from Weave 365</p>
               </div>
             </div>
-            <div className="rf-persona-card-content">
-              <span className="rf-persona-eyebrow">WhatsApp & Social Groups</span>
-              <h3 className="rf-persona-title">Home-Based Social Sellers</h3>
-              <p className="rf-persona-text">
-                Perfect for entrepreneurs running WhatsApp broadcast lists, Facebook groups, or local network circles. Instantly share live, updated collections without downloading huge photo files or manually copy-pasting descriptions. Your customers check out or inquire, and the leads land directly in your reseller center.
-              </p>
-              <button type="button" className="rf-btn-secondary" onClick={handleStartSharing}>
-                Get Free Share Links
-              </button>
+            <div className="rf-wf-step">
+              <span className="rf-wf-num">2</span>
+              <div className="rf-wf-text">
+                <strong>Set Selling Price</strong>
+                <p>Markup gets embedded in your share links</p>
+              </div>
+            </div>
+            <div className="rf-wf-step">
+              <span className="rf-wf-num">3</span>
+              <div className="rf-wf-text">
+                <strong>WhatsApp Broadcast</strong>
+                <p>Forward beautiful product cards to buyers</p>
+              </div>
             </div>
           </div>
 
-          {/* Persona 2: Instagram Creators & Boutique Owners */}
-          <div className="rf-persona-row reverse">
-            <div className="rf-persona-card-content">
-              <span className="rf-persona-eyebrow">Instagram & Digital Boutiques</span>
-              <h3 className="rf-persona-title">Instagram Handloom Creators</h3>
-              <p className="rf-persona-text">
-                For fashion creators and online curators who market through Instagram Reels, styling videos, and Pinterest boards. Use our Catalog Download feature to get professional studio-grade imagery and weave specifications. Post custom styling advice, collect premium orders, and let our Varanasi hub manage delivery.
-              </p>
-              <button type="button" className="rf-btn-secondary" onClick={() => navigate('catalogue')}>
-                Explore Catalogue Slabs
-              </button>
+          <div className="rf-persona-quad rf-persona-card-content">
+            <h3 className="rf-persona-title">Home-Based Social Sellers</h3>
+            <p className="rf-persona-text">
+              Perfect for entrepreneurs running WhatsApp broadcast lists, Facebook groups, or local network circles. Instantly share live, updated collections without downloading huge photo files or manually copy-pasting descriptions. Your customers check out or inquire, and the leads land directly in your reseller center.
+            </p>
+            <button type="button" className="rf-btn-secondary" onClick={handleStartSharing}>
+              Get Free Share Links
+            </button>
+          </div>
+
+          <div className="rf-persona-quad rf-persona-card-content">
+            <h3 className="rf-persona-title">Instagram Handloom Creators</h3>
+            <p className="rf-persona-text">
+              For fashion creators and online curators who market through Instagram Reels, styling videos, and Pinterest boards. Use our Catalog Download feature to get professional studio-grade imagery and weave specifications. Post custom styling advice, collect premium orders, and let our Varanasi hub manage delivery.
+            </p>
+            <button type="button" className="rf-btn-secondary" onClick={() => navigate('catalogue')}>
+              Explore Catalogue Slabs
+            </button>
+          </div>
+
+          <div className="rf-persona-quad rf-persona-steps">
+            <div className="rf-wf-step">
+              <span className="rf-wf-num">1</span>
+              <div className="rf-wf-text">
+                <strong>Bulk Media Export</strong>
+                <p>Download original studio photos &amp; styling clips</p>
+              </div>
             </div>
-            <div className="rf-persona-card-visual">
-              <div className="rf-persona-workflow-box">
-                <div className="rf-wf-step">
-                  <span className="rf-wf-num">1</span>
-                  <div className="rf-wf-text">
-                    <strong>Bulk Media Export</strong>
-                    <p>Download original studio photos & styling clips</p>
-                  </div>
-                </div>
-                <div className="rf-wf-step">
-                  <span className="rf-wf-num">2</span>
-                  <div className="rf-wf-text">
-                    <strong>Post &amp; Style</strong>
-                    <p>Publish reel and direct buyers to your store or share links</p>
-                  </div>
-                </div>
-                <div className="rf-wf-step">
-                  <span className="rf-wf-num">3</span>
-                  <div className="rf-wf-text">
-                    <strong>Direct Checkout</strong>
-                    <p>Order processed under your name, shipped globally</p>
-                  </div>
-                </div>
+            <div className="rf-wf-step">
+              <span className="rf-wf-num">2</span>
+              <div className="rf-wf-text">
+                <strong>Post &amp; Style</strong>
+                <p>Publish reel and direct buyers to your store or share links</p>
+              </div>
+            </div>
+            <div className="rf-wf-step">
+              <span className="rf-wf-num">3</span>
+              <div className="rf-wf-text">
+                <strong>Direct Checkout</strong>
+                <p>Order processed under your name, shipped globally</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Interactive Demo Panel */}
+      {/* 4. Architectural Multi-Column Features Grid */}
       <section className="rf-features-demo-section">
         <div className="rf-features-demo-inner">
-          <div className="rf-section-header">
-            <h2>Explore Our Reselling Features</h2>
-            <p>Select a feature tab below to interact with our platform tools and preview how they simplify your business.</p>
-          </div>
-
-          <div className="rf-demo-panel">
-            {/* Left Tabs Navigation */}
-            <div className="rf-demo-tabs">
-              <button 
-                type="button" 
-                className={`rf-demo-tab-btn ${activeTab === 'whatsapp' ? 'active' : ''}`}
-                onClick={() => setActiveTab('whatsapp')}
-              >
-                <Share2 className="rf-demo-tab-icon" size={20} />
-                <div className="rf-demo-tab-meta">
-                  <span className="rf-demo-tab-title">WhatsApp Catalog Share</span>
-                  <span className="rf-demo-tab-sub">One-tap customer sharing</span>
-                </div>
-              </button>
-
-              <button 
-                type="button" 
-                className={`rf-demo-tab-btn ${activeTab === 'download' ? 'active' : ''}`}
-                onClick={() => setActiveTab('download')}
-              >
-                <Download className="rf-demo-tab-icon" size={20} />
-                <div className="rf-demo-tab-meta">
-                  <span className="rf-demo-tab-title">Catalog Media Export</span>
-                  <span className="rf-demo-tab-sub">Export original high-res assets</span>
-                </div>
-              </button>
-
-              <button 
-                type="button" 
-                className={`rf-demo-tab-btn ${activeTab === 'pricing' ? 'active' : ''}`}
-                onClick={() => setActiveTab('pricing')}
-              >
-                <Sliders className="rf-demo-tab-icon" size={20} />
-                <div className="rf-demo-tab-meta">
-                  <span className="rf-demo-tab-title">Custom Pricing Markups</span>
-                  <span className="rf-demo-tab-sub">Set and lock profit rules</span>
-                </div>
-              </button>
-
-              <button 
-                type="button" 
-                className={`rf-demo-tab-btn ${activeTab === 'api' ? 'active' : ''}`}
-                onClick={() => setActiveTab('api')}
-              >
-                <Code2 className="rf-demo-tab-icon" size={20} />
-                <div className="rf-demo-tab-meta">
-                  <span className="rf-demo-tab-title">Developer REST API</span>
-                  <span className="rf-demo-tab-sub">Automated catalog &amp; orders</span>
-                </div>
-              </button>
-
-              <button 
-                type="button" 
-                className={`rf-demo-tab-btn ${activeTab === 'crm' ? 'active' : ''}`}
-                onClick={() => setActiveTab('crm')}
-              >
-                <LayoutDashboard className="rf-demo-tab-icon" size={20} />
-                <div className="rf-demo-tab-meta">
-                  <span className="rf-demo-tab-title">Inquiry CRM Dashboard</span>
-                  <span className="rf-demo-tab-sub">Collect and track active leads</span>
-                </div>
-              </button>
+          <div className="rf-features-arch">
+            <div className="rf-features-arch-head">
+              <div className="rf-arch-title-cell">
+                <h2 className="rf-arch-title">
+                  Explore
+                  <span className="rf-arch-title-line">
+                    <img
+                      src="/banarasi_loom_detail.webp"
+                      alt=""
+                      aria-hidden="true"
+                      className="rf-arch-inline-img"
+                    />
+                    <span>Reselling Features</span>
+                  </span>
+                </h2>
+              </div>
+              <div className="rf-arch-lead-cell">
+                <p className="rf-arch-lead">
+                  We don&apos;t clutter your workflow — pick any tool below to share unbranded catalogs, set margins, export media, or automate orders:
+                </p>
+              </div>
             </div>
 
-            {/* Right Display Area */}
-            <div className="rf-demo-content-display">
-              {activeTab === 'whatsapp' && (
-                <>
-                  <div className="rf-demo-text-side">
-                    <span className="rf-demo-badge">WhatsApp Share</span>
-                    <h3>Instant Branded Share Cards</h3>
-                    <p>
-                      No more screenshots cluttering your photo gallery. Open any design in the catalogue, tap "Share", and Weave 365 generates a clean, professional product card to send directly to your buyers. 
-                    </p>
-                    <p>
-                      The link contains your customized markup price, automatically hiding Weave 365 branding.
-                    </p>
-                    <button type="button" className="rf-btn-primary" onClick={handleStartSharing}>
-                      Try Catalogue Sharing
-                    </button>
-                  </div>
-                  <div className="rf-demo-visual-side">
-                    <div className="demo-wa-window">
-                      <div className="demo-wa-header">Saree Reseller Chat</div>
-                      <div className="demo-wa-body">
-                        <div className="demo-wa-msg">
-                          <div className="demo-wa-product">
-                            <div className="demo-wa-product-img" style={{ backgroundImage: 'url(https://assets.weave365.com/assets/banner/dropshipping-hero.jpg)' }} />
-                            <div className="demo-wa-product-desc">
-                              <div className="demo-wa-product-title">Varanasi Katan Silk Saree</div>
-                              <p style={{ margin: '2px 0 0', color: 'var(--color-text-muted)', fontSize: 'var(--small-size)', fontWeight: 'var(--fw-small)' }}>Pure mulberry silk weave with gold zari work.</p>
-                              <div className="demo-wa-product-price">₹2,800</div>
-                            </div>
-                          </div>
-                          <div className="demo-wa-msg-meta">10:45 AM ✓✓</div>
-                        </div>
-                      </div>
+            <div className="rf-features-arch-grid">
+              {[
+                {
+                  id: 'whatsapp',
+                  icon: Share2,
+                  title: 'WhatsApp Catalog Share',
+                  desc: 'Send clean, unbranded product cards with your custom retail markup directly to buyers on WhatsApp and social groups.',
+                },
+                {
+                  id: 'api',
+                  icon: Code2,
+                  title: 'REST API & Lead CRM',
+                  desc: 'Sync live inventory via REST endpoints and track every customer inquiry from your reseller dashboard.',
+                  featured: true,
+                },
+                {
+                  id: 'pricing',
+                  icon: Sliders,
+                  title: 'Custom Pricing Markups',
+                  desc: 'Set global or per-product margin percentages while hiding factory trade rates from end customers.',
+                },
+                {
+                  id: 'download',
+                  icon: Download,
+                  title: 'Catalog Media Export',
+                  desc: 'Download studio-grade saree photos and weave specifications in bulk for Instagram Reels, Pinterest, and storefront feeds.',
+                },
+              ].map((feat) => {
+                const Icon = feat.icon;
+                return (
+                  <article
+                    key={feat.id}
+                    className={`rf-arch-col ${feat.featured ? 'is-active' : ''}`}
+                  >
+                    <div className="rf-arch-block">
+                      <Icon className="rf-arch-icon" size={24} aria-hidden="true" />
+                      <h3 className="rf-arch-col-title">{feat.title}</h3>
+                      <p className="rf-arch-col-desc">{feat.desc}</p>
                     </div>
-                  </div>
-                </>
-              )}
-
-              {activeTab === 'download' && (
-                <>
-                  <div className="rf-demo-text-side">
-                    <span className="rf-demo-badge">Media Export</span>
-                    <h3>Studio Photos & Specifications</h3>
-                    <p>
-                      Build your social media feed with premium visual content. Our bulk export tool allows you to select multiple saree or suit designs and download high-resolution catalog photos and detailed product descriptions.
-                    </p>
-                    <p>
-                      Perfect for feed catalog posts on Instagram, Pinterest Pins, and Facebook business albums.
-                    </p>
-                    <button type="button" className="rf-btn-primary" onClick={() => navigate('catalogue')}>
-                      Download Assets
-                    </button>
-                  </div>
-                  <div className="rf-demo-visual-side">
-                    <div className="demo-download-window">
-                      <div className="demo-dl-grid">
-                        <div className="demo-dl-box" style={{ backgroundImage: 'url(https://assets.weave365.com/assets/banner/dropshipping-hero.jpg)' }}><div className="demo-dl-checkbox">✓</div></div>
-                        <div className="demo-dl-box" style={{ backgroundImage: 'url(https://assets.weave365.com/assets/banner/affiliate-hero.jpg)' }}><div className="demo-dl-checkbox">✓</div></div>
-                        <div className="demo-dl-box" style={{ backgroundImage: 'url(https://assets.weave365.com/assets/banner/weaver-onboard-hero.jpeg)' }}><div className="demo-dl-checkbox">✓</div></div>
-                      </div>
-                      <button type="button" className="demo-dl-btn">
-                        <Download size={14} /> Download Selected (3)
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {activeTab === 'pricing' && (
-                <>
-                  <div className="rf-demo-text-side">
-                    <span className="rf-demo-badge">Markup Control</span>
-                    <h3>Custom Markup Slider</h3>
-                    <p>
-                      You are in complete control of your profits. Set standard markup percentages globally, or customize pricing product-by-product. 
-                    </p>
-                    <p>
-                      Slide the markup tool on the right to see how the customer-facing retail price is calculated while protecting your factory rate.
-                    </p>
-                  </div>
-                  <div className="rf-demo-visual-side">
-                    <div className="demo-pricing-window">
-                      <div className="demo-pricing-title">Markup Profit Estimator</div>
-                      <div className="demo-pr-row">
-                        <span>Weave 365 Trade Rate</span>
-                        <span>₹{basePrice.toLocaleString('en-IN')}</span>
-                      </div>
-                      <div className="demo-pr-row">
-                        <span>Your Set Markup %</span>
-                        <strong>{markupPercent}%</strong>
-                      </div>
-                      <div className="demo-pr-slider-container">
-                        <input 
-                          type="range" 
-                          min="10" 
-                          max="80" 
-                          value={markupPercent} 
-                          onChange={(e) => setMarkupPercent(Number(e.target.value))}
-                          className="demo-pr-slider"
-                        />
-                        <div className="demo-pr-slider-labels">
-                          <span>10%</span>
-                          <span>80%</span>
-                        </div>
-                      </div>
-                      <div className="demo-pr-row">
-                        <span>Your Estimated Profit</span>
-                        <span style={{ color: 'var(--green-600)', fontWeight: 600 }}>+ ₹{markupAmount.toLocaleString('en-IN')}</span>
-                      </div>
-                      <div className="demo-pr-row total">
-                        <span>Customer Retail Price</span>
-                        <span>₹{finalPrice.toLocaleString('en-IN')}</span>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {activeTab === 'api' && (
-                <>
-                  <div className="rf-demo-text-side">
-                    <span className="rf-demo-badge">Developer API</span>
-                    <h3>Production REST API Sync</h3>
-                    <p>
-                      Already running your own boutique website, mobile app, or Shopify store? Connect directly to our high-performance B2B REST endpoints without manual work.
-                    </p>
-                    <p>
-                      Sync real-time Banarasi catalog feeds, check live inventory status, and push automated blind dropship orders straight to our Varanasi packing hub.
-                    </p>
-                    <button type="button" className="rf-btn-secondary" onClick={() => navigate('developer-api')}>
-                      Explore Developer API
-                    </button>
-                  </div>
-                  <div className="rf-demo-visual-side">
-                    <div className="demo-api-window">
-                      <div className="demo-api-header">
-                        <div className="demo-api-dots">
-                          <div className="demo-api-dot red" />
-                          <div className="demo-api-dot yellow" />
-                          <div className="demo-api-dot green" />
-                        </div>
-                        <div className="demo-api-endpoint">
-                          <span className="demo-api-method">GET</span>
-                          <span className="demo-api-path">/api/v1/catalog</span>
-                        </div>
-                      </div>
-                      <div className="demo-api-body">
-                        <pre className="demo-api-code">
-                          <code>
-{`{\n`}
-{'  '}<span className="token-key">"sku"</span>: <span className="token-string">"W365-KTN-089"</span>,{'\n'}
-{'  '}<span className="token-key">"title"</span>: <span className="token-string">"Katan Silk Saree"</span>,{'\n'}
-{'  '}<span className="token-key">"origin"</span>: <span className="token-string">"Varanasi, IN"</span>,{'\n'}
-{'  '}<span className="token-key">"stock"</span>: <span className="token-string">"in_stock"</span>,{'\n'}
-{'  '}<span className="token-key">"price_inr"</span>: <span className="token-number">2800</span>,{'\n'}
-{'  '}<span className="token-key">"dispatch"</span>: <span className="token-string">"24h"</span>{'\n'}
-{`}`}
-                          </code>
-                        </pre>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {activeTab === 'crm' && (
-                <>
-                  <div className="rf-demo-text-side">
-                    <span className="rf-demo-badge">Inquiry Center</span>
-                    <h3>Customer Lead CRM Dashboard</h3>
-                    <p>
-                      Keep track of customer interest in one place. When customers browse your shared catalog links and ask questions, their inquiries flow directly into your private business dashboard. 
-                    </p>
-                    <p>
-                      Respond to inquiries, update statuses, and convert conversations into wholesale checkouts seamlessly.
-                    </p>
-                  </div>
-                  <div className="rf-demo-visual-side">
-                    <div className="demo-crm-window">
-                      <div className="demo-crm-header">
-                        <span>Active Inquiries</span>
-                        <span className="demo-crm-badge-active">2 Pending</span>
-                      </div>
-                      <div className="demo-crm-list">
-                        <div className="demo-crm-item">
-                          <div className="demo-crm-row1">
-                            <span>Preeti Sharma</span>
-                            <span>Katan Silk</span>
-                          </div>
-                          <div className="demo-crm-row2">
-                            <span>"Is COD available?"</span>
-                            <span className="demo-crm-status">New Inquiry</span>
-                          </div>
-                        </div>
-                        <div className="demo-crm-item">
-                          <div className="demo-crm-row1">
-                            <span>Rajesh Patel</span>
-                            <span>Banarasi Suit</span>
-                          </div>
-                          <div className="demo-crm-row2">
-                            <span>"Need 5 sets for wedding"</span>
-                            <span className="demo-crm-status">Quoted</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
+                    <span className="rf-arch-foot" aria-hidden="true">
+                      <ArrowRight size={16} />
+                    </span>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -657,34 +422,34 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
               <thead>
                 <tr>
                   <th>Feature</th>
-                  <th>Weave 365 Platform</th>
+                  <th className="highlight-th">Weave 365 Platform</th>
                   <th>Generic Reseller Apps</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Catalog Authenticity</strong></td>
-                  <td>100% Varanasi direct, verified sarees & premium suits</td>
+                  <td className="row-feature">Catalog Authenticity</td>
+                  <td className="highlight-td">100% Varanasi direct, verified sarees &amp; premium suits</td>
                   <td>Mass-manufactured synthetic fabrics with no origin checks</td>
                 </tr>
                 <tr>
-                  <td><strong>Branding &amp; Integration</strong></td>
-                  <td>Blind dispatch under your boutique name, plus REST API sync</td>
+                  <td className="row-feature">Branding &amp; Integration</td>
+                  <td className="highlight-td">Blind dispatch under your boutique name, plus REST API sync</td>
                   <td>Generic platform branding; no API feeds or automated sync</td>
                 </tr>
                 <tr>
-                  <td><strong>Pricing Autonomy</strong></td>
-                  <td>Set your own markup percentage. You collect payments directly</td>
+                  <td className="row-feature">Pricing Autonomy</td>
+                  <td className="highlight-td">Set your own markup percentage. You collect payments directly</td>
                   <td>Fixed sales commissions set by the platform</td>
                 </tr>
                 <tr>
-                  <td><strong>Media Quality</strong></td>
-                  <td>High-res studio photography + detailed weave specifications</td>
+                  <td className="row-feature">Media Quality</td>
+                  <td className="highlight-td">High-res studio photography + detailed weave specifications</td>
                   <td>Low-quality user-uploaded images, inaccurate details</td>
                 </tr>
                 <tr>
-                  <td><strong>Delivery Method</strong></td>
-                  <td>Blind fulfillment under your business name globally</td>
+                  <td className="row-feature">Delivery Method</td>
+                  <td className="highlight-td">Blind fulfillment under your business name globally</td>
                   <td>Basic domestic shipping with generic provider tags</td>
                 </tr>
               </tbody>
@@ -698,7 +463,7 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
         <div className="rf-earnings-inner">
           <div className="rf-earnings-grid">
             <div className="rf-earnings-desc">
-              <h3>Earnings Potential Framework</h3>
+              <h2>Earnings Potential Framework</h2>
               <p>
                 We believe in transparent, realistic projections instead of overnight get-rich-quick claims. Because you set your own markup prices, your monthly earnings depend entirely on the customer base you build and the designs you curate.
               </p>
@@ -743,7 +508,6 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
             <div className="rf-path-option">
               <div className="rf-path-meta">
                 <span className="rf-path-index">01</span>
-                <span className="rf-path-pill">INSTANT START</span>
               </div>
               <h3 className="rf-path-title">WhatsApp &amp; Social&nbsp;Sharing</h3>
               <p className="rf-path-desc">
@@ -760,7 +524,6 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
             <div className="rf-path-option">
               <div className="rf-path-meta">
                 <span className="rf-path-index">02</span>
-                <span className="rf-path-pill">API INTEGRATION</span>
               </div>
               <h3 className="rf-path-title">Developer &amp; REST&nbsp;API</h3>
               <p className="rf-path-desc">

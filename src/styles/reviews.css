@@ -1341,7 +1341,7 @@
 }
 
 .home-reviews-heading {
-  font-family: var(--font-hero-heading, 'Marcellus', 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Marcellus', 'Play', sans-serif);
   font-size: clamp(1.5rem, 2.5vw, 1.75rem);
   font-weight: 500;
   color: var(--ink);
@@ -1478,7 +1478,7 @@
 }
 
 .home-review-card-title {
-  font-family: var(--font-hero-heading, 'Marcellus', 'Cormorant Garamond', Georgia, serif);
+  font-family: var(--font-hero-heading, 'Marcellus', 'Play', sans-serif);
   font-size: var(--text-base);
   font-weight: 500;
   color: var(--ink);
