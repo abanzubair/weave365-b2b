@@ -5,7 +5,7 @@
  * @description Zero-dependency CSS-powered motion primitives (BlurFade & TextLoop)
  * tuned for Weave 365 with built-in prefers-reduced-motion support.
  */
-import '../../styles/glassPrimitives.css';
+import '../../styles/authPrimitives.css';
 import { Children, useEffect, useState } from 'react';
 
 export function BlurFade({

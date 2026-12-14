@@ -2,14 +2,11 @@
 
 /**
  * @file ForgotResetPasswordViews.jsx
- * @description Centered full-canvas Forgot Password & Set New Password views
- * using WebGL2 liquid-glass fields and action controls.
+ * @description Centered Forgot Password & Set New Password views.
  */
 import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail } from '../icons.jsx';
-import { GlassActionButton } from '../liquid-glass/glass-action-button';
-import { GlassButton } from '../liquid-glass/glass-button';
+import { AuthButton, AuthInput } from '../ui/AuthPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
-import { LiquidField } from './LiquidField.jsx';
 
 export function ForgotPasswordForm({
   email,
@@ -20,6 +17,15 @@ export function ForgotPasswordForm({
   loading,
   message,
 }) {
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await onSubmit(e);
+    } catch {
+      // Error state & message are handled by SignupPage.
+    }
+  };
+
   return (
     <BlurFade className="signup-canvas-stage">
       <div className="signup-canvas-header">
@@ -29,21 +35,15 @@ export function ForgotPasswordForm({
         </p>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
-        }}
-        className="signup-canvas-form"
-        noValidate
-      >
+      <form onSubmit={handleFormSubmit} className="signup-canvas-form" noValidate>
         <div className="signup-step-stack">
-          <LiquidField
+          <AuthInput
             id="forgot-email"
             name="email"
             type="email"
             label="Your email"
-            hideLabel
+            hideLabelVisually
+            clearable
             value={email}
             onValueChange={onEmailChange}
             placeholder="Email"
@@ -54,34 +54,30 @@ export function ForgotPasswordForm({
             enterKeyHint="send"
             required
             clearLabel="Clear email"
-            start={<Mail size={17} aria-hidden="true" />}
+            icon={<Mail size={17} aria-hidden="true" />}
           />
 
-          <GlassActionButton
-            data-action-submit="true"
-            material="tinted"
+          <AuthButton
+            type="submit"
+            variant="primary"
             size="lg"
-            disabled={loading}
-            pendingLabel="Sending Link"
-            successLabel="Link Sent"
-            resetAfter={3500}
-            onAction={() => onSubmit()}
-            className="w-full justify-between bg-neutral-900 text-white"
+            fullWidth
+            split
+            loading={loading}
           >
-            Send Reset Link
-          </GlassActionButton>
+            <span>{loading ? 'Sending Link...' : 'Send Reset Link'}</span>
+            {!loading && <ArrowRight size={16} aria-hidden="true" />}
+          </AuthButton>
 
-          <GlassButton
-            material="clear"
-            tint={0.12}
+          <AuthButton
+            type="button"
+            variant="ghost"
             size="sm"
-            pull={false}
-            icon={<ArrowLeft size={14} aria-hidden="true" />}
-            iconPosition="start"
             onClick={onBackToLogin}
           >
-            Back to Login
-          </GlassButton>
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Back to Login</span>
+          </AuthButton>
         </div>
 
         {message === 'account-not-found' && (
@@ -132,6 +128,15 @@ export function ResetPasswordForm({
   loading,
   message,
 }) {
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await onSubmit(e);
+    } catch {
+      // Error state & message are handled by SignupPage.
+    }
+  };
+
   return (
     <BlurFade className="signup-canvas-stage">
       <div className="signup-canvas-header">
@@ -141,22 +146,14 @@ export function ResetPasswordForm({
         </p>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
-        }}
-        className="signup-canvas-form"
-        noValidate
-      >
+      <form onSubmit={handleFormSubmit} className="signup-canvas-form" noValidate>
         <div className="signup-step-stack">
-          <LiquidField
+          <AuthInput
             id="reset-new-password"
             name="new-password"
             type={showPassword ? 'text' : 'password'}
             label="New Password"
-            hideLabel
-            clearable={false}
+            hideLabelVisually
             value={newPassword}
             onValueChange={onNewPasswordChange}
             placeholder="New Password"
@@ -164,11 +161,11 @@ export function ResetPasswordForm({
             enterKeyHint="done"
             minLength={6}
             required
-            start={<Lock size={17} aria-hidden="true" />}
-            end={
+            icon={<Lock size={17} aria-hidden="true" />}
+            trailingAction={
               <button
                 type="button"
-                className="w365-glass-end-btn"
+                className="w365-icon-toggle-btn"
                 onClick={onToggleShowPassword}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
@@ -178,18 +175,17 @@ export function ResetPasswordForm({
             }
           />
 
-          <GlassActionButton
-            data-action-submit="true"
-            material="tinted"
+          <AuthButton
+            type="submit"
+            variant="primary"
             size="lg"
-            disabled={loading}
-            pendingLabel="Updating"
-            successLabel="Updated"
-            onAction={() => onSubmit()}
-            className="w-full justify-between bg-neutral-900 text-white"
+            fullWidth
+            split
+            loading={loading}
           >
-            Update Password
-          </GlassActionButton>
+            <span>{loading ? 'Updating...' : 'Update Password'}</span>
+            {!loading && <ArrowRight size={16} aria-hidden="true" />}
+          </AuthButton>
         </div>
 
         {message && (

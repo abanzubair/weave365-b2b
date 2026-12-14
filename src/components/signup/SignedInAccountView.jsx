@@ -6,7 +6,7 @@
  * is already complete or locked pending profile completion.
  */
 import { ArrowRight, Lock } from '../icons.jsx';
-import { GlassButton } from '../liquid-glass/glass-button';
+import { AuthButton } from '../ui/AuthPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 import { LegalDisclaimer } from './LegalDisclaimer.jsx';
 
@@ -34,16 +34,15 @@ export function SignedInAccountView({
             </div>
 
             <div className="signup-signedin-actions">
-              <GlassButton
-                material="tinted"
+              <AuthButton
+                variant="primary"
                 size="lg"
-                icon={<ArrowRight size={16} aria-hidden="true" />}
-                iconPosition="end"
+                fullWidth
                 onClick={onGoToAccount}
-                className="w-full bg-neutral-900 text-white"
               >
-                Complete Profile in My Account
-              </GlassButton>
+                <span>Complete Profile in My Account</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </AuthButton>
             </div>
 
             <div className="signup-switch-link">
@@ -74,25 +73,23 @@ export function SignedInAccountView({
           </div>
 
           <div className="signup-signedin-actions">
-            <GlassButton
-              material="tinted"
-              size="md"
-              icon={<ArrowRight size={16} aria-hidden="true" />}
-              iconPosition="end"
+            <AuthButton
+              variant="primary"
+              size="default"
               onClick={onBrowseCatalogue}
-              className="signup-signedin-btn bg-neutral-900 text-white"
+              className="signup-signedin-btn"
             >
-              Browse Catalogue
-            </GlassButton>
-            <GlassButton
-              material="clear"
-              tint={0.12}
-              size="md"
+              <span>Browse Catalogue</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </AuthButton>
+            <AuthButton
+              variant="secondary"
+              size="default"
               onClick={onGoToAccount}
               className="signup-signedin-btn"
             >
               Go to My Account
-            </GlassButton>
+            </AuthButton>
           </div>
 
           <div className="signup-switch-link">

@@ -5,7 +5,7 @@
  * @description Zero-dependency HTML5 canvas celebration confetti component
  * reading Weave 365 brand palette colors dynamically from CSS design tokens.
  */
-import '../../styles/glassPrimitives.css';
+import '../../styles/authPrimitives.css';
 import { useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 
 const DEFAULT_TOKEN_VARS = [

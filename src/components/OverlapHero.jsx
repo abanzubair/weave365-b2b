@@ -1,5 +1,4 @@
 import { AppLink } from './AppLink.jsx';
-import { ArrowRight } from './icons.jsx';
 
 const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/hero-green.avif';
 
@@ -69,18 +68,18 @@ const OVERLAP_HERO_CSS = `
   max-width: calc(1600px + (var(--hero-padding-x) * 2));
   margin: 0 auto;
   display: grid;
-  grid-template-rows: minmax(auto, 1fr) auto minmax(auto, 1fr);
+  grid-template-rows: minmax(auto, 1fr) minmax(auto, 1fr);
   padding: calc(64px + clamp(0.75rem, 2svh, 1.5rem)) var(--hero-padding-x) clamp(1.15rem, 3svh, 2.5rem);
   box-sizing: border-box;
 }
 
-/* Upper Editorial Description Zone (right above the vertical-center hairline) */
+/* Upper Editorial Description Zone */
 .overlap-hero-upper-row {
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding-bottom: clamp(0.85rem, 2svh, 1.6rem);
+  padding-bottom: clamp(2rem, 4.5svh, 3.25rem);
 }
 
 .overlap-hero-description {
@@ -99,15 +98,6 @@ const OVERLAP_HERO_CSS = `
 .overlap-hero-description strong {
   color: var(--neutral-0);
   font-weight: var(--fw-bold);
-}
-
-/* Full-Width Architectural Hairline Divider */
-.overlap-hero-divider {
-  width: 100%;
-  height: 1px;
-  background-color: var(--hero-rule);
-  transform-origin: left center;
-  animation: heroHairlineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
 /* Lower Split Row: Bottom-Left Display Headline + Bottom-Right CTAs */
@@ -191,7 +181,8 @@ const OVERLAP_HERO_CSS = `
   height: 44px;
   min-height: 44px;
   padding: 0 clamp(8px, 2.6vw, 18px);
-  border-radius: 6px;
+  border-radius: 11px;
+  border: none;
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
   font-size: clamp(0.75rem, 3.35vw, 0.875rem);
   font-weight: 600;
@@ -200,44 +191,135 @@ const OVERLAP_HERO_CSS = `
   white-space: nowrap;
   box-sizing: border-box;
   touch-action: manipulation;
-  transition: transform 0.2s ease;
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--color-1) var(--stop-1),
+    var(--color-2) var(--stop-2),
+    var(--color-3) var(--stop-3),
+    var(--color-4) var(--stop-4),
+    var(--color-5) var(--stop-5)
+  );
+  transition: transform 150ms ease, box-shadow 150ms ease;
   cursor: pointer;
 }
 
-.overlap-hero-btn .btn-arrow {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  width: 1.05em !important;
-  height: 1.05em !important;
-  transition: transform 0.2s ease;
+@media (prefers-reduced-motion: no-preference) {
+  .overlap-hero-btn {
+    transition:
+      --pos-x 0.5s,
+      --pos-y 0.5s,
+      --spread-x 0.5s,
+      --spread-y 0.5s,
+      --color-1 0.5s,
+      --color-2 0.5s,
+      --color-3 0.5s,
+      --color-4 0.5s,
+      --color-5 0.5s,
+      --border-angle 0.5s,
+      --border-color-1 0.5s,
+      --border-color-2 0.5s,
+      --stop-1 0.5s,
+      --stop-2 0.5s,
+      --stop-3 0.5s,
+      --stop-4 0.5s,
+      --stop-5 0.5s,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+}
+
+.overlap-hero-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    var(--border-angle),
+    var(--border-color-1),
+    var(--border-color-2)
+  );
+  -webkit-mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .overlap-hero-btn.primary-btn {
-  background: var(--hero-primary-bg);
-  border: 1px solid var(--hero-primary-bg);
-  color: var(--hero-primary-ink);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  --color-1: var(--neutral-0);
+  --color-2: var(--blue-100);
+  --color-3: var(--indigo-100);
+  --color-4: var(--pink-100);
+  --color-5: var(--indigo-100);
+  --border-angle: 20deg;
+  --border-color-1: rgba(255, 255, 255, 0.9);
+  --border-color-2: rgba(99, 102, 241, 0.55);
+  color: var(--slate-900);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+}
+
+.overlap-hero-btn.primary-btn:hover,
+.overlap-hero-btn.primary-btn:active {
+  --pos-x: 0%;
+  --pos-y: 91.51%;
+  --spread-x: 120.24%;
+  --spread-y: 103.18%;
+  --color-1: var(--pink-100);
+  --color-2: var(--indigo-100);
+  --color-3: var(--blue-200);
+  --color-4: var(--blue-100);
+  --color-5: var(--neutral-0);
+  --border-angle: 190deg;
+  --border-color-1: rgba(99, 102, 241, 0.65);
+  --border-color-2: rgba(255, 255, 255, 0.95);
+  --stop-1: 0%;
+  --stop-2: 8.8%;
+  --stop-3: 21.44%;
+  --stop-4: 71.34%;
+  --stop-5: 85.76%;
+  color: var(--slate-900);
 }
 
 .overlap-hero-btn.secondary-btn {
-  background: var(--hero-secondary-bg);
-  border: 1px solid var(--hero-secondary-border);
-  color: var(--hero-secondary-ink);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  --color-1: rgba(255, 255, 255, 0.14);
+  --color-2: rgba(19, 78, 74, 0.78);
+  --color-3: rgba(17, 62, 58, 0.85);
+  --color-4: rgba(15, 118, 110, 0.48);
+  --color-5: rgba(10, 38, 36, 0.88);
+  --border-angle: 200deg;
+  --border-color-1: rgba(255, 255, 255, 0.55);
+  --border-color-2: rgba(94, 234, 212, 0.28);
+  color: var(--neutral-0);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
 }
 
-.overlap-hero-btn:hover {
-  transform: translateY(-1px);
-}
-
-.overlap-hero-btn:hover .btn-arrow {
-  transform: translateX(3px);
+.overlap-hero-btn.secondary-btn:hover,
+.overlap-hero-btn.secondary-btn:active {
+  --pos-x: 0%;
+  --pos-y: 95.51%;
+  --spread-x: 110.24%;
+  --spread-y: 110.2%;
+  --color-1: rgba(20, 184, 166, 0.34);
+  --color-2: rgba(19, 78, 74, 0.85);
+  --color-3: rgba(15, 118, 110, 0.65);
+  --color-4: rgba(17, 62, 58, 0.88);
+  --color-5: rgba(255, 255, 255, 0.18);
+  --stop-1: 0%;
+  --stop-2: 10%;
+  --stop-3: 35.44%;
+  --stop-4: 71.34%;
+  --stop-5: 90.76%;
+  --border-angle: 210deg;
+  --border-color-1: rgba(94, 234, 212, 0.45);
+  --border-color-2: rgba(255, 255, 255, 0.75);
+  color: var(--neutral-0);
 }
 
 .overlap-hero-btn:active {
-  transform: translateY(0);
+  transform: scale(0.99);
 }
 
 .overlap-hero-btn:focus-visible {
@@ -246,8 +328,7 @@ const OVERLAP_HERO_CSS = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlap-hero-btn,
-  .overlap-hero-btn .btn-arrow {
+  .overlap-hero-btn {
     transition: none;
     transform: none !important;
   }
@@ -342,7 +423,6 @@ const OVERLAP_HERO_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .overlap-hero-bg-img,
   .overlap-hero-description,
-  .overlap-hero-divider,
   .overlap-hero-tagline .hero-line,
   .overlap-hero-cta-col,
   .overlap-hero-features-bar {
@@ -464,7 +544,7 @@ const OVERLAP_HERO_CSS = `
 
   .overlap-hero-upper-row {
     justify-content: flex-end;
-    padding-bottom: clamp(1.1rem, 2.4svh, 1.85rem);
+    padding-bottom: clamp(2.25rem, 5svh, 3.75rem);
   }
 
   .overlap-hero-description {
@@ -570,16 +650,13 @@ export function OverlapHero({ navigate }) {
       </div>
 
       <div className="overlap-hero-container">
-        {/* Upper-Right Description above Horizon Hairline */}
+        {/* Upper-Right Description */}
         <div className="overlap-hero-upper-row">
           <p className="overlap-hero-description">
             <strong>Authentic handloom Banarasi.</strong>{' '}
             Sarees, unstitched suits &amp; bespoke heirlooms from Varanasi looms—for wholesalers, retailers, boutiques, designers, white-label dropshippers &amp; personal shoppers. MOQ 1, exporting to 25+ countries.
           </p>
         </div>
-
-        {/* Full-Width Horizontal Hairline */}
-        <div className="overlap-hero-divider" aria-hidden="true" />
 
         {/* Lower Split Row: Headline Bottom-Left, Actions Bottom-Right */}
         <div className="overlap-hero-lower-row">
@@ -608,7 +685,6 @@ export function OverlapHero({ navigate }) {
                 }}
               >
                 <span>Wholesale Catalog</span>
-                <ArrowRight size={15} className="btn-arrow" aria-hidden="true" />
               </AppLink>
               <AppLink
                 to="bulk-inquiry"
@@ -625,7 +701,6 @@ export function OverlapHero({ navigate }) {
                 }}
               >
                 <span>Request Bulk Quote</span>
-                <ArrowRight size={15} className="btn-arrow" aria-hidden="true" />
               </AppLink>
             </div>
 

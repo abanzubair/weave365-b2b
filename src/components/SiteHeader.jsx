@@ -515,12 +515,11 @@ export function SiteHeader(props) {
           {(() => {
             const pct = profileCompletion ? profileCompletion.percentage : 100;
             const isDone = pct >= 100;
-            const ringColor = 'var(--brand-primary)';
+            const ringColor = 'var(--indigo-600)';
             const pillStyle = activeUser
               ? {
                   '--profile-pct': `${pct}%`,
                   '--profile-ring-color': ringColor,
-                  borderColor: 'transparent',
                 }
               : undefined;
             return (
@@ -637,24 +636,6 @@ export function SiteHeader(props) {
             </DropdownPortal>
           )}
         </div>
-
-        {/* Supplier Pill Button (Replaces Currency Button) */}
-        <a
-          href="https://weave365.com/become-a-supplier"
-          className="nav-supplier-pill-btn desktop-only-action"
-          title="Become a Supplier"
-          aria-label="Become a Supplier"
-          onClick={(e) => {
-            if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-              e.preventDefault();
-              if (navigate) navigate('become-a-supplier');
-              else window.location.href = '/become-a-supplier';
-            }
-          }}
-        >
-          <span className="supplier-prefix">Become a </span>
-          <span className="supplier-base-label">Supplier</span>
-        </a>
 
         <button 
           className={`hamburger-btn ${menuOpen ? 'is-active' : ''}`} 

@@ -2,17 +2,13 @@
 
 /**
  * @file SteppedLoginForm.jsx
- * @description Centered full-canvas liquid-glass Sign-In form with WebGL2 refracting
- * inputs, sliding checkbox, OAuth pill, and morphing action button.
+ * @description Centered Sign-In form with accessible inputs, Google OAuth, and validation.
  */
 import { useState } from 'react';
-import { AlertCircle, Check, Eye, EyeOff, Lock, Mail } from '../icons.jsx';
-import { GlassActionButton } from '../liquid-glass/glass-action-button';
-import { GlassButton } from '../liquid-glass/glass-button';
-import { GoogleBrandIcon } from '../ui/GlassPrimitives.jsx';
+import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Lock, Mail } from '../icons.jsx';
+import { AuthButton, AuthInput, GoogleBrandIcon } from '../ui/AuthPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 import { LegalDisclaimer } from './LegalDisclaimer.jsx';
-import { LiquidField } from './LiquidField.jsx';
 import { isValidEmail } from './signupHelpers.js';
 
 export function SteppedLoginForm({
@@ -41,7 +37,8 @@ export function SteppedLoginForm({
     message &&
     (message === 'email-not-confirmed' || message.toLowerCase().includes('email not confirmed'));
 
-  const handleSignInAction = async () => {
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
     const cleanEmail = String(email || '').trim();
     const nextErrors = {};
 
@@ -52,15 +49,19 @@ export function SteppedLoginForm({
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
-      throw new Error('Validation failed');
+      return;
     }
 
     setFieldErrors({});
-    const navFn = await onSubmit();
-    if (typeof navFn === 'function') {
-      navFn();
-    } else {
-      onCompleteNavigation?.();
+    try {
+      const navFn = await onSubmit(e);
+      if (typeof navFn === 'function') {
+        navFn();
+      } else {
+        onCompleteNavigation?.();
+      }
+    } catch {
+      // Error state & message are handled by SignupPage.
     }
   };
 
@@ -76,20 +77,17 @@ export function SteppedLoginForm({
       <BlurFade delay={0.05} className="signup-canvas-oauth">
         <p className="signup-continue-with-label">Continue with</p>
         <div className="signup-oauth-pills-row">
-          <GlassButton
-            material="clear"
-            tint={0.12}
-            pull={false}
+          <AuthButton
+            variant="secondary"
             size="lg"
             onClick={onGoogleLogin}
             disabled={loading}
-            icon={<GoogleBrandIcon size={18} />}
-            iconPosition="start"
             aria-label="Sign in with Google"
-            className="min-w-[12rem] px-8"
+            className="signup-google-oauth-btn"
           >
-            Google
-          </GlassButton>
+            <GoogleBrandIcon size={18} />
+            <span>Google</span>
+          </AuthButton>
         </div>
 
         <div className="signup-divider">
@@ -97,21 +95,15 @@ export function SteppedLoginForm({
         </div>
       </BlurFade>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
-        }}
-        className="signup-canvas-form"
-        noValidate
-      >
+      <form onSubmit={handleFormSubmit} className="signup-canvas-form" noValidate>
         <div className="signup-step-stack">
-          <LiquidField
+          <AuthInput
             id="login-email"
             name="email"
             type="email"
             label="Email address"
-            hideLabel
+            hideLabelVisually
+            clearable
             value={email}
             onValueChange={(val) => {
               onEmailChange(val);
@@ -127,17 +119,16 @@ export function SteppedLoginForm({
             enterKeyHint="next"
             required
             clearLabel="Clear email"
-            start={<Mail size={17} aria-hidden="true" />}
+            icon={<Mail size={17} aria-hidden="true" />}
             error={fieldErrors.email}
           />
 
-          <LiquidField
+          <AuthInput
             id="login-password"
             name="password"
             type={showPassword ? 'text' : 'password'}
             label="Password"
-            hideLabel
-            clearable={false}
+            hideLabelVisually
             value={password}
             onValueChange={(val) => {
               onPasswordChange(val);
@@ -149,11 +140,11 @@ export function SteppedLoginForm({
             autoComplete="current-password"
             enterKeyHint="done"
             required
-            start={<Lock size={17} aria-hidden="true" />}
-            end={
+            icon={<Lock size={17} aria-hidden="true" />}
+            trailingAction={
               <button
                 type="button"
-                className="w365-glass-end-btn"
+                className="w365-icon-toggle-btn"
                 onClick={onToggleShowPassword}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
@@ -187,18 +178,30 @@ export function SteppedLoginForm({
             </button>
           </div>
 
-          <GlassActionButton
-            data-action-submit="true"
-            material="tinted"
-            size="lg"
-            disabled={loading}
-            pendingLabel="Signing in"
-            successLabel="Signed in"
-            onAction={handleSignInAction}
-            className="w-full justify-between bg-neutral-900 text-white"
-          >
-            Sign in
-          </GlassActionButton>
+          <div className="signup-login-submit-row">
+            <AuthButton
+              type="button"
+              variant="secondary"
+              size="lg"
+              disabled={loading}
+              onClick={onSwitchToRegister}
+              className="signup-login-signup-btn"
+            >
+              <span>Sign up</span>
+            </AuthButton>
+
+            <AuthButton
+              type="submit"
+              variant="primary"
+              size="lg"
+              split
+              loading={loading}
+              className="signup-login-submit-btn"
+            >
+              <span>{loading ? 'Signing in...' : 'Sign in'}</span>
+              {!loading && <ArrowRight size={16} aria-hidden="true" />}
+            </AuthButton>
+          </div>
         </div>
 
         <div className="signup-switch-link">

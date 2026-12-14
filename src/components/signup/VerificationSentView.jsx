@@ -2,12 +2,12 @@
 
 /**
  * @file VerificationSentView.jsx
- * @description Glassmorphic email verification confirmation state for both
- * Supplier registrations and standard Business/Customer/Affiliate registrations.
+ * @description Email verification confirmation state for both Supplier registrations
+ * and standard Business/Customer/Affiliate registrations.
  */
 import { ArrowRight, Mail } from '../icons.jsx';
 import { ProfileCompletionCard } from '../ProfileCompletionCard.jsx';
-import { GlassButton } from '../liquid-glass/glass-button';
+import { AuthButton } from '../ui/AuthPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 
 export function VerificationSentView({
@@ -42,14 +42,14 @@ export function VerificationSentView({
           </div>
 
           <div className="seller-verify-actions">
-            <GlassButton
-              material="tinted"
+            <AuthButton
+              variant="primary"
               size="sm"
               onClick={onBackToLogin}
-              className="seller-verify-primary-btn bg-neutral-900 text-white"
+              className="seller-verify-primary-btn"
             >
               Back to Sign In
-            </GlassButton>
+            </AuthButton>
 
             <div className="seller-verify-resend-wrap">
               <span>Didn&apos;t receive the email?</span>
@@ -106,16 +106,16 @@ export function VerificationSentView({
             : 'Please confirm your email address to activate your account and unlock factory wholesale pricing.'}
         </p>
 
-        <GlassButton
-          material="tinted"
+        <AuthButton
+          variant="primary"
           size="lg"
-          icon={<ArrowRight size={16} aria-hidden="true" />}
-          iconPosition="end"
+          fullWidth
           onClick={onBackToLogin}
-          className="mt-2 w-full bg-neutral-900 text-white"
+          className="signup-verify-back-btn"
         >
-          Back to Login
-        </GlassButton>
+          <span>Back to Login</span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </AuthButton>
       </div>
     </BlurFade>
   );

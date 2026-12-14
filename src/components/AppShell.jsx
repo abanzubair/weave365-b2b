@@ -8,7 +8,7 @@ import { adminEmails, serviceablePincodes, storeConfig } from '../config.js';
 import { persistCart, persistFavorites, readLocal, parseCartVariantCode, changeCartColor, upsertCartSelections, resolveItemVariant } from '../utils/cartHelpers.js';
 import { loadProfileForUser, syncProfileFromUser } from '../utils/profileHelpers.js';
 import { getCachedAuth, clearCachedAuth } from '../utils/authCache.js';
-import { getBuyerAccess } from '../utils/buyerAccess.js';
+import { getBuyerAccess, isProfileComplete } from '../utils/buyerAccess.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { trackSiteTraffic, getStoredAttribution } from '../utils/trafficTracker.js';
 import {
@@ -494,23 +494,55 @@ export function AppShell({ children }) {
         const payload = await response.json();
         if (!isActive || !payload) return;
 
+        const pendingOAuth =
+          typeof window !== 'undefined'
+            ? localStorage.getItem('oauth_pending_signup') ||
+              (localStorage.getItem('pending_b2b_profile') ? 'register' : null)
+            : null;
+        const onSignupPath =
+          typeof window !== 'undefined' && window.location.pathname.startsWith('/signup');
+
         let syncedProfileNow = false;
+        let resolvedProfile = payload.profile || null;
         if (payload.profileExists && payload.profile) {
           setBuyerProfile(payload.profile);
         } else {
           if (payload.profile) {
             setBuyerProfile(payload.profile);
           }
-          // Only sync/upsert to DB if profile row doesn't exist yet
-          syncedProfileNow = true;
-          await syncProfileFromUser(currentUser);
-          const { profile: createdProfile } = await loadProfileForUser(currentUser);
-          if (isActive && createdProfile) {
-            setBuyerProfile(createdProfile);
+          if (!(onSignupPath && pendingOAuth)) {
+            // Only sync/upsert to DB if profile row doesn't exist yet and /signup isn't handling pending OAuth
+            syncedProfileNow = true;
+            await syncProfileFromUser(currentUser);
+            const { profile: createdProfile } = await loadProfileForUser(currentUser);
+            if (isActive && createdProfile) {
+              resolvedProfile = createdProfile;
+              setBuyerProfile(createdProfile);
+            }
           }
         }
 
         if (!isActive) return;
+
+        if (pendingOAuth && !onSignupPath) {
+          const effectiveProfile = resolvedProfile || currentUser.user_metadata?.buyer_profile;
+          const userIsAdmin = Boolean(
+            (currentUser?.email && adminEmails.includes(currentUser.email.toLowerCase().trim())) ||
+              currentUser?.user_metadata?.role === 'admin' ||
+              effectiveProfile?.role === 'admin'
+          );
+          if (!userIsAdmin && !isProfileComplete(currentUser, effectiveProfile)) {
+            try {
+              localStorage.removeItem('oauth_pending_signup');
+            } catch {}
+            navigateRef.current?.('signup', null, null, { mode: 'complete-profile' });
+            return;
+          }
+          try {
+            localStorage.removeItem('oauth_pending_signup');
+            localStorage.removeItem('pending_b2b_profile');
+          } catch {}
+        }
 
         // Asynchronously sync attribution in background if missing, without blocking profile hydration
         const storedAttr = getStoredAttribution();

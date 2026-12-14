@@ -7,7 +7,7 @@
  */
 import { useEffect, useId, useRef } from 'react';
 import { AlertCircle, CheckCircle2, Loader, Sparkles, X } from '../icons.jsx';
-import { GlassButton } from '../liquid-glass/glass-button';
+import { AuthButton } from '../ui/AuthPrimitives.jsx';
 import { TextLoop } from '../ui/MotionPrimitives.jsx';
 import { SIGNUP_MODAL_STEPS, TEXT_LOOP_INTERVAL_SECONDS } from './signupConstants.js';
 
@@ -89,15 +89,14 @@ export function SignupStatusModal({
               Unable to Complete Request
             </h2>
             <p className="signup-status-dialog-desc">{errorMessage || 'Please review your details and try again.'}</p>
-            <GlassButton
-              material="tinted"
-              size="md"
+            <AuthButton
+              variant="primary"
+              size="default"
               onClick={onClose}
               autoFocus
-              className="bg-neutral-900 text-white"
             >
               Try Again
-            </GlassButton>
+            </AuthButton>
           </div>
         )}
 

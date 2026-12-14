@@ -2,8 +2,8 @@
 
 /**
  * @file SteppedRegisterForm.jsx
- * @description Progressive, stepped liquid-glass registration & Google onboarding form
- * using WebGL2 refracting controls across all 4 Weave 365 account roles.
+ * @description Progressive, stepped registration & Google onboarding form
+ * across all 4 Weave 365 account roles.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -21,12 +21,8 @@ import {
 } from '../icons.jsx';
 import { ALL_EXISTING_COUNTRIES } from '../../constants/allCountries.js';
 import { normalizePincodeInput } from '../../storefrontShared.jsx';
-import { GlassActionButton } from '../liquid-glass/glass-action-button';
-import { GlassButton } from '../liquid-glass/glass-button';
-import { GlassSelect } from '../liquid-glass/glass-select';
-import { GoogleBrandIcon } from '../ui/GlassPrimitives.jsx';
+import { AuthButton, AuthInput, AuthSelect, GoogleBrandIcon } from '../ui/AuthPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
-import { LiquidField } from './LiquidField.jsx';
 import { SignupRoleChipBanner, getSignupRoleConfig } from './SignupRoleChipBanner.jsx';
 import { COUNTRY_DIAL_CODES } from './signupConstants.js';
 import { cleanPhoneDigits, isValidEmail } from './signupHelpers.js';
@@ -283,14 +279,7 @@ export function SteppedRegisterForm({
     return true;
   };
 
-  const handleDetailsAction = async () => {
-    if (!validateDetailsBeforeSubmit()) {
-      throw new Error('Validation failed');
-    }
-    return onSubmit();
-  };
-
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!isOnboarding && authStep === 'email') {
       handleAdvanceFromEmail();
@@ -300,7 +289,14 @@ export function SteppedRegisterForm({
       handleAdvanceToDetails();
       return;
     }
-    e.currentTarget.querySelector('[data-action-submit="true"]')?.click();
+    if (!validateDetailsBeforeSubmit()) {
+      return;
+    }
+    try {
+      await onSubmit(e);
+    } catch {
+      // Error state & message are handled by SignupPage.
+    }
   };
 
   const heroTitle = isOnboarding
@@ -347,20 +343,17 @@ export function SteppedRegisterForm({
         <BlurFade className="signup-canvas-oauth">
           <p className="signup-continue-with-label">Continue with</p>
           <div className="signup-oauth-pills-row">
-            <GlassButton
-              material="clear"
-              tint={0.12}
-              pull={false}
+            <AuthButton
+              variant="secondary"
               size="lg"
               onClick={onGoogleRegister}
               disabled={loading}
-              icon={<GoogleBrandIcon size={18} />}
-              iconPosition="start"
               aria-label="Continue with Google"
-              className="min-w-[12rem] px-8"
+              className="signup-google-oauth-btn"
             >
-              Google
-            </GlassButton>
+              <GoogleBrandIcon size={18} />
+              <span>Google</span>
+            </AuthButton>
           </div>
 
           <div className="signup-divider">
@@ -420,13 +413,14 @@ export function SteppedRegisterForm({
         {/* STEP 1A & 1B: Email -> Password */}
         {!isOnboarding && authStep !== 'details' && (
           <div className="signup-step-stack">
-            <LiquidField
-              inputRef={emailRef}
+            <AuthInput
+              ref={emailRef}
               id="signup-email"
               name="email"
               type="email"
               label="Email"
-              hideLabel={authStep === 'email'}
+              hideLabelVisually={authStep === 'email'}
+              clearable
               value={email}
               onValueChange={(val) => {
                 onEmailChange(val);
@@ -442,35 +436,32 @@ export function SteppedRegisterForm({
               enterKeyHint="next"
               required
               clearLabel="Clear email"
-              start={<Mail size={17} aria-hidden="true" />}
+              icon={<Mail size={17} aria-hidden="true" />}
               error={fieldErrors.email}
             />
 
             {authStep === 'email' && (
-              <GlassButton
+              <AuthButton
                 type="button"
-                material="tinted"
-                pull={false}
+                variant="primary"
                 size="lg"
-                icon={<ArrowRight size={16} aria-hidden="true" />}
-                iconPosition="end"
+                fullWidth
                 onClick={handleAdvanceFromEmail}
-                className="w-full bg-neutral-900 text-white"
               >
-                Continue with Email
-              </GlassButton>
+                <span>Continue with Email</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </AuthButton>
             )}
 
             {authStep === 'password' && (
               <BlurFade className="signup-step-stack">
-                <LiquidField
-                  inputRef={passwordRef}
+                <AuthInput
+                  ref={passwordRef}
                   id="signup-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   label="Password"
-                  hideLabel={password.length === 0}
-                  clearable={false}
+                  hideLabelVisually={password.length === 0}
                   value={password}
                   onValueChange={(val) => {
                     onPasswordChange(val);
@@ -483,11 +474,11 @@ export function SteppedRegisterForm({
                   enterKeyHint="next"
                   minLength={6}
                   required
-                  start={<Lock size={17} aria-hidden="true" />}
-                  end={
+                  icon={<Lock size={17} aria-hidden="true" />}
+                  trailingAction={
                     <button
                       type="button"
-                      className="w365-glass-end-btn"
+                      className="w365-icon-toggle-btn"
                       onClick={onToggleShowPassword}
                       aria-pressed={showPassword}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
@@ -498,31 +489,26 @@ export function SteppedRegisterForm({
                   error={fieldErrors.password}
                 />
 
-                <GlassButton
+                <AuthButton
                   type="button"
-                  material="tinted"
-                  pull={false}
+                  variant="primary"
                   size="lg"
-                  icon={<ArrowRight size={16} aria-hidden="true" />}
-                  iconPosition="end"
+                  fullWidth
                   onClick={handleAdvanceToDetails}
-                  className="w-full bg-neutral-900 text-white"
                 >
-                  Continue
-                </GlassButton>
+                  <span>Continue</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </AuthButton>
 
-                <GlassButton
+                <AuthButton
                   type="button"
-                  material="clear"
-                  tint={0.12}
+                  variant="ghost"
                   size="sm"
-                  pull={false}
-                  icon={<ArrowLeft size={14} aria-hidden="true" />}
-                  iconPosition="start"
                   onClick={handleGoBack}
                 >
-                  Go back
-                </GlassButton>
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>Go back</span>
+                </AuthButton>
               </BlurFade>
             )}
           </div>
@@ -534,14 +520,15 @@ export function SteppedRegisterForm({
             <div className={isOnboarding ? 'signup-form-grid' : 'signup-step-stack'}>
               {!isSupplierOnboarding && (
                 <>
-                  <LiquidField
-                    inputRef={fullNameRef}
+                  <AuthInput
+                    ref={fullNameRef}
                     id="signup-fullname"
                     name="fullName"
                     type="text"
                     label="Full Name"
                     required
                     fullWidth={isOnboarding}
+                    clearable
                     value={profile.fullName}
                     onValueChange={(val) => {
                       onUpdateProfile('fullName', val);
@@ -555,13 +542,13 @@ export function SteppedRegisterForm({
                     autoComplete="name"
                     enterKeyHint="next"
                     clearLabel="Clear full name"
-                    start={<User size={17} aria-hidden="true" />}
+                    icon={<User size={17} aria-hidden="true" />}
                     error={fieldErrors.fullName}
                   />
 
                   {(selectedUserType === 'business' || selectedUserType === 'supplier') && (
-                    <LiquidField
-                      inputRef={businessNameRef}
+                    <AuthInput
+                      ref={businessNameRef}
                       id="signup-business-name"
                       name="businessName"
                       type="text"
@@ -569,6 +556,7 @@ export function SteppedRegisterForm({
                       labelSubtext={selectedUserType === 'supplier' ? '(Optional)' : ''}
                       required={selectedUserType === 'business'}
                       fullWidth={isOnboarding}
+                      clearable
                       value={profile.businessName}
                       onValueChange={(val) => {
                         onUpdateProfile('businessName', val);
@@ -583,19 +571,20 @@ export function SteppedRegisterForm({
                       autoComplete="organization"
                       enterKeyHint="next"
                       clearLabel="Clear business name"
-                      start={<Store size={17} aria-hidden="true" />}
+                      icon={<Store size={17} aria-hidden="true" />}
                       error={fieldErrors.businessName}
                     />
                   )}
 
                   {isOnboarding && selectedUserType === 'business' && (
                     <>
-                      <LiquidField
+                      <AuthInput
                         id="signup-website"
                         name="website"
                         type="url"
                         label="Website URL"
                         labelSubtext="(Optional)"
+                        clearable
                         value={profile.website}
                         onValueChange={(val) => onUpdateProfile('website', val)}
                         onBlur={(e) => {
@@ -609,12 +598,13 @@ export function SteppedRegisterForm({
                         clearLabel="Clear website URL"
                       />
 
-                      <LiquidField
+                      <AuthInput
                         id="signup-social"
                         name="socialHandle"
                         type="text"
                         label="Instagram ID"
                         labelSubtext="(Optional)"
+                        clearable
                         value={profile.socialHandle}
                         onValueChange={(val) => onUpdateProfile('socialHandle', val)}
                         placeholder="@yourhandle"
@@ -627,19 +617,13 @@ export function SteppedRegisterForm({
                   )}
 
                   {selectedUserType === 'affiliate' && !isOnboarding && (
-                    <div className="w365-glass-field-wrap">
-                      <GlassSelect
-                        label={
-                          <span className="w365-glass-field-label">
-                            <span>Country</span>
-                            <span className="w365-field-required" aria-hidden="true">*</span>
-                          </span>
-                        }
+                    <div className="w365-field">
+                      <AuthSelect
+                        id="signup-affiliate-country"
                         name="country"
-                        placeholder="Select country"
-                        tempo="quick"
+                        label="Country"
+                        required
                         value={selectedAffiliateCountry}
-                        options={affiliateCountryOptions}
                         onValueChange={(val) => {
                           const nextVal = val || 'India';
                           if (nextVal === 'Other') {
@@ -651,25 +635,26 @@ export function SteppedRegisterForm({
                             clearFieldError('country');
                           }
                         }}
-                        className="!w-full !gap-1.5"
-                      />
-
-                      {fieldErrors.country && (
-                        <p className="w365-glass-field-error" role="alert">
-                          {fieldErrors.country}
-                        </p>
-                      )}
+                        error={fieldErrors.country}
+                      >
+                        {affiliateCountryOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </AuthSelect>
 
                       {(affiliateCustomCountry ||
                         (profile.country && !ALL_EXISTING_COUNTRIES.some((c) => c.name === profile.country))) && (
                         <div className="signup-custom-country-wrap">
-                          <LiquidField
-                            inputRef={countryRef}
+                          <AuthInput
+                            ref={countryRef}
                             id="signup-affiliate-custom-country"
                             name="customCountry"
                             type="text"
                             label="Specify your country"
-                            hideLabel
+                            hideLabelVisually
+                            clearable
                             value={profile.country}
                             onValueChange={(val) => {
                               onUpdateProfile('country', val);
@@ -686,9 +671,9 @@ export function SteppedRegisterForm({
                   )}
 
                   {/* WhatsApp Number */}
-                  <div className={`w365-glass-field-wrap ${isOnboarding ? 'w365-field--full' : ''}`}>
-                    <div className="w365-glass-field-label-row">
-                      <label htmlFor="signup-phone" className="w365-glass-field-label">
+                  <div className={`w365-field ${isOnboarding ? 'w365-field--full' : ''}`}>
+                    <div className="w365-field-label-row">
+                      <label htmlFor="signup-phone" className="w365-field-label">
                         <span>WhatsApp Number</span>
                         <span className="w365-field-required" aria-hidden="true">
                           *
@@ -696,28 +681,32 @@ export function SteppedRegisterForm({
                       </label>
                     </div>
                     <div className="signup-input-phone-group">
-                      <div className="w365-dial-glass-select">
-                        <GlassSelect
-                          label="Country Code"
-                          placeholder="Code"
-                          tempo="quick"
-                          value={resolvedDialValue}
-                          options={dialCodeOptions}
-                          onValueChange={(next) => {
-                            const nextKey = next || dialCodeOptions[0].value;
-                            setSelectedDialKey(nextKey);
-                            onUpdateProfile('countryCode', nextKey.split('|')[0]);
-                          }}
-                          className="!w-full !gap-0"
-                        />
-                      </div>
+                      <AuthSelect
+                        id="signup-dial-code"
+                        name="countryCode"
+                        label="Country Code"
+                        hideLabelVisually
+                        value={resolvedDialValue}
+                        onValueChange={(next) => {
+                          const nextKey = next || dialCodeOptions[0].value;
+                          setSelectedDialKey(nextKey);
+                          onUpdateProfile('countryCode', nextKey.split('|')[0]);
+                        }}
+                      >
+                        {dialCodeOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </AuthSelect>
 
-                      <LiquidField
-                        inputRef={whatsappRef}
+                      <AuthInput
+                        ref={whatsappRef}
                         id="signup-phone"
                         name="phone"
                         type="tel"
                         inputMode="tel"
+                        clearable
                         value={profile.whatsapp}
                         onValueChange={(val) => {
                           const digits = cleanPhoneDigits(val);
@@ -731,20 +720,21 @@ export function SteppedRegisterForm({
                         maxLength={15}
                         required
                         clearLabel="Clear WhatsApp number"
-                        start={<Phone size={16} aria-hidden="true" />}
+                        icon={<Phone size={16} aria-hidden="true" />}
                         error={fieldErrors.whatsapp}
                       />
                     </div>
                   </div>
 
                   {isOnboarding && (
-                    <LiquidField
-                      inputRef={cityRef}
+                    <AuthInput
+                      ref={cityRef}
                       id="signup-city"
                       name="city"
                       type="text"
                       label="City"
                       required
+                      clearable
                       value={profile.city}
                       onValueChange={(val) => {
                         onUpdateProfile('city', val);
@@ -762,13 +752,14 @@ export function SteppedRegisterForm({
 
               {isOnboarding && (
                 <>
-                  <LiquidField
-                    inputRef={stateRef}
+                  <AuthInput
+                    ref={stateRef}
                     id="signup-state"
                     name="state"
                     type="text"
                     label="State"
                     required
+                    clearable
                     value={profile.state}
                     onValueChange={(val) => {
                       onUpdateProfile('state', val);
@@ -781,14 +772,15 @@ export function SteppedRegisterForm({
                     error={fieldErrors.state}
                   />
 
-                  <LiquidField
-                    inputRef={pincodeRef}
+                  <AuthInput
+                    ref={pincodeRef}
                     id="signup-pincode"
                     name="pincode"
                     type="text"
                     inputMode="numeric"
                     label="Pincode"
                     required
+                    clearable
                     value={profile.pincode}
                     onValueChange={(val) => {
                       const clean = normalizePincodeInput(val);
@@ -803,14 +795,15 @@ export function SteppedRegisterForm({
                     error={fieldErrors.pincode}
                   />
 
-                  <LiquidField
-                    inputRef={countryRef}
+                  <AuthInput
+                    ref={countryRef}
                     id="signup-country"
                     name="country"
                     type="text"
                     label="Country"
                     required
                     fullWidth={selectedUserType === 'supplier'}
+                    clearable
                     value={profile.country ?? ''}
                     onValueChange={(val) => {
                       onUpdateProfile('country', val);
@@ -826,17 +819,16 @@ export function SteppedRegisterForm({
               )}
 
               {isOnboarding && !isSupplierOnboarding && (
-                <LiquidField
+                <AuthInput
                   id="signup-email-verified"
                   name="email"
                   type="email"
                   label="Email Address"
                   fullWidth
                   disabled
-                  clearable={false}
                   value={email}
                   autoComplete="username"
-                  start={<Mail size={17} aria-hidden="true" />}
+                  icon={<Mail size={17} aria-hidden="true" />}
                   labelBadge={
                     <span className="signup-verified-badge">
                       <Check size={11} aria-hidden="true" /> Google Verified
@@ -847,32 +839,36 @@ export function SteppedRegisterForm({
             </div>
 
             <div className="signup-step-actions">
-              <GlassActionButton
-                data-action-submit="true"
-                material="tinted"
+              <AuthButton
+                type="submit"
+                variant="primary"
                 size="lg"
-                disabled={loading}
-                pendingLabel={isOnboarding ? 'Saving Profile' : 'Creating Account'}
-                successLabel={isOnboarding ? 'Profile Saved' : 'Created'}
-                onAction={handleDetailsAction}
-                className="w-full justify-between bg-neutral-900 text-white"
+                fullWidth
+                split
+                loading={loading}
               >
-                {isOnboarding ? 'Save & Complete Profile' : roleConfig.submitLabel}
-              </GlassActionButton>
+                <span>
+                  {loading
+                    ? isOnboarding
+                      ? 'Saving Profile...'
+                      : 'Creating Account...'
+                    : isOnboarding
+                      ? 'Save & Complete Profile'
+                      : roleConfig.submitLabel}
+                </span>
+                {!loading && <ArrowRight size={16} aria-hidden="true" />}
+              </AuthButton>
 
               {!isOnboarding && (
-                <GlassButton
+                <AuthButton
                   type="button"
-                  material="clear"
-                  tint={0.12}
+                  variant="ghost"
                   size="sm"
-                  pull={false}
-                  icon={<ArrowLeft size={14} aria-hidden="true" />}
-                  iconPosition="start"
                   onClick={handleGoBack}
                 >
-                  Go back
-                </GlassButton>
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>Go back</span>
+                </AuthButton>
               )}
             </div>
 
@@ -881,19 +877,6 @@ export function SteppedRegisterForm({
                 Next step: After creating your account, complete the 4-step Affiliate Application in{' '}
                 <strong>Account → Affiliates</strong> to unlock your referral code and partner links.
               </p>
-            )}
-
-            {isOnboarding && (
-              <div className="signup-onboarding-guest-action">
-                <span>Prefer to browse before completing your profile?</span>
-                <button
-                  type="button"
-                  onClick={onLogoutGuest}
-                  className="signup-guest-browse-link"
-                >
-                  Log out &amp; continue browsing as guest →
-                </button>
-              </div>
             )}
           </BlurFade>
         )}

@@ -1,13 +1,13 @@
 'use client';
 
 /**
- * @file GlassPrimitives.jsx
- * @description Reusable frosted-glass UI primitives (GlassButton, GlassInput, GlassSelect, GoogleBrandIcon)
- * engineered for Weave 365's design token system, React 19 ref props, and accessible form standards.
+ * @file AuthPrimitives.jsx
+ * @description Clean, lightweight UI primitives (AuthButton, AuthInput, AuthSelect, GoogleBrandIcon)
+ * for Weave 365 auth and onboarding forms using design tokens without WebGL/glass effects.
  */
-import '../../styles/glassPrimitives.css';
+import '../../styles/authPrimitives.css';
 import { useId } from 'react';
-import { AlertCircle, Loader2 } from '../icons.jsx';
+import { AlertCircle, Loader2, X } from '../icons.jsx';
 
 export function GoogleBrandIcon({ size = 18 }) {
   return (
@@ -38,10 +38,11 @@ export function GoogleBrandIcon({ size = 18 }) {
   );
 }
 
-export function GlassButton({
-  variant = 'glass',
+export function AuthButton({
+  variant = 'secondary',
   size = 'default',
   fullWidth = false,
+  split = false,
   loading = false,
   disabled = false,
   type = 'button',
@@ -52,10 +53,11 @@ export function GlassButton({
   ...props
 }) {
   const classes = [
-    'w365-glass-btn',
-    `w365-glass-btn--${variant}`,
-    `w365-glass-btn--${size}`,
-    fullWidth ? 'w365-glass-btn--full' : '',
+    'w365-auth-btn',
+    `w365-auth-btn--${variant}`,
+    `w365-auth-btn--${size}`,
+    fullWidth ? 'w365-auth-btn--full' : '',
+    split ? 'w365-auth-btn--split' : '',
     className,
   ]
     .filter(Boolean)
@@ -69,7 +71,7 @@ export function GlassButton({
       className={classes}
       {...props}
     >
-      <span className={`w365-glass-btn-inner ${contentClassName}`.trim()}>
+      <span className={`w365-auth-btn-inner ${contentClassName}`.trim()}>
         {loading && <Loader2 size={16} className="auth-spinner" aria-hidden="true" />}
         {children}
       </span>
@@ -77,7 +79,7 @@ export function GlassButton({
   );
 }
 
-export function GlassInput({
+export function AuthInput({
   id,
   name,
   label,
@@ -88,15 +90,16 @@ export function GlassInput({
   type = 'text',
   value,
   onChange,
+  onValueChange,
   onBlur,
   onKeyDown,
   placeholder = '',
   icon = null,
-  collapseLeadingIcon = false,
   trailingAction = null,
+  clearable = false,
+  clearLabel = 'Clear',
   error = '',
   helperText = '',
-  pill = true,
   fullWidth = false,
   disabled = false,
   readOnly = false,
@@ -110,6 +113,13 @@ export function GlassInput({
   const hintId = helperText ? `${inputId}-hint` : '';
   const errorId = error ? `${inputId}-error` : '';
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+
+  const handleChange = (e) => {
+    onChange?.(e);
+    onValueChange?.(e.target.value);
+  };
+
+  const showClear = clearable && !disabled && !readOnly && String(value || '').length > 0;
 
   return (
     <div className={`w365-field ${fullWidth ? 'w365-field--full' : ''} ${className}`.trim()}>
@@ -127,16 +137,16 @@ export function GlassInput({
                   *
                 </span>
               )}
+              {labelSubtext ? <span className="w365-field-subtext">{labelSubtext}</span> : null}
             </label>
-            {labelBadge || (labelSubtext ? <span className="w365-field-subtext">{labelSubtext}</span> : null)}
+            {labelBadge}
           </div>
         )
       )}
 
       <div
         className={[
-          'w365-glass-input-shell',
-          pill ? 'w365-glass-input-shell--pill' : '',
+          'w365-auth-input-shell',
           error ? 'is-invalid' : '',
           disabled ? 'is-disabled' : '',
         ]
@@ -144,10 +154,7 @@ export function GlassInput({
           .join(' ')}
       >
         {icon && (
-          <span
-            className={`w365-glass-input-leading ${collapseLeadingIcon ? 'is-collapsed' : ''}`.trim()}
-            aria-hidden="true"
-          >
+          <span className="w365-auth-input-leading" aria-hidden="true">
             {icon}
           </span>
         )}
@@ -158,7 +165,7 @@ export function GlassInput({
           name={name}
           type={type}
           value={value}
-          onChange={onChange}
+          onChange={handleChange}
           onBlur={onBlur}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
@@ -167,11 +174,25 @@ export function GlassInput({
           readOnly={readOnly}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
-          className={`w365-glass-input-control ${inputClassName}`.trim()}
+          className={`w365-auth-input-control ${inputClassName}`.trim()}
           {...inputProps}
         />
 
-        {trailingAction && <div className="w365-glass-input-trailing">{trailingAction}</div>}
+        {(showClear || trailingAction) && (
+          <div className="w365-auth-input-trailing">
+            {showClear && (
+              <button
+                type="button"
+                className="w365-icon-toggle-btn"
+                onClick={() => onValueChange?.('')}
+                aria-label={clearLabel}
+              >
+                <X size={15} aria-hidden="true" />
+              </button>
+            )}
+            {trailingAction}
+          </div>
+        )}
       </div>
 
       {helperText && !error && (
@@ -190,14 +211,16 @@ export function GlassInput({
   );
 }
 
-export function GlassSelect({
+export function AuthSelect({
   id,
   name,
   label,
+  hideLabelVisually = false,
   labelSubtext = '',
   required = false,
   value,
   onChange,
+  onValueChange,
   children,
   error = '',
   helperText = '',
@@ -214,20 +237,31 @@ export function GlassSelect({
   const errorId = error ? `${selectId}-error` : '';
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
+  const handleChange = (e) => {
+    onChange?.(e);
+    onValueChange?.(e.target.value);
+  };
+
   return (
     <div className={`w365-field ${fullWidth ? 'w365-field--full' : ''} ${className}`.trim()}>
-      {label && (
-        <div className="w365-field-label-row">
-          <label htmlFor={selectId} className="w365-field-label">
-            <span>{label}</span>
-            {required && (
-              <span className="w365-field-required" aria-hidden="true">
-                *
-              </span>
-            )}
-          </label>
-          {labelSubtext ? <span className="w365-field-subtext">{labelSubtext}</span> : null}
-        </div>
+      {label && hideLabelVisually ? (
+        <label htmlFor={selectId} className="sr-only">
+          {label}
+        </label>
+      ) : (
+        label && (
+          <div className="w365-field-label-row">
+            <label htmlFor={selectId} className="w365-field-label">
+              <span>{label}</span>
+              {required && (
+                <span className="w365-field-required" aria-hidden="true">
+                  *
+                </span>
+              )}
+            </label>
+            {labelSubtext ? <span className="w365-field-subtext">{labelSubtext}</span> : null}
+          </div>
+        )
       )}
 
       <select
@@ -235,12 +269,12 @@ export function GlassSelect({
         id={selectId}
         name={name}
         value={value}
-        onChange={onChange}
+        onChange={handleChange}
         required={required}
         disabled={disabled}
         aria-invalid={error ? 'true' : 'false'}
         aria-describedby={describedBy}
-        className={`w365-glass-select-control ${selectClassName}`.trim()}
+        className={`w365-auth-select-control ${selectClassName}`.trim()}
         {...selectProps}
       >
         {children}

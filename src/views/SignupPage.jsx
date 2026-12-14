@@ -1,8 +1,8 @@
 /**
  * @file SignupPage.jsx
  * @description Modular Signup, Login, Password Recovery & Multi-Role Onboarding Orchestrator.
- * Renders a full-screen centered liquid-glass experience over Weave 365's ambient gradient mesh
- * while supporting Business, Affiliate, Personal, and Artisan Supplier accounts.
+ * Renders a centered minimalist authentication experience while supporting Business, Affiliate,
+ * Personal, and Artisan Supplier accounts.
  */
 'use client';
 
@@ -23,7 +23,6 @@ import { SignupBrandHeader } from '../components/signup/SignupBrandHeader.jsx';
 import { SteppedLoginForm } from '../components/signup/SteppedLoginForm.jsx';
 import { RoleEntryCards } from '../components/signup/RoleEntryCards.jsx';
 import { LegalDisclaimer } from '../components/signup/LegalDisclaimer.jsx';
-import { COHESION, GOOEY, MIRROR, PULL } from '../components/liquid-glass/engine';
 
 const BusinessQualificationForm = dynamic(() =>
   import('../components/signup/BusinessQualificationForm.jsx').then((m) => ({
@@ -65,11 +64,6 @@ const SignupStatusModal = dynamic(() =>
     default: m.SignupStatusModal,
   }))
 );
-const ProfileCompletionCard = dynamic(() =>
-  import('../components/ProfileCompletionCard.jsx').then((m) => ({
-    default: m.ProfileCompletionCard,
-  }))
-);
 
 import {
   validateBusinessQualification,
@@ -105,24 +99,11 @@ export function SignupPage({
     initialMode === 'reset-password' ||
     (typeof window !== 'undefined' && window.location.hash.includes('type=recovery'));
 
-  // Keep pointer hover/press glow active while disabling surrounding mirror, pull stretch,
-  // and neighbour cohesion passes for smooth FPS on /signup.
-  useEffect(() => {
-    PULL.on = false;
-    COHESION.on = false;
-    MIRROR.line = 0;
-    MIRROR.band = 0;
-    MIRROR.tint = 0;
-    GOOEY.itemsAt = 0.45;
-    GOOEY.itemsGap = 0.008;
-    GOOEY.itemsFade = 0.14;
-    MIRROR.fade = 0;
-    MIRROR.reach = 0;
-    MIRROR.reachMin = 0;
-    MIRROR.reachMax = 0;
-  }, []);
+  const [loading, setLoading] = useState(false);
+  const [loginRedirecting, setLoginRedirecting] = useState(false);
+  const [oauthResolving, setOauthResolving] = useState(false);
 
-  const isOnboarding = Boolean(
+  const shouldStartOnboarding = Boolean(
     !isResettingPassword &&
       initialMode !== 'forgot-password' &&
       user &&
@@ -131,10 +112,16 @@ export function SignupPage({
 
   const [mode, setMode] = useState(() => {
     if (isResettingPassword) return 'reset-password';
-    if (isOnboarding) return 'complete-profile';
+    if (shouldStartOnboarding) return 'complete-profile';
     if (initialMode === 'complete-profile' || initialMode === 'completion-profile') return 'login';
     return initialMode || 'login';
   });
+
+  const isOnboarding = Boolean(
+    shouldStartOnboarding &&
+      !loginRedirecting &&
+      !(mode === 'login' && loading)
+  );
 
   const initialDraft = useMemo(() => buildInitialDraftState(initialType), [initialType]);
 
@@ -142,7 +129,6 @@ export function SignupPage({
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [resendLoading, setResendLoading] = useState(false);
   const [resendStatus, setResendStatus] = useState('');
@@ -154,6 +140,8 @@ export function SignupPage({
     subtitle: 'Your Weave 365 account is active.',
   });
   const confettiRef = useRef(null);
+  const profileSubmittedRef = useRef(false);
+  const hasAutoInferredRoleRef = useRef(false);
 
   const [selectedUserType, setSelectedUserType] = useState(initialDraft.selectedUserType);
   const [signupStep, setSignupStep] = useState(initialDraft.signupStep);
@@ -163,11 +151,6 @@ export function SignupPage({
   const [qualValidationError, setQualValidationError] = useState('');
   const [qualErrorField, setQualErrorField] = useState('');
   const [affiliateCustomCountry, setAffiliateCustomCountry] = useState(false);
-
-  const profileCompletion = useMemo(
-    () => calculateProfileCompletion(user, buyerProfile),
-    [user, buyerProfile]
-  );
 
   const quickRegisterCompletion = useMemo(
     () =>
@@ -233,7 +216,40 @@ export function SignupPage({
   }, [mode, isOnboarding]);
 
   useEffect(() => {
-    if (!user) return;
+    if (typeof window === 'undefined' || user) {
+      setOauthResolving(false);
+      return undefined;
+    }
+    const search = window.location.search || '';
+    const hash = window.location.hash || '';
+    if (search.includes('error_description=') || search.includes('error=')) {
+      const params = new URLSearchParams(search);
+      const errDesc = params.get('error_description') || params.get('error');
+      try {
+        localStorage.removeItem('oauth_pending_signup');
+        localStorage.removeItem('pending_b2b_profile');
+      } catch {}
+      if (errDesc) setMessage(errDesc);
+      setOauthResolving(false);
+      return undefined;
+    }
+    const hasOAuthReturn =
+      search.includes('code=') ||
+      hash.includes('access_token=') ||
+      ((initialMode === 'complete-profile' || search.includes('oauth=google')) &&
+        Boolean(localStorage.getItem('oauth_pending_signup')));
+    if (!hasOAuthReturn) return undefined;
+
+    setOauthResolving(true);
+    const timer = setTimeout(() => {
+      setOauthResolving(false);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [initialMode, user]);
+
+  useEffect(() => {
+    if (!user || profileSubmittedRef.current) return;
+    setOauthResolving(false);
 
     if (user.email) {
       setEmail(user.email);
@@ -250,6 +266,20 @@ export function SignupPage({
     if (existingBuyerProfile) {
       setProfile((prev) => ({
         ...prev,
+        fullName: prev.fullName || existingBuyerProfile.full_name || '',
+        businessName: prev.businessName || existingBuyerProfile.business_name || '',
+        whatsapp:
+          prev.whatsapp ||
+          cleanPhoneDigits(
+            existingBuyerProfile.whatsapp_number ||
+              existingBuyerProfile.whatsapp ||
+              existingBuyerProfile.phone ||
+              ''
+          ),
+        countryCode: prev.countryCode || existingBuyerProfile.whatsapp_country_code || '+91',
+        city: prev.city || existingBuyerProfile.city || '',
+        state: prev.state || existingBuyerProfile.state || '',
+        pincode: prev.pincode || existingBuyerProfile.pincode || '',
         website: prev.website || existingBuyerProfile.website || '',
         socialHandle:
           prev.socialHandle ||
@@ -260,14 +290,70 @@ export function SignupPage({
       }));
     }
 
+    let oauthFlowSource = null;
+    try {
+      oauthFlowSource = localStorage.getItem('oauth_pending_signup');
+      if (oauthFlowSource) {
+        localStorage.removeItem('oauth_pending_signup');
+      }
+    } catch {}
+
+    const isOAuthLoginReturn =
+      oauthFlowSource === 'login' ||
+      (typeof window !== 'undefined' && window.location.search.includes('oauth=google'));
+
+    const existingIsComplete = isProfileComplete(user, existingBuyerProfile);
     const pendingRaw = typeof window !== 'undefined' ? localStorage.getItem('pending_b2b_profile') : null;
     if (pendingRaw) {
       try {
         const pending = JSON.parse(pendingRaw);
         localStorage.removeItem('pending_b2b_profile');
 
+        if (existingIsComplete) {
+          if (navigate) {
+            const isVendorExisting = isVendorProfile(existingBuyerProfile);
+            const isAffiliateExisting =
+              existingBuyerProfile?.user_type === 'affiliate' ||
+              existingBuyerProfile?.qualification?.user_type === 'affiliate' ||
+              String(existingBuyerProfile?.buyer_subtype || '').toLowerCase().trim() === 'affiliate';
+            if (isAccountLocked(existingBuyerProfile, user)) {
+              navigate('account');
+            } else if (isAffiliateExisting) {
+              navigate('account', 'influencer');
+            } else {
+              navigate(isVendorExisting ? 'account' : 'home');
+            }
+          }
+          return;
+        }
+
         if (pending && (pending.user_type || pending.buyerType || pending.fullName || googleName)) {
           const { newProfile, cleanName, isVendor, isAffiliate } = buildResolvedPendingProfile(pending, user);
+          const resolvedRole =
+            newProfile.user_type ||
+            resolveInitialUserType(pending.user_type || pending.buyerSubtype || pending.buyerType) ||
+            'customer';
+
+          setSelectedUserType(resolvedRole);
+          setProfile((prev) => ({
+            ...prev,
+            fullName: prev.fullName || cleanName || '',
+            businessName: prev.businessName || pending.businessName || '',
+            countryCode: prev.countryCode || pending.countryCode || '+91',
+            country: prev.country || pending.country || 'India',
+            whatsapp: prev.whatsapp || pending.whatsapp || '',
+            buyerType: newProfile.buyer_type,
+            buyerSubtype: newProfile.buyer_subtype,
+          }));
+          setMode('complete-profile');
+          if (resolvedRole === 'business' && !validateBusinessQualification(businessForm).isValid) {
+            setSignupStep('business-qualification');
+          } else if (resolvedRole === 'supplier' && !validateSupplierQualification(supplierForm).isValid) {
+            setSignupStep('supplier-qualification');
+          } else {
+            setSignupStep('account-form');
+          }
+
           (async () => {
             setLoading(true);
             if (isSupabaseConfigured) {
@@ -290,9 +376,11 @@ export function SignupPage({
                 },
               });
             }
-            setBuyerProfile?.(newProfile);
+            profileSubmittedRef.current = true;
+        clearSignupDraft();
+        setBuyerProfile?.(newProfile);
             setLoading(false);
-            if (navigate) {
+            if (isProfileComplete(user, newProfile) && navigate) {
               if (isAffiliate) navigate('account', 'influencer');
               else navigate(isVendor ? 'account' : 'home');
             }
@@ -305,6 +393,8 @@ export function SignupPage({
     }
 
     if (
+      loginRedirecting ||
+      (mode === 'login' && loading) ||
       mode === 'reset-password' ||
       initialMode === 'reset-password' ||
       mode === 'forgot-password' ||
@@ -319,10 +409,45 @@ export function SignupPage({
 
     if (!profileDone) {
       setMode('complete-profile');
+      if (
+        !hasAutoInferredRoleRef.current &&
+        !selectedUserType &&
+        activeProf &&
+        (activeProf.user_type || activeProf.buyer_subtype || activeProf.buyer_type)
+      ) {
+        hasAutoInferredRoleRef.current = true;
+        const inferredRole = resolveInitialUserType(
+          activeProf.user_type || activeProf.buyer_subtype || activeProf.buyer_type
+        );
+        setSelectedUserType(inferredRole);
+        if (inferredRole === 'business' && !validateBusinessQualification(businessForm).isValid) {
+          setSignupStep('business-qualification');
+        } else if (inferredRole === 'supplier' && !validateSupplierQualification(supplierForm).isValid) {
+          setSignupStep('supplier-qualification');
+        } else {
+          setSignupStep('account-form');
+        }
+      }
     } else if (isAccountLocked(activeProf, user) && navigate) {
       navigate('account');
+    } else if (isOAuthLoginReturn && navigate) {
+      const isAffiliateLogin =
+        activeProf?.user_type === 'affiliate' ||
+        activeProf?.qualification?.user_type === 'affiliate' ||
+        String(activeProf?.buyer_subtype || '').toLowerCase().trim() === 'affiliate';
+      navigate(isAffiliateLogin ? 'account' : 'home', isAffiliateLogin ? 'influencer' : null);
     }
-  }, [user, buyerProfile, initialMode, mode, navigate, setBuyerProfile]);
+  }, [
+    user,
+    buyerProfile,
+    initialMode,
+    mode,
+    loading,
+    loginRedirecting,
+    selectedUserType,
+    navigate,
+    setBuyerProfile,
+  ]);
 
   function updateProfile(field, value) {
     setProfile((current) => ({ ...current, [field]: value }));
@@ -349,6 +474,11 @@ export function SignupPage({
         await supabase.auth.signOut();
       }
       clearCachedAuth();
+      clearSignupDraft();
+      try {
+        localStorage.removeItem('pending_b2b_profile');
+        localStorage.removeItem('oauth_pending_signup');
+      } catch {}
       setUser?.(null);
       setBuyerProfile?.(null);
       resetAuthProfileFields();
@@ -370,6 +500,11 @@ export function SignupPage({
         await supabase.auth.signOut().catch(() => {});
       }
       clearCachedAuth();
+      clearSignupDraft();
+      try {
+        localStorage.removeItem('pending_b2b_profile');
+        localStorage.removeItem('oauth_pending_signup');
+      } catch {}
       setUser?.(null);
       setBuyerProfile?.(null);
       resetAuthProfileFields();
@@ -610,7 +745,7 @@ export function SignupPage({
     }
   }
 
-  async function handleSocialLogin(provider) {
+  async function handleSocialLogin(provider, redirectPath = '/signup?mode=complete-profile') {
     if (!isSupabaseConfigured) {
       setMessage('Social login is temporarily unavailable.');
       return;
@@ -618,10 +753,19 @@ export function SignupPage({
 
     try {
       setLoading(true);
+      try {
+        localStorage.setItem(
+          'oauth_pending_signup',
+          redirectPath.includes('mode=complete-profile') ? 'register' : 'login'
+        );
+      } catch {
+        // Ignore storage errors
+      }
       await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/` : undefined,
+          redirectTo:
+            typeof window !== 'undefined' ? `${window.location.origin}${redirectPath}` : undefined,
         },
       });
     } catch (err) {
@@ -644,7 +788,7 @@ export function SignupPage({
       console.error('Storage error:', err);
     }
 
-    handleSocialLogin('google');
+    handleSocialLogin('google', '/signup?mode=complete-profile');
   }
 
   async function handleResendVerification(targetEmail) {
@@ -681,10 +825,14 @@ export function SignupPage({
     if (loading) throw new Error('Request already in progress.');
     setMessage('');
     setLoading(true);
+    if (mode === 'login') {
+      setLoginRedirecting(true);
+    }
 
     const failWith = (msg) => {
       setMessage(msg);
       setLoading(false);
+      setLoginRedirecting(false);
       throw new Error(msg);
     };
 
@@ -772,6 +920,8 @@ export function SignupPage({
           }
         }
 
+        profileSubmittedRef.current = true;
+        clearSignupDraft();
         setBuyerProfile?.(newProfile);
         setModalSuccessCopy({
           title: 'Welcome Aboard!',
@@ -942,12 +1092,12 @@ export function SignupPage({
       }
 
       const loggedUser = result.data.user;
-      setUser?.(loggedUser);
       await syncProfileFromUser(loggedUser);
       const profileData = await loadProfileForUser(loggedUser);
       if (setBuyerProfile && profileData.profile) {
         setBuyerProfile(profileData.profile);
       }
+      setUser?.(loggedUser);
       const activeProf = profileData.profile || loggedUser.user_metadata?.buyer_profile;
       const userIsLocked = isAccountLocked(activeProf, loggedUser);
       const isAffiliateLogin =
@@ -957,6 +1107,10 @@ export function SignupPage({
 
       setLoading(false);
       return () => {
+        if (!navigate) {
+          setLoginRedirecting(false);
+          return;
+        }
         if (userIsLocked) {
           navigate('account');
         } else if (isAffiliateLogin) {
@@ -972,6 +1126,7 @@ export function SignupPage({
       }
       setMessage(err.message || 'An unexpected error occurred.');
       setLoading(false);
+      setLoginRedirecting(false);
       throw err;
     }
   }
@@ -987,22 +1142,10 @@ export function SignupPage({
     !isOnboarding &&
     profileComplete &&
     !loading &&
+    !loginRedirecting &&
     !isVerificationSent;
 
-  const showTopModeTabs =
-    !isOnboarding &&
-    !isVerificationSent &&
-    !isAlreadySignedIn &&
-    mode !== 'forgot-password' &&
-    mode !== 'reset-password';
-
   const sellerWaUrl = buildSellerWhatsappUrl({ profile, supplierForm });
-
-  const isWideQualification =
-    mode !== 'login' &&
-    !isVerificationSent &&
-    !isAlreadySignedIn &&
-    (signupStep === 'business-qualification' || signupStep === 'supplier-qualification');
 
   return (
     <div className="signup-page-wrapper">
@@ -1020,23 +1163,21 @@ export function SignupPage({
         }}
       />
 
-      <SignupBrandHeader
-        navigate={navigate}
-        mode={mode}
-        showModeTabs={showTopModeTabs}
-        onSelectMode={(nextMode) => {
-          setMode(nextMode);
-          setMessage('');
-          if (nextMode === 'register') {
-            setSignupStep(selectedUserType ? 'account-form' : 'select-type');
-          }
-        }}
-      />
+      <SignupBrandHeader navigate={navigate} />
 
       <main className="signup-canvas-main">
-        <div className={`signup-canvas-inner ${isWideQualification ? 'is-wide' : ''}`}>
+        <div className="signup-canvas-inner">
           <Suspense fallback={null}>
-            {isVerificationSent ? (
+            {oauthResolving && !user ? (
+              <div className="signup-canvas-stage">
+                <div className="signup-canvas-header">
+                  <h2 className="signup-canvas-title">Completing Google sign-in</h2>
+                  <p className="signup-canvas-subtitle">
+                    Please wait a moment while we prepare your profile setup...
+                  </p>
+                </div>
+              </div>
+            ) : isVerificationSent ? (
             <div className="signup-canvas-stage is-wide">
               <VerificationSentView
                 variant={message}
@@ -1102,7 +1243,7 @@ export function SignupPage({
               password={password}
               showPassword={showPassword}
               rememberMe={profile.rememberMe || false}
-              loading={loading}
+              loading={loading || loginRedirecting}
               message={message}
               resendLoading={resendLoading}
               resendStatus={resendStatus}
@@ -1119,24 +1260,13 @@ export function SignupPage({
                 setSignupStep(selectedUserType ? 'account-form' : 'select-type');
                 setMessage('');
               }}
-              onGoogleLogin={() => handleSocialLogin('google')}
+              onGoogleLogin={() => handleSocialLogin('google', '/signup?oauth=google')}
               onResendVerification={handleResendVerification}
               onSubmit={handleAuthSubmit}
             />
           ) : (
             /* Registration & Multi-Role Onboarding Flow */
             <div className="signup-flow-shell">
-              {(isOnboarding || mode === 'complete-profile') && user && (
-                <div className="signup-onboarding-progress-wrap">
-                  <ProfileCompletionCard
-                    completion={profileCompletion}
-                    compact
-                    secondaryActionLabel="Go to My Account"
-                    onSecondaryAction={() => navigate('account')}
-                  />
-                </div>
-              )}
-
               {signupStep === 'select-type' ? (
                 <RoleEntryCards
                   selectedType={selectedUserType}
@@ -1152,31 +1282,27 @@ export function SignupPage({
                   onLogoutGuest={handleLogoutAndBrowseGuest}
                 />
               ) : signupStep === 'business-qualification' ? (
-                <div className="signup-qual-frosted-panel">
-                  <BusinessQualificationForm
-                    formData={businessForm}
-                    onChange={(field, val) =>
-                      setBusinessForm((prev) => ({ ...prev, [field]: val }))
-                    }
-                    onBack={handleBackToRoleSelection}
-                    onContinue={handleContinueBusinessQualification}
-                    validationError={qualValidationError}
-                    errorField={qualErrorField}
-                  />
-                </div>
+                <BusinessQualificationForm
+                  formData={businessForm}
+                  onChange={(field, val) =>
+                    setBusinessForm((prev) => ({ ...prev, [field]: val }))
+                  }
+                  onBack={handleBackToRoleSelection}
+                  onContinue={handleContinueBusinessQualification}
+                  validationError={qualValidationError}
+                  errorField={qualErrorField}
+                />
               ) : signupStep === 'supplier-qualification' ? (
-                <div className="signup-qual-frosted-panel">
-                  <SupplierOnboardingForm
-                    formData={supplierForm}
-                    onChange={(field, val) =>
-                      setSupplierForm((prev) => ({ ...prev, [field]: val }))
-                    }
-                    onBack={handleBackToRoleSelection}
-                    onContinue={handleContinueSupplierQualification}
-                    validationError={qualValidationError}
-                    errorField={qualErrorField}
-                  />
-                </div>
+                <SupplierOnboardingForm
+                  formData={supplierForm}
+                  onChange={(field, val) =>
+                    setSupplierForm((prev) => ({ ...prev, [field]: val }))
+                  }
+                  onBack={handleBackToRoleSelection}
+                  onContinue={handleContinueSupplierQualification}
+                  validationError={qualValidationError}
+                  errorField={qualErrorField}
+                />
               ) : (
                 <SteppedRegisterForm
                   selectedUserType={selectedUserType}

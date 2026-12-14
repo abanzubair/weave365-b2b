@@ -1,10 +1,9 @@
 /**
  * @file RoleEntryCards.jsx
- * @description Entry selection screen floating directly over the ambient gradient canvas:
- * Business, Affiliate, Personal, and Supplier glass option cards.
+ * @description Entry selection screen for Business, Affiliate, Personal, and Supplier option cards.
  */
 import { ArrowRight, Factory, Share2, ShoppingBag, Store } from '../icons.jsx';
-import { GlassButton } from '../liquid-glass/glass-button';
+import { AuthButton } from '../ui/AuthPrimitives.jsx';
 import { BlurFade } from '../ui/MotionPrimitives.jsx';
 import { USER_TYPES } from './signupConstants.js';
 
@@ -72,16 +71,14 @@ export function RoleEntryCards({
 
       {selectedType && (
         <BlurFade>
-          <GlassButton
-            material="tinted"
-            size="md"
-            icon={<ArrowRight size={15} aria-hidden="true" />}
-            iconPosition="end"
+          <AuthButton
+            variant="primary"
+            size="default"
             onClick={onContinue}
-            className="bg-neutral-900 text-white"
           >
-            Continue as {USER_TYPES.find((t) => t.id === selectedType)?.title}
-          </GlassButton>
+            <span>Continue as {USER_TYPES.find((t) => t.id === selectedType)?.title}</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </AuthButton>
         </BlurFade>
       )}
 

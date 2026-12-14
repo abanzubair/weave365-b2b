@@ -220,33 +220,11 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
 
       {isOpen && (
         <div className={`country-dropdown-menu ${alignRight ? 'is-align-right' : ''}`} role="listbox">
-          <div className="country-search-wrapper">
-            <Search size={14} className="country-search-icon" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              className="country-search-input"
-              placeholder="Search country..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="country-search-clear"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
           <ul className="country-dropdown-list">
-            {filteredCountries.length === 0 ? (
+            {enabledCountries.length === 0 ? (
               <li className="country-dropdown-empty">No matching countries found</li>
             ) : (
-              filteredCountries.map((country) => {
+              enabledCountries.map((country) => {
                 const isSelected = country.code === currentCountry?.code;
                 return (
                   <li key={country.code} role="option" aria-selected={isSelected}>

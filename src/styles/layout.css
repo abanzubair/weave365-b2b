@@ -142,19 +142,40 @@
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger,
 .site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn,
 .site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete {
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn {
   color: var(--color-bg-surface);
-  border-color: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger::before,
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn:not(.is-incomplete)::before {
+  display: none;
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete {
+  border: none;
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete::before {
+  inset: 0;
+  padding: 1.5px;
+  background: conic-gradient(
+    rgba(255, 255, 255, 0.92) var(--profile-pct, 100%),
+    rgba(255, 255, 255, 0.25) 0
+  );
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger:hover,
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger.is-open,
 .site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn:hover,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn:hover {
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn:hover,
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn:hover {
   color: var(--color-bg-surface);
   border-color: rgba(255, 255, 255, 0.75);
   background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
 }
 
 .brand {
@@ -357,29 +378,97 @@
   height: 34px;
   min-height: 34px;
   box-sizing: border-box;
-  background: var(--slate-900);
-  border: 1.5px solid var(--slate-900);
+  border: none;
   border-radius: var(--radius-full);
   font-family: var(--font-body, 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif);
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1;
-  color: var(--color-bg-surface);
+  color: var(--slate-900);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-  box-shadow: 0 1px 3px rgba(135, 90, 34, 0.2);
+  --pos-x: 30%;
+  --pos-y: 20%;
+  --spread-x: 120%;
+  --spread-y: 120%;
+  --color-1: var(--neutral-0);
+  --color-2: var(--blue-50);
+  --color-3: var(--indigo-100);
+  --color-4: var(--blue-100);
+  --color-5: var(--indigo-50);
+  --stop-1: 0%;
+  --stop-2: 35%;
+  --stop-3: 68%;
+  --stop-4: 88%;
+  --stop-5: 100%;
+  --border-angle: 200deg;
+  --border-color-1: rgba(79, 70, 229, 0.35);
+  --border-color-2: rgba(59, 130, 246, 0.16);
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--color-1) var(--stop-1),
+    var(--color-2) var(--stop-2),
+    var(--color-3) var(--stop-3),
+    var(--color-4) var(--stop-4),
+    var(--color-5) var(--stop-5)
+  );
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, 0.14),
+    0 1px 3px rgba(15, 23, 42, 0.06);
+  transition: box-shadow 150ms ease-out;
 }
 
-.nav-account-pill-btn::before {
+@media (prefers-reduced-motion: no-preference) {
+  .nav-account-pill-btn {
+    transition:
+      --pos-x 0.5s,
+      --pos-y 0.5s,
+      --spread-x 0.5s,
+      --spread-y 0.5s,
+      --color-1 0.5s,
+      --color-2 0.5s,
+      --color-3 0.5s,
+      --color-4 0.5s,
+      --color-5 0.5s,
+      --border-angle 0.5s,
+      --border-color-1 0.5s,
+      --border-color-2 0.5s,
+      --stop-1 0.5s,
+      --stop-2 0.5s,
+      --stop-3 0.5s,
+      --stop-4 0.5s,
+      --stop-5 0.5s,
+      box-shadow 150ms ease-out;
+  }
+}
+
+.nav-account-pill-btn:not(.is-incomplete)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    var(--border-angle),
+    var(--border-color-1),
+    var(--border-color-2)
+  );
+  -webkit-mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.nav-account-pill-btn.is-incomplete::before {
   content: "";
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   padding: 2px;
   background: conic-gradient(
-    var(--profile-ring-color, var(--brand-primary)) var(--profile-pct, 100%),
-    rgb(15 23 42 / 0.16) 0
+    var(--profile-ring-color, var(--indigo-600)) var(--profile-pct, 100%),
+    rgba(79, 70, 229, 0.18) 0
   );
   -webkit-mask: linear-gradient(var(--color-bg-surface) 0 0) content-box, linear-gradient(var(--color-bg-surface) 0 0);
   mask: linear-gradient(var(--color-bg-surface) 0 0) content-box, linear-gradient(var(--color-bg-surface) 0 0);
@@ -388,15 +477,28 @@
   pointer-events: none;
 }
 
-.nav-account-pill-btn.is-incomplete {
-  background: transparent;
-  color: var(--color-text-heading);
-}
-
 .nav-account-pill-btn:hover {
-  background: var(--slate-900);
-  border-color: var(--slate-900);
-  color: var(--color-bg-surface);
+  --pos-x: 0%;
+  --pos-y: 95.51%;
+  --spread-x: 110.24%;
+  --spread-y: 110.2%;
+  --color-1: var(--neutral-0);
+  --color-2: var(--indigo-100);
+  --color-3: var(--blue-200);
+  --color-4: var(--indigo-50);
+  --color-5: var(--blue-50);
+  --stop-1: 0%;
+  --stop-2: 10%;
+  --stop-3: 35.44%;
+  --stop-4: 71.34%;
+  --stop-5: 90.76%;
+  --border-angle: 210deg;
+  --border-color-1: rgba(59, 130, 246, 0.22);
+  --border-color-2: rgba(79, 70, 229, 0.55);
+  color: var(--slate-900);
+  box-shadow:
+    0 6px 18px rgba(79, 70, 229, 0.2),
+    0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .nav-supplier-pill-btn {
