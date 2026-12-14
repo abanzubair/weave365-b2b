@@ -24,7 +24,7 @@
   font-family: var(--font-heading);
   font-size: clamp(2.5rem, 4.4vw, 3rem);
   line-height: 1.03;
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
 }
 
 .bulk-inquiry-hero p {
@@ -226,7 +226,7 @@
   margin: 0 0 18px;
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
 }
 
 .bulk-summary-row {

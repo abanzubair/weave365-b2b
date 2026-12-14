@@ -36,7 +36,7 @@
 .hero-headline {
   font-family: var(--font-heading);
   font-size: var(--h1-size);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
   line-height: 1.15;
   color: var(--ink);
   margin: 0;
@@ -136,7 +136,7 @@
 .metric-title {
   font-family: var(--font-heading);
   font-size: var(--text-base);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin-bottom: 0.2rem;
 }
@@ -287,7 +287,7 @@
 .flow-node h3 {
   font-family: var(--font-heading);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin-bottom: 0.4rem;
 }
@@ -398,7 +398,7 @@
 .standard-card h3 {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
@@ -472,7 +472,7 @@
 .founder-name {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   color: var(--ink);
   display: block;
 }

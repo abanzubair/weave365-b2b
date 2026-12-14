@@ -120,7 +120,7 @@
 .craft-process-card h4 {
   font-family: var(--font-hero-heading);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--gold-dark);
   margin-bottom: 0.4rem;
 }
@@ -220,7 +220,7 @@
 .form-card-header h3 {
   font-family: var(--font-hero-heading);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--gold-dark);
   margin-bottom: 0.25rem;
 }
@@ -472,7 +472,7 @@
 .alternative-card h4 {
   font-family: var(--font-hero-heading);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--gold-dark);
   margin-bottom: 0.5rem;
   line-height: 1.25;

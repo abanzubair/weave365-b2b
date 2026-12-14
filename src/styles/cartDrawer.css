@@ -67,7 +67,7 @@
 .drawer-head h2 {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--brown-900);
   margin: 0;
   letter-spacing: -0.01em;
@@ -144,7 +144,7 @@
 .empty-title {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--brown-900);
   margin: 0 0 6px 0;
 }
@@ -1151,7 +1151,7 @@
 .address-form h3 {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   margin: 0;
 }
 

@@ -482,7 +482,7 @@
 .seller-hook-cell-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.125rem, 1.25vw, 1.25rem);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0 0 0.45rem 0;
 }
@@ -586,7 +586,7 @@
 .seller-cluster-heading {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.125rem, 1.35vw, 1.25rem);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0;
   line-height: 1.4;
@@ -655,7 +655,7 @@
 .seller-ledger-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.125rem, 1.3vw, 1.25rem);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0 0 0.65rem 0;
 }
@@ -825,7 +825,7 @@
 .seller-step-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.125rem, 1.25vw, 1.25rem);
-  font-weight: 800;
+  font-weight: var(--fw-medium);
   color: var(--slate-900);
   margin: 0 0 0.65rem 0;
 }
@@ -919,7 +919,7 @@
 .seller-benefit-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.125rem, 1.25vw, 1.25rem);
-  font-weight: 800;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0 0 0.65rem 0;
 }
@@ -952,7 +952,7 @@
   border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
   padding: 1.35rem 0;
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-weight: 800;
+  font-weight: var(--fw-medium);
   color: var(--slate-900);
   text-align: center;
   font-size: clamp(1rem, 1.35vw, 1.25rem);
@@ -1038,7 +1038,7 @@
 .seller-comparison-table thead th {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: clamp(1.125rem, 1.35vw, 1.25rem);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 40%, transparent);
   background: transparent;
@@ -1225,7 +1225,7 @@
   font-size: var(--text-lg);
   letter-spacing: 0.04em;
   color: var(--slate-900);
-  font-weight: 800;
+  font-weight: var(--fw-medium);
 }
 
 /* --------------------------------------------------------------------------

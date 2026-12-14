@@ -847,7 +847,7 @@
 .related-service-header h3 {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--neutral-860);
   margin: 0;
 }

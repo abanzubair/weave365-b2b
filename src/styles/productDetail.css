@@ -432,8 +432,8 @@
 
 .product-title-serif {
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 3.8vw, 2.5rem);
-  font-weight: 600;
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
   color: var(--brown-900);
   line-height: 1.15;
   margin: 0 0 10px;
@@ -1181,7 +1181,7 @@
   color: var(--brown-900);
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -2332,7 +2332,7 @@
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
@@ -3238,7 +3238,7 @@
 .account-avatar-text {
   color: var(--white);
   font-size: var(--text-xl);
-  font-weight: 800;
+  font-weight: var(--fw-medium);
   letter-spacing: -0.02em;
   font-family: var(--font-heading);
 }
@@ -4879,7 +4879,7 @@
 .exploration-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   letter-spacing: -0.01em;
   margin: 0 0 6px 0;
@@ -4920,7 +4920,7 @@
 .exploration-column-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink);
@@ -5370,7 +5370,7 @@
   margin: 0 0 8px;
   font-family: var(--font-heading);
   font-size: var(--text-xl);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--ink);
 }
 
@@ -5472,7 +5472,7 @@
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--brown-900);
   letter-spacing: -0.01em;
 }
@@ -5959,7 +5959,7 @@
 .clean-reviews-heading {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0;
   letter-spacing: -0.01em;
@@ -5979,7 +5979,7 @@
 .clean-reviews-score {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   line-height: 1;
 }
@@ -6050,7 +6050,7 @@
 .clean-form-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0 0 0.35rem 0;
 }
@@ -6347,7 +6347,7 @@
 .clean-success-heading {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0 0 0.5rem 0;
 }
@@ -6379,7 +6379,7 @@
 .clean-customer-photos-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -6502,7 +6502,7 @@
 .clean-empty-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0 0 0.5rem 0;
 }
@@ -6600,7 +6600,7 @@
 .clean-review-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0 0 0.4rem 0;
 }
@@ -6860,7 +6860,7 @@
 .clean-lightbox-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 4px 0 0 0;
 }

@@ -86,7 +86,7 @@
   margin: 0;
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   line-height: 1.25;
   color: var(--slate-900);
 }

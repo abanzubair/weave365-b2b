@@ -89,7 +89,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap"
         />
         <link rel="preconnect" href="https://assets.weave365.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://assets.weave365.com" />

@@ -69,7 +69,7 @@
 .reviews-h1 {
   font-family: var(--font-hero-heading);
   font-size: var(--h1-size);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin-bottom: 0;
   line-height: 1.15;
@@ -803,7 +803,7 @@
 .form-title-minimal {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin-bottom: 1.25rem;
 }
@@ -926,7 +926,7 @@
 .success-title {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
@@ -1012,7 +1012,7 @@
 .review-item-title-minimal {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
@@ -1150,7 +1150,7 @@
 .testimonial-animated-card-title {
   font-family: var(--font-heading);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0;
   line-height: 1.3;

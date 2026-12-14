@@ -258,7 +258,7 @@
 .affiliate-section-header h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0 0 0.75rem;
 }
@@ -292,7 +292,7 @@
 .affiliate-overview-head h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0 0 0.85rem;
   line-height: 1.18;
@@ -459,7 +459,7 @@
 .examples-block-head h3 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0;
 }
@@ -514,7 +514,7 @@
   font-size: var(--text-4xl);
   line-height: 1.15;
   color: var(--slate-900);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   font-size-adjust: from-font;
   margin: 0.1rem 0;
 }
@@ -756,7 +756,7 @@
 .affiliate-terms-head h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0 0 0.85rem;
   line-height: 1.18;
@@ -894,7 +894,7 @@
 .bottom-cta-copy h2 {
   font-family: var(--font-heading, 'Play', sans-serif);
   font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   color: var(--neutral-880);
   margin: 0 0 0.55rem;
 }

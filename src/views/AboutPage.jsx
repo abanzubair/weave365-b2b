@@ -139,7 +139,7 @@ export function AboutPage({ navigate }) {
 
           <div className="story-text-block">
             <Breadcrumb items={[{ name: 'Home', url: '/', route: 'home' }, { name: 'About Weave 365' }]} navigate={navigate} />
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, color: 'var(--ink)', marginBottom: '1.5rem', letterSpacing: '-0.02em', lineHeight: 1.15 }}>About Weave 365</h1>
+            <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 'var(--h1-weight)', color: 'var(--ink)', marginBottom: '1.5rem', letterSpacing: 'var(--tracking-tight)', lineHeight: 'var(--leading-tight)' }}>About Weave 365</h1>
             <p>Weave 365 is a Banarasi sourcing and commerce platform based in Varanasi. It connects buyers with Banarasi sarees, suits, fabrics and other textile collections from Varanasi’s weaving and manufacturing network.</p>
             <p>The platform is built mainly for wholesalers, retailers, boutiques, resellers, online sellers, designers and export buyers. It also supports customers looking for Banarasi products.</p>
             <p>Weave 365 helps buyers source products from Varanasi without managing multiple suppliers themselves. Its services include product sourcing, quality checks, catalog support, packaging, domestic and international shipping, white-label support and custom sourcing.</p>

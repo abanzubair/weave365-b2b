@@ -77,7 +77,7 @@
 .seo-landing-hero h1 {
   font-family: var(--font-hero-heading, 'Manrope', serif);
   font-size: var(--h1-size);
-  font-weight: 700;
+  font-weight: var(--fw-medium);
   line-height: 1.15;
   color: var(--gold-dark);
   letter-spacing: -0.03em;
@@ -250,7 +250,7 @@
   bottom: -0.8rem;
   font-size: var(--text-6xl);
   font-family: var(--font-hero-heading), serif;
-  font-weight: 800;
+  font-weight: var(--fw-medium);
   color: color-mix(in srgb, var(--slate-500) 3%, transparent);
   line-height: 1;
   pointer-events: none;

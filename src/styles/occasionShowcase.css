@@ -83,7 +83,7 @@
 .placeholder-title {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   letter-spacing: 0.04em;
   color: var(--ink);
 }
@@ -217,7 +217,7 @@
 .subblock-heading {
   font-family: var(--font-heading);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0 0 4px 0;
   line-height: 1.25;
@@ -247,7 +247,7 @@
   gap: 8px;
   font-family: var(--font-heading);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   color: var(--ink);
   text-decoration: none;
   position: relative;

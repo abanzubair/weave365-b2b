@@ -1320,7 +1320,7 @@
 .footer-watermark-text {
   font-family: var(--font-cormorant, 'Play', sans-serif);
   font-size: calc(var(--text-6xl) * 3.8333);
-  font-weight: 600;
+  font-weight: var(--fw-medium);
   letter-spacing: 0.045em;
   font-variant-numeric: lining-nums;
   fill: var(--footer-watermark);

@@ -177,7 +177,6 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
               onClick={handleStartSharing}
             >
               <span>Start Reseller</span>
-              <ArrowRight size={15} className="rf-btn-arrow" />
             </button>
             <button
               type="button"
@@ -360,6 +359,7 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                   icon: Share2,
                   title: 'WhatsApp Catalog Share',
                   desc: 'Send clean, unbranded product cards with your custom retail markup directly to buyers on WhatsApp.',
+                  onClick: handleStartSharing,
                 },
                 {
                   id: 'api',
@@ -367,18 +367,21 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                   title: 'REST API & Live Lead CRM',
                   desc: 'Sync live inventory via REST endpoints and track every customer inquiry from your reseller dashboard.',
                   featured: true,
+                  onClick: () => navigate('developer-api'),
                 },
                 {
                   id: 'pricing',
                   icon: Sliders,
                   title: 'Custom Pricing Markups',
                   desc: 'Set global or per-product margin percentages while hiding factory trade rates from end customers.',
+                  onClick: handleStartSharing,
                 },
                 {
                   id: 'download',
                   icon: Download,
                   title: 'Bulk Catalog Media Export',
                   desc: 'Download studio-grade saree photos and weave specs in bulk for Instagram, Pinterest, and storefronts.',
+                  onClick: () => navigate('catalogue'),
                 },
               ].map((feat) => {
                 const Icon = feat.icon;
@@ -386,6 +389,16 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                   <article
                     key={feat.id}
                     className={`rf-arch-col ${feat.featured ? 'is-active' : ''}`}
+                    onClick={feat.onClick}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        feat.onClick();
+                      }
+                    }}
+                    role="link"
+                    tabIndex={0}
+                    style={{ cursor: 'pointer' }}
                   >
                     <div className="rf-arch-block">
                       <Icon className="rf-arch-icon" size={40} strokeWidth={1.5} aria-hidden="true" />
@@ -393,7 +406,7 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
                       <p className="rf-arch-col-desc">{feat.desc}</p>
                     </div>
                     <span className="rf-arch-foot" aria-hidden="true">
-                      <ArrowRight size={16} />
+                      <ArrowRight size={22} strokeWidth={2} />
                     </span>
                   </article>
                 );
@@ -509,7 +522,6 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
               </p>
               <button type="button" className="rf-btn-primary" onClick={handleStartSharing}>
                 <span>Start Sharing Catalogs</span>
-                <ArrowRight size={15} className="rf-btn-arrow" />
               </button>
             </div>
 
@@ -525,7 +537,6 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
               </p>
               <button type="button" className="rf-btn-secondary" onClick={() => navigate('developer-api')}>
                 <span>Explore Developer API</span>
-                <ArrowRight size={15} className="rf-btn-arrow" />
               </button>
             </div>
           </div>

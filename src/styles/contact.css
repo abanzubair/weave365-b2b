@@ -43,7 +43,7 @@
 .contact-h1 {
   font-family: var(--font-hero-heading);
   font-size: var(--h1-size);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
   color: var(--heading);
   text-align: center;
   margin-bottom: 2rem;

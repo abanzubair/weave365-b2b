@@ -175,7 +175,7 @@
   margin: 0 0 20px;
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   text-transform: none;
 }
 
@@ -847,7 +847,7 @@
 .empty-page h1 {
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 4vw, 2.25rem);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 8px 0 10px;
   line-height: 1.25;
@@ -1240,7 +1240,7 @@
   -webkit-font-feature-settings: "lnum";
   -moz-font-feature-settings: "lnum";
   font-size: clamp(1.5rem, 3.8vw, 2.25rem);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   letter-spacing: .2px;
   text-transform: uppercase;
   max-width: 100%;

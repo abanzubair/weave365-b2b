@@ -123,7 +123,7 @@ export function ResellerDashboard({ user, buyerProfile, navigate }) {
       {/* Main Container */}
       <main style={{ maxWidth: '1100px', margin: '2rem auto', padding: '0 1.5rem' }}>
         <div style={{ marginBottom: '2rem' }}>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'var(--text-3xl)', fontWeight: 700, color: 'var(--ink)', margin: '0 0 0.25rem 0' }}>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'var(--h1-size)', fontWeight: 'var(--h1-weight)', color: 'var(--ink)', margin: '0 0 0.25rem 0' }}>
             Build Your Own Website
           </h1>
           <p style={{ color: 'var(--muted)', fontSize: 'var(--text-base)', margin: 0 }}>

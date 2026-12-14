@@ -156,7 +156,7 @@
 .legal-h1 {
   font-family: var(--font-heading);
   font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
   color: var(--ink);
   margin: 0 0 8px 0;
   letter-spacing: -0.015em;
