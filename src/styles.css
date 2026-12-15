@@ -13,6 +13,11 @@
   overflow: hidden !important;
 }
 
+.fi {
+  border-radius: 2px;
+  overflow: hidden;
+}
+
 /* ==========================================================================
    Catalogue & Product Image Protection
    Disables casual image dragging, browser image selection, context menu,

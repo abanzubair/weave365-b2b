@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const firstHeroImage =
     heroSlides?.[0]?.image ||
     heroSlides?.[0]?.imageUrl ||
-    'https://assets.weave365.com/assets/banner/hero-green.avif';
+    'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif';
 
   const defaultMeta = {
     title: 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365',
@@ -31,7 +31,7 @@ export async function generateMetadata() {
         {
           url: firstHeroImage,
           secureUrl: firstHeroImage,
-          type: 'image/webp',
+          type: 'image/avif',
           width: 1200,
           height: 630,
           alt: 'Wholesale Banarasi Sarees Online | Saree Supplier India | Weave 365',
@@ -114,7 +114,7 @@ export default async function HomePage() {
       <link
         rel="preload"
         as="image"
-        href="https://assets.weave365.com/assets/banner/hero-green.avif"
+        href="https://assets.weave365.com/assets/banner/homepage/hero-bright.avif"
         type="image/avif"
         fetchPriority="high"
       />

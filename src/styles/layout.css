@@ -102,7 +102,7 @@
 }
 
 .site-header.home-header.scrolled:not(.past-hero):not(.menu-open) {
-  background: rgba(8, 18, 17, 0.34);
+  background: rgba(15, 23, 42, 0.45);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
@@ -139,41 +139,59 @@
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
-.site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn {
-  color: var(--color-bg-surface);
+.site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger {
+  color: var(--neutral-0);
   border: none;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  background: rgba(30, 64, 175, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(191, 219, 254, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn {
-  color: var(--color-bg-surface);
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.08);
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn,
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn {
+  color: var(--neutral-0);
+  border: 1.5px solid rgba(191, 219, 254, 0.48);
+  background: rgba(30, 64, 175, 0.34);
   box-shadow: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger::before,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn::before {
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete {
+  border-color: transparent;
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete::before {
+  background: conic-gradient(
+    var(--blue-200) var(--profile-pct, 100%),
+    rgba(255, 255, 255, 0.2) 0
+  );
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger::before {
   display: none;
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger:hover,
-.site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger.is-open,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn:hover {
-  color: var(--color-bg-surface);
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+.site-header.home-header:not(.past-hero):not(.menu-open) .country-selector-trigger.is-open {
+  color: var(--neutral-0);
+  background: rgba(37, 99, 235, 0.44);
+  box-shadow: inset 0 0 0 1px rgba(219, 234, 254, 0.78);
 }
 
 .site-header.home-header:not(.past-hero):not(.menu-open) .nav-auth-pill-btn:hover,
-.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn:hover {
-  color: var(--color-bg-surface);
-  border-color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.16);
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-supplier-pill-btn:hover,
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn:hover {
+  color: var(--neutral-0);
+  border-color: rgba(219, 234, 254, 0.85);
+  background: rgba(37, 99, 235, 0.5);
   box-shadow: none;
+}
+
+.site-header.home-header:not(.past-hero):not(.menu-open) .nav-account-pill-btn.is-incomplete:hover {
+  border-color: transparent;
 }
 
 .brand {
@@ -394,90 +412,28 @@
   height: 34px;
   min-height: 34px;
   box-sizing: border-box;
-  border: none;
+  border: 1.5px solid var(--blue-200);
   border-radius: var(--radius-full);
   font-family: var(--font-body, 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif);
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1;
   color: var(--slate-900);
+  background: var(--blue-50);
   cursor: pointer;
   white-space: nowrap;
-  --pos-x: 30%;
-  --pos-y: 20%;
-  --spread-x: 120%;
-  --spread-y: 120%;
-  --color-1: var(--neutral-0);
-  --color-2: var(--blue-50);
-  --color-3: var(--indigo-100);
-  --color-4: var(--blue-100);
-  --color-5: var(--indigo-50);
-  --stop-1: 0%;
-  --stop-2: 35%;
-  --stop-3: 68%;
-  --stop-4: 88%;
-  --stop-5: 100%;
-  --border-angle: 200deg;
-  --border-color-1: rgba(79, 70, 229, 0.35);
-  --border-color-2: rgba(59, 130, 246, 0.16);
-  background: radial-gradient(
-    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
-    var(--color-1) var(--stop-1),
-    var(--color-2) var(--stop-2),
-    var(--color-3) var(--stop-3),
-    var(--color-4) var(--stop-4),
-    var(--color-5) var(--stop-5)
-  );
   box-shadow: none;
-  transition: box-shadow 150ms ease-out;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .nav-account-pill-btn {
-    transition:
-      --pos-x 0.5s,
-      --pos-y 0.5s,
-      --spread-x 0.5s,
-      --spread-y 0.5s,
-      --color-1 0.5s,
-      --color-2 0.5s,
-      --color-3 0.5s,
-      --color-4 0.5s,
-      --color-5 0.5s,
-      --border-angle 0.5s,
-      --border-color-1 0.5s,
-      --border-color-2 0.5s,
-      --stop-1 0.5s,
-      --stop-2 0.5s,
-      --stop-3 0.5s,
-      --stop-4 0.5s,
-      --stop-5 0.5s,
-      box-shadow 150ms ease-out;
-  }
-}
-
-.nav-account-pill-btn:not(.is-incomplete)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(
-    var(--border-angle),
-    var(--border-color-1),
-    var(--border-color-2)
-  );
-  -webkit-mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
+.nav-account-pill-btn.is-incomplete {
+  border-color: transparent;
 }
 
 .nav-account-pill-btn.is-incomplete::before {
   content: "";
   position: absolute;
-  inset: -1px;
+  inset: -1.5px;
   border-radius: inherit;
   padding: 2px;
   background: conic-gradient(
@@ -492,66 +448,46 @@
 }
 
 .nav-account-pill-btn:hover {
-  --pos-x: 0%;
-  --pos-y: 95.51%;
-  --spread-x: 110.24%;
-  --spread-y: 110.2%;
-  --color-1: var(--neutral-0);
-  --color-2: var(--indigo-100);
-  --color-3: var(--blue-200);
-  --color-4: var(--indigo-50);
-  --color-5: var(--blue-50);
-  --stop-1: 0%;
-  --stop-2: 10%;
-  --stop-3: 35.44%;
-  --stop-4: 71.34%;
-  --stop-5: 90.76%;
-  --border-angle: 210deg;
-  --border-color-1: rgba(59, 130, 246, 0.22);
-  --border-color-2: rgba(79, 70, 229, 0.55);
+  background: var(--blue-100);
+  border-color: var(--blue-600);
   color: var(--slate-900);
-  box-shadow: none;
+}
+
+.nav-account-pill-btn.is-incomplete:hover {
+  border-color: transparent;
 }
 
 /* Page-Scoped Accent Themes for Navbar Profile Pill */
 .nav-account-pill-btn.accent-teal {
-  --color-1: var(--neutral-0);
-  --color-2: #f0fdfa;
-  --color-3: color-mix(in oklab, #1d7874 14%, var(--neutral-0));
-  --color-4: color-mix(in oklab, #1d7874 9%, var(--neutral-0));
-  --color-5: var(--slate-100);
-  --border-color-1: rgba(29, 120, 116, 0.45);
-  --border-color-2: rgba(29, 120, 116, 0.2);
+  background: var(--teal-50);
+  border-color: var(--teal-100);
   --profile-ring-track: rgba(29, 120, 116, 0.18);
 }
 
 .nav-account-pill-btn.accent-teal:hover {
-  --color-2: color-mix(in oklab, #1d7874 12%, var(--neutral-0));
-  --color-3: color-mix(in oklab, #1d7874 20%, var(--neutral-0));
-  --color-4: #f0fdfa;
-  --color-5: var(--slate-100);
-  --border-color-1: rgba(29, 120, 116, 0.28);
-  --border-color-2: rgba(29, 120, 116, 0.65);
+  background: var(--teal-100);
+  border-color: #1d7874;
+}
+
+.nav-account-pill-btn.accent-teal.is-incomplete,
+.nav-account-pill-btn.accent-teal.is-incomplete:hover {
+  border-color: transparent;
 }
 
 .nav-account-pill-btn.accent-blue {
-  --color-1: var(--neutral-0);
-  --color-2: var(--blue-50);
-  --color-3: var(--blue-100);
-  --color-4: #e0f2fe;
-  --color-5: var(--blue-50);
-  --border-color-1: rgba(37, 99, 235, 0.38);
-  --border-color-2: rgba(14, 165, 233, 0.18);
+  background: var(--blue-50);
+  border-color: var(--blue-200);
   --profile-ring-track: rgba(37, 99, 235, 0.18);
 }
 
 .nav-account-pill-btn.accent-blue:hover {
-  --color-2: var(--blue-100);
-  --color-3: var(--blue-200);
-  --color-4: #e0f2fe;
-  --color-5: var(--blue-50);
-  --border-color-1: rgba(14, 165, 233, 0.24);
-  --border-color-2: rgba(37, 99, 235, 0.58);
+  background: var(--blue-100);
+  border-color: var(--blue-600);
+}
+
+.nav-account-pill-btn.accent-blue.is-incomplete,
+.nav-account-pill-btn.accent-blue.is-incomplete:hover {
+  border-color: transparent;
 }
 
 .nav-supplier-pill-btn {

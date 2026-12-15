@@ -7,7 +7,7 @@ import { getSocialOgImageUrl } from './imageOptimizer.js';
  * Featured first-image mapping for static marketing / guide / landing pages (Level 2 fallback).
  */
 export const ROUTE_FIRST_IMAGES = {
-  '/': 'https://assets.weave365.com/assets/banner/hero-green.avif',
+  '/': 'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif',
   '/wholesale-banarasi-sarees': '/wholesale-banarasi-saree-hero.webp',
   '/handloom-vs-powerloom-guide': '/banarasi_loom_detail.webp',
   '/handloom-vs-semi-handloom-vs-powerloom-guide': '/banarasi_loom_detail.webp',

@@ -81,7 +81,8 @@
   height: 1em;
   font-size: var(--text-xs);
   font-weight: var(--fw-small);
-  border-radius: 0;
+  border-radius: 2px;
+  overflow: hidden;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
   flex: none;
 }
@@ -281,7 +282,8 @@
   height: 1em;
   font-size: var(--text-xs);
   font-weight: var(--fw-small);
-  border-radius: 0;
+  border-radius: 2px;
+  overflow: hidden;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
   flex: none;
 }
@@ -353,7 +355,8 @@
   height: 1em;
   font-size: var(--text-xs);
   font-weight: var(--fw-small);
-  border-radius: 0;
+  border-radius: 2px;
+  overflow: hidden;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
   flex: none;
 }

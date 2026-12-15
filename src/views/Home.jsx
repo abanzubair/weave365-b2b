@@ -49,8 +49,8 @@ export const localCategoryImages = {
 };
 
 const defaultHero = {
-  image: 'https://assets.weave365.com/assets/banner/hero-green.avif',
-  mobileImage: 'https://assets.weave365.com/assets/banner/hero-green.avif',
+  image: 'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif',
+  mobileImage: 'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif',
   title: 'Beyond\nBeauty',
   subtitle: 'Direct from Varanasi Weavers • Zero Middlemen',
   buttonText: 'Shop Wholesale Catalog',

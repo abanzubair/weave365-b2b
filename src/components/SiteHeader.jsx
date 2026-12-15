@@ -520,7 +520,7 @@ export function SiteHeader(props) {
               'resell-sarees-online': { cls: 'accent-blue', ring: 'var(--blue-600)' },
               'sourcing-partners': { cls: 'accent-indigo', ring: 'var(--indigo-600)' },
             };
-            const pageAccent = pageAccentMap[route] || { cls: 'accent-indigo', ring: 'var(--indigo-600)' };
+            const pageAccent = pageAccentMap[route] || { cls: 'accent-blue', ring: 'var(--blue-700)' };
             const pillStyle = activeUser
               ? {
                   '--profile-pct': `${pct}%`,

@@ -1,24 +1,24 @@
 import { AppLink } from './AppLink.jsx';
 
-const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/hero-green.avif';
+const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif';
 
 const OVERLAP_HERO_CSS = `
 .overlap-hero {
-  --hero-bg: var(--slate-900);
+  --hero-bg: var(--slate-100);
   --hero-ink: var(--neutral-0);
-  --hero-accent: var(--slate-300);
+  --hero-accent: var(--slate-200);
   --hero-desc: var(--neutral-0);
   --hero-rule: rgba(255, 255, 255, 0.34);
-  --hero-bar-bg: rgba(8, 18, 17, 0.34);
+  --hero-bar-bg: rgba(15, 23, 42, 0.42);
   --hero-bar-border: rgba(255, 255, 255, 0.14);
-  --hero-bar-check: var(--slate-300);
+  --hero-bar-check: var(--slate-200);
   --hero-trust: var(--neutral-0);
   --hero-trust-link: var(--neutral-0);
-  --hero-primary-bg: var(--neutral-0);
-  --hero-primary-ink: var(--neutral-880);
-  --hero-secondary-bg: rgba(10, 22, 21, 0.42);
-  --hero-secondary-border: rgba(255, 255, 255, 0.72);
-  --hero-secondary-ink: var(--neutral-0);
+  --hero-primary-bg: var(--slate-900);
+  --hero-primary-ink: var(--neutral-0);
+  --hero-secondary-bg: rgba(255, 255, 255, 0.88);
+  --hero-secondary-border: rgba(15, 23, 42, 0.22);
+  --hero-secondary-ink: var(--slate-900);
 
   position: relative;
   width: 100%;
@@ -56,7 +56,7 @@ const OVERLAP_HERO_CSS = `
 .overlap-hero-overlay {
   position: absolute;
   inset: 0;
-  background-color: rgba(6, 14, 13, 0.28);
+  background-color: rgba(15, 23, 42, 0.24);
 }
 
 .overlap-hero-container {
@@ -85,19 +85,19 @@ const OVERLAP_HERO_CSS = `
 .overlap-hero-description {
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
   font-size: var(--body-large-size);
-  font-weight: var(--fw-small);
-  color: var(--hero-desc);
+  font-weight: var(--fw-regular);
+  color: var(--neutral-0);
   line-height: 1.52;
   margin: 0;
   max-width: min(86%, 325px);
   text-align: left;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 2px 14px rgba(0, 0, 0, 0.84), 0 0 24px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72), 0 2px 14px rgba(0, 0, 0, 0.55);
   animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 .overlap-hero-description strong {
   color: var(--neutral-0);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
 }
 
 /* Lower Split Row: Bottom-Left Display Headline + Bottom-Right CTAs */
@@ -117,19 +117,19 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-tagline {
   font-family: var(--font-heading, 'Play', sans-serif) !important;
-  font-size: clamp(1.5rem, 6.2vw, 2.25rem) !important;
+  font-size: clamp(0.95rem, 4.25vw, 1.75rem) !important;
   font-weight: var(--fw-regular, 400) !important;
   color: var(--hero-ink) !important;
   line-height: 1.08 !important;
   letter-spacing: -0.02em !important;
   margin: 0 !important;
   text-align: left;
-  text-wrap: balance !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88), 0 3px 20px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72), 0 3px 16px rgba(0, 0, 0, 0.55);
 }
 
 .overlap-hero-tagline .hero-line {
   display: block;
+  white-space: nowrap;
   animation: heroFadeUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -182,7 +182,7 @@ const OVERLAP_HERO_CSS = `
   min-height: 44px;
   padding: 0 clamp(8px, 2.6vw, 18px);
   border-radius: 11px;
-  border: none;
+  border: 1px solid transparent;
   font-family: var(--font-body, 'Manrope', system-ui, sans-serif);
   font-size: clamp(0.75rem, 3.35vw, 0.875rem);
   font-weight: 600;
@@ -191,131 +191,38 @@ const OVERLAP_HERO_CSS = `
   white-space: nowrap;
   box-sizing: border-box;
   touch-action: manipulation;
-  background: radial-gradient(
-    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
-    var(--color-1) var(--stop-1),
-    var(--color-2) var(--stop-2),
-    var(--color-3) var(--stop-3),
-    var(--color-4) var(--stop-4),
-    var(--color-5) var(--stop-5)
-  );
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
   cursor: pointer;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .overlap-hero-btn {
-    transition:
-      --pos-x 0.5s,
-      --pos-y 0.5s,
-      --spread-x 0.5s,
-      --spread-y 0.5s,
-      --color-1 0.5s,
-      --color-2 0.5s,
-      --color-3 0.5s,
-      --color-4 0.5s,
-      --color-5 0.5s,
-      --border-angle 0.5s,
-      --border-color-1 0.5s,
-      --border-color-2 0.5s,
-      --stop-1 0.5s,
-      --stop-2 0.5s,
-      --stop-3 0.5s,
-      --stop-4 0.5s,
-      --stop-5 0.5s,
-      transform 150ms ease,
-      box-shadow 150ms ease;
-  }
-}
-
-.overlap-hero-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    var(--border-angle),
-    var(--border-color-1),
-    var(--border-color-2)
-  );
-  -webkit-mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
 .overlap-hero-btn.primary-btn {
-  --color-1: var(--neutral-0);
-  --color-2: var(--blue-100);
-  --color-3: var(--indigo-100);
-  --color-4: var(--pink-100);
-  --color-5: var(--indigo-100);
-  --border-angle: 20deg;
-  --border-color-1: rgba(255, 255, 255, 0.9);
-  --border-color-2: rgba(99, 102, 241, 0.55);
-  color: var(--slate-900);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  background: var(--slate-900);
+  border-color: var(--slate-900);
+  color: var(--neutral-0);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
 }
 
 .overlap-hero-btn.primary-btn:hover,
 .overlap-hero-btn.primary-btn:active {
-  --pos-x: 0%;
-  --pos-y: 91.51%;
-  --spread-x: 120.24%;
-  --spread-y: 103.18%;
-  --color-1: var(--pink-100);
-  --color-2: var(--indigo-100);
-  --color-3: var(--blue-200);
-  --color-4: var(--blue-100);
-  --color-5: var(--neutral-0);
-  --border-angle: 190deg;
-  --border-color-1: rgba(99, 102, 241, 0.65);
-  --border-color-2: rgba(255, 255, 255, 0.95);
-  --stop-1: 0%;
-  --stop-2: 8.8%;
-  --stop-3: 21.44%;
-  --stop-4: 71.34%;
-  --stop-5: 85.76%;
-  color: var(--slate-900);
+  background: var(--slate-800);
+  border-color: var(--slate-800);
+  color: var(--neutral-0);
 }
 
 .overlap-hero-btn.secondary-btn {
-  --color-1: rgba(255, 255, 255, 0.14);
-  --color-2: rgba(19, 78, 74, 0.78);
-  --color-3: rgba(17, 62, 58, 0.85);
-  --color-4: rgba(15, 118, 110, 0.48);
-  --color-5: rgba(10, 38, 36, 0.88);
-  --border-angle: 200deg;
-  --border-color-1: rgba(255, 255, 255, 0.55);
-  --border-color-2: rgba(94, 234, 212, 0.28);
-  color: var(--neutral-0);
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.22);
+  color: var(--slate-900);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
 .overlap-hero-btn.secondary-btn:hover,
 .overlap-hero-btn.secondary-btn:active {
-  --pos-x: 0%;
-  --pos-y: 95.51%;
-  --spread-x: 110.24%;
-  --spread-y: 110.2%;
-  --color-1: rgba(20, 184, 166, 0.34);
-  --color-2: rgba(19, 78, 74, 0.85);
-  --color-3: rgba(15, 118, 110, 0.65);
-  --color-4: rgba(17, 62, 58, 0.88);
-  --color-5: rgba(255, 255, 255, 0.18);
-  --stop-1: 0%;
-  --stop-2: 10%;
-  --stop-3: 35.44%;
-  --stop-4: 71.34%;
-  --stop-5: 90.76%;
-  --border-angle: 210deg;
-  --border-color-1: rgba(94, 234, 212, 0.45);
-  --border-color-2: rgba(255, 255, 255, 0.75);
-  color: var(--neutral-0);
+  background: var(--neutral-0);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
 }
 
 .overlap-hero-btn:active {
@@ -342,7 +249,7 @@ const OVERLAP_HERO_CSS = `
   color: var(--hero-trust);
   margin: 0;
   text-align: left;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 2px 12px rgba(0, 0, 0, 0.84);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72), 0 2px 12px rgba(0, 0, 0, 0.55);
 }
 
 .overlap-hero-micro-link {
@@ -512,7 +419,7 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(1.75rem, 3.8vw, 2.25rem) !important;
+    font-size: clamp(1.35rem, 3.8vw, 2.1rem) !important;
   }
 
   .overlap-hero-actions {
@@ -564,11 +471,11 @@ const OVERLAP_HERO_CSS = `
 
   .overlap-hero-headline-col {
     flex: 1 1 auto;
-    max-width: 780px;
+    min-width: 0;
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(1.75rem, 2.95vw, 3rem) !important;
+    font-size: clamp(1.2rem, 2.2vw, 2.75rem) !important;
     line-height: 1.06 !important;
     letter-spacing: -0.025em !important;
   }
@@ -619,6 +526,12 @@ const OVERLAP_HERO_CSS = `
     min-height: 100svh;
   }
 }
+
+@media (min-width: 1200px) {
+  .overlap-hero-tagline {
+    font-size: clamp(1.75rem, 2.65vw, 2.75rem) !important;
+  }
+}
 `;
 
 export function OverlapHero({ navigate }) {
@@ -626,11 +539,11 @@ export function OverlapHero({ navigate }) {
     <section className="overlap-hero" aria-label="Wholesale Banarasi Sarees, Suits & Custom Weaving Direct from Varanasi">
       <style dangerouslySetInnerHTML={{ __html: OVERLAP_HERO_CSS }} />
 
-      {/* Full-Screen Hero Background Image + Solid Low-Opacity Dark Overlay */}
+      {/* Full-Screen Hero Background Image + Soft Light Scrim */}
       <div className="overlap-hero-bg">
         <img
           src={HERO_IMAGE_URL}
-          alt="Emerald green and antique gold zari handloom Banarasi silk saree weave — Weave 365"
+          alt="Bright daylight heritage Banarasi silk sarees in white, pale ice-blue, and celadon with silver zari draped on ancient Kashi carved stone steps — Weave 365"
           className="overlap-hero-bg-img"
           draggable="false"
           loading="eager"
@@ -657,7 +570,7 @@ export function OverlapHero({ navigate }) {
             <h1 className="overlap-hero-tagline">
               <span className="hero-line">Wholesale Banarasi Sarees &amp; Suits</span>
               <span className="hero-line">Direct from Varanasi Weavers</span>
-              <span className="hero-line">Custom Weaving: Designers &amp; Individuals</span>
+              <span className="hero-line">Custom Weaving, Designers &amp; Individuals</span>
             </h1>
           </div>
 
