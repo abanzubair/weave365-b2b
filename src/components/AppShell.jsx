@@ -955,6 +955,7 @@ export function AppShell({ children }) {
           buyerProfile={buyerProfile}
           pathname={pathname}
           navigate={navigate}
+          isSuppressed={Boolean(dropdownOpen || menuOpen || searchActive || cartOpen)}
         />
       )}
     </>

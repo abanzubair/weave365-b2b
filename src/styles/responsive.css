@@ -1523,7 +1523,7 @@
   }
 
   .product-title-serif {
-    font-size: clamp(1.5rem, 6.5vw, 2rem) !important;
+    font-size: var(--h2-size) !important;
     margin: 12px 0 6px !important;
   }
 
@@ -1887,7 +1887,7 @@
   .editorial-sticky-card {
     position: relative !important;
     top: 0 !important;
-    padding: 24px 20px !important;
+    padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
@@ -1907,8 +1907,8 @@
 
 @media (max-width: 480px) {
   .editorial-sticky-card {
-    padding: 20px 16px !important;
-    border-radius: var(--radius-xl) !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
   }
 
   .accordion-header {

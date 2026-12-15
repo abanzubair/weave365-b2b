@@ -47,12 +47,12 @@
   margin-top: 20px;
   padding: 24px;
   background: var(--color-bg-surface);
-  border: 1px solid var(--line);
+  border: none;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  box-shadow: 0 2px 10px rgba(36, 25, 18, 0.03);
+  box-shadow: none;
 }
 
 .specs-grid {
@@ -125,7 +125,8 @@
 .sourcing-desc {
   margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(0.875rem, 1.05vw, 1rem);
+  font-size: var(--body-size);
+  font-weight: var(--fw-small);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -1338,7 +1339,7 @@
 
 .reseller-profit-card-title {
   font-family: var(--font-ui, var(--font-body));
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  font-size: var(--body-large-size);
   font-weight: 700;
   color: var(--ink);
   margin: 0;
@@ -1374,7 +1375,7 @@
 
 .profit-metric-label {
   font-family: var(--font-ui, var(--font-body));
-  font-size: clamp(0.875rem, 1.05vw, 1rem);
+  font-size: var(--body-size);
   color: var(--color-text-muted);
   font-weight: 500;
   line-height: 1.5;
@@ -1382,7 +1383,7 @@
 
 .profit-metric-value {
   font-family: var(--font-ui, var(--font-body));
-  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  font-size: var(--body-size);
   font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -1413,7 +1414,7 @@
 
 .fullset-label {
   font-family: var(--font-ui, var(--font-body));
-  font-size: clamp(0.875rem, 1.05vw, 1rem);
+  font-size: var(--body-size);
   font-weight: 700;
   color: var(--ink);
   line-height: 1.5;
@@ -1421,7 +1422,7 @@
 
 .fullset-value {
   font-family: var(--font-ui, var(--font-body));
-  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  font-size: var(--body-size);
   font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -2158,7 +2159,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-ui);
-  font-size: clamp(0.875rem, 1.05vw, 1rem);
+  font-size: var(--body-size);
   line-height: 1.5;
   color: var(--muted);
   background: var(--neutral-50);
@@ -2330,9 +2331,9 @@
 .showcase-title {
   margin: 0 0 8px 0;
   font-family: var(--font-heading, 'Cinzel', serif);
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-size: var(--h1-size);
   color: var(--ink);
-  font-weight: var(--fw-regular);
+  font-weight: var(--h1-weight);
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
@@ -2340,7 +2341,7 @@
 .showcase-description {
   margin: 0;
   font-family: var(--font-body, system-ui, sans-serif);
-  font-size: var(--text-sm);
+  font-size: var(--body-large-size);
   font-weight: var(--fw-small);
   line-height: 1.6;
   color: var(--muted);
@@ -2356,8 +2357,9 @@
 
 .highlight-item {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
 }
 
 .highlight-icon {
@@ -2370,7 +2372,6 @@
   color: var(--gold-dark);
   border-radius: var(--radius-md);
   flex-shrink: 0;
-  margin-top: 2px;
 }
 
 .highlight-body {
@@ -2382,7 +2383,7 @@
 .highlight-label {
   margin: 0;
   font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.005em;
@@ -2391,7 +2392,7 @@
 .highlight-text {
   margin: 0;
   font-family: var(--font-body, system-ui, sans-serif);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: var(--fw-small);
   line-height: 1.45;
   color: var(--muted);
@@ -2400,14 +2401,14 @@
 .showcase-occasions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
 
 .occasions-heading {
   font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -2417,22 +2418,22 @@
 .occasions-chips-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .occasion-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
+  gap: 8px;
+  padding: 10px 20px;
   background: var(--cream);
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
   color: var(--ink);
   font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.01em;
 }
 
 .occasion-chip svg {
@@ -2499,7 +2500,7 @@
 .detail-copy h1 {
   margin: 14px 0;
   font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 4.4vw, 3rem);
+  font-size: var(--h1-size);
   line-height: 1.03;
 }
 
@@ -3275,7 +3276,7 @@
 
 .account-profile-info h1 {
   margin: 4px 0 2px;
-  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-size: var(--h2-size);
   font-weight: 800;
   color: var(--ink);
   line-height: 1.2;
@@ -3875,7 +3876,7 @@
 .admin-locked-page h1 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: var(--h1-size);
   line-height: 1;
 }
 
@@ -4335,8 +4336,8 @@
   }
 
   .product-info-panel h1 {
-    font-size: clamp(2.25rem, 3vw, 3rem);
-    line-height: 1.04;
+    font-size: var(--h2-size);
+    line-height: 1.12;
     margin: 16px 0 18px;
   }
 
@@ -4404,8 +4405,8 @@
   }
 
   .product-info-panel h1 {
-    font-size: clamp(2.25rem, 2.8vw, 3rem);
-    line-height: 1.04;
+    font-size: var(--h2-size);
+    line-height: 1.12;
   }
 
   .catalog-price-row {
@@ -4645,7 +4646,7 @@
 
 .long-details-grid {
   display: grid;
-  grid-template-columns: 1fr 1.6fr;
+  grid-template-columns: 1.15fr 1.45fr;
   gap: 64px;
   align-items: stretch;
 }
@@ -4653,27 +4654,16 @@
 .editorial-sticky-card {
   position: sticky;
   top: 108px;
-  background: linear-gradient(135deg, rgba(251, 246, 238, 0.7), rgba(255, 255, 255, 0.8));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--slate-700) 22%, transparent);
-  border-radius: var(--radius-2xl);
-  padding: 44px 36px;
-  box-shadow: 0 20px 40px rgba(36, 25, 18, 0.04);
-  overflow: hidden;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  overflow: visible;
   box-sizing: border-box;
   max-width: 100%;
-}
-
-.editorial-sticky-card::before {
-  content: '';
-  position: absolute;
-  top: -50px;
-  right: -50px;
-  width: 150px;
-  height: 150px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--slate-700) 8%, transparent) 0%, transparent 70%);
-  pointer-events: none;
 }
 
 .editorial-tag {
@@ -4689,7 +4679,8 @@
 
 .editorial-title {
   font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
   color: var(--brown-900);
   margin: 0 0 18px 0;
   line-height: 1.25;
@@ -4697,7 +4688,7 @@
 
 .editorial-copy {
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: var(--body-large-size);
   font-weight: var(--fw-small);
   line-height: 1.7;
   color: var(--muted);
@@ -4713,7 +4704,7 @@
 .editorial-support strong {
   display: block;
   font-family: var(--font-ui);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--brown-900);
   margin-bottom: 6px;
@@ -4721,7 +4712,7 @@
 
 .editorial-support p {
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: var(--fw-small);
   line-height: 1.5;
   color: var(--muted);
@@ -4847,7 +4838,7 @@
 
 .accordion-content-inner p {
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: var(--body-size);
   font-weight: var(--fw-small);
   line-height: 1.7;
   color: var(--muted);
@@ -4855,7 +4846,7 @@
 }
 
 .accordions-section-title {
-  margin-top: 68px;
+  margin-top: 0;
 }
 
 /* --- Related Collections & Similar Fabrics Exploration Network (Impeccable Minimal Craft) --- */
@@ -4878,8 +4869,8 @@
 
 .exploration-title {
   font-family: var(--font-heading, 'Cinzel', serif);
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-  font-weight: var(--fw-regular);
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
   color: var(--ink);
   letter-spacing: -0.01em;
   margin: 0 0 6px 0;
@@ -4888,7 +4879,7 @@
 
 .exploration-lead {
   font-family: var(--font-body, system-ui, sans-serif);
-  font-size: var(--text-sm);
+  font-size: var(--body-size);
   font-weight: var(--fw-small);
   color: var(--muted);
   max-width: 62ch;
@@ -4920,7 +4911,7 @@
 .exploration-column-title {
   font-family: var(--font-heading, 'Cinzel', serif);
   font-size: var(--text-sm);
-  font-weight: var(--fw-regular);
+  font-weight: var(--fw-semibold);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink);
@@ -4945,14 +4936,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 10px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius-full);
   background: var(--cream);
   color: var(--ink);
   font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
   letter-spacing: 0.01em;
   cursor: pointer;
   text-decoration: none;
@@ -5203,7 +5194,7 @@
 .product-trust-strip {
   width: 100%;
   margin: 0 0 54px;
-  padding: 22px 24px;
+  padding: 0 24px;
   background: var(--color-bg-surface);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -5214,7 +5205,7 @@
 .trust-strip-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  align-items: center;
+  align-items: stretch;
   gap: 0;
   width: 100%;
 }
@@ -5223,7 +5214,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 0 20px;
+  padding: 22px 20px;
   border-right: 1px solid var(--line);
   box-sizing: border-box;
 }

@@ -2516,7 +2516,6 @@ export function ProductDetail({
           <div className="long-details-grid">
             <div className="editorial-col">
               <div className="editorial-sticky-card">
-                <span className="editorial-tag">Heritage & Sourcing</span>
                 <h2 className="editorial-title">Direct from Varanasi Looms</h2>
                 <p className="editorial-copy">
                   {product.description || `Enhance your boutique collections with our curated Banarasi products. Direct loom-to-store transparency ensures fair prices for artisans and pristine material quality for global buyers.`}
@@ -2546,19 +2545,18 @@ export function ProductDetail({
                       aria-expanded={isOpen}
                     >
                       <span className="header-label-wrap">
-                        <span className="accordion-number">0{index + 1}</span>
-                        {sec.id === 'fabric' && <Layers size={16} className="accordion-icon" />}
-                        {sec.id === 'weave' && <Palette size={16} className="accordion-icon" />}
-                        {sec.id === 'zari' && <Award size={16} className="accordion-icon" />}
-                        {sec.id === 'blouse' && <Gift size={16} className="accordion-icon" />}
-                        {sec.id === 'occasion' && <Star size={16} className="accordion-icon" />}
-                        {sec.id === 'wholesale' && <ShoppingBag size={16} className="accordion-icon" />}
-                        {sec.id === 'moq' && <PackageCheck size={16} className="accordion-icon" />}
-                        {sec.id === 'care' && <CheckCircle2 size={16} className="accordion-icon" />}
-                        {sec.id === 'shipping' && <Globe size={16} className="accordion-icon" />}
+                        {sec.id === 'fabric' && <Layers size={20} className="accordion-icon" />}
+                        {sec.id === 'weave' && <Palette size={20} className="accordion-icon" />}
+                        {sec.id === 'zari' && <Award size={20} className="accordion-icon" />}
+                        {sec.id === 'blouse' && <Gift size={20} className="accordion-icon" />}
+                        {sec.id === 'occasion' && <Star size={20} className="accordion-icon" />}
+                        {sec.id === 'wholesale' && <ShoppingBag size={20} className="accordion-icon" />}
+                        {sec.id === 'moq' && <PackageCheck size={20} className="accordion-icon" />}
+                        {sec.id === 'care' && <CheckCircle2 size={20} className="accordion-icon" />}
+                        {sec.id === 'shipping' && <Globe size={20} className="accordion-icon" />}
                         <span className="accordion-row-title">{sec.label}</span>
                       </span>
-                      <ChevronDown size={18} className="chevron-icon" />
+                      <ChevronDown size={20} className="chevron-icon" />
                     </button>
                     <div className="accordion-content">
                       <div className="accordion-content-inner">
@@ -2598,13 +2596,6 @@ export function ProductDetail({
                   }
                 }}
               />
-              <div className="showcase-artisan-tag">
-                <Award size={12} />
-                <span>{product.subCategory || 'Heritage Craft'}</span>
-              </div>
-            </div>
-            <div className="showcase-image-caption">
-              <span>Weave 365 Atelier · Direct Varanasi Loom Dispatch</span>
             </div>
           </div>
 
@@ -2618,9 +2609,6 @@ export function ProductDetail({
 
             <div className="showcase-highlights-grid">
               <div className="highlight-item">
-                <span className="highlight-icon" aria-hidden="true">
-                  <Layers size={16} />
-                </span>
                 <div className="highlight-body">
                   <h3 className="highlight-label">Weave Technique</h3>
                   <p className="highlight-text">
@@ -2634,9 +2622,6 @@ export function ProductDetail({
               </div>
 
               <div className="highlight-item">
-                <span className="highlight-icon" aria-hidden="true">
-                  <Star size={16} />
-                </span>
                 <div className="highlight-body">
                   <h3 className="highlight-label">Heritage Fabric</h3>
                   <p className="highlight-text">
@@ -2646,9 +2631,6 @@ export function ProductDetail({
               </div>
 
               <div className="highlight-item">
-                <span className="highlight-icon" aria-hidden="true">
-                  <CheckCircle2 size={16} />
-                </span>
                 <div className="highlight-body">
                   <h3 className="highlight-label">Lightweight Feel</h3>
                   <p className="highlight-text">
@@ -2658,9 +2640,6 @@ export function ProductDetail({
               </div>
 
               <div className="highlight-item">
-                <span className="highlight-icon" aria-hidden="true">
-                  <Award size={16} />
-                </span>
                 <div className="highlight-body">
                   <h3 className="highlight-label">Intricate Detailing</h3>
                   <p className="highlight-text">
@@ -2670,9 +2649,6 @@ export function ProductDetail({
               </div>
 
               <div className="highlight-item">
-                <span className="highlight-icon" aria-hidden="true">
-                  <Gift size={16} />
-                </span>
                 <div className="highlight-body">
                   <h3 className="highlight-label">Full Set</h3>
                   <p className="highlight-text">
@@ -2682,9 +2658,6 @@ export function ProductDetail({
               </div>
 
               <div className="highlight-item">
-                <span className="highlight-icon" aria-hidden="true">
-                  <ShieldCheck size={16} />
-                </span>
                 <div className="highlight-body">
                   <h3 className="highlight-label">Quality Assured</h3>
                   <p className="highlight-text">
@@ -2697,10 +2670,10 @@ export function ProductDetail({
             <div className="showcase-occasions">
               <span className="occasions-heading">Ideal Occasions</span>
               <div className="occasions-chips-row">
-                <span className="occasion-chip"><PackageCheck size={12} /> Casual Wear</span>
-                <span className="occasion-chip"><Heart size={12} /> Daily Wear</span>
-                <span className="occasion-chip"><ShoppingBag size={12} /> Office Wear</span>
-                <span className="occasion-chip"><Award size={12} /> Small Gatherings</span>
+                <span className="occasion-chip"><PackageCheck size={18} /> Casual Wear</span>
+                <span className="occasion-chip"><Heart size={18} /> Daily Wear</span>
+                <span className="occasion-chip"><ShoppingBag size={18} /> Office Wear</span>
+                <span className="occasion-chip"><Award size={18} /> Small Gatherings</span>
               </div>
             </div>
           </div>

@@ -158,3 +158,313 @@ button.profile-completion-step:hover {
   border: 0;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   Anchored Profile Completion Popover (.pcp-*)
+   Minimal, alive card matching the WhatsApp concierge teaser border-beam.
+   ========================================================================== */
+
+.pcp-popup {
+  position: fixed;
+  top: 74px;
+  right: 20px;
+  z-index: 1050;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(286px, calc(100vw - 32px));
+  background: var(--color-bg-surface);
+  border: none;
+  border-radius: var(--radius-xl);
+  padding: 13px 13px 13px 15px;
+  box-shadow:
+    0 14px 32px -6px rgba(15, 23, 42, 0.16),
+    0 4px 12px rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+  font-family: var(--font-body);
+  transform-origin: top right;
+}
+
+.pcp-popup > * {
+  position: relative;
+  z-index: 3;
+}
+
+.pcp-popup::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background:
+    conic-gradient(
+      from var(--wc-teaser-angle),
+      transparent 0%,
+      transparent 54%,
+      rgba(255, 255, 255, 0.15) 58%,
+      rgba(224, 231, 255, 0.55) 64%,
+      rgba(255, 255, 255, 0.85) 67%,
+      rgba(219, 234, 254, 0.55) 70%,
+      rgba(255, 255, 255, 0.15) 76%,
+      transparent 80%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse 38% 100% at 12% 55%, rgba(56, 189, 248, 0.9), transparent),
+    radial-gradient(ellipse 46% 80% at 68% 0%, rgba(79, 70, 229, 0.92), transparent),
+    radial-gradient(ellipse 46% 80% at 74% 100%, rgba(129, 140, 248, 0.92), transparent),
+    radial-gradient(ellipse 36% 100% at 96% 35%, rgba(139, 92, 246, 0.88), transparent),
+    radial-gradient(ellipse 40% 90% at 38% 100%, rgba(37, 99, 235, 0.92), transparent);
+  -webkit-mask:
+    conic-gradient(
+      from var(--wc-teaser-angle),
+      transparent 0%,
+      transparent 24%,
+      rgba(255, 255, 255, 0.14) 32%,
+      rgba(255, 255, 255, 0.45) 42%,
+      white 54%,
+      white 80%,
+      rgba(255, 255, 255, 0.45) 88%,
+      rgba(255, 255, 255, 0.14) 94%,
+      transparent 98%,
+      transparent 100%
+    ),
+    linear-gradient(var(--neutral-0) 0 0) content-box,
+    linear-gradient(var(--neutral-0) 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask:
+    conic-gradient(
+      from var(--wc-teaser-angle),
+      transparent 0%,
+      transparent 24%,
+      rgba(255, 255, 255, 0.14) 32%,
+      rgba(255, 255, 255, 0.45) 42%,
+      white 54%,
+      white 80%,
+      rgba(255, 255, 255, 0.45) 88%,
+      rgba(255, 255, 255, 0.14) 94%,
+      transparent 98%,
+      transparent 100%
+    ),
+    linear-gradient(var(--neutral-0) 0 0) content-box,
+    linear-gradient(var(--neutral-0) 0 0);
+  mask-composite: intersect, exclude;
+  filter: saturate(1.15);
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pcp-popup::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 40% 95% at 12% 55%, rgba(224, 242, 254, 0.34), transparent),
+    radial-gradient(ellipse 46% 75% at 70% 0%, rgba(224, 231, 255, 0.32), transparent),
+    radial-gradient(ellipse 46% 75% at 74% 100%, rgba(219, 234, 254, 0.32), transparent),
+    radial-gradient(ellipse 36% 95% at 96% 35%, rgba(191, 219, 254, 0.28), transparent);
+  -webkit-mask-image: conic-gradient(
+    from var(--wc-teaser-angle),
+    transparent 0%,
+    transparent 24%,
+    rgba(255, 255, 255, 0.14) 34%,
+    rgba(255, 255, 255, 0.45) 44%,
+    white 54%,
+    white 80%,
+    rgba(255, 255, 255, 0.45) 88%,
+    rgba(255, 255, 255, 0.14) 94%,
+    transparent 98%,
+    transparent 100%
+  );
+  mask-image: conic-gradient(
+    from var(--wc-teaser-angle),
+    transparent 0%,
+    transparent 24%,
+    rgba(255, 255, 255, 0.14) 34%,
+    rgba(255, 255, 255, 0.45) 44%,
+    white 54%,
+    white 80%,
+    rgba(255, 255, 255, 0.45) 88%,
+    rgba(255, 255, 255, 0.14) 94%,
+    transparent 98%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pcp-popup:hover {
+  background: var(--color-bg-surface);
+  box-shadow:
+    0 16px 34px -6px rgba(15, 23, 42, 0.18),
+    0 6px 14px rgba(15, 23, 42, 0.08),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.pcp-popup.is-closing {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+}
+
+@keyframes pcp-beam-spin {
+  to {
+    --wc-teaser-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pcp-popup {
+    animation: pcp-beam-spin 5.5s linear infinite;
+    transition:
+      opacity 170ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms ease;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  .pcp-popup:hover {
+    transform: translateY(-2px);
+  }
+
+  .pcp-popup:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (forced-colors: active) {
+  .pcp-popup {
+    border: 1px solid CanvasText;
+  }
+
+  .pcp-popup::before,
+  .pcp-popup::after {
+    display: none;
+  }
+}
+
+.pcp-open-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--slate-900);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pcp-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.pcp-icon {
+  color: var(--indigo-600);
+  flex-shrink: 0;
+}
+
+.pcp-title {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--slate-900);
+}
+
+.pcp-pct-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--indigo-50);
+  color: var(--indigo-600);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.pcp-subcopy {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-small);
+  line-height: 1.45;
+  color: var(--slate-700);
+}
+
+.pcp-cta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  color: var(--slate-900);
+  line-height: 1.2;
+}
+
+.pcp-cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--indigo-600);
+  transition: transform var(--transition-fast);
+}
+
+.pcp-open-btn:hover .pcp-cta-arrow {
+  transform: translateX(3px);
+}
+
+.pcp-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin: -2px -2px 0 0;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--slate-500);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pcp-close-btn:hover {
+  background: var(--slate-100);
+  color: var(--slate-900);
+}
+
+.pcp-open-btn:focus-visible,
+.pcp-close-btn:focus-visible {
+  outline: 2px solid var(--indigo-600);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcp-popup,
+  .pcp-popup.is-closing {
+    animation: none;
+    transition: none;
+  }
+
+  .pcp-open-btn:hover .pcp-cta-arrow {
+    transform: none;
+  }
+}
