@@ -4,7 +4,7 @@ const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/homepage/hero-
 
 const OVERLAP_HERO_CSS = `
 .overlap-hero {
-  --hero-bg: var(--slate-100);
+  --hero-bg: #15284f;
   --hero-ink: var(--neutral-0);
   --hero-accent: var(--slate-200);
   --hero-desc: var(--neutral-0);
@@ -39,6 +39,10 @@ const OVERLAP_HERO_CSS = `
   z-index: 0;
   pointer-events: none;
   overflow: clip;
+  background-color: var(--hero-bg);
+  background-image: url("data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABwBQCdASogABIAPt1iqE4opaQiMBgIARAbiWUAuwAJkRfie+u3b5V+V4hDRFkNSwZ1tEigAP674qxWQH5dXfphnRK6ZybT0921lcXi0ibcchRC7GXw3PWHUyg/viKRAW4cfPFiyIeQ7BO0gZtAzfwuw/zw0oMDZFG6XizAAAA=");
+  background-size: cover;
+  background-position: center center;
 }
 
 .overlap-hero-bg-img {
@@ -133,6 +137,17 @@ const OVERLAP_HERO_CSS = `
   animation: heroFadeUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@media (max-width: 599px) {
+  .overlap-hero-tagline {
+    font-size: var(--text-xl) !important;
+    line-height: 1.18 !important;
+  }
+
+  .overlap-hero-tagline .hero-line {
+    white-space: normal;
+  }
+}
+
 .overlap-hero-tagline .hero-line:nth-child(1) {
   animation-delay: 0.08s;
 }
@@ -196,17 +211,20 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-btn.primary-btn {
-  background: var(--slate-900);
-  border-color: var(--slate-900);
+  background: rgba(30, 64, 175, 0.34);
+  border: 1.5px solid rgba(191, 219, 254, 0.48);
   color: var(--neutral-0);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .overlap-hero-btn.primary-btn:hover,
 .overlap-hero-btn.primary-btn:active {
-  background: var(--slate-800);
-  border-color: var(--slate-800);
+  background: rgba(37, 99, 235, 0.5);
+  border-color: rgba(219, 234, 254, 0.85);
   color: var(--neutral-0);
+  box-shadow: none;
 }
 
 .overlap-hero-btn.secondary-btn {

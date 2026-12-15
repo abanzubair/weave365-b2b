@@ -70,6 +70,37 @@ export function PartnerHeroVisual({ showcase }) {
     ? showcase.activeStepIndex
     : 2;
 
+  if (showcase.variant === 'white-label-storefront') {
+    return (
+      <div className="hero-wl-stage" role="img" aria-label={showcase.ariaLabel}>
+        {/* Back-Left Soft Pastel Mesh Gradient Block */}
+        <div className="hero-wl-backdrop-accent" aria-hidden="true" />
+
+        {/* Main Desktop Website Screenshot Card */}
+        <div className="hero-wl-main-sheet" aria-hidden="true">
+          <img
+            src={showcase.desktopScreenshot}
+            alt=""
+            className="hero-wl-screenshot-img"
+            width={1024}
+            height={618}
+          />
+        </div>
+
+        {/* Front Overlapping Mobile Website Screenshot Card */}
+        <div className="hero-wl-floating-panel" aria-hidden="true">
+          <img
+            src={showcase.mobileScreenshot}
+            alt=""
+            className="hero-wl-screenshot-img"
+            width={385}
+            height={688}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div ref={wrapRef} className="hero-compose-scale-wrap">
       <div
@@ -118,104 +149,104 @@ export function PartnerHeroVisual({ showcase }) {
       {/* Front Mobile Order Tracking Screen */}
       <div className="hero-compose-phone" aria-hidden="true">
         <div className="hero-mobile-card">
-          {/* Meta Header (matches OrderTracking.jsx .tracking-meta-header) */}
-          <div className="hero-track-meta">
-            <div className="hero-track-meta-left">
-              <div className="hero-track-id-row">
-                <strong className="hero-track-id">{showcase.orderNumber}</strong>
-                <span className="hero-track-copy-pill">
-                  <Copy size={11} />
-                  <span>Copy</span>
-                </span>
-              </div>
-            </div>
-            <span className="hero-track-date">{showcase.orderDate}</span>
-          </div>
-
-          {/* Mobile Vertical Delivery Timeline */}
-          <div className="hero-track-timeline">
-            {TRACKING_STEPS.map((step, idx) => {
-              const isCompleted = idx < activeIdx;
-              const isActive = idx === activeIdx;
-              const isLast = idx === TRACKING_STEPS.length - 1;
-              const StepIcon = step.icon;
-
-              return (
-                <div
-                  key={step.label}
-                  className={`hero-vstep-row ${isCompleted ? 'is-completed' : ''} ${isActive ? 'is-active' : ''} ${isLast ? 'is-last' : ''}`}
-                >
-                  <div className="hero-vstep-rail">
-                    <div className="hero-vstep-icon">
-                      {isCompleted ? (
-                        <Check size={12} strokeWidth={2.5} />
-                      ) : (
-                        <StepIcon size={12} />
-                      )}
-                    </div>
-                    {!isLast && <div className="hero-vstep-line" />}
-                  </div>
-
-                  <div className="hero-vstep-content">
-                    <div className="hero-vstep-header">
-                      <span className="hero-vstep-title">{step.label}</span>
-                    </div>
-
-                    {isActive && (
-                      <div className="hero-vstep-active-box">
-                        <p className="hero-vstep-message">
-                          {showcase.statusMessage}
-                        </p>
-                        <span className="hero-vstep-time">
-                          {showcase.updatedAt}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Shipping Details & Delivery Address Card (matches OrderTracking.jsx .tracking-split-panel) */}
-          {showcase.shipping && showcase.address && (
-            <div className="hero-track-split-panel">
-              <div className="hero-track-split-section">
-                <div className="hero-split-head">
-                  <Truck size={12} className="hero-split-icon" />
-                  <span className="hero-split-title">Shipping Details</span>
-                </div>
-                <strong className="hero-carrier-name">
-                  {showcase.shipping.carrier}
-                </strong>
-                <div className="hero-awb-row">
-                  <span>AWB:</span>
-                  <strong>{showcase.shipping.awb}</strong>
-                  <span className="hero-awb-sep">·</span>
-                  <span className="hero-track-link">
-                    <span>Track package</span>
-                    <ExternalLink size={10} />
+            {/* Meta Header (matches OrderTracking.jsx .tracking-meta-header) */}
+            <div className="hero-track-meta">
+              <div className="hero-track-meta-left">
+                <div className="hero-track-id-row">
+                  <strong className="hero-track-id">{showcase.orderNumber}</strong>
+                  <span className="hero-track-copy-pill">
+                    <Copy size={11} />
+                    <span>Copy</span>
                   </span>
                 </div>
               </div>
-
-              <div className="hero-track-split-section">
-                <div className="hero-split-head">
-                  <MapPin size={12} className="hero-split-icon" />
-                  <span className="hero-split-title">Delivery Address</span>
-                </div>
-                <strong className="hero-recipient-name">
-                  {showcase.address.recipient}
-                </strong>
-                <span className="hero-recipient-line">
-                  {showcase.address.line}
-                </span>
-                <strong className="hero-recipient-pin">
-                  {showcase.address.cityPin}
-                </strong>
-              </div>
+              <span className="hero-track-date">{showcase.orderDate}</span>
             </div>
-          )}
+
+            {/* Mobile Vertical Delivery Timeline */}
+            <div className="hero-track-timeline">
+              {TRACKING_STEPS.map((step, idx) => {
+                const isCompleted = idx < activeIdx;
+                const isActive = idx === activeIdx;
+                const isLast = idx === TRACKING_STEPS.length - 1;
+                const StepIcon = step.icon;
+
+                return (
+                  <div
+                    key={step.label}
+                    className={`hero-vstep-row ${isCompleted ? 'is-completed' : ''} ${isActive ? 'is-active' : ''} ${isLast ? 'is-last' : ''}`}
+                  >
+                    <div className="hero-vstep-rail">
+                      <div className="hero-vstep-icon">
+                        {isCompleted ? (
+                          <Check size={12} strokeWidth={2.5} />
+                        ) : (
+                          <StepIcon size={12} />
+                        )}
+                      </div>
+                      {!isLast && <div className="hero-vstep-line" />}
+                    </div>
+
+                    <div className="hero-vstep-content">
+                      <div className="hero-vstep-header">
+                        <span className="hero-vstep-title">{step.label}</span>
+                      </div>
+
+                      {isActive && (
+                        <div className="hero-vstep-active-box">
+                          <p className="hero-vstep-message">
+                            {showcase.statusMessage}
+                          </p>
+                          <span className="hero-vstep-time">
+                            {showcase.updatedAt}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Shipping Details & Delivery Address Card (matches OrderTracking.jsx .tracking-split-panel) */}
+            {showcase.shipping && showcase.address && (
+              <div className="hero-track-split-panel">
+                <div className="hero-track-split-section">
+                  <div className="hero-split-head">
+                    <Truck size={12} className="hero-split-icon" />
+                    <span className="hero-split-title">Shipping Details</span>
+                  </div>
+                  <strong className="hero-carrier-name">
+                    {showcase.shipping.carrier}
+                  </strong>
+                  <div className="hero-awb-row">
+                    <span>AWB:</span>
+                    <strong>{showcase.shipping.awb}</strong>
+                    <span className="hero-awb-sep">·</span>
+                    <span className="hero-track-link">
+                      <span>Track package</span>
+                      <ExternalLink size={10} />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="hero-track-split-section">
+                  <div className="hero-split-head">
+                    <MapPin size={12} className="hero-split-icon" />
+                    <span className="hero-split-title">Delivery Address</span>
+                  </div>
+                  <strong className="hero-recipient-name">
+                    {showcase.address.recipient}
+                  </strong>
+                  <span className="hero-recipient-line">
+                    {showcase.address.line}
+                  </span>
+                  <strong className="hero-recipient-pin">
+                    {showcase.address.cityPin}
+                  </strong>
+                </div>
+              </div>
+            )}
         </div>
       </div>
       </div>

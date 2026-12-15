@@ -519,6 +519,10 @@ export function SiteHeader(props) {
               'wholesale-banarasi-sarees': { cls: 'accent-teal', ring: '#1d7874' },
               'resell-sarees-online': { cls: 'accent-blue', ring: 'var(--blue-600)' },
               'sourcing-partners': { cls: 'accent-indigo', ring: 'var(--indigo-600)' },
+              'white-label': {
+                cls: 'accent-orchid',
+                ring: 'color-mix(in srgb, var(--pink-600) 68%, var(--indigo-600))',
+              },
             };
             const pageAccent = pageAccentMap[route] || { cls: 'accent-blue', ring: 'var(--blue-700)' };
             const pillStyle = activeUser

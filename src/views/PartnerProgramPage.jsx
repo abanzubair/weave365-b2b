@@ -11,7 +11,7 @@
  * @param {Function} props.navigate - Client router transition callback
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Boxes,
@@ -40,38 +40,6 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
 
   const [expandedFaq, setExpandedFaq] = useState(0);
 
-  // Profit Calculator State
-  const [calcPriceRange, setCalcPriceRange] = useState('3000-4999');
-  const [calcVolume, setCalcVolume] = useState(30);
-  const [calcMarkup, setCalcMarkup] = useState(2.2);
-
-  // Profit Calculator Logic
-  const calcResults = useMemo(() => {
-    const wholesalePrices = {
-      '500-999': 750,
-      '1000-1999': 1500,
-      '3000-4999': 3800,
-      '5000-9999': 7500,
-    };
-    const unitWholesale = wholesalePrices[calcPriceRange] || 3800;
-    const unitRetail = Math.round(unitWholesale * calcMarkup);
-    const unitProfit = unitRetail - unitWholesale;
-    const monthlyCost = unitWholesale * calcVolume;
-    const monthlyRevenue = unitRetail * calcVolume;
-    const monthlyProfit = unitProfit * calcVolume;
-    const marginPercent = Math.round((unitProfit / unitRetail) * 100);
-
-    return {
-      unitWholesale,
-      unitRetail,
-      unitProfit,
-      monthlyCost,
-      monthlyRevenue,
-      monthlyProfit,
-      marginPercent,
-    };
-  }, [calcPriceRange, calcVolume, calcMarkup]);
-
   const handleInquiry = () => {
     if (typeof navigate === 'function') {
       navigate(page.ctaRoute);
@@ -81,9 +49,12 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
   };
 
   return (
-    <div className="partner-atelier-view">
+    <div className={`partner-atelier-view ${activeType === 'white-label' ? 'is-white-label' : ''}`}>
       {/* Hero Master Section */}
       <section className="atelier-hero-section">
+        {activeType === 'white-label' && (
+          <div className="hero-wl-section-stripes" aria-hidden="true" />
+        )}
         <div className="maison-hero-stage">
           <div className="maison-hero-main-grid">
             {/* Left Editorial Narrative Column */}
@@ -99,7 +70,9 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
                   onClick={handleInquiry}
                 >
                   <span>{page.ctaText}</span>
-                  <ArrowRight size={16} className="btn-arrow-motion" />
+                  {activeType !== 'white-label' && (
+                    <ArrowRight size={16} className="btn-arrow-motion" />
+                  )}
                 </button>
               </div>
             </div>
@@ -140,7 +113,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
             <div className="atelier-section-head">
               <h2>Related Services</h2>
               <p>
-                Weave 365 offers a complete ecosystem for resellers and online sellers. Start with a White Label Catalog, sell without inventory using Dropshipping Services, let our Order Fulfilment team handle dispatch, and access business resources through the Reseller Centre. Together, these services help you build and scale a Banarasi Sarees and Suits business with zero or lower investment and reduced operational complexity.
+                Weave 365 offers a complete ecosystem for resellers and online sellers. Start with a White Label Catalog, sell without inventory using Dropshipping Services, let our Order Fulfilment team handle dispatch, and access business resources through the Reseller Centre.
               </p>
             </div>
 
@@ -314,108 +287,6 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
           </div>
         </div>
       </section>
-
-      {/* WHITE LABEL EXCLUSIVE: Profit & Margin Calculator */}
-      {activeType === 'white-label' && (
-        <section className="atelier-calculator-section">
-          <div className="atelier-container">
-            <div className="atelier-calculator-card">
-              <div className="calc-left-info">
-                <h2>White Label Profit Estimator</h2>
-                <p>
-                  Estimate your brand revenue and net profits when selling private label Banarasi sarees and suit sets.
-                </p>
-
-                <div className="calc-highlights-list">
-                  <div className="highlight-item">
-                    <CheckCircle2 size={16} />
-                    <span><strong>2.0x – 3.0x Markup Potential:</strong> Authentic Varanasi craft commands premium retail prices.</span>
-                  </div>
-                  <div className="highlight-item">
-                    <CheckCircle2 size={16} />
-                    <span><strong>Zero Holding Costs:</strong> Leverage our Varanasi center for 1-piece dropship.</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="calc-right-form">
-                <div className="calc-form-group">
-                  <label className="price-range-label">Product Category with Price Range</label>
-                  <div className="price-range-checkbox-grid">
-                    {[
-                      { id: '500-999', label: '₹500 - ₹999' },
-                      { id: '1000-1999', label: '₹1,000 - ₹1,999' },
-                      { id: '3000-4999', label: '₹3,000 - ₹4,999' },
-                      { id: '5000-9999', label: '₹5,000 - ₹9,999' },
-                    ].map((range) => {
-                      const isSelected = calcPriceRange === range.id;
-                      return (
-                        <label key={range.id} className={`price-range-checkbox-item ${isSelected ? 'selected' : ''}`}>
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => setCalcPriceRange(range.id)}
-                          />
-                          <span>{range.label}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="calc-form-group">
-                  <div className="label-val-header">
-                    <label htmlFor="atelier-volume-slider">Monthly Sales Volume</label>
-                    <span className="val-badge">{calcVolume} Pcs / mo</span>
-                  </div>
-                  <input
-                    id="atelier-volume-slider"
-                    type="range"
-                    min="10"
-                    max="300"
-                    step="10"
-                    value={calcVolume}
-                    onChange={(e) => setCalcVolume(Number(e.target.value))}
-                  />
-                </div>
-
-                <div className="calc-form-group">
-                  <label>Target Retail Markup Multiplier</label>
-                  <div className="markup-pill-grid">
-                    {[1.8, 2.0, 2.5, 3.0].map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        className={`markup-pill ${calcMarkup === m ? 'active' : ''}`}
-                        onClick={() => setCalcMarkup(m)}
-                      >
-                        {m}x Retail
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="calc-output-box">
-                  <div className="output-row">
-                    <span>Wholesale Investment</span>
-                    <strong>₹{calcResults.monthlyCost.toLocaleString('en-IN')}</strong>
-                  </div>
-                  <div className="output-row">
-                    <span>Est. Retail Revenue</span>
-                    <strong>₹{calcResults.monthlyRevenue.toLocaleString('en-IN')}</strong>
-                  </div>
-                  <div className="output-row highlight">
-                    <span>Est. Monthly Net Profit</span>
-                    <strong className="profit-val">₹{calcResults.monthlyProfit.toLocaleString('en-IN')} ({calcResults.marginPercent}%)</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-
 
       {/* Split Responsibility */}
       <section className="atelier-split-section">

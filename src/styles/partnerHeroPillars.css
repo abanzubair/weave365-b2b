@@ -4,9 +4,9 @@
    ========================================================================== */
 
 .pillars-deal-wrap {
-  --pillar-accent: var(--indigo-600);
-  --pillar-soft: var(--indigo-100);
-  --pillar-tint: var(--indigo-50);
+  --pillar-accent: var(--partner-accent, var(--indigo-600));
+  --pillar-soft: var(--partner-accent-soft, var(--indigo-100));
+  --pillar-tint: var(--partner-accent-tint, var(--indigo-50));
   position: relative;
   background: var(--neutral-0);
 }

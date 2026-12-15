@@ -83,65 +83,28 @@ export function SellerLandingPage({ navigate, openAuth }) {
     }
   ];
 
-  // Section 2b: Varanasi Weaving Clusters & Artisans (Rank Priority Order)
-  const varanasiClusters = [
-    'Madanpura',
-    'Pilikothi',
-    'Bajardiha',
-    'Lallapura',
-    'Lohta',
-    'Alaipura',
-    'Jaitpura',
-    'Badi Bazar',
-    'Nati Imli',
-    'Bunkar Colony',
-    'Kotwa',
-    'Ramnagar',
-    'Rasoolpura',
-    'Sarai Mohana',
-    'Chittanpura',
-    'Sariyan (Saraiya)',
-    'Cholapur',
-    'Chiragaon (Chiraigaon)',
-    'Nakhi Ghat',
-    'Ashfaque Nagar',
-    'Ashapur',
-    'Philkhana',
-    'Sarai Nandan'
-  ];
-
-  const heritageCrafts = [
-    'Katan Silk',
-    'Kadhwa',
-    'Meenakari',
-    'Kora Organza',
-    'Khaddi Georgette',
-    'Tanchoi',
-    'Jangla',
-    'Shikargah',
-    'Fekwa (Cutwork)',
-    'Rangkat',
-    'Brocade / Kinkhab',
-    'Jamawar',
-    'Jamdani',
-    'Tilfi Jaal',
-    'Tissue Silk',
-    'Chiniya Silk',
-    'Chanderi Silk',
-    'Mashru Silk',
-    'Muga Silk',
-    'Tussar Silk',
-    'Dupion Silk',
-    'Cotton Silk',
-    'Soft Silk',
-    'Pure Zari',
-    'Tested Zari',
-    'Handloom',
-    'Semi-Handloom',
-    'Powerloom',
-    'GI-Tagged (GI No. 99)',
-    'Handloom Mark',
-    'Silk Mark'
+  // Section 2b: Varanasi Weaving Clusters & Artisans (Structured Operational Zones)
+  const clusterLedgerRows = [
+    {
+      heading: 'Old City & Core Handloom Hubs',
+      detail:
+        'Madanpura, Pilikothi, Alaipura, Nati Imli, Badi Bazar, and Jaitpura — direct doorstep collection and Chowk hub quality-check support for bunkars and karkhanedars.'
+    },
+    {
+      heading: 'Suburban & Powerloom Belts',
+      detail:
+        'Lohta, Bajardiha, Lallapura, Kotwa, and Ramnagar — bulk batch onboarding, ready-stock cataloging, and B2B dispatch pickup.'
+    },
+    {
+      heading: 'Extended Artisan Clusters',
+      detail:
+        'Sarai Mohana, Cholapur, Chiraigaon, Ashapur, and Bunkar Colony — co-operative society and independent weaver onboarding across Varanasi.'
+    },
+    {
+      heading: 'Banarasi Weaves & Certifications',
+      detail:
+        'Katan Silk, Kora Organza, Khaddi Georgette, Tanchoi, Jangla, Shikargah, Kadhwa & Meenakari Brocade across Handloom, Semi-Handloom, and Powerloom (Pure & Tested Zari), including GI-Tagged (GI No. 99), Handloom Mark, and Silk Mark stock.'
+    }
   ];
 
   // Section 4b: Comparison Ledger
@@ -639,40 +602,20 @@ export function SellerLandingPage({ navigate, openAuth }) {
           <div className="seller-cluster-vertical">
             <div className="seller-cluster-intro">
               <h2 className="seller-section-title">
-                Varanasi Ke Weavers, Master Weavers aur Weaving Clusters Ke Liye
+                Varanasi Ke Bunkars, Karkhanedars aur Weaving Clusters Ke Liye
               </h2>
               <p className="seller-lead-paragraph">
-                Weave 365 Varanasi ke independent weavers (bunkars), master weavers (karkhanedars), powerloom units aur handloom co-operative societies ko bina kisi middleman ya brokerage ke India aur 25+ countries ke verified boutiques, wholesalers aur exporters se seedha jodta hai.
+                Weave 365 Varanasi ke independent weavers, master weavers, powerloom units aur handloom co-operative societies ko bina kisi middleman ya brokerage ke India aur 25+ countries ke verified boutiques, wholesalers aur exporters se seedha jodta hai.
               </p>
             </div>
 
             <div className="seller-cluster-ledger">
-              <div className="seller-cluster-row">
-                <h3 className="seller-cluster-heading">Varanasi Weaving Clusters</h3>
-                <ul className="seller-minimal-list" aria-label="Varanasi Weaving Clusters">
-                  {varanasiClusters.map((cluster, idx) => (
-                    <li key={idx} className="seller-minimal-item">
-                      <span>{cluster}</span>
-                      {idx < varanasiClusters.length - 1 && (
-                        <span className="seller-dot-sep" aria-hidden="true"> · </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="seller-cluster-row">
-                <h3 className="seller-cluster-heading">Authentic Weaves &amp; Certifications</h3>
-                <ul className="seller-minimal-list" aria-label="Authentic Weaves and Certifications">
-                  {heritageCrafts.map((craft, idx) => (
-                    <li key={idx} className="seller-minimal-item">
-                      <span>{craft}</span>
-                      {idx < heritageCrafts.length - 1 && (
-                        <span className="seller-dot-sep" aria-hidden="true"> · </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {clusterLedgerRows.map((row) => (
+                <div key={row.heading} className="seller-cluster-row">
+                  <h3 className="seller-cluster-heading">{row.heading}</h3>
+                  <p className="seller-minimal-list">{row.detail}</p>
+                </div>
+              ))}
             </div>
 
             <div className="seller-cluster-footer">

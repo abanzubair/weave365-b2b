@@ -76,7 +76,7 @@ export function PartnerHeroPillars({ activeType, pillars }) {
         length={2.6}
         headroom={0.11}
         footroom={0.07}
-        tint="var(--indigo-600)"
+        tint="var(--partner-accent, var(--indigo-600))"
         shade="var(--slate-900)"
         curl={95}
       >

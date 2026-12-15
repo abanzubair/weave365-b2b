@@ -14,9 +14,15 @@
    ========================================================================== */
 
 .seller-page-wrapper {
+  /* Catppuccin Latte Sapphire accent palette */
+  --seller-accent: #209fb5;
+  --seller-accent-hover: #178296;
+  --seller-accent-soft: #d8eff4;
+  --seller-accent-tint: #edf8fa;
+  --seller-accent-surface: #f5fbfc;
   background-color: var(--neutral-0);
   color: var(--neutral-880);
-  font-family: var(--font-body, 'Manrope', sans-serif);
+  font-family: var(--font-hero-body, 'Manrope', sans-serif);
   font-size: var(--text-base);
   line-height: 1.68;
   overflow-x: hidden;
@@ -37,7 +43,7 @@
 .seller-fact-value,
 .seller-comparison-table td,
 .seller-trust-line {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .seller-container {
@@ -98,12 +104,12 @@
 
 .seller-hero-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(1.5rem, 2.35vw, 2.25rem);
+  font-size: clamp(2.25rem, 4.5vw, 3rem);
   font-weight: 400;
-  line-height: 1.22;
-  letter-spacing: -0.02em;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   color: var(--neutral-880);
-  margin: 0 0 0.85rem;
+  margin: 0 0 1.25rem;
 }
 
 .seller-hero-line {
@@ -114,7 +120,7 @@
   display: block;
   font-style: normal;
   font-weight: 500;
-  color: var(--slate-900);
+  color: var(--seller-accent);
   margin-top: 6px;
 }
 
@@ -124,13 +130,13 @@
 }
 
 .seller-hero-desc {
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  font-size: clamp(1.125rem, 1.45vw, 1.25rem);
   text-wrap: pretty;
-  line-height: 1.75;
+  line-height: 1.68;
   color: var(--neutral-880);
   margin: 0 0 1.75rem;
   max-width: 640px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .seller-hero-bullets {
@@ -156,7 +162,7 @@
 }
 
 .seller-bullet-icon {
-  color: var(--slate-900);
+  color: var(--seller-accent);
   flex-shrink: 0;
   margin-top: 4px;
 }
@@ -185,7 +191,7 @@
   padding: 0 28px;
   border-radius: var(--radius-btn);
   font-family: var(--font-body, 'Manrope', sans-serif);
-  font-size: clamp(0.875rem, 1vw, 1rem);
+  font-size: var(--text-base);
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -197,16 +203,16 @@
 }
 
 .seller-btn-primary {
-  border: 1.5px solid var(--slate-900);
-  background: var(--slate-900);
+  border: 1.5px solid var(--seller-accent);
+  background: var(--seller-accent);
   color: var(--neutral-0);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--slate-900) 15%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--seller-accent) 22%, transparent);
 }
 
 .seller-btn-primary:hover {
-  background: var(--slate-900);
-  border-color: var(--slate-900);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--slate-900) 22%, transparent);
+  background: var(--seller-accent-hover);
+  border-color: var(--seller-accent-hover);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--seller-accent) 30%, transparent);
 }
 
 .seller-btn-secondary {
@@ -217,9 +223,10 @@
 }
 
 .seller-btn-secondary:hover {
-  border-color: var(--slate-900);
-  color: var(--slate-900);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--slate-900) 8%, transparent);
+  border-color: var(--seller-accent);
+  color: var(--seller-accent);
+  background: var(--seller-accent-tint);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--seller-accent) 12%, transparent);
 }
 
 .seller-assurance-note {
@@ -227,13 +234,13 @@
   align-items: center;
   gap: 8px;
   font-size: clamp(0.875rem, 0.92vw + 0.1875rem, 1rem);
-  color: var(--olive-600);
+  color: var(--seller-accent-hover);
   font-weight: 600;
   line-height: 1.5;
 }
 
 .seller-assurance-icon {
-  color: var(--slate-900);
+  color: var(--seller-accent);
   flex-shrink: 0;
 }
 
@@ -252,21 +259,21 @@
   min-height: 44px;
   font-size: clamp(0.875rem, 0.95vw + 0.1875rem, 1rem);
   font-weight: 600;
-  color: var(--slate-900);
+  color: var(--seller-accent-hover);
   text-decoration: underline;
-  text-decoration-color: rgba(133, 91, 41, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--seller-accent) 42%, transparent);
   text-underline-offset: 4px;
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .seller-whatsapp-link:hover,
 .seller-whatsapp-share-link:hover {
-  color: var(--neutral-880);
-  text-decoration-color: var(--neutral-880);
+  color: var(--seller-accent);
+  text-decoration-color: var(--seller-accent);
 }
 
 .seller-whatsapp-icon {
-  color: var(--slate-900);
+  color: var(--seller-accent);
   flex-shrink: 0;
 }
 
@@ -332,7 +339,7 @@
 .seller-fact-label {
   font-size: clamp(0.875rem, 0.9vw + 0.1875rem, 1rem);
   font-weight: 700;
-  color: var(--slate-900);
+  color: var(--seller-accent-hover);
   letter-spacing: 0.01em;
   margin-bottom: 0.35rem;
 }
@@ -353,14 +360,14 @@
 }
 
 .seller-section:nth-of-type(odd) {
-  background: var(--neutral-50);
+  background: var(--slate-50);
 }
 
 .seller-section-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--neutral-880);
   margin: 0 0 1.25rem 0;
   letter-spacing: -0.01em;
@@ -372,7 +379,7 @@
 }
 
 .seller-hero-subtitle {
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  font-size: clamp(1.125rem, 1.45vw, 1.25rem);
   font-weight: 600;
   color: var(--slate-900);
   line-height: 1.5;
@@ -392,9 +399,9 @@
 .seller-hero-pains {
   font-size: clamp(0.875rem, 1.05vw, 1rem);
   font-weight: 600;
-  color: var(--red-800);
-  background: var(--pink-75);
-  border: 1px solid rgba(212, 92, 79, 0.25);
+  color: var(--seller-accent-hover);
+  background: var(--seller-accent-tint);
+  border: 1px solid var(--seller-accent-soft);
   padding: 0.95rem 1.35rem;
   margin: 1.25rem 0 0 0;
   border-radius: 6px;
@@ -436,7 +443,7 @@
    3. SECTION 2: MINIMALIST AEO / GEO / CRO LEDGER (Unboxed Hairline)
    -------------------------------------------------------------------------- */
 .seller-hook-section {
-  background: var(--neutral-50);
+  background: var(--slate-50);
 }
 
 .seller-editorial-split {
@@ -480,9 +487,9 @@
 }
 
 .seller-hook-cell-title {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(1.125rem, 1.25vw, 1.25rem);
-  font-weight: var(--fw-regular);
+  font-family: var(--font-hero-body, 'Manrope', sans-serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
   color: var(--neutral-880);
   margin: 0 0 0.45rem 0;
 }
@@ -494,11 +501,11 @@
 }
 
 .seller-hook-cell-desc {
-  font-size: clamp(0.875rem, 0.95vw + 0.1875rem, 1rem);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
   color: var(--neutral-600);
-  line-height: 1.6;
+  line-height: 1.65;
   margin: 0;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .seller-hook-footer {
@@ -527,17 +534,17 @@
   font-family: var(--font-body, 'Manrope', sans-serif);
   font-size: clamp(0.875rem, 1vw, 1rem);
   font-weight: 700;
-  color: var(--slate-900);
+  color: var(--seller-accent-hover);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--slate-900) 45%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--seller-accent) 45%, transparent);
   text-underline-offset: 4px;
   cursor: pointer;
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .seller-inline-cta:hover {
-  color: var(--neutral-880);
-  text-decoration-color: var(--neutral-880);
+  color: var(--seller-accent);
+  text-decoration-color: var(--seller-accent);
 }
 
 /* --------------------------------------------------------------------------
@@ -602,12 +609,8 @@
   font-weight: 500;
 }
 
-.seller-minimal-item {
-  display: inline;
-}
-
 .seller-dot-sep {
-  color: var(--slate-900);
+  color: var(--seller-accent);
   font-weight: 700;
   padding: 0 0.2rem;
 }
@@ -653,19 +656,19 @@
 }
 
 .seller-ledger-title {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(1.125rem, 1.3vw, 1.25rem);
-  font-weight: var(--fw-regular);
+  font-family: var(--font-hero-body, 'Manrope', sans-serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
   color: var(--neutral-880);
   margin: 0 0 0.65rem 0;
 }
 
 .seller-ledger-desc {
-  font-size: clamp(0.875rem, 0.95vw + 0.25rem, 1rem);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
   color: var(--neutral-600);
   line-height: 1.65;
   margin: 0;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .seller-pillars-subhead {
@@ -714,17 +717,17 @@
 }
 
 .seller-inline-link {
-  color: var(--slate-900);
+  color: var(--seller-accent-hover);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(133, 91, 41, 0.45);
+  text-decoration-color: color-mix(in srgb, var(--seller-accent) 45%, transparent);
   text-underline-offset: 4px;
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .seller-inline-link:hover {
-  color: var(--neutral-880);
-  text-decoration-color: var(--neutral-880);
+  color: var(--seller-accent);
+  text-decoration-color: var(--seller-accent);
 }
 
 /* --------------------------------------------------------------------------
@@ -823,19 +826,19 @@
 }
 
 .seller-step-title {
-  font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(1.125rem, 1.25vw, 1.25rem);
-  font-weight: var(--fw-regular);
-  color: var(--slate-900);
+  font-family: var(--font-hero-body, 'Manrope', sans-serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  color: var(--seller-accent-hover);
   margin: 0 0 0.65rem 0;
 }
 
 .seller-step-desc {
-  font-size: clamp(0.875rem, 0.95vw + 0.25rem, 1rem);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
   color: var(--neutral-600);
   line-height: 1.65;
   margin: 0;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* --------------------------------------------------------------------------
@@ -873,7 +876,7 @@
 
 .seller-category-name {
   font-weight: 700;
-  color: var(--slate-900);
+  color: var(--seller-accent-hover);
 }
 
 .seller-category-desc {
@@ -948,12 +951,12 @@
 }
 
 .seller-parallel-formula {
-  border-top: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--slate-500) 35%, transparent);
+  border-top: 1px solid var(--seller-accent-soft);
+  border-bottom: 1px solid var(--seller-accent-soft);
   padding: 1.35rem 0;
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-weight: var(--fw-regular);
-  color: var(--slate-900);
+  color: var(--seller-accent-hover);
   text-align: center;
   font-size: clamp(1rem, 1.35vw, 1.25rem);
   line-height: 1.5;
@@ -1063,12 +1066,14 @@
 }
 
 .seller-comparison-table .seller-col-highlight {
+  background: var(--seller-accent-surface);
   color: var(--slate-900);
   font-weight: 600;
 }
 
 .seller-comparison-table thead th.seller-col-highlight {
-  color: var(--slate-900);
+  background: var(--seller-accent-tint);
+  color: var(--seller-accent-hover);
   font-weight: 800;
 }
 
@@ -1209,22 +1214,22 @@
   min-height: 44px;
   font-size: clamp(0.875rem, 0.95vw + 0.1875rem, 1rem);
   font-weight: 600;
-  color: var(--slate-900);
+  color: var(--seller-accent-hover);
   text-decoration: underline;
-  text-decoration-color: rgba(133, 91, 41, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--seller-accent) 42%, transparent);
   text-underline-offset: 4px;
 }
 
 .seller-terms-link:hover {
-  color: var(--neutral-880);
-  text-decoration-color: var(--neutral-880);
+  color: var(--seller-accent);
+  text-decoration-color: var(--seller-accent);
 }
 
 .seller-closing-tagline {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
   font-size: var(--text-lg);
   letter-spacing: 0.04em;
-  color: var(--slate-900);
+  color: var(--seller-accent);
   font-weight: var(--fw-regular);
 }
 

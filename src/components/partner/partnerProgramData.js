@@ -28,31 +28,15 @@ export const partnerPages = {
       'Launch or scale your ethnic boutique with direct Varanasi loom sourcing, unbranded HD digital catalogues, branded packaging support, and 100% blind dropshipping to your clients.',
     role:
       'A White Label Brand owns customer trust, brand identity, product curation, and retail growth, while Weave 365 acts as your silent, direct-from-loom manufacturing and white-label fulfillment backbone.',
-    ctaText: 'Start White Label Inquiry',
+    ctaText: 'White Label Inquiry',
     ctaRoute: 'bulk-inquiry',
     heroImage: 'https://assets.weave365.com/assets/banner/collab-brand-hero2.jpg',
     heroShowcase: {
+      variant: 'white-label-storefront',
       ariaLabel:
-        'Mobile preview of Weave 365 Order Tracking delivery timeline alongside White Label Banarasi silk catalog swatches.',
-      leftCardTitle: 'White Label Catalog',
-      backdropImage: '/boutique-hero.webp',
-      secondaryImage: '/reseller_premium_catalog_display.webp',
-      url: 'weave365.com/order-tracking',
-      orderNumber: '#W365-8492',
-      orderDate: '13 Dec 2026',
-      activeStepIndex: 3,
-      statusMessage:
-        'Great news! Your saree shipment has been shipped from our Varanasi center with blind brand packaging.',
-      updatedAt: 'Updated: 13 Dec, 06:10 PM',
-      shipping: {
-        carrier: 'DHL Express',
-        awb: 'W365849201',
-      },
-      address: {
-        recipient: 'Atelier Silk Boutique',
-        line: '482 Mercer St, Suite 4B',
-        cityPin: 'New York, NY • 10013',
-      },
+        'Live screenshots of the Weave 365 Banarasi catalogue and product detail page for white-label partners.',
+      desktopScreenshot: '/images/white-label-catalogue.webp',
+      mobileScreenshot: '/images/white-label-mobile.webp',
     },
     pillars: [
       {
