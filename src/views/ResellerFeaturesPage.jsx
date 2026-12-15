@@ -424,40 +424,65 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
             <p>See how our premium reselling platform compares to generic mass-market social commerce apps.</p>
           </div>
 
-          <div className="rf-table-wrapper">
+          <div
+            className="rf-table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-label="Weave 365 Platform vs Generic Reseller Apps comparison"
+          >
             <table className="rf-table">
               <thead>
                 <tr>
-                  <th>Feature</th>
-                  <th className="highlight-th">Weave 365 Platform</th>
-                  <th>Generic Reseller Apps</th>
+                  <th scope="col">Feature</th>
+                  <th scope="col" className="highlight-th">Weave 365 Platform</th>
+                  <th scope="col">Generic Reseller Apps</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td className="row-feature">Catalog Authenticity</td>
-                  <td className="highlight-td">100% Varanasi direct, verified sarees &amp; premium suits</td>
-                  <td>Mass-manufactured synthetic fabrics with no origin checks</td>
+                  <th scope="row" className="row-feature">Catalog Authenticity</th>
+                  <td className="highlight-td" data-label="Weave 365 Platform">
+                    100% Varanasi direct, verified sarees &amp; premium suits
+                  </td>
+                  <td className="rf-cell-muted" data-label="Generic Reseller Apps">
+                    Mass-manufactured synthetic fabrics with no origin checks
+                  </td>
                 </tr>
                 <tr>
-                  <td className="row-feature">Branding &amp; Integration</td>
-                  <td className="highlight-td">Blind dispatch under your boutique name, plus REST API sync</td>
-                  <td>Generic platform branding; no API feeds or automated sync</td>
+                  <th scope="row" className="row-feature">Branding &amp; Integration</th>
+                  <td className="highlight-td" data-label="Weave 365 Platform">
+                    Blind dispatch under your boutique name, plus REST API sync
+                  </td>
+                  <td className="rf-cell-muted" data-label="Generic Reseller Apps">
+                    Generic platform branding; no API feeds or automated sync
+                  </td>
                 </tr>
                 <tr>
-                  <td className="row-feature">Pricing Autonomy</td>
-                  <td className="highlight-td">Set your own markup percentage. You collect payments directly</td>
-                  <td>Fixed sales commissions set by the platform</td>
+                  <th scope="row" className="row-feature">Pricing Autonomy</th>
+                  <td className="highlight-td" data-label="Weave 365 Platform">
+                    Set your own markup percentage. You collect payments directly
+                  </td>
+                  <td className="rf-cell-muted" data-label="Generic Reseller Apps">
+                    Fixed sales commissions set by the platform
+                  </td>
                 </tr>
                 <tr>
-                  <td className="row-feature">Media Quality</td>
-                  <td className="highlight-td">High-res studio photography + detailed weave specifications</td>
-                  <td>Low-quality user-uploaded images, inaccurate details</td>
+                  <th scope="row" className="row-feature">Media Quality</th>
+                  <td className="highlight-td" data-label="Weave 365 Platform">
+                    High-res studio photography + detailed weave specifications
+                  </td>
+                  <td className="rf-cell-muted" data-label="Generic Reseller Apps">
+                    Low-quality user-uploaded images, inaccurate details
+                  </td>
                 </tr>
                 <tr>
-                  <td className="row-feature">Delivery Method</td>
-                  <td className="highlight-td">Blind fulfillment under your business name globally</td>
-                  <td>Basic domestic shipping with generic provider tags</td>
+                  <th scope="row" className="row-feature">Delivery Method</th>
+                  <td className="highlight-td" data-label="Weave 365 Platform">
+                    Blind fulfillment under your business name globally
+                  </td>
+                  <td className="rf-cell-muted" data-label="Generic Reseller Apps">
+                    Basic domestic shipping with generic provider tags
+                  </td>
                 </tr>
               </tbody>
             </table>

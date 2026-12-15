@@ -481,23 +481,38 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
             <p>See how White Label Branding compares with Sourcing Partnership and traditional retail buying.</p>
           </div>
 
-          <div className="matrix-table-wrap">
+          <div
+            className="matrix-table-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label="Comparing Partnership Models"
+          >
             <table className="matrix-table">
               <thead>
                 <tr>
-                  <th>Feature / Dimension</th>
-                  <th className={activeType === 'white-label' ? 'highlight-th' : ''}>White Label Brand</th>
-                  <th className={activeType === 'sourcing-partners' ? 'highlight-th' : ''}>Sourcing Partner</th>
-                  <th>Traditional Retail Buy</th>
+                  <th scope="col">Feature / Dimension</th>
+                  <th scope="col" className={activeType === 'white-label' ? 'highlight-th' : ''}>White Label Brand</th>
+                  <th scope="col" className={activeType === 'sourcing-partners' ? 'highlight-th' : ''}>Sourcing Partner</th>
+                  <th scope="col">Traditional Retail Buy</th>
                 </tr>
               </thead>
               <tbody>
                 {comparisonData.map((row) => (
                   <tr key={row.feature}>
-                    <td className="row-feature">{row.feature}</td>
-                    <td className={activeType === 'white-label' ? 'highlight-td' : ''}>{row.whiteLabel}</td>
-                    <td className={activeType === 'sourcing-partners' ? 'highlight-td' : ''}>{row.sourcingPartner}</td>
-                    <td>{row.traditionalRetail}</td>
+                    <th scope="row" className="row-feature">{row.feature}</th>
+                    <td
+                      className={activeType === 'white-label' ? 'highlight-td' : ''}
+                      data-label="White Label Brand"
+                    >
+                      {row.whiteLabel}
+                    </td>
+                    <td
+                      className={activeType === 'sourcing-partners' ? 'highlight-td' : ''}
+                      data-label="Sourcing Partner"
+                    >
+                      {row.sourcingPartner}
+                    </td>
+                    <td data-label="Traditional Retail Buy">{row.traditionalRetail}</td>
                   </tr>
                 ))}
               </tbody>

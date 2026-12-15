@@ -95,7 +95,7 @@
 
 .ws-hero-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: clamp(2.25rem, 4.5vw, 3rem);
+  font-size: var(--h1-size);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -113,7 +113,7 @@
 
 .ws-hero-description {
   font-family: var(--font-hero-body, 'Manrope', sans-serif);
-  font-size: clamp(1.125rem, 1.45vw, 1.25rem);
+  font-size: var(--text-lg);
   font-weight: 400;
   line-height: 1.68;
   color: var(--ws-ink);
@@ -123,7 +123,7 @@
 
 @media (max-width: 768px) {
   .ws-hero-title {
-    font-size: clamp(1.75rem, 6.5vw, 2.25rem);
+    font-size: var(--h1-size);
   }
 
   .ws-hero-description {
@@ -460,15 +460,15 @@
 
 .ws-trial-bento-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--h2-size);
-  font-weight: var(--h2-weight);
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
   color: var(--ws-heading);
   margin: 0;
   line-height: var(--leading-snug);
 }
 
 .ws-trial-bento-desc {
-  font-size: var(--text-lg); /* 20px */
+  font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.6;
   color: var(--ws-ink);
@@ -614,6 +614,7 @@
   font-size: var(--text-lg); /* 20px */
   font-weight: 400;
   line-height: 1.65;
+  text-wrap: balance;
   color: var(--ws-ink);
   margin: 0;
 }
@@ -685,15 +686,15 @@
 
 .ws-process-card-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--h2-size);
-  font-weight: var(--h2-weight);
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
   color: var(--ws-heading);
   margin: 0 0 var(--space-3) 0;
   line-height: var(--leading-snug);
 }
 
 .ws-process-card-desc {
-  font-size: var(--text-lg); /* 20px */
+  font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.65;
   color: var(--ws-ink);
@@ -765,15 +766,15 @@
 
 .ws-buyer-title {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--h2-size);
-  font-weight: var(--h2-weight);
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
   color: var(--ws-heading);
   margin: 0 0 var(--space-3) 0;
   line-height: var(--leading-snug);
 }
 
 .ws-buyer-desc {
-  font-size: var(--text-lg); /* 20px */
+  font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.65;
   color: var(--ws-ink);
@@ -861,15 +862,15 @@
 
 .ws-cluster-name {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
-  font-size: var(--h2-size);
-  font-weight: var(--h2-weight);
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
   color: var(--ws-heading);
   margin: 0 0 var(--space-3) 0;
   line-height: var(--leading-snug);
 }
 
 .ws-cluster-craft {
-  font-size: var(--text-lg); /* 20px */
+  font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.65;
   color: var(--ws-ink);
