@@ -39,9 +39,14 @@ export function generateStockMap(products, stockOverrides = []) {
       (product.id && overrideMap.get(String(product.id).trim())) ||
       (product.groupKey && overrideMap.get(String(product.groupKey).trim()));
 
-    const parentStockKey = parentOverride?.stock_status || product.stockStatusOverride;
+    const parentStockKey = parentOverride?.stock_status ||
+      product.stockStatusOverride ||
+      (product.isPreOrder ? 'pre-order' : (product.isBackSoon ? 'back-soon' : undefined));
     const isDirectParentArchived = parentStockKey === 'archived' || Boolean(product.isArchived);
-    const isDirectParentOos = parentStockKey === 'out-of-stock' || isDirectParentArchived || Boolean(product.isOutOfStock) || (typeof product.quantity === 'number' && product.quantity <= 0);
+    const hasInStockOverride = parentStockKey === 'ready-stock' || parentStockKey === 'pre-order' || parentStockKey === 'back-soon';
+    const isDirectParentOos = parentStockKey === 'out-of-stock' ||
+      isDirectParentArchived ||
+      (!hasInStockOverride && (Boolean(product.isOutOfStock) || (typeof product.quantity === 'number' && product.quantity <= 0)));
 
     const hasExplicitVariants = Array.isArray(product.variants) && product.variants.length > 0;
     const variantStockItems = [];
@@ -71,12 +76,12 @@ export function generateStockMap(products, stockOverrides = []) {
 
         let vQty = 0;
         if (!vIsOutOfStock) {
-          if (typeof v.quantity === 'number' && !isNaN(v.quantity)) {
-            vQty = Math.max(0, v.quantity);
-          } else if (typeof vOverride?.quantity === 'number' && !isNaN(vOverride.quantity)) {
-            vQty = Math.max(0, vOverride.quantity);
-          } else if (typeof product.quantity === 'number' && !isNaN(product.quantity)) {
-            vQty = Math.max(0, product.quantity);
+          if (typeof v.quantity === 'number' && !isNaN(v.quantity) && v.quantity > 0) {
+            vQty = v.quantity;
+          } else if (typeof vOverride?.quantity === 'number' && !isNaN(vOverride.quantity) && vOverride.quantity > 0) {
+            vQty = vOverride.quantity;
+          } else if (typeof product.quantity === 'number' && !isNaN(product.quantity) && product.quantity > 0) {
+            vQty = product.quantity;
           } else {
             vQty = 5;
           }
@@ -139,14 +144,16 @@ export function generateStockMap(products, stockOverrides = []) {
         qty = 0;
       } else {
         isOutOfStock = false;
-        qty = typeof product.quantity === 'number' && !isNaN(product.quantity)
-          ? Math.max(0, product.quantity)
-          : totalInStockVariantQty;
+        qty = typeof product.quantity === 'number' && !isNaN(product.quantity) && product.quantity > 0
+          ? product.quantity
+          : (totalInStockVariantQty > 0 ? totalInStockVariantQty : 5);
       }
     } else {
       if (!isOutOfStock) {
-        if (typeof product.quantity === 'number' && !isNaN(product.quantity)) {
-          qty = Math.max(0, product.quantity);
+        if (typeof product.quantity === 'number' && !isNaN(product.quantity) && product.quantity > 0) {
+          qty = product.quantity;
+        } else if (typeof parentOverride?.quantity === 'number' && !isNaN(parentOverride.quantity) && parentOverride.quantity > 0) {
+          qty = parentOverride.quantity;
         } else {
           qty = 5;
         }

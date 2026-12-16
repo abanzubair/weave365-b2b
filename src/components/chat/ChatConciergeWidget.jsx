@@ -38,6 +38,7 @@ const NON_PRODUCT_TWO_SEG_PREFIXES = new Set([
   'catalogue',
   'wholesale-catalogue',
   'new-arrivals',
+  'hi',
 ]);
 
 const SUPPRESSED_ROUTE_PREFIXES = [

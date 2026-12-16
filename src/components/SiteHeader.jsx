@@ -483,7 +483,7 @@ export function SiteHeader(props) {
             <AppLink to="developer-api" href="/developer-api" navigate={navigate} onClick={() => setDropdownOpen(null)}>
               API Access
             </AppLink>
-            <AppLink to="become-a-supplier" href="/become-a-supplier" navigate={navigate} onClick={() => setDropdownOpen(null)}>
+            <AppLink to="sell-banarasi-sarees" href="/sell-banarasi-sarees" navigate={navigate} onClick={() => setDropdownOpen(null)}>
               Become a Supplier
             </AppLink>
           </DropdownPortal>
@@ -523,6 +523,8 @@ export function SiteHeader(props) {
                 cls: 'accent-orchid',
                 ring: 'color-mix(in srgb, var(--pink-600) 68%, var(--indigo-600))',
               },
+              'sell-banarasi-sarees': { cls: 'accent-orange', ring: 'rgb(253, 108, 65)' },
+              'hi/sell-banarasi-sarees': { cls: 'accent-orange', ring: 'rgb(253, 108, 65)' },
             };
             const pageAccent = pageAccentMap[route] || { cls: 'accent-blue', ring: 'var(--blue-700)' };
             const pillStyle = activeUser

@@ -10,37 +10,62 @@ export const revalidate = 300; // Cache and revalidate every 5 minutes
 export const runtime = 'edge';
 
 export async function generateMetadata() {
-  const heroSlides = await fetchHeroData().catch(() => []);
-  const firstHeroImage =
-    heroSlides?.[0]?.image ||
-    heroSlides?.[0]?.imageUrl ||
-    'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif';
+  const homeOgImage = `${siteUrl}/og-image.png`;
+  const title = 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365';
+  const description =
+    'Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. MOQ 1, white-label dropshipping & worldwide export.';
 
   const defaultMeta = {
-    title: 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365',
-    description:
-      'Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. MOQ 1, white-label dropshipping & worldwide export.',
+    title,
+    description,
     alternates: { canonical: siteUrl },
-    firstImage: firstHeroImage,
     openGraph: {
-      title: 'Wholesale Banarasi Sarees, Suits & Custom Weaving | Weave 365',
-      description:
-        'Source authentic handloom Banarasi sarees, unstitched suits, and bespoke heirlooms straight from Varanasi looms. MOQ 1, white-label dropshipping & worldwide export.',
+      title,
+      description,
       url: siteUrl,
       images: [
         {
-          url: firstHeroImage,
-          secureUrl: firstHeroImage,
-          type: 'image/avif',
+          url: homeOgImage,
+          secureUrl: homeOgImage,
+          type: 'image/png',
           width: 1200,
           height: 630,
-          alt: 'Wholesale Banarasi Sarees Online | Saree Supplier India | Weave 365',
+          alt: 'Weave 365 Logo — Wholesale Banarasi Sarees, Suits & Custom Weaving',
         },
       ],
     },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [homeOgImage],
+    },
   };
 
-  return getSeoMetadata('/', defaultMeta);
+  const meta = await getSeoMetadata('/', defaultMeta);
+  const ogAlt = meta.openGraph?.title || title;
+
+  return {
+    ...meta,
+    openGraph: {
+      ...meta.openGraph,
+      images: [
+        {
+          url: homeOgImage,
+          secureUrl: homeOgImage,
+          type: 'image/png',
+          width: 1200,
+          height: 630,
+          alt: ogAlt,
+        },
+      ],
+    },
+    twitter: {
+      ...meta.twitter,
+      card: 'summary_large_image',
+      images: [homeOgImage],
+    },
+  };
 }
 
 export default async function HomePage() {

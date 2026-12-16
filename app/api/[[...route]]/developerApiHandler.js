@@ -964,12 +964,20 @@ function applyStockOverrides(products, stockRows) {
     if (!override) return product;
     const stockKey = override.stock_status;
     const stockLabel = override.stock_status_label;
+    const isArchived = stockKey === 'archived' || Boolean(product.isArchived);
+    const isInStockOverride = stockKey === 'ready-stock' || stockKey === 'pre-order' || stockKey === 'back-soon';
+    const resolvedQuantity = isInStockOverride
+      ? (typeof override.quantity === 'number' && override.quantity > 0
+          ? override.quantity
+          : (typeof product.quantity === 'number' && product.quantity > 0 ? product.quantity : 5))
+      : product.quantity;
     const nonStockTags = (product.statusTags || []).filter(
       (tag) => !['ready-stock', 'pre-order', 'out-of-stock', 'back-soon', 'archived'].includes(tag.key)
     );
     const updatedTags = [{ key: stockKey, label: stockLabel }, ...nonStockTags];
     return {
       ...product,
+      quantity: resolvedQuantity,
       stockStatusOverride: stockKey,
       stockStatusLabel: stockLabel,
       stockLastUpdatedIST: override.updated_at_ist,
@@ -978,7 +986,7 @@ function applyStockOverrides(products, stockRows) {
       isReadyStock: stockKey === 'ready-stock',
       isPreOrder: stockKey === 'pre-order',
       isBackSoon: stockKey === 'back-soon',
-      isArchived: stockKey === 'archived',
+      isArchived,
     };
   });
 }

@@ -7,7 +7,7 @@ import { getSocialOgImageUrl } from './imageOptimizer.js';
  * Featured first-image mapping for static marketing / guide / landing pages (Level 2 fallback).
  */
 export const ROUTE_FIRST_IMAGES = {
-  '/': 'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif',
+  '/': '/og-image.png',
   '/wholesale-banarasi-sarees': '/wholesale-banarasi-saree-hero.webp',
   '/handloom-vs-powerloom-guide': '/banarasi_loom_detail.webp',
   '/handloom-vs-semi-handloom-vs-powerloom-guide': '/banarasi_loom_detail.webp',
@@ -290,7 +290,7 @@ export async function getSeoMetadata(path, defaultMetadata = {}, options = {}) {
         description: ogDescription,
         url: canonicalUrl,
         siteName: storeConfig.name || 'Weave 365',
-        locale: 'en_IN',
+        locale: defaultMetadata.openGraph?.locale || 'en_IN',
         type: defaultMetadata.openGraph?.type || 'website',
         images: [
           {

@@ -409,6 +409,12 @@
   background: color-mix(in srgb, var(--pink-50) 75%, var(--indigo-50));
 }
 
+.nav-auth-pill-btn.accent-orange:hover {
+  border-color: rgb(253, 108, 65);
+  color: rgb(194, 65, 12);
+  background: rgb(254, 244, 232);
+}
+
 .nav-account-pill-btn {
   position: relative;
   display: inline-flex;
@@ -509,6 +515,22 @@
 
 .nav-account-pill-btn.accent-orchid.is-incomplete,
 .nav-account-pill-btn.accent-orchid.is-incomplete:hover {
+  border-color: transparent;
+}
+
+.nav-account-pill-btn.accent-orange {
+  background: rgb(254, 244, 232);
+  border-color: rgb(254, 215, 182);
+  --profile-ring-track: rgba(253, 108, 65, 0.2);
+}
+
+.nav-account-pill-btn.accent-orange:hover {
+  background: rgb(254, 228, 206);
+  border-color: rgb(253, 108, 65);
+}
+
+.nav-account-pill-btn.accent-orange.is-incomplete,
+.nav-account-pill-btn.accent-orange.is-incomplete:hover {
   border-color: transparent;
 }
 
