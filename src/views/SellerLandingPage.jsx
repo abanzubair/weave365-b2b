@@ -144,7 +144,6 @@ export function SellerLandingPage({ navigate, openAuth, lang = 'en' }) {
                 onClick={handleSellerSignup}
               >
                 <span>{copy.ctaPrimary}</span>
-                <ArrowRight size={15} className="sl-btn-arrow" aria-hidden="true" />
               </a>
               <a
                 href="#faqs"
@@ -536,7 +535,6 @@ export function SellerLandingPage({ navigate, openAuth, lang = 'en' }) {
               onClick={handleSellerSignup}
             >
               <span>{copy.ctaPrimary}</span>
-              <ArrowRight size={15} className="sl-btn-arrow" aria-hidden="true" />
             </a>
             <a
               href={whatsappDeskUrl}
@@ -545,7 +543,7 @@ export function SellerLandingPage({ navigate, openAuth, lang = 'en' }) {
               className="sl-btn-secondary"
             >
               <MessageCircle size={15} aria-hidden="true" />
-              <span>{copy.ctaWhatsapp}</span>
+              <span>{copy.ctaWhatsappBtn}</span>
             </a>
           </div>
 

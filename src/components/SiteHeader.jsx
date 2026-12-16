@@ -523,6 +523,8 @@ export function SiteHeader(props) {
                 cls: 'accent-orchid',
                 ring: 'color-mix(in srgb, var(--pink-600) 68%, var(--indigo-600))',
               },
+              'sell-banarasi-sarees': { cls: 'accent-orange', ring: 'rgb(253, 108, 65)' },
+              'hi/sell-banarasi-sarees': { cls: 'accent-orange', ring: 'rgb(253, 108, 65)' },
             };
             const pageAccent = pageAccentMap[route] || { cls: 'accent-blue', ring: 'var(--blue-700)' };
             const pillStyle = activeUser
