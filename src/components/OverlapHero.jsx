@@ -211,12 +211,12 @@ const OVERLAP_HERO_CSS = `
 }
 
 .overlap-hero-btn.primary-btn {
-  background: rgba(30, 64, 175, 0.34);
-  border: 1.5px solid rgba(191, 219, 254, 0.48);
+  background: rgba(30, 64, 175, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   color: var(--neutral-0);
-  box-shadow: none;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
 }
 
 .overlap-hero-btn.primary-btn:hover,

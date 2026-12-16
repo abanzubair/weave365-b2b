@@ -30,8 +30,8 @@
   color: var(--ink);
   cursor: pointer;
   --border-angle: 200deg;
-  --border-color-1: rgba(79, 70, 229, 0.35);
-  --border-color-2: rgba(59, 130, 246, 0.16);
+  --border-color-1: var(--neutral-400);
+  --border-color-2: var(--neutral-400);
   transition: background-color var(--transition-normal), color var(--transition-normal);
   user-select: none;
   white-space: nowrap;
@@ -54,7 +54,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 1px;
   background: linear-gradient(
     var(--border-angle),
     var(--border-color-1),

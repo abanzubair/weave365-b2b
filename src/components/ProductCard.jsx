@@ -17,6 +17,7 @@ import {
   LockKeyhole,
   PackageCheck,
   Palette,
+  Plus,
   Share2,
   ShoppingBag,
   Store,
@@ -128,10 +129,16 @@ export const ProductCard = memo(function ProductCard({
   const [isClosing, setIsClosing] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [shakingPill, setShakingPill] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
   const triggerToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 3500);
+  };
+  const triggerShake = (key) => {
+    setShakingPill(null);
+    requestAnimationFrame(() => setShakingPill(key));
+    setTimeout(() => setShakingPill((prev) => (prev === key ? null : prev)), 420);
   };
 
   const isUnder999 = String(product.category || '').toLowerCase() === 'under 999';
@@ -440,6 +447,12 @@ export const ProductCard = memo(function ProductCard({
       const defaultColor = selectedVariant?.color || product?.colorOptions?.[0]?.name || 'Standard';
       addToCart(product, selectedVariant, 1, { colorName: defaultColor });
     }
+    useStorefront.getState().setCartOpen(false);
+    if (typeof navigate === 'function') {
+      navigate('checkout');
+    } else if (typeof window !== 'undefined') {
+      window.location.href = '/checkout';
+    }
   };
 
   const handleAddToCartOnly = (e) => {
@@ -453,6 +466,12 @@ export const ProductCard = memo(function ProductCard({
       const defaultColor = selectedVariant?.color || product?.colorOptions?.[0]?.name || 'Standard';
       addToCart(product, selectedVariant, 1, { colorName: defaultColor });
     }
+    useStorefront.getState().setCartOpen(false);
+    if (typeof navigate === 'function') {
+      navigate('checkout');
+    } else if (typeof window !== 'undefined') {
+      window.location.href = '/checkout';
+    }
   };
 
   const handleBuyNowClick = (e) => {
@@ -464,6 +483,12 @@ export const ProductCard = memo(function ProductCard({
     if (typeof addToCart === 'function') {
       const defaultColor = selectedVariant?.color || product?.colorOptions?.[0]?.name || 'Standard';
       addToCart(product, selectedVariant, 1, { colorName: defaultColor });
+    }
+    useStorefront.getState().setCartOpen(false);
+    if (typeof navigate === 'function') {
+      navigate('checkout');
+    } else if (typeof window !== 'undefined') {
+      window.location.href = '/checkout';
     }
   };
 
@@ -595,161 +620,132 @@ export const ProductCard = memo(function ProductCard({
         <div className="card-actions-new has-reseller-share">
           <button type="button"
             className="add-to-bag-btn buy-trigger-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowSellPanel(false);
-              setShowBuyPanel(true);
-            }}
+            onClick={handleBuyNowDirect}
           >
             BUY NOW
           </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowBuyPanel(false);
-              setShowSellPanel(true);
-            }}
-            className="buy-card-btn sell-card-btn"
-          >
-            SELL THIS
-          </button>
-        </div>
-
-      </div>
-
-      {showSellPanel && (() => {
-        const content = (
-          <div className={`card-options-overlay ${isClosing ? 'closing' : ''}`} onClick={handleClose}>
-            <div className={`card-options-sheet ${isClosing ? 'closing' : ''}`} ref={sheetRef} onClick={e => e.stopPropagation()}>
-              <div className="sheet-header">
-                <div className="sheet-handle" />
-                <span className="sheet-title">Reseller Tools</span>
-                <button type="button" className="sheet-close" onClick={handleClose} aria-label="Close panel">
-                  <X size={16} strokeWidth={2.5} />
-                </button>
-              </div>
-
-              <div className="sheet-list">
+          <div className="plus-menu-anchor">
+            {showSellPanel && (
+              <div
+                className="plus-menu-stack"
+                ref={sheetRef}
+                onClick={(e) => e.stopPropagation()}
+              >
                 <button
                   type="button"
-                  className="sheet-item reseller-primary"
+                  className={`sheet-item reseller-primary ${shakingPill === 'share' ? 'pill-shake' : ''}`}
                   onClick={() => {
-                    handleClose();
                     if (!priceAccess?.isLoggedIn) {
+                      triggerShake('share');
                       triggerToast('Only logged in users can share catalogue details');
                       return;
                     }
                     if (isLocked) {
+                      triggerShake('share');
                       triggerToast('Account locked: Contact support to share products');
                       return;
                     }
                     if (isProfileIncomplete) {
+                      triggerShake('share');
                       triggerToast('Complete profile to share products');
                       return;
                     }
                     if (isCustomer) {
+                      triggerShake('share');
                       triggerToast('A Business account is required to share catalogue products.');
                       return;
                     }
+                    handleClose();
                     setShowResellerWhatsapp(true);
                   }}
                 >
-                  <div className="item-icon share"><Share2 size={20} /></div>
+                  <div className="item-icon share"><Share2 size={18} /></div>
                   <div className="item-copy">
-                    <strong>Share on Social Media</strong>
-                    {!priceAccess?.isLoggedIn ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                    ) : isLocked ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
-                    ) : isProfileIncomplete ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
-                    ) : isCustomer ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
-                    ) : (
-                      <span>Custom margin & unbranded specs</span>
-                    )}
+                    <strong>{isMobile ? 'Share' : 'Share on Social Media'}</strong>
                   </div>
-                  <ChevronRight size={18} className="item-chevron" />
                 </button>
 
                 <button
                   type="button"
                   className="sheet-item"
-                  onClick={async () => {
-                    if (isDownloading) return;
-                    if (!priceAccess?.isLoggedIn) {
-                      handleClose();
-                      triggerToast('Only logged in users can download catalogue photos');
-                    } else if (isLocked) {
-                      handleClose();
-                      triggerToast('Account locked: Contact support to download photos');
-                    } else if (isProfileIncomplete) {
-                      handleClose();
-                      triggerToast('Complete profile to download photos');
-                    } else if (isCustomer) {
-                      handleClose();
-                      triggerToast('A Business account is required to download catalogue photos.');
-                    } else {
-                      await handleDownloadPhotos();
-                    }
+                  onClick={(e) => {
+                    handleClose();
+                    handleEnquiryClick(e);
                   }}
-                  disabled={isDownloading}
                 >
-                  <div className="item-icon download"><Download size={20} /></div>
+                  <div className="item-icon whatsapp"><WhatsappIcon size={18} /></div>
                   <div className="item-copy">
-                    <strong>{isDownloading ? 'Downloading...' : 'Download Photos'}</strong>
-                    {!priceAccess?.isLoggedIn ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                    ) : isLocked ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
-                    ) : isProfileIncomplete ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
-                    ) : isCustomer ? (
-                      <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
-                    ) : (
-                      <span>HD images & spec details</span>
-                    )}
+                    <strong>{isMobile ? 'Enquiry' : 'WhatsApp Enquiry'}</strong>
                   </div>
-                  <ChevronRight size={18} className="item-chevron" />
                 </button>
 
-                {priceAccess?.resellerDashboardEnabled && (
-                  <button
-                    type="button"
-                    className="sheet-item"
-                    onClick={() => {
-                      handleClose();
-                      if (isLocked) {
-                        triggerToast('Account locked: Contact support to access website');
-                        return;
-                      }
-                      if (isProfileIncomplete) {
-                        triggerToast('Complete profile to access website');
-                        return;
-                      }
-                      setShowShareModal(true);
-                    }}
-                  >
-                    <div className="item-icon link"><Store size={20} /></div>
-                    <div className="item-copy">
-                      <strong>Add to My Website</strong>
-                      {isLocked ? (
-                        <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
-                      ) : isProfileIncomplete && (
-                        <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
-                      )}
-                    </div>
-                    <ChevronRight size={18} className="item-chevron" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        );
+                <button
+                  type="button"
+                  className={`sheet-item reseller-secondary ${shakingPill === 'download' ? 'pill-shake' : ''}`}
+                  onClick={() => {
+                    if (!priceAccess?.isLoggedIn) {
+                      triggerShake('download');
+                      triggerToast('Only logged in users can download product photos');
+                      return;
+                    }
+                    if (isLocked) {
+                      triggerShake('download');
+                      triggerToast('Account locked: Contact support to download photos');
+                      return;
+                    }
+                    if (isProfileIncomplete) {
+                      triggerShake('download');
+                      triggerToast('Complete profile to download product photos');
+                      return;
+                    }
+                    if (isCustomer) {
+                      triggerShake('download');
+                      triggerToast('A Business account is required to download product photos.');
+                      return;
+                    }
+                    handleClose();
+                    setShowPhotoSelector(true);
+                  }}
+                >
+                  <div className="item-icon download"><Download size={18} /></div>
+                  <div className="item-copy">
+                    <strong>{isMobile ? 'Download' : 'Download Photos'}</strong>
+                  </div>
+                </button>
 
-        return isMobile ? createPortal(content, document.body) : content;
-      })()}
+                <button
+                  type="button"
+                  className={`sheet-item ${isOutOfStock ? 'disabled' : ''}`}
+                  onClick={handleAddToCartOnly}
+                  disabled={isOutOfStock}
+                >
+                  <div className="item-icon bag"><ShoppingBag size={18} /></div>
+                  <div className="item-copy">
+                    <strong>Add to Cart</strong>
+                  </div>
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowBuyPanel(false);
+                setShowSellPanel((prev) => !prev);
+              }}
+              className={`buy-card-btn sell-card-btn sell-circle-btn ${showSellPanel ? 'is-open' : ''}`}
+              aria-label={showSellPanel ? 'Close options' : 'More options'}
+              aria-expanded={showSellPanel}
+              title={showSellPanel ? 'Close options' : 'More options'}
+            >
+              <Plus size={18} strokeWidth={2.2} />
+            </button>
+          </div>
+        </div>
+
+      </div>
+
 
       {showBuyPanel && (() => {
         const content = (
@@ -800,7 +796,7 @@ export const ProductCard = memo(function ProductCard({
                 >
                   <div className="item-icon whatsapp"><WhatsappIcon size={20} /></div>
                   <div className="item-copy">
-                    <strong>WhatsApp Enquiry</strong>
+                    <strong>{isMobile ? 'Enquiry' : 'WhatsApp Enquiry'}</strong>
                   </div>
                   <ChevronRight size={18} className="item-chevron" />
                 </button>
