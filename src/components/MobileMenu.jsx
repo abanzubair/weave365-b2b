@@ -344,7 +344,7 @@ export function MobileMenu(props) {
               <span>API Access</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
-            <AppLink to="become-a-supplier" href="/become-a-supplier" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
+            <AppLink to="sell-banarasi-sarees" href="/sell-banarasi-sarees" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
               <span>Become a Supplier</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>

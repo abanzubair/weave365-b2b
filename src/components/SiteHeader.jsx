@@ -483,7 +483,7 @@ export function SiteHeader(props) {
             <AppLink to="developer-api" href="/developer-api" navigate={navigate} onClick={() => setDropdownOpen(null)}>
               API Access
             </AppLink>
-            <AppLink to="become-a-supplier" href="/become-a-supplier" navigate={navigate} onClick={() => setDropdownOpen(null)}>
+            <AppLink to="sell-banarasi-sarees" href="/sell-banarasi-sarees" navigate={navigate} onClick={() => setDropdownOpen(null)}>
               Become a Supplier
             </AppLink>
           </DropdownPortal>

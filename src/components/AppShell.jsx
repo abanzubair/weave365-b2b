@@ -64,11 +64,13 @@ const SKIP_PRODUCT_FETCH_PAGES = [
   '/reviews',
   '/faq',
   '/reseller-faqs',
+  '/sell-banarasi-sarees',
+  '/hi/sell-banarasi-sarees',
 ];
 
 function isCatalogOrProductOrCheckoutRoute(pathname) {
   const isCategoryOrCatalogue = pathname === '/catalogue' || pathname === '/wholesale-catalogue' || pathname === '/new-arrivals';
-  const isProductPage = /^\/[^/]+\/[^/]+/.test(pathname);
+  const isProductPage = /^\/[^/]+\/[^/]+/.test(pathname) && !pathname.startsWith('/hi/');
   const isCheckoutPage = pathname.startsWith('/checkout');
   return { isCategoryOrCatalogue, isProductPage, isCheckoutPage };
 }

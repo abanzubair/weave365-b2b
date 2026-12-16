@@ -11,11 +11,11 @@ import { siteUrl } from '../config.js';
  * @param {string} [props.className] - Optional extra class names
  * @param {boolean} [props.contained] - Optional flag to add horizontal container padding
  */
-export function Breadcrumb({ items, navigate, className = '', contained = false }) {
+export function Breadcrumb({ items, navigate, className = '', contained = false, emitSchema = true }) {
   if (!items || items.length === 0) return null;
 
   // Construct structured data schema
-  const schemaData = {
+  const schemaData = emitSchema ? {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": items.map((item, index) => ({
@@ -24,14 +24,16 @@ export function Breadcrumb({ items, navigate, className = '', contained = false 
       "name": item.name,
       "item": item.url ? (item.url.startsWith('http') ? item.url : `${siteUrl}${item.url.startsWith('/') ? '' : '/'}${item.url}`) : `${siteUrl}/`
     }))
-  };
+  } : null;
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-      />
+      {schemaData && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
+        />
+      )}
       <nav 
         className={`premium-breadcrumb ${contained ? 'contained' : ''} ${className}`.trim()} 
         aria-label="Breadcrumb"
