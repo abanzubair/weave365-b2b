@@ -87,6 +87,11 @@ function isUuid(val) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val || '').trim());
 }
 
+function toNullableUuid(val) {
+  const s = String(val ?? '').trim();
+  return isUuid(s) ? s : null;
+}
+
 function slugifyText(text) {
   return String(text || '')
     .toLowerCase()
@@ -324,7 +329,11 @@ async function handleListProducts(request, supabase, corsHeaders) {
     }
   }
   if (category) query = query.ilike('category', category);
-  if (supplierId) query = query.eq('supplier_id', supplierId);
+  if (supplierId) {
+    query = isUuid(supplierId)
+      ? query.eq('supplier_id', supplierId)
+      : query.eq('vendor_code', supplierId);
+  }
   if (vendorCode) query = query.ilike('vendor_code', vendorCode);
   if (fabric) query = query.ilike('specs->>fabric', fabric);
   if (weave) query = query.ilike('specs->>weave', weave);
@@ -483,8 +492,8 @@ async function handleCreateProduct(request, supabase, authUser, corsHeaders) {
     vendor_code: body.vendor_code || body.vendorCode || null,
     design_code: body.design_code || body.designCode || null,
     partner_name: body.partner_name || body.partner || null,
-    supplier_id: body.supplier_id || null,
-    seller_product_id: body.seller_product_id || null,
+    supplier_id: toNullableUuid(body.supplier_id),
+    seller_product_id: toNullableUuid(body.seller_product_id),
     status: ['active', 'draft', 'archived'].includes(body.status) ? body.status : 'active',
     base_price_inr: basePrice,
     reseller_price_inr: resellerPrice,
@@ -589,7 +598,8 @@ async function handleUpdateProduct(request, supabase, idOrKey, authUser, corsHea
   if (body.partner_name !== undefined || body.partner !== undefined) {
     updatePayload.partner_name = body.partner_name ?? body.partner;
   }
-  if (body.supplier_id !== undefined) updatePayload.supplier_id = body.supplier_id;
+  if (body.supplier_id !== undefined) updatePayload.supplier_id = toNullableUuid(body.supplier_id);
+  if (body.seller_product_id !== undefined) updatePayload.seller_product_id = toNullableUuid(body.seller_product_id);
   if (body.status !== undefined && ['active', 'draft', 'archived'].includes(body.status)) {
     updatePayload.status = body.status;
   }
@@ -644,7 +654,7 @@ async function handleUpdateProduct(request, supabase, idOrKey, authUser, corsHea
     updatePayload.stock_status = body.stock_status;
   }
   if (body.stock_status_label !== undefined) updatePayload.stock_status_label = body.stock_status_label;
-  if (body.stock_in_date !== undefined) updatePayload.stock_in_date = body.stock_in_date;
+  if (body.stock_in_date !== undefined) updatePayload.stock_in_date = body.stock_in_date ? body.stock_in_date : null;
   if (slugChanged) updatePayload.slug = nextSlug;
 
   let updatedRow = existing;
@@ -683,7 +693,10 @@ async function handleUpdateProduct(request, supabase, idOrKey, authUser, corsHea
       .filter((id) => !keepIds.has(id));
 
     if (toDeleteIds.length > 0) {
-      await supabase.from('product_variants').delete().in('id', toDeleteIds);
+      const { error: delVarErr } = await supabase.from('product_variants').delete().in('id', toDeleteIds);
+      if (delVarErr) {
+        return Response.json({ error: `Variant delete failed: ${delVarErr.message}` }, { status: 500, headers: corsHeaders });
+      }
     }
 
     const toUpdate = incomingRows.filter((v) => v.id);
@@ -691,10 +704,16 @@ async function handleUpdateProduct(request, supabase, idOrKey, authUser, corsHea
 
     for (const v of toUpdate) {
       const { id: vId, ...vFields } = v;
-      await supabase.from('product_variants').update(vFields).eq('id', vId);
+      const { error: updVarErr } = await supabase.from('product_variants').update(vFields).eq('id', vId);
+      if (updVarErr) {
+        return Response.json({ error: `Variant update failed: ${updVarErr.message}` }, { status: 500, headers: corsHeaders });
+      }
     }
     if (toInsert.length > 0) {
-      await supabase.from('product_variants').insert(toInsert);
+      const { error: insVarErr } = await supabase.from('product_variants').insert(toInsert);
+      if (insVarErr) {
+        return Response.json({ error: `Variant insert failed: ${insVarErr.message}` }, { status: 500, headers: corsHeaders });
+      }
     }
 
     const { data: refreshed } = await supabase

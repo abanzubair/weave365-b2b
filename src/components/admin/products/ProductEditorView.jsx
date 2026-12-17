@@ -28,6 +28,8 @@ import { adminProductsFetch, slugifyText } from './apiClient.js';
 import ProductMediaManager from './ProductMediaManager.jsx';
 import ProductVariantsEditor from './ProductVariantsEditor.jsx';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const CATEGORY_OPTIONS = [
   'Saree',
   'Suit',
@@ -231,6 +233,9 @@ export default function ProductEditorView({
     try {
       const payload = {
         ...form,
+        supplier_id: UUID_RE.test(String(form.supplier_id || '').trim())
+          ? String(form.supplier_id).trim()
+          : null,
         slug: form.slug.trim() || slugifyText(form.title),
         base_price_inr: toNullableNumber(form.base_price_inr),
         compare_at_price_inr: toNullableNumber(form.compare_at_price_inr),
@@ -912,18 +917,60 @@ export default function ProductEditorView({
                 <label className="ap-label">Supplier / Vendor</label>
                 <select
                   className="ap-select"
-                  value={form.supplier_id}
-                  onChange={(e) => updateField('supplier_id', e.target.value)}
+                  value={
+                    UUID_RE.test(String(form.supplier_id || '').trim())
+                      ? String(form.supplier_id).trim()
+                      : form.vendor_code
+                        ? `code:${form.vendor_code}`
+                        : ''
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) {
+                      updateField('supplier_id', '');
+                      return;
+                    }
+                    if (val.startsWith('code:')) {
+                      const vCode = val.slice(5);
+                      const matched = suppliers.find(
+                        (s) => (typeof s === 'object' ? (s.vendor_code || s.code) : s) === vCode
+                      );
+                      setForm((prev) => ({
+                        ...prev,
+                        supplier_id: '',
+                        vendor_code: vCode,
+                        partner_name:
+                          prev.partner_name ||
+                          (typeof matched === 'object' ? matched.partner_name || matched.name || '' : ''),
+                      }));
+                      return;
+                    }
+                    const matched = suppliers.find((s) => {
+                      if (typeof s !== 'object') return false;
+                      const rawId = String(s.supplier_id || s.id || '').trim();
+                      return rawId === val;
+                    });
+                    setForm((prev) => ({
+                      ...prev,
+                      supplier_id: val,
+                      vendor_code: prev.vendor_code || (matched?.vendor_code || matched?.code || ''),
+                      partner_name: prev.partner_name || (matched?.partner_name || matched?.name || ''),
+                    }));
+                  }}
                 >
                   <option value="">Select supplier…</option>
                   {suppliers.map((sup) => {
-                    const id = typeof sup === 'object' ? (sup.supplier_id || sup.id || sup.vendor_code) : sup;
+                    const rawUuid = typeof sup === 'object' ? String(sup.supplier_id || sup.id || '').trim() : '';
+                    const validUuid = UUID_RE.test(rawUuid) ? rawUuid : '';
+                    const vCode = typeof sup === 'object' ? (sup.vendor_code || sup.code || '') : String(sup || '');
+                    const optionVal = validUuid || (vCode ? `code:${vCode}` : '');
+                    if (!optionVal) return null;
                     const label =
                       typeof sup === 'object'
-                        ? (sup.partner_name || sup.name || sup.vendor_code || sup.code || id)
+                        ? (sup.partner_name || sup.name || sup.vendor_code || sup.code || optionVal)
                         : sup;
                     return (
-                      <option key={id} value={id}>{label}</option>
+                      <option key={optionVal} value={optionVal}>{label}</option>
                     );
                   })}
                 </select>
