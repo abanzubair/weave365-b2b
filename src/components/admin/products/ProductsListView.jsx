@@ -151,6 +151,11 @@ export default function ProductsListView({
   };
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
+  const selectedSupplierValue = filters.supplier_id
+    ? `id:${filters.supplier_id}`
+    : filters.vendor_code
+      ? `code:${filters.vendor_code}`
+      : '';
 
   return (
     <>
@@ -232,19 +237,31 @@ export default function ProductsListView({
 
           <select
             className="ap-select ap-filter-select"
-            value={filters.supplier_id}
-            onChange={(e) => onFilterChange({ supplier_id: e.target.value })}
+            value={selectedSupplierValue}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val.startsWith('id:')) {
+                onFilterChange({ supplier_id: val.slice(3), vendor_code: '' });
+              } else if (val.startsWith('code:')) {
+                onFilterChange({ supplier_id: '', vendor_code: val.slice(5) });
+              } else {
+                onFilterChange({ supplier_id: '', vendor_code: '' });
+              }
+            }}
             aria-label="Filter by supplier"
           >
             <option value="">All Suppliers</option>
             {(facets.suppliers || []).map((sup) => {
-              const id = typeof sup === 'object' ? (sup.supplier_id || sup.id || sup.vendor_code) : sup;
+              const supplierId = typeof sup === 'object' ? (sup.supplier_id || sup.id || '') : '';
+              const vendorCode = typeof sup === 'object' ? (sup.vendor_code || sup.code || '') : String(sup || '');
+              const optionValue = supplierId ? `id:${supplierId}` : vendorCode ? `code:${vendorCode}` : '';
+              if (!optionValue) return null;
               const label =
                 typeof sup === 'object'
-                  ? (sup.partner_name || sup.name || sup.vendor_code || sup.code || id)
+                  ? (sup.partner_name || sup.name || vendorCode || supplierId)
                   : sup;
               return (
-                <option key={id} value={id}>{label}</option>
+                <option key={optionValue} value={optionValue}>{label}</option>
               );
             })}
           </select>
