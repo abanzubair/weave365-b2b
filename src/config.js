@@ -1,30 +1,11 @@
 /**
  * @file config.js
- * @description Core B2B Store and Spreadsheet Synchronization Configuration.
- * Defines Google Sheets CSV endpoints for real-time inventory updates, product taxonomies,
- * local service delivery constraints, fallback contact parameters, and administrative privileges.
+ * @description Core B2B Store Configuration.
+ * Defines product taxonomies, local service delivery constraints, fallback contact parameters,
+ * SEO category routes, and administrative privileges.
  * 
  * @module config
  */
-
-export const csvUrl = process.env.GOOGLE_SHEET_PRODUCTS_URL;
-
-export const heroCsvUrl = process.env.GOOGLE_SHEET_HERO_URL;
-
-export const configCsvUrl = process.env.GOOGLE_SHEET_CONFIG_URL;
-
-/**
- * Category-specific Google Sheets CSV endpoints.
- * Products from these sheets are fetched in parallel and merged into
- * the main product list. Add new entries here as you create new category tabs.
- * The key must match the Category column value expected for those products.
- */
-export const categoryCsvUrls = {
-  'Under 999': process.env.GOOGLE_SHEET_UNDER_999_URL,
-  'Suit': process.env.GOOGLE_SHEET_SUIT_URL,
-  // Add more category sheets as you create them:
-  // 'Dupatta': '...',
-};
 
 
 export const categoryCodes = {

@@ -108,6 +108,8 @@ export default function VendorApplications({
   const [codeFilter, setCodeFilter] = useState('all'); // 'all' | 'assigned' | 'unassigned'
   const [sortField, setSortField] = useState('date'); // 'date' | 'name' | 'business' | 'city' | 'code'
   const [sortOrder, setSortOrder] = useState('desc'); // 'desc' | 'asc'
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 15;
 
   // Live stock overrides map
   const [stockOverrides, setStockOverrides] = useState(() => getVendorStockLocal());
@@ -374,6 +376,18 @@ export default function VendorApplications({
       return 0;
     });
   }, [allVendors, categoryFilter, codeFilter, searchQuery, sortField, sortOrder]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredVendors.length / itemsPerPage));
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [categoryFilter, codeFilter, searchQuery, sortField, sortOrder]);
+
+  const paginatedVendors = useMemo(() => {
+    const startIdx = (safeCurrentPage - 1) * itemsPerPage;
+    return filteredVendors.slice(startIdx, startIdx + itemsPerPage);
+  }, [filteredVendors, safeCurrentPage, itemsPerPage]);
 
   // Handle Refresh
   const handleRefresh = async () => {
@@ -772,7 +786,7 @@ export default function VendorApplications({
                   </td>
                 </tr>
               ) : (
-                filteredVendors.map((vendor) => {
+                paginatedVendors.map((vendor) => {
                   const cleanPhone = cleanPhoneDigits(vendor.whatsapp || vendor.whatsapp_number);
                   const waUrl = cleanPhone
                     ? `https://wa.me/${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}?text=${encodeURIComponent(
@@ -1045,6 +1059,35 @@ export default function VendorApplications({
             </tbody>
           </table>
         </div>
+
+        {filteredVendors.length > itemsPerPage && (
+          <div className="pipeline-pagination-bar">
+            <span className="pipeline-pagination-info">
+              Showing <strong>{(safeCurrentPage - 1) * itemsPerPage + 1}</strong>–<strong>{Math.min(safeCurrentPage * itemsPerPage, filteredVendors.length)}</strong> of <strong>{filteredVendors.length}</strong> partners
+            </span>
+            <div className="pipeline-pagination-controls">
+              <button
+                type="button"
+                className="pagination-btn"
+                disabled={safeCurrentPage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                Prev
+              </button>
+              <span className="pagination-number-btn active">
+                Page {safeCurrentPage} of {totalPages}
+              </span>
+              <button
+                type="button"
+                className="pagination-btn"
+                disabled={safeCurrentPage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
       </>
       )}

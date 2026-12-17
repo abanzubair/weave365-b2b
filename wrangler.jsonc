@@ -10,6 +10,10 @@
     {
       "binding": "CACHE_R2_BUCKET",
       "bucket_name": "weave365-cache"
+    },
+    {
+      "binding": "R2_BUCKET",
+      "bucket_name": "weave365image"
     }
   ],
   "vars": {
@@ -24,12 +28,7 @@
     "NEXT_PUBLIC_STORE_EMAIL": "support@weave365.com",
     "NEXT_PUBLIC_STORE_PHONE": "9919101369",
     "NEXT_PUBLIC_STORE_WHATSAPP": "919919101369",
-    "NEXT_PUBLIC_ADMIN_EMAILS": "abanzubair@gmail.com,weave365@gmail.com",
-    "GOOGLE_SHEET_PRODUCTS_URL": "https://docs.google.com/spreadsheets/d/1GrBfACVQWO_UWb455W2eqMrrJV_iMkQAnvKyG4np4bI/gviz/tq?tqx=out:csv&gid=0",
-    "GOOGLE_SHEET_HERO_URL": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0sRjHxpdyuxJ6KsXmnEKnakC8ryFTDSSZozFRhfXPfI82PYYQqDlk2fNPBMptKit3hVXEAdxeagLq/pub?gid=0&single=true&output=csv",
-    "GOOGLE_SHEET_CONFIG_URL": "https://docs.google.com/spreadsheets/d/1GrBfACVQWO_UWb455W2eqMrrJV_iMkQAnvKyG4np4bI/gviz/tq?tqx=out:csv&gid=2140935109",
-    "GOOGLE_SHEET_UNDER_999_URL": "https://docs.google.com/spreadsheets/d/1GrBfACVQWO_UWb455W2eqMrrJV_iMkQAnvKyG4np4bI/gviz/tq?tqx=out:csv&gid=464893428",
-    "GOOGLE_SHEET_SUIT_URL": "https://docs.google.com/spreadsheets/d/1GrBfACVQWO_UWb455W2eqMrrJV_iMkQAnvKyG4np4bI/gviz/tq?tqx=out:csv&gid=1506466857"
+    "NEXT_PUBLIC_ADMIN_EMAILS": "abanzubair@gmail.com,weave365@gmail.com"
   },
   "observability": {
     "enabled": true

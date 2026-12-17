@@ -64,6 +64,8 @@ import {
 import { GET as presenceGet, POST as presencePost } from './presenceHandler.js';
 import { POST as chatPost } from './chatHandler.js';
 import { GET as userBootstrapGet } from './userBootstrapHandler.js';
+import { handleAdminProductsRequest } from './adminProductsHandler.js';
+import { handleVendorStockGet, handleVendorStockPatch } from './vendorStockHandler.js';
 
 export async function GET(request, { params }) {
   const resolvedParams = await params;
@@ -72,6 +74,9 @@ export async function GET(request, { params }) {
 
   if (routeArray[0] === 'v1' || routeArray[0] === 'developer') {
     return handleDeveloperApiGet(request, routeArray);
+  }
+  if (routeArray[0] === 'admin' && routeArray[1] === 'products') {
+    return handleAdminProductsRequest(request, routeArray);
   }
 
   if (routeKey === 'admin/coupons' || routeKey === 'coupons') return handleAdminCouponsGet(request);
@@ -85,6 +90,7 @@ export async function GET(request, { params }) {
   if (routeKey === 'storefront') return storefrontGet(request);
   if (routeKey === 'feed/google-shopping') return googleShoppingGet(request);
   if (routeKey === 'vendor-registration') return vendorRegistrationGet(request);
+  if (routeKey === 'vendor/stock') return handleVendorStockGet(request);
   if (routeKey === 'user-bootstrap') return userBootstrapGet(request);
   if (routeKey === 'cashfree/webhook') return Response.json({ status: 'active', service: 'cashfree-webhook' }, { status: 200 });
   if (routeKey === 'phonepe/webhook') return Response.json({ status: 'active', service: 'phonepe-webhook' }, { status: 200 });
@@ -102,6 +108,9 @@ export async function POST(request, { params }) {
 
   if (routeArray[0] === 'v1' || routeArray[0] === 'developer') {
     return handleDeveloperApiPost(request, routeArray);
+  }
+  if (routeArray[0] === 'admin' && routeArray[1] === 'products') {
+    return handleAdminProductsRequest(request, routeArray);
   }
 
   if (routeKey === 'admin/coupons') return handleAdminCouponsPost(request);
@@ -143,6 +152,9 @@ export async function DELETE(request, { params }) {
   const routeArray = resolvedParams?.route || [];
   const routeKey = routeArray.join('/');
 
+  if (routeArray[0] === 'admin' && routeArray[1] === 'products') {
+    return handleAdminProductsRequest(request, routeArray);
+  }
   if (routeKey === 'admin/coupons') return handleAdminCouponsDelete(request);
 
   return Response.json({ error: `DELETE /api/${routeKey} Not Found` }, { status: 404 });
@@ -153,11 +165,27 @@ export async function PATCH(request, { params }) {
   const routeArray = resolvedParams?.route || [];
   const routeKey = routeArray.join('/');
 
+  if (routeArray[0] === 'admin' && routeArray[1] === 'products') {
+    return handleAdminProductsRequest(request, routeArray);
+  }
   if (routeKey === 'admin/seller-products' || routeKey === 'seller/products' || routeKey === 'seller-products') {
     return handleAdminSellerProductPatch(request);
   }
+  if (routeKey === 'vendor/stock') return handleVendorStockPatch(request);
 
   return Response.json({ error: `PATCH /api/${routeKey} Not Found` }, { status: 404 });
+}
+
+export async function PUT(request, { params }) {
+  const resolvedParams = await params;
+  const routeArray = resolvedParams?.route || [];
+  const routeKey = routeArray.join('/');
+
+  if (routeArray[0] === 'admin' && routeArray[1] === 'products') {
+    return handleAdminProductsRequest(request, routeArray);
+  }
+
+  return Response.json({ error: `PUT /api/${routeKey} Not Found` }, { status: 404 });
 }
 
 const ALLOWED_ADMIN_ORIGINS = [
@@ -180,7 +208,7 @@ export async function OPTIONS(request, { params }) {
       status: 204,
       headers: {
         'Access-Control-Allow-Origin': isAllowed ? origin : 'https://www.weave365.com',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Vary': 'Origin',
       },

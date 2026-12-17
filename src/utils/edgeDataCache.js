@@ -2,7 +2,7 @@
  * @file edgeDataCache.js
  * @description Multi-tier Edge Cache utility (L1 Isolate Memory -> L2 Cloudflare Edge Cache API
  * -> L3 optional Cloudflare KV) for caching heavy Supabase PostgREST payloads such as
- * `sheet_data` (`products_json`, `config_json`, `hero_json`, `stock_map`, etc.) and SSR tables.
+ * `sheet_data` (`config_json`, `hero_json`, etc.) and SSR tables.
  *
  * Designed to be 100% safe in:
  * - Cloudflare Pages / Workers Edge Runtime (`caches.default` + optional `SHEET_CACHE_KV`)
@@ -14,12 +14,99 @@
 
 const EDGE_CACHE_ORIGIN = 'https://www.weave365.com/__edge_cache/v1/';
 const MAX_MEMORY_ENTRIES = 200;
+const CATALOG_EPOCH_R2_KEY = 'edge_cache/v1/catalog__epoch.txt';
+const CATALOG_EPOCH_MEMORY_TTL_MS = 15_000;
 
 const memoryCache = new Map();
 const inFlightReads = new Map();
 
 let registeredKvResolver = null;
 let registeredR2Resolver = null;
+const registeredCatalogInvalidators = new Set();
+
+let cachedCatalogEpoch = null;
+let cachedCatalogEpochAt = 0;
+
+/**
+ * Returns the global catalog epoch token backed by `CACHE_R2_BUCKET`
+ * (`edge_cache/v1/catalog__epoch.txt`) with a 15s isolate memory TTL.
+ *
+ * @param {{ r2?: any }} [options]
+ * @returns {Promise<string>}
+ */
+export async function getCatalogEpoch(options = {}) {
+  if (isBrowser()) return '1';
+  const now = Date.now();
+  if (cachedCatalogEpoch !== null && (now - cachedCatalogEpochAt < CATALOG_EPOCH_MEMORY_TTL_MS)) {
+    return cachedCatalogEpoch;
+  }
+
+  const r2Bucket = resolveR2Bucket(options.r2);
+  if (r2Bucket) {
+    try {
+      const obj = await r2Bucket.get(CATALOG_EPOCH_R2_KEY);
+      if (obj) {
+        const text = String(await obj.text()).trim();
+        if (text) {
+          cachedCatalogEpoch = text;
+          cachedCatalogEpochAt = Date.now();
+          return cachedCatalogEpoch;
+        }
+      }
+    } catch {
+      // Fall through to local default
+    }
+  }
+
+  if (cachedCatalogEpoch === null) {
+    cachedCatalogEpoch = '1';
+  }
+  cachedCatalogEpochAt = Date.now();
+  return cachedCatalogEpoch;
+}
+
+/**
+ * Bumps the global catalog epoch token in isolate memory immediately and persists
+ * it to `CACHE_R2_BUCKET` so all other isolates pick it up within <= 15s.
+ *
+ * @param {{ r2?: any }} [options]
+ * @returns {Promise<string>}
+ */
+export async function bumpCatalogEpoch(options = {}) {
+  if (isBrowser()) return '1';
+  const nowStr = String(Date.now());
+  const nextEpoch = nowStr === cachedCatalogEpoch
+    ? String(Number(nowStr) + 1)
+    : nowStr;
+
+  cachedCatalogEpoch = nextEpoch;
+  cachedCatalogEpochAt = Date.now();
+
+  const r2Bucket = resolveR2Bucket(options.r2);
+  if (r2Bucket) {
+    try {
+      await r2Bucket.put(CATALOG_EPOCH_R2_KEY, nextEpoch, {
+        httpMetadata: { contentType: 'text/plain' },
+      });
+    } catch {
+      // Non-fatal: isolate memory epoch is still bumped
+    }
+  }
+
+  return nextEpoch;
+}
+
+/**
+ * Registers an isolate-local memory cache clear callback (e.g. from catalogHandler.js or productData.js)
+ * so `invalidateCatalogCaches()` purges all in-memory caches without circular imports.
+ *
+ * @param {() => void} fn
+ */
+export function registerCatalogMemoryInvalidator(fn) {
+  if (typeof fn === 'function') {
+    registeredCatalogInvalidators.add(fn);
+  }
+}
 
 /**
  * Registers an optional server-side resolver that returns a Cloudflare KV namespace
@@ -373,13 +460,13 @@ export async function invalidateEdgeDataCache(keys, options = {}) {
 export function clearEdgeMemoryCache() {
   memoryCache.clear();
   inFlightReads.clear();
+  cachedCatalogEpoch = null;
+  cachedCatalogEpochAt = 0;
 }
 
 const DEFAULT_SHEET_DATA_TTLS = {
-  products_json: 1800,
   config_json: 1800,
   hero_json: 1800,
-  stock_map: 300,
   country_pricing_config: 1800,
   international_shipping_rates: 1800,
   exchange_rates_cache: 1800,
@@ -388,10 +475,8 @@ const DEFAULT_SHEET_DATA_TTLS = {
 };
 
 const DEFAULT_SHEET_DATA_R2_TTLS = {
-  products_json: 21600,
   config_json: 21600,
   hero_json: 21600,
-  stock_map: 1800,
   country_pricing_config: 21600,
   international_shipping_rates: 21600,
   exchange_rates_cache: 21600,
@@ -537,4 +622,112 @@ export async function invalidateSheetDataCache(ids, options = {}) {
   const idList = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
   if (!idList.length) return;
   await invalidateEdgeDataCache(idList.map(getSheetDataKey), options);
+}
+
+/**
+ * Purges all catalog-related caches across L1 memory (`edgeDataCache`, `catalogMemoryCache`,
+ * `productData.js` memoryCache), L2 Cloudflare Edge Cache (`caches.default`), L3 R2/KV,
+ * bumps the global catalog epoch, and optionally purges Cloudflare Zone Cache if configured.
+ *
+ * @param {any} [supabase=null]
+ * @param {{ kv?: any, r2?: any, paths?: string[] }} [options]
+ * @returns {Promise<void>}
+ */
+export async function invalidateCatalogCaches(supabase = null, options = {}) {
+  // 1. Bump global catalog epoch so all isolates bypass stale L2/L3 within <= 15s (immediately in this isolate)
+  await bumpCatalogEpoch(options);
+
+  // 2. Purge isolate-local registered memory caches (catalogHandler, productData, sitemap, shopping, developerApi, etc.)
+  for (const fn of registeredCatalogInvalidators) {
+    try {
+      fn();
+    } catch {
+      // Ignore individual invalidator errors
+    }
+  }
+
+  // Clear any epoch-prefixed catalog keys in L1 memoryCache
+  for (const key of memoryCache.keys()) {
+    if (String(key).startsWith('catalog:supabase:')) {
+      memoryCache.delete(key);
+    }
+  }
+
+  // 3. Purge edgeDataCache keys (L1 + L2 + L3 R2 + L3 KV)
+  await invalidateEdgeDataCache(
+    [
+      'catalog:supabase:active',
+      'catalog:supabase:all',
+      'catalog:supabase:active:internal',
+      'catalog:supabase:all:internal',
+      'sheet_data:config_json',
+      'sheet_data:hero_json',
+      'sheet_data:sitemap_xml',
+      'sheet_data:google_shopping_xml',
+      'table:seller_products_approved',
+    ],
+    options
+  );
+
+  // 4. Purge Cloudflare Edge Cache API entries for public catalog, storefront & feed URLs
+  const edgeCache = getDefaultEdgeCache();
+  if (edgeCache) {
+    const urlsToPurge = [
+      'https://www.weave365.com/sitemap.xml',
+      'https://www.weave365.com/api/sitemap.xml',
+      'https://www.weave365.com/api/feed/google-shopping',
+      'https://www.weave365.com/api/catalog',
+      'https://www.weave365.com/api/catalog?type=products',
+      'https://www.weave365.com/api/catalog?type=all',
+      'https://www.weave365.com/api/storefront',
+    ];
+    await Promise.allSettled(
+      urlsToPurge.map((u) => edgeCache.delete(new Request(u, { method: 'GET' })))
+    );
+  }
+
+  // 5. Optional Cloudflare Zone Purge API for ISR / SSR pages & public APIs
+  const zoneId = !isBrowser() ? process.env?.CF_ZONE_ID : null;
+  const apiToken = !isBrowser() ? process.env?.CF_API_TOKEN : null;
+  if (zoneId && apiToken) {
+    try {
+      const siteOrigin = (process.env?.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com').replace(/\/$/, '');
+      const basePaths = [
+        '/catalogue',
+        '/new-arrivals',
+        '/sitemap.xml',
+        '/api/feed/google-shopping',
+        '/api/catalog',
+        '/api/storefront',
+      ];
+      const extraPaths = Array.isArray(options?.paths) ? options.paths : [];
+      const allPaths = Array.from(
+        new Set(
+          [...basePaths, ...extraPaths]
+            .filter(Boolean)
+            .map((p) => (String(p).startsWith('http') ? String(p) : `${siteOrigin}${String(p).startsWith('/') ? '' : '/'}${p}`))
+        )
+      );
+
+      // Cloudflare purge_cache allows up to 30 files per call
+      const chunks = [];
+      for (let i = 0; i < allPaths.length; i += 30) {
+        chunks.push(allPaths.slice(i, i + 30));
+      }
+      await Promise.allSettled(
+        chunks.map((files) =>
+          fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${apiToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ files }),
+          })
+        )
+      );
+    } catch {
+      // Non-fatal: ignore Zone Purge API errors
+    }
+  }
 }

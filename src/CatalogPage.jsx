@@ -63,7 +63,7 @@ export function Catalog({
 
   useEffect(() => {
     setVisibleCount(getPageSize());
-  }, []);
+  }, [category, fabric, weave, occasion, priceRange, search]);
 
   // Calculate dynamic SEO values for Catalog
   const seoConfig = useMemo(() => {
@@ -445,11 +445,16 @@ export function Catalog({
         )}
       </div>
       
-      {products.length > visibleCount && (
-        <div className="load-more-row">
-          <button type="button" className="secondary-button" onClick={() => setVisibleCount(prev => prev + getPageSize())}>
-            Show more products
-          </button>
+      {products.length > 0 && status === 'ready' && (
+        <div className="load-more-row" style={{ flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+          <span style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
+            Showing {Math.min(visibleCount, products.length)} of {products.length} products
+          </span>
+          {products.length > visibleCount && (
+            <button type="button" className="secondary-button" onClick={() => setVisibleCount(prev => prev + getPageSize())}>
+              Show more products
+            </button>
+          )}
         </div>
       )}
 

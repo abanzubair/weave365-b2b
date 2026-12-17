@@ -19,6 +19,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { sendBuyerOrderConfirmationEmail } from './buyerEmailService.js';
 import { recordCouponUsage } from './couponsHandler.js';
+import { adjustOrderVariantStock } from '../../../src/services/catalogRepository.js';
 import {
   insertOrderWithSchemaFallback,
   updateOrderWithSchemaFallback,
@@ -258,7 +259,7 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
 
   // Only flip pending -> paid. Duplicate callbacks must not downgrade shipped/delivered orders.
   if (order.status === 'pending_payment') {
-    await supabase
+    const { data: updatedRows } = await supabase
       .from('orders')
       .update({
         status: 'paid',
@@ -267,7 +268,11 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
         message: `${order.message || ''}\n\n[PhonePe ${source} Confirmed] Txn: ${transactionId || 'N/A'} at ${new Date().toISOString()}`,
       })
       .eq('id', order.id)
-      .eq('status', 'pending_payment');
+      .eq('status', 'pending_payment')
+      .select('id');
+    if (updatedRows && updatedRows.length > 0) {
+      await adjustOrderVariantStock(supabase, order.id, 'decrement');
+    }
   }
 
   // Email service is idempotent (tags the order message once sent)

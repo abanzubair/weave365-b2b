@@ -7,7 +7,8 @@
 
 export const runtime = 'edge';
 
-import { getCachedSheetDataRow } from '../../../src/utils/edgeDataCache.js';
+import { fetchProductsByIdentifiers } from '../../../src/services/catalogRepository.js';
+import { getCatalogEpoch } from '../../../src/utils/edgeDataCache.js';
 
 // Safe server-side client lazy initialization to prevent next build compilation errors
 let supabaseInstance = null;
@@ -71,7 +72,8 @@ export async function GET(request) {
   try {
     const supabase = await getSupabase();
     const sfDb = await getStorefrontDb();
-    const { searchParams } = new URL(request.url);
+    const urlObj = new URL(request.url);
+    const { searchParams } = urlObj;
     const slug = searchParams.get('slug');
     const domain = searchParams.get('domain');
     const resellerId = searchParams.get('reseller_id') || searchParams.get('userId');
@@ -81,6 +83,21 @@ export async function GET(request) {
         status: 400,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
       });
+    }
+
+    const epoch = await getCatalogEpoch();
+    const edgeCache = typeof caches !== 'undefined' && caches?.default ? caches.default : null;
+    const edgeCacheKey = new Request(
+      `https://www.weave365.com/__storefront_api/v${epoch}${urlObj.pathname}${urlObj.search}`,
+      { method: 'GET' }
+    );
+    if (edgeCache) {
+      try {
+        const cachedMatch = await edgeCache.match(edgeCacheKey);
+        if (cachedMatch) return cachedMatch;
+      } catch {
+        // Ignore edge cache match error
+      }
     }
 
     let storefront = null;
@@ -157,41 +174,22 @@ export async function GET(request) {
       shareItemsMap.set(item.product_group_key, item);
     }
 
-    // 3. Load pre-parsed products JSON via Edge Cache
-    const sheetRecord = await getCachedSheetDataRow(supabase, 'products_json');
-
-    if (!sheetRecord || !sheetRecord.csv_data) {
-      return new Response(JSON.stringify({ error: 'Catalog data empty. Please run sync first.' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
-      });
-    }
-
-    let productsList = [];
-    try {
-      productsList = JSON.parse(sheetRecord.csv_data);
-    } catch (e) {
-      console.error('[storefront API GET] Failed to parse products_json:', e);
-      return new Response(JSON.stringify({ error: 'Catalog data corrupted.' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
-      });
-    }
+    // 3. Load ONLY products in the reseller share
+    const shareKeys = Array.from(shareItemsMap.keys()).filter(Boolean);
+    const productsList = shareKeys.length > 0
+      ? await fetchProductsByIdentifiers(supabase, shareKeys, {
+          includeArchived: false,
+          includeCost: false,
+        })
+      : [];
 
     // 4. Filter Catalog Products matching reseller shares
     const productsMap = new Map();
     for (const product of productsList) {
-      const groupKey = product.groupKey;
+      const groupKey = product.groupKey || product.id;
       if (!shareItemsMap.has(groupKey)) continue;
 
       const shareItem = shareItemsMap.get(groupKey);
-      const rawRow = product.raw || {};
-      
-      const getVal = (key) => {
-        const foundKey = Object.keys(rawRow).find(k => k.trim().toLowerCase() === key.toLowerCase());
-        return foundKey ? rawRow[foundKey].trim() : '';
-      };
-
       const fabricVal = product.fabric || 'Pure Silk';
       const weaveVal = product.weave || 'Handloom';
       const customPrice = Number(shareItem.customer_price);
@@ -207,41 +205,51 @@ export async function GET(request) {
         }
       } else {
         productsMap.set(groupKey, {
-          id: parseInt(groupKey) || 0,
-          title: shareItem.custom_title || product.title || getVal('Name') || getVal('Product Name') || getVal('Title') || `${fabricVal} ${product.category}`,
+          id: parseInt(groupKey) || groupKey,
+          title: shareItem.custom_title || product.title || `${fabricVal} ${product.category}`,
           fabric: fabricVal,
-          fabricTop: product.fabricTop || getVal('Fabric Top') || getVal('FabricTop') || '',
-          fabricBottom: product.fabricBottom || getVal('Fabric Bottom') || getVal('FabricBottom') || '',
-          fabricDupatta: product.fabricDupatta || getVal('Fabric Dupatta') || getVal('FabricDupatta') || '',
+          fabricTop: product.fabricTop || '',
+          fabricBottom: product.fabricBottom || '',
+          fabricDupatta: product.fabricDupatta || '',
           price: customPrice,
           formattedPrice: `₹${customPrice.toLocaleString('en-IN')}`,
-          description: shareItem.custom_description || product.description || product.summary || getVal('Description') || getVal('Summary') || `An exquisite hand-loomed premium ${fabricVal} ${product.category} celebrating timeless craftsmanship.`,
-          tag: (product.statusTags?.[0]?.label) || product.status || getVal('Tag') || getVal('Status') || 'Exclusive',
+          description: shareItem.custom_description || product.description || product.summary || `An exquisite hand-loomed premium ${fabricVal} ${product.category} celebrating timeless craftsmanship.`,
+          tag: (product.statusTags?.[0]?.label) || product.status || 'Exclusive',
           image: uniqueImages[0] || 'assets/hero_saree_banner.png',
           images: imagesList,
-          origin: getVal('Origin') || (weaveVal.toLowerCase().includes('kanchipuram') ? 'Kanchipuram, Tamil Nadu' : 'Varanasi, Uttar Pradesh'),
-          weaveTime: getVal('Weave Time') || getVal('WeaveTime') || '30 Days',
-          zariType: getVal('Zari Type') || getVal('ZariType') || getVal('Purity') || 'Tested Zari',
-          yarnCount: getVal('Yarn Count') || getVal('YarnCount') || '120/120 Double Warp Mulberry Silk',
-          weftDensity: getVal('Weft Density') || getVal('WeftDensity') || '80 threads per inch',
-          zariComposition: getVal('Zari Composition') || getVal('ZariComposition') || 'Supplementary metallic yarn threads',
-          heritageStory: getVal('Heritage Story') || getVal('HeritageStory') || `Woven by master artisans. The design represents mathematical precision in creating intricate brocade motifs passed down through generations.`,
+          origin: weaveVal.toLowerCase().includes('kanchipuram') ? 'Kanchipuram, Tamil Nadu' : 'Varanasi, Uttar Pradesh',
+          weaveTime: '30 Days',
+          zariType: product.purity || 'Tested Zari',
+          yarnCount: '120/120 Double Warp Mulberry Silk',
+          weftDensity: '80 threads per inch',
+          zariComposition: 'Supplementary metallic yarn threads',
+          heritageStory: `Woven by master artisans. The design represents mathematical precision in creating intricate brocade motifs passed down through generations.`,
           weave: weaveVal,
-          work: getVal('Work') || 'Zari Work'
+          work: product.work || 'Zari Work'
         });
       }
     }
 
     const products = Array.from(productsMap.values());
 
-    return new Response(JSON.stringify({ storefront, products }), {
+    const response = new Response(JSON.stringify({ storefront, products }), {
       status: 200,
       headers: { 
         'Content-Type': 'application/json', 
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        'Cache-Control': 'public, max-age=15, s-maxage=30, stale-while-revalidate=60',
+        'CDN-Cache-Control': 'max-age=30',
+        'Cloudflare-CDN-Cache-Control': 'max-age=30',
         ...corsHeaders 
       },
     });
+    if (edgeCache) {
+      try {
+        await edgeCache.put(edgeCacheKey, response.clone());
+      } catch {
+        // Ignore edge cache put error
+      }
+    }
+    return response;
   } catch (err) {
     console.error('[storefront API GET] Server crash:', err);
     return new Response(JSON.stringify({ error: err.message || 'Server encountered an error.' }), {

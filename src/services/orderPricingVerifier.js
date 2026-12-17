@@ -28,6 +28,7 @@ import {
   loadShippingPartnersFromSupabase,
 } from './internationalShippingService.js';
 import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } from '../utils/edgeDataCache.js';
+import { fetchProductsByIdentifiers, getUnifiedCatalog } from './catalogRepository.js';
 
 const OPTIONAL_ORDER_COLUMNS = [
   'shipping_partner',
@@ -198,7 +199,7 @@ export async function verifyRequestUser(request, supabase) {
 }
 
 /**
- * Loads the authoritative catalog (products_json + vendor_product_stock + approved seller_products).
+ * Loads the authoritative catalog from Supabase (`products` + `product_variants`).
  *
  * @param {Object} supabase
  * @returns {Promise<Array<Object>>}
@@ -206,51 +207,16 @@ export async function verifyRequestUser(request, supabase) {
 export async function loadVerifiedCatalog(supabase) {
   if (!supabase?.from) return [];
 
-  let products = [];
   try {
-    const sheetRow = await getCachedSheetDataRow(supabase, 'products_json');
-    if (sheetRow?.csv_data) {
-      const parsed = typeof sheetRow.csv_data === 'string'
-        ? JSON.parse(sheetRow.csv_data)
-        : sheetRow.csv_data;
-      if (Array.isArray(parsed)) products = parsed;
-    }
+    const { products } = await getUnifiedCatalog(supabase, {
+      includeArchived: true,
+      includeCost: false,
+    });
+    return Array.isArray(products) ? products : [];
   } catch (err) {
-    console.error('[orderPricingVerifier] Failed to load products_json:', err?.message || err);
+    console.error('[orderPricingVerifier] Failed to load verified catalog:', err?.message || err);
+    return [];
   }
-
-  // Always query vendor_product_stock live during checkout so out-of-stock changes apply immediately (0s delay)
-  try {
-    const { data: stockRows } = await supabase.from('vendor_product_stock').select('*');
-    if (Array.isArray(stockRows) && stockRows.length > 0) {
-      products = applyStockOverridesToCatalog(products, stockRows);
-    }
-  } catch {
-    // Optional stock override table
-  }
-
-  const useEdgeCache = isRealSupabaseClient(supabase);
-  try {
-    const sellerRows = await getOrFetchEdgeCached(
-      'table:seller_products_approved',
-      async () => {
-        const sellerQuery = supabase.from('seller_products').select('*');
-        const { data } = typeof sellerQuery.eq === 'function'
-          ? await sellerQuery.eq('status', 'approved')
-          : await sellerQuery;
-        return Array.isArray(data) ? data : [];
-      },
-      { ttlSeconds: 600, r2TtlSeconds: 3600, bypass: !useEdgeCache }
-    );
-    if (Array.isArray(sellerRows) && sellerRows.length > 0) {
-      const mapped = sellerRows.map(mapSellerProduct).filter(Boolean);
-      products = [...mapped, ...products];
-    }
-  } catch {
-    // Optional seller products table
-  }
-
-  return products;
 }
 
 /**
@@ -604,15 +570,50 @@ export async function verifyOrderPricing({
   // Verify authenticated user (never trust raw body.user_id)
   const { userId: verifiedUserId, authEmail } = await verifyRequestUser(request, supabase);
 
-  // Load authoritative catalog
-  const catalogList = Array.isArray(catalogOverride) ? catalogOverride : await loadVerifiedCatalog(supabase);
-  if (!Array.isArray(catalogList) || catalogList.length === 0) {
-    return {
-      ok: false,
-      status: 503,
-      code: 'CATALOG_UNAVAILABLE',
-      error: 'Product catalog is temporarily unavailable for price verification.',
-    };
+  // Load ONLY the products referenced by the ordered items (unless catalogOverride is passed in tests)
+  let catalogList;
+  if (Array.isArray(catalogOverride)) {
+    catalogList = catalogOverride;
+    if (catalogList.length === 0) {
+      return {
+        ok: false,
+        status: 503,
+        code: 'CATALOG_UNAVAILABLE',
+        error: 'Product catalog is temporarily unavailable for price verification.',
+      };
+    }
+  } else {
+    const itemIdSet = new Set();
+    for (const rawItem of rawItems) {
+      const { baseCode } = parseVariantCodeMarker(rawItem?.variant_code || rawItem?.sku || '');
+      const candidates = [
+        rawItem?.product_id,
+        rawItem?.productGroupKey,
+        baseCode,
+        baseCode && baseCode.includes('-') ? baseCode.split('-')[0] : null,
+        rawItem?.variant_code,
+        rawItem?.sku,
+      ];
+      for (const c of candidates) {
+        const trimmed = String(c || '').trim();
+        if (trimmed) itemIdSet.add(trimmed);
+      }
+    }
+
+    try {
+      catalogList = await fetchProductsByIdentifiers(supabase, Array.from(itemIdSet), {
+        includeArchived: true,
+        includeCost: false,
+      });
+    } catch (err) {
+      console.error('[orderPricingVerifier] Targeted catalog lookup failed:', err?.message || err);
+      return {
+        ok: false,
+        status: 503,
+        code: 'CATALOG_UNAVAILABLE',
+        error: 'Product catalog is temporarily unavailable for price verification.',
+      };
+    }
   }
 
   const matchedItems = [];

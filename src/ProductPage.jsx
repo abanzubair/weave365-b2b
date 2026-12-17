@@ -90,7 +90,15 @@ export function ProductDetailWrapper(props) {
     }
   }
   if (!product) {
-    product = (props.products && props.products.length > 0 ? props.products.find((p) => p.id === props.productId) || (!props.productId ? props.products[0] : null) : null);
+    const targetLower = String(props.productId || '').toLowerCase();
+    product = (props.products && props.products.length > 0
+      ? props.products.find(
+          (p) =>
+            p.id === props.productId ||
+            p.sku === props.productId ||
+            (p.seoSlug && p.seoSlug.toLowerCase() === targetLower)
+        ) || (!props.productId ? props.products[0] : null)
+      : null);
   }
   let resolvedColorName = props.initialColorName;
   let resolvedVariantCode = props.initialVariantCode;

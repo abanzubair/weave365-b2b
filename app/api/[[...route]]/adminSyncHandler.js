@@ -1,8 +1,7 @@
 /**
  * @file app/api/admin/sync/route.js
- * @description Secure administrative catalog syncing endpoint.
- * Fetches Google Sheet CSV configurations using server-only credentials,
- * and updates the Supabase cached sheet database.
+ * @description Secure administrative catalog cache purge & feed warmer endpoint.
+ * Purges edge/isolate catalog caches and optionally refreshes sitemap/Google Shopping feeds.
  */
 
 export const runtime = 'edge';
@@ -95,9 +94,13 @@ export async function POST(request) {
       });
     }
 
-    // 3. Trigger central sync implementation with secure database client
-    const { syncSheetsToSupabase } = await import('../../../src/productData.js');
-    await syncSheetsToSupabase(supabase);
+    // 3. Purge all edge/isolate catalog caches
+    try {
+      const { invalidateCatalogCaches } = await import('../../../src/utils/edgeDataCache.js');
+      await invalidateCatalogCaches(supabase);
+    } catch (cacheErr) {
+      console.warn('[admin sync] Cache purge notice:', cacheErr.message);
+    }
 
     // 4. Pre-generate and store fresh sitemap in Supabase sheet_data
     try {
@@ -113,14 +116,6 @@ export async function POST(request) {
       await pregenerateAndSaveGoogleShopping(supabase);
     } catch (shoppingErr) {
       console.warn('[admin sync] Optional Google Shopping pregeneration notice:', shoppingErr.message);
-    }
-
-    // 6. Pre-generate and store fresh decoupled stock map in Supabase sheet_data
-    try {
-      const { pregenerateAndSaveStockMap } = await import('../../../src/utils/stockMapService.js');
-      await pregenerateAndSaveStockMap(supabase);
-    } catch (stockMapErr) {
-      console.warn('[admin sync] Optional stock map pregeneration notice:', stockMapErr.message);
     }
 
     const timestamp = new Date().toISOString();

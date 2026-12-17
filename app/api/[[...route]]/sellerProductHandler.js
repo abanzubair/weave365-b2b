@@ -8,7 +8,7 @@
 
 export const runtime = 'edge';
 
-import { invalidateEdgeDataCache } from '../../../src/utils/edgeDataCache.js';
+import { invalidateCatalogCaches, invalidateEdgeDataCache } from '../../../src/utils/edgeDataCache.js';
 
 let supabaseInstance = null;
 async function getSupabase() {
@@ -218,10 +218,60 @@ export async function handleSellerProductGet(request) {
       return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
     }
 
-    return Response.json({ status: 'success', products: data || [] }, { status: 200, headers: corsHeaders });
+    return Response.json(
+      { status: 'success', products: data || [] },
+      {
+        status: 200,
+        headers: {
+          ...corsHeaders,
+          'Cache-Control': 'private, no-store, max-age=0',
+        },
+      }
+    );
   } catch (err) {
     return Response.json({ error: err.message }, { status: 500, headers: corsHeaders });
   }
+}
+
+async function verifyAdminAuth(request, supabase) {
+  const authHeader = request.headers.get('Authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) {
+    return { authorized: false, status: 401, error: 'Missing authentication token.' };
+  }
+
+  const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
+  if (userError || !authUser?.email) {
+    return { authorized: false, status: 401, error: 'Invalid or expired session token.' };
+  }
+
+  const adminEmailsList = String(process.env.NEXT_PUBLIC_ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
+  const userEmail = authUser.email.trim().toLowerCase();
+  let isAuthorized =
+    adminEmailsList.includes(userEmail) ||
+    authUser.app_metadata?.role === 'admin';
+
+  if (!isAuthorized) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', authUser.id)
+      .maybeSingle();
+
+    if (profile?.role === 'admin') {
+      isAuthorized = true;
+    }
+  }
+
+  if (!isAuthorized) {
+    return { authorized: false, status: 403, error: 'Forbidden: Admin privileges required.' };
+  }
+
+  return { authorized: true, user: authUser };
 }
 
 /**
@@ -230,6 +280,16 @@ export async function handleSellerProductGet(request) {
  */
 export async function handleAdminSellerProductPatch(request) {
   try {
+    const supabase = await getSupabase();
+    if (!supabase) {
+      return Response.json({ error: 'Database unconfigured' }, { status: 503, headers: corsHeaders });
+    }
+
+    const auth = await verifyAdminAuth(request, supabase);
+    if (!auth.authorized) {
+      return Response.json({ error: auth.error }, { status: auth.status || 403, headers: corsHeaders });
+    }
+
     const body = await request.json();
     const { id, status, admin_notes } = body || {};
 
@@ -246,11 +306,6 @@ export async function handleAdminSellerProductPatch(request) {
         { error: `Invalid status '${status}'. Must be one of: ${validStatuses.join(', ')}` },
         { status: 400, headers: corsHeaders }
       );
-    }
-
-    const supabase = await getSupabase();
-    if (!supabase) {
-      return Response.json({ error: 'Database unconfigured' }, { status: 503, headers: corsHeaders });
     }
 
     const updatePayload = {
@@ -274,6 +329,7 @@ export async function handleAdminSellerProductPatch(request) {
     }
 
     await invalidateEdgeDataCache('table:seller_products_approved');
+    await invalidateCatalogCaches(supabase);
 
     return Response.json(
       {

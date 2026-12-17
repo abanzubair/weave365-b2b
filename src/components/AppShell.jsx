@@ -253,9 +253,8 @@ export function AppShell({ children }) {
     }
   }, [pathname]);
 
-  // Lazy-load products & config options strictly during idle or when shell features require them
+  // Lazy-load config options strictly during idle or when shell features require them
   useEffect(() => {
-    // Pages that already have their own SSR product data or don't need products
     const { isCategoryOrCatalogue, isProductPage } = isCatalogOrProductOrCheckoutRoute(pathname);
 
     if (SKIP_PRODUCT_FETCH_PAGES.includes(pathname) || isCategoryOrCatalogue || isProductPage) {
@@ -265,9 +264,6 @@ export function AppShell({ children }) {
     let idleId;
     const timer = setTimeout(() => {
       const runFetch = () => {
-        if (!products || products.length === 0) {
-          import('../productData.js').then((m) => m.fetchProducts()).then(setProducts).catch(() => {});
-        }
         if (!configOptions || Object.keys(configOptions).length === 0) {
           import('../productData.js').then((m) => m.fetchConfigOptions()).then(setConfigOptions).catch(() => {});
         }
@@ -286,7 +282,7 @@ export function AppShell({ children }) {
         window.cancelIdleCallback(idleId);
       }
     };
-  }, [pathname, products, configOptions, setProducts, setConfigOptions]);
+  }, [pathname, configOptions, setConfigOptions]);
 
   // Listen for vendor stock real-time sync events from developer panel
   useEffect(() => {

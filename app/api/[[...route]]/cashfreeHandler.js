@@ -16,6 +16,7 @@ import {
   verifyOrderPricing,
   verifyRequestUser,
 } from '../../../src/services/orderPricingVerifier.js';
+import { adjustOrderVariantStock } from '../../../src/services/catalogRepository.js';
 
 export const runtime = 'edge';
 
@@ -477,11 +478,15 @@ export async function handleVerifyOrder(request) {
       // Only flip pending_payment -> paid. The status filter makes this atomic and idempotent,
       // so repeat verifies can never downgrade an order that has already progressed (shipped, etc.).
       if (db_order_id) {
-        await supabase
+        const { data: updatedRows } = await supabase
           .from('orders')
           .update(updatePayload)
           .eq('id', db_order_id)
-          .eq('status', 'pending_payment');
+          .eq('status', 'pending_payment')
+          .select('id');
+        if (updatedRows && updatedRows.length > 0) {
+          await adjustOrderVariantStock(supabase, updatedRows[0].id, 'decrement');
+        }
       } else if (order_id) {
         const { data: updatedRows } = await supabase
           .from('orders')
@@ -491,6 +496,7 @@ export async function handleVerifyOrder(request) {
           .select('id');
         if (updatedRows && updatedRows.length > 0) {
           targetOrderId = updatedRows[0].id;
+          await adjustOrderVariantStock(supabase, targetOrderId, 'decrement');
         } else {
           // Already processed earlier - still resolve the id so the (idempotent) email step can run
           const { data: existing } = await supabase
@@ -737,7 +743,7 @@ export async function handleWebhook(request) {
           // Only flip pending_payment -> paid (atomic via the status filter). A late or duplicate
           // webhook must not revert an order that is already paid/shipped/delivered.
           if (target.status === 'pending_payment' || target.status === 'payment_pending') {
-            await supabase
+            const { data: webhookUpdated } = await supabase
               .from('orders')
               .update({
                 status: 'paid',
@@ -747,7 +753,11 @@ export async function handleWebhook(request) {
                 message: `${target.message || ''}\n\n[Webhook Confirmed] Payment ID: ${paymentId || 'N/A'} at ${new Date().toISOString()}`,
               })
               .eq('id', target.id)
-              .in('status', ['pending_payment', 'payment_pending']);
+              .in('status', ['pending_payment', 'payment_pending'])
+              .select('id');
+            if (webhookUpdated && webhookUpdated.length > 0) {
+              await adjustOrderVariantStock(supabase, target.id, 'decrement');
+            }
           } else {
             console.log(`[Cashfree Webhook] Order ${target.id} already '${target.status}'. Skipping status update.`);
           }

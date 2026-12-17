@@ -35,13 +35,13 @@ export default function CatalogueClient({
   } = useStorefront();
 
   useEffect(() => {
-    if (initialProducts.length > 0) {
-      setProducts(initialProducts);
+    if (initialProducts.length > 0 && storeProducts.length === 0) {
+      setProducts(initialProducts, true);
     }
-    if (initialConfigOptions) {
+    if (initialConfigOptions && (!storeConfigOptions?.categories || storeConfigOptions.categories.length === 0)) {
       setConfigOptions(initialConfigOptions);
     }
-  }, [initialProducts, initialConfigOptions, setProducts, setConfigOptions]);
+  }, [initialProducts, initialConfigOptions, storeProducts.length, storeConfigOptions, setProducts, setConfigOptions]);
 
   const rawProducts = storeProducts.length > 0 ? storeProducts : initialProducts;
   const config = (storeConfigOptions?.categories?.length > 0 ? storeConfigOptions : initialConfigOptions) || {

@@ -131,7 +131,7 @@ export default function BuyerPipeline({
   status,
   syncStatus,
   loadAdminData,
-  handleManualSync,
+  handleRefreshCatalogCache,
   setSelectedUserList,
   toggleResellerDashboard,
   updateInquiryStatus,

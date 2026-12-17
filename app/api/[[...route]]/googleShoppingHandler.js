@@ -1,5 +1,6 @@
 import { fetchProducts } from '../../../src/productData.js';
 import { getProductCategorySlug, storeConfig, siteUrl } from '../../../src/config.js';
+import { getCatalogEpoch, registerCatalogMemoryInvalidator } from '../../../src/utils/edgeDataCache.js';
 
 export const runtime = 'edge';
 export const revalidate = 21600; // Cache for 6 hours (6 * 3600 seconds)
@@ -85,8 +86,15 @@ async function getSupabase() {
 }
 
 let cachedShoppingXml = null;
+let cachedShoppingEpoch = null;
 let shoppingCacheTime = 0;
 const SHOPPING_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+registerCatalogMemoryInvalidator(() => {
+  cachedShoppingXml = null;
+  cachedShoppingEpoch = null;
+  shoppingCacheTime = 0;
+});
 
 function formatGoogleShoppingTitle(product, variant, brandName = 'Weave 365') {
   let base = (product.title || product.metaTitle || 'Banarasi Collection')
@@ -180,7 +188,7 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
     const brandName = storeConfig?.name || 'Weave 365';
     const cat = String(product.category || '').toLowerCase();
     const size = cat === 'saree' ? '6.3m' : 'one size';
-    const weight = Number(product.weight) || 0.8;
+    const weight = Number(product.weight) || 1.2;
     const availability = product.isOutOfStock ? 'out_of_stock' : 'in_stock';
 
     let googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Sarees';
@@ -304,26 +312,31 @@ export async function GET(request) {
   try {
     const shoppingResponseHeaders = {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
-      'CDN-Cache-Control': 'max-age=86400',
-      'Cloudflare-CDN-Cache-Control': 'max-age=86400',
+      'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=3600',
+      'CDN-Cache-Control': 'max-age=3600',
+      'Cloudflare-CDN-Cache-Control': 'max-age=3600',
     };
 
     const urlObj = request?.url ? new URL(request.url) : null;
     const forceRefresh = urlObj?.searchParams?.get('refresh') === 'true' || urlObj?.searchParams?.get('nocache') === '1';
+    const epoch = await getCatalogEpoch();
 
     // 1. In-memory cache check (returns in < 0.05ms CPU)
-    if (!forceRefresh && cachedShoppingXml && (Date.now() - shoppingCacheTime < SHOPPING_TTL_MS)) {
+    if (
+      !forceRefresh &&
+      cachedShoppingXml &&
+      cachedShoppingEpoch === epoch &&
+      (Date.now() - shoppingCacheTime < SHOPPING_TTL_MS)
+    ) {
       return new Response(cachedShoppingXml, {
         status: 200,
         headers: shoppingResponseHeaders,
       });
     }
 
-    // 2. Cloudflare Edge Cache check (shared across isolates)
+    // 2. Cloudflare Edge Cache check (shared across isolates, keyed by catalog epoch)
     const cache = typeof caches !== 'undefined' && caches?.default ? caches.default : null;
-    const cacheUrl = request?.url || `${siteUrl}/api/feed/google-shopping`;
-    const cacheKey = new Request(cacheUrl, { method: 'GET' });
+    const cacheKey = new Request(`https://www.weave365.com/__feed/google-shopping/v${epoch}`, { method: 'GET' });
 
     if (!forceRefresh && cache) {
       try {
@@ -336,35 +349,7 @@ export async function GET(request) {
       }
     }
 
-    // 3. Fast Database Read of Pre-generated Feed (< 0.5ms CPU)
-    const supabase = await getSupabase();
-    if (!forceRefresh && supabase) {
-      try {
-        const { data: sheetRow } = await supabase
-          .from('sheet_data')
-          .select('csv_data')
-          .eq('id', 'google_shopping_xml')
-          .maybeSingle();
-
-        if (sheetRow?.csv_data) {
-          cachedShoppingXml = sheetRow.csv_data;
-          shoppingCacheTime = Date.now();
-          const response = new Response(sheetRow.csv_data, {
-            status: 200,
-            headers: shoppingResponseHeaders,
-          });
-          if (cache) {
-            try { await cache.put(cacheKey, response.clone()); } catch {}
-          }
-          return response;
-        }
-      } catch (dbErr) {
-        console.warn('[Google Shopping] Failed to read pre-generated feed from sheet_data:', dbErr.message);
-      }
-    }
-
-    // 4. Cold Fallback: If google_shopping_xml is not yet pre-generated in sheet_data, build it once and store it
-    console.log('[Google Shopping] Generating XML feed on edge (cold fallback)...');
+    // 3. Build fresh Google Shopping XML feed from live catalog (cached by epoch in L1 + L2)
     const products = await fetchProducts();
     if (!products || !Array.isArray(products)) {
       throw new Error('Failed to retrieve products.');
@@ -377,6 +362,7 @@ export async function GET(request) {
     const feedXml = buildGoogleShoppingXml(products, requestSiteUrl);
 
     cachedShoppingXml = feedXml;
+    cachedShoppingEpoch = epoch;
     shoppingCacheTime = Date.now();
 
     const response = new Response(feedXml, {
@@ -390,19 +376,6 @@ export async function GET(request) {
       } catch (e) {
         // Ignore cache put error
       }
-    }
-
-    // Asynchronously persist to sheet_data for all future requests without blocking response
-    if (supabase) {
-      supabase.from('sheet_data').upsert({
-        id: 'google_shopping_xml',
-        csv_data: feedXml,
-        updated_at: new Date().toISOString(),
-      }).then(() => {
-        console.log('✅ Saved cold-fallback google_shopping_xml to sheet_data');
-      }).catch((e) => {
-        console.warn('[Google Shopping] Failed to persist cold fallback to sheet_data:', e.message);
-      });
     }
 
     return response;

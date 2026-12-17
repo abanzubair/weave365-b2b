@@ -17,7 +17,7 @@ const R2_CONFIG = {
  * Direct S3 API PUT to Cloudflare R2 using Web Crypto (SigV4)
  * Enables uploading directly to R2 in local dev or outside Cloudflare Pages bindings.
  */
-async function uploadToR2ViaS3(key, buffer, contentType, env = {}) {
+async function sendR2S3Request(method, key, { buffer = null, contentType = null, env = {} } = {}) {
   const endpoint = (env?.R2_ENDPOINT || process.env.R2_ENDPOINT || R2_CONFIG.endpoint)?.replace(/\/$/, '');
   const bucket = env?.R2_BUCKET_NAME || process.env.R2_BUCKET_NAME || R2_CONFIG.bucket;
   const accessKeyId = env?.R2_ACCESS_KEY_ID || process.env.R2_ACCESS_KEY_ID || R2_CONFIG.accessKeyId;
@@ -25,84 +25,107 @@ async function uploadToR2ViaS3(key, buffer, contentType, env = {}) {
 
   if (!endpoint || !accessKeyId || !secretAccessKey) return null;
 
+  const url = new URL(`${endpoint}/${bucket}/${key}`);
+  const host = url.host;
+  const path = url.pathname;
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const region = 'auto';
+  const service = 's3';
+
+  const payloadBytes = buffer || new Uint8Array(0);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', payloadBytes);
+  const payloadHash = Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  const canonicalHeaders = `host:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+  const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
+  const canonicalRequest = `${method}\n${path}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
+
+  const canonicalReqHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalRequest));
+  const canonicalReqHash = Array.from(new Uint8Array(canonicalReqHashBuf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
+  const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${credentialScope}\n${canonicalReqHash}`;
+
+  async function hmac(keyBytes, data) {
+    const cryptoKey = await crypto.subtle.importKey(
+      'raw',
+      keyBytes,
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const signature = await crypto.subtle.sign(
+      'HMAC',
+      cryptoKey,
+      typeof data === 'string' ? new TextEncoder().encode(data) : data
+    );
+    return new Uint8Array(signature);
+  }
+
+  const kSecret = new TextEncoder().encode('AWS4' + secretAccessKey);
+  const kDate = await hmac(kSecret, dateStamp);
+  const kRegion = await hmac(kDate, region);
+  const kService = await hmac(kRegion, service);
+  const kSigning = await hmac(kService, 'aws4_request');
+  const signatureBytes = await hmac(kSigning, stringToSign);
+  const signatureHex = Array.from(signatureBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  const authHeader = `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signatureHex}`;
+  const headers = {
+    Host: host,
+    'x-amz-date': amzDate,
+    'x-amz-content-sha256': payloadHash,
+    Authorization: authHeader,
+  };
+  if (contentType) headers['Content-Type'] = contentType;
+
+  return fetch(url, {
+    method,
+    headers,
+    ...(buffer ? { body: buffer } : {}),
+  });
+}
+
+async function uploadToR2ViaS3(key, buffer, contentType, env = {}) {
   try {
-    const url = new URL(`${endpoint}/${bucket}/${key}`);
-    const host = url.host;
-    const path = url.pathname;
-    const now = new Date();
-    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-    const dateStamp = amzDate.slice(0, 8);
-    const region = 'auto';
-    const service = 's3';
-
-    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-    const payloadHash = Array.from(new Uint8Array(hashBuffer))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-
-    const canonicalHeaders = `host:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
-    const signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
-    const canonicalRequest = `PUT\n${path}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
-
-    const canonicalReqHashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalRequest));
-    const canonicalReqHash = Array.from(new Uint8Array(canonicalReqHashBuf))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-
-    const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
-    const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${credentialScope}\n${canonicalReqHash}`;
-
-    async function hmac(keyBytes, data) {
-      const cryptoKey = await crypto.subtle.importKey(
-        'raw',
-        keyBytes,
-        { name: 'HMAC', hash: 'SHA-256' },
-        false,
-        ['sign']
-      );
-      const signature = await crypto.subtle.sign(
-        'HMAC',
-        cryptoKey,
-        typeof data === 'string' ? new TextEncoder().encode(data) : data
-      );
-      return new Uint8Array(signature);
-    }
-
-    const kSecret = new TextEncoder().encode('AWS4' + secretAccessKey);
-    const kDate = await hmac(kSecret, dateStamp);
-    const kRegion = await hmac(kDate, region);
-    const kService = await hmac(kRegion, service);
-    const kSigning = await hmac(kService, 'aws4_request');
-    const signatureBytes = await hmac(kSigning, stringToSign);
-    const signatureHex = Array.from(signatureBytes)
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-
-    const authHeader = `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signatureHex}`;
-
-    const res = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        Host: host,
-        'x-amz-date': amzDate,
-        'x-amz-content-sha256': payloadHash,
-        Authorization: authHeader,
-        'Content-Type': contentType || 'image/jpeg',
-      },
-      body: buffer,
+    const res = await sendR2S3Request('PUT', key, {
+      buffer,
+      contentType: contentType || 'image/jpeg',
+      env,
     });
-
+    if (!res) return null;
     if (res.ok) {
       const baseUrl = env?.NEXT_PUBLIC_R2_URL || process.env.NEXT_PUBLIC_R2_URL || R2_CONFIG.publicUrl || 'https://assets.weave365.com';
       return `${baseUrl.replace(/\/$/, '')}/${key}`;
-    } else {
-      const errText = await res.text().catch(() => '');
-      console.error(`[R2 S3 Upload Failed] HTTP ${res.status}:`, errText);
     }
+    const errText = await res.text().catch(() => '');
+    console.error(`[R2 S3 Upload Failed] HTTP ${res.status}:`, errText);
   } catch (err) {
-    console.warn('[R2 S3 Upload Error]:', err);
+    console.error('[R2 S3 Upload Exception]', err);
   }
   return null;
+}
+
+async function deleteFromR2ViaS3(key, env = {}) {
+  try {
+    const res = await sendR2S3Request('DELETE', key, { env });
+    if (!res) return { deleted: false, reason: 's3_unconfigured' };
+    if (res.ok || res.status === 204 || res.status === 404) {
+      return { deleted: true, key };
+    }
+    const errText = await res.text().catch(() => '');
+    return { deleted: false, key, reason: `s3_http_${res.status}: ${errText}` };
+  } catch (err) {
+    return { deleted: false, key, reason: err?.message || 's3_delete_error' };
+  }
 }
 
 export async function POST(request) {
@@ -294,4 +317,57 @@ export async function POST(request) {
       { status: 500 }
     );
   }
+}
+
+/**
+ * Safely deletes an R2 object by its public URL (`https://assets.weave365.com/...`)
+ * using the native Cloudflare R2 binding if available, or logs/skips safely.
+ *
+ * @param {string} imageUrl
+ * @returns {Promise<{ deleted: boolean, key?: string, reason?: string }>}
+ */
+export async function deleteFromR2ByUrl(imageUrl) {
+  const urlStr = String(imageUrl || '').trim();
+  if (!urlStr || !urlStr.includes('assets.weave365.com/')) {
+    return { deleted: false, reason: 'not_r2_url' };
+  }
+
+  let key = '';
+  try {
+    const parsed = new URL(urlStr);
+    key = parsed.pathname.replace(/^\/+/, '');
+  } catch {
+    const parts = urlStr.split('assets.weave365.com/');
+    key = (parts[1] || '').split('?')[0].replace(/^\/+/, '');
+  }
+
+  if (!key) {
+    return { deleted: false, reason: 'empty_key' };
+  }
+
+  let context = null;
+  try {
+    context = getRequestContext();
+  } catch {
+    // Outside Cloudflare Pages request context
+  }
+
+  const r2Bucket = context?.env?.R2_BUCKET;
+  if (r2Bucket && typeof r2Bucket.delete === 'function') {
+    try {
+      await r2Bucket.delete(key);
+      return { deleted: true, key };
+    } catch (err) {
+      console.warn(`[R2 Delete] Failed to delete ${key}:`, err?.message || err);
+      return { deleted: false, key, reason: err?.message || 'r2_delete_error' };
+    }
+  }
+
+  const s3Res = await deleteFromR2ViaS3(key, context?.env);
+  if (s3Res.deleted) {
+    return s3Res;
+  }
+
+  console.info(`[R2 Delete] Unable to delete key ${key}: ${s3Res.reason || 'r2_binding_unavailable'}`);
+  return { deleted: false, key, reason: s3Res.reason || 'r2_binding_unavailable' };
 }

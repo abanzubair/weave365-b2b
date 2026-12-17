@@ -12,7 +12,8 @@ import {
   embedMultimodalContent as defaultEmbedMultimodalContent,
 } from './geminiClient.js';
 import { buildWhatsAppHandoffUrl } from '../../data/chatbotKnowledgeBase.js';
-import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } from '../../utils/edgeDataCache.js';
+import { registerCatalogMemoryInvalidator } from '../../utils/edgeDataCache.js';
+import { getUnifiedCatalog } from '../catalogRepository.js';
 
 export const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 export const IMAGE_FETCH_TIMEOUT_MS = 4500;
@@ -21,6 +22,10 @@ export const MAX_CANDIDATE_IMAGE_BYTES = 1024 * 1024; // 1MB per candidate refer
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 let catalogCache = null;
+
+registerCatalogMemoryInvalidator(() => {
+  catalogCache = null;
+});
 
 export function _clearCatalogGroundingCacheForTesting() {
   catalogCache = null;
@@ -290,45 +295,12 @@ export async function loadLiveCatalog({ supabase, forceRefresh = false, catalogO
   }
 
   try {
-    const useEdgeCache = isRealSupabaseClient(client);
-    const [sheetRow, stockRows, sellerRows] = await Promise.all([
-      getCachedSheetDataRow(client, 'products_json'),
-      getOrFetchEdgeCached(
-        'table:vendor_product_stock',
-        async () => {
-          const { data } = await client.from('vendor_product_stock').select('*');
-          return Array.isArray(data) ? data : [];
-        },
-        { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
-      ),
-      getOrFetchEdgeCached(
-        'table:seller_products_approved',
-        async () => {
-          const { data } = await client.from('seller_products').select('*').eq('status', 'approved');
-          return Array.isArray(data) ? data : [];
-        },
-        { ttlSeconds: 600, r2TtlSeconds: 3600, bypass: !useEdgeCache }
-      ),
-    ]);
+    const { products } = await getUnifiedCatalog(client, {
+      includeArchived: false,
+      includeCost: false,
+    });
 
-    let products = [];
-    try {
-      const raw = sheetRow?.csv_data;
-      products = typeof raw === 'string' ? JSON.parse(raw) : (Array.isArray(raw) ? raw : []);
-    } catch {
-      products = [];
-    }
-
-    if (Array.isArray(stockRows) && stockRows.length > 0) {
-      products = applyStockOverrides(products, stockRows);
-    }
-
-    if (Array.isArray(sellerRows) && sellerRows.length > 0) {
-      const mappedSeller = sellerRows.map(transformSellerProduct).filter(Boolean);
-      products = [...mappedSeller, ...products];
-    }
-
-    const normalized = products.map(normalizeCatalogProduct).filter(Boolean);
+    const normalized = (products || []).map(normalizeCatalogProduct).filter(Boolean);
     catalogCache = {
       products: normalized,
       timestamp: now,

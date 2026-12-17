@@ -18,6 +18,7 @@ import { sendBuyerOrderConfirmationEmail } from './buyerEmailService.js';
 import { recordCouponUsage } from './couponsHandler.js';
 import { DEFAULT_BASELINE_RATES, getExchangeRates } from '../../../src/services/exchangeRateService.js';
 import { roundCurrency } from '../../../src/services/pricingService.js';
+import { adjustOrderVariantStock } from '../../../src/services/catalogRepository.js';
 import {
   PAYPAL_SUPPORTED_CURRENCIES,
   PAYPAL_ZERO_DECIMAL_CURRENCIES,
@@ -746,6 +747,10 @@ async function confirmCapturedOrderFallback({
 
   const claimed = Array.isArray(updatedRows) && updatedRows.length > 0;
   const freshOrder = claimed ? updatedRows[0] : (await findOrderByPayPalOrderId(supabase, paypalOrderId)) || order;
+
+  if (claimed) {
+    await adjustOrderVariantStock(supabase, freshOrder.id, 'decrement');
+  }
 
   await safeRecordPaymentTransaction(supabase, {
     order_id: freshOrder.id,

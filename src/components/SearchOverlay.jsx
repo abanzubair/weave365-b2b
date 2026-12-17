@@ -5,7 +5,6 @@ import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
 import { priceNoticeForAccess } from '../utils/buyerAccess.js';
 import { useStorefront } from '../store/useStorefront.js';
-import { fetchProducts } from '../productData.js';
 import { sortByStockDateDesc } from '../utils/sortProducts.js';
 
 /**
@@ -57,31 +56,10 @@ export function SearchOverlay(props) {
     }
   }, [searchActive, props.search]);
 
-  // Ensure products are fetched if search is activated on pages where products weren't eagerly loaded
-  useEffect(() => {
-    if (searchActive && (!store.products || store.products.length < 25 || !store.isCatalogHydrated)) {
-      fetchProducts()
-        .then((prods) => {
-          if (prods && prods.length > 0 && store.setProducts) {
-            store.setProducts(prods, true);
-          }
-        })
-        .catch(console.error);
-    }
-  }, [searchActive, store.products, store.isCatalogHydrated, store.setProducts]);
-
-  // Handle ESC key to close search
-  useEffect(() => {
-    if (!searchActive) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setSearchActive(false);
-        setSearch('');
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [searchActive, setSearchActive, setSearch]);
+  const isInMemoryHydrated = Boolean(
+    (props.visibleProducts && props.visibleProducts.length > 0) ||
+    (store.isCatalogHydrated && store.products && store.products.length > 0)
+  );
 
   const rawProducts = (props.visibleProducts && props.visibleProducts.length > 0)
     ? props.visibleProducts
@@ -91,20 +69,58 @@ export function SearchOverlay(props) {
   const searchTerm = useMemo(() => (deferredSearch || '').trim().toLowerCase(), [deferredSearch]);
 
   const [matchingProducts, setMatchingProducts] = useState([]);
+  const [isSearchingRemote, setIsSearchingRemote] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
 
     if (!searchTerm) {
       setMatchingProducts([]);
+      setIsSearchingRemote(false);
       return;
     }
 
     const searchTerms = searchTerm.split(/\s+/).filter(Boolean);
     if (searchTerms.length === 0) {
       setMatchingProducts([]);
+      setIsSearchingRemote(false);
       return;
     }
+
+    if (!isInMemoryHydrated) {
+      setIsSearchingRemote(true);
+      const debounceTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(
+            `/api/catalog?type=products&search=${encodeURIComponent(searchTerm)}&limit=12`,
+            { signal: controller.signal }
+          );
+          if (!res.ok) throw new Error(`Search failed: ${res.status}`);
+          const data = await res.json();
+          if (cancelled) return;
+          const list = Array.isArray(data) ? data : (Array.isArray(data?.products) ? data.products : []);
+          setMatchingProducts(sortByStockDateDesc(list.filter((p) => !p.isArchived)));
+        } catch (err) {
+          if (err?.name !== 'AbortError' && !cancelled) {
+            console.error('[SearchOverlay] Remote search error:', err);
+            setMatchingProducts([]);
+          }
+        } finally {
+          if (!cancelled) {
+            setIsSearchingRemote(false);
+          }
+        }
+      }, 250);
+
+      return () => {
+        cancelled = true;
+        clearTimeout(debounceTimer);
+        controller.abort();
+      };
+    }
+
+    setIsSearchingRemote(false);
 
     async function filterCatalogue() {
       // Yield to main thread initially so input keystrokes render with 0 input lag
@@ -187,8 +203,22 @@ export function SearchOverlay(props) {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [rawProducts, searchTerm]);
+  }, [isInMemoryHydrated, rawProducts, searchTerm]);
+
+  // Handle ESC key to close search
+  useEffect(() => {
+    if (!searchActive) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSearchActive(false);
+        setSearch('');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [searchActive, setSearchActive, setSearch]);
 
   const handleSearchSubmit = (overrideSearch) => {
     const term = (overrideSearch !== undefined ? overrideSearch : search).trim();
@@ -325,10 +355,16 @@ export function SearchOverlay(props) {
               <div className="premium-search-results-panel">
                 <div className="results-header">
                   <span className="results-title">Collections Found</span>
-                  <span className="results-count">{matchingProducts.length} premium products</span>
+                  <span className="results-count">
+                    {isSearchingRemote ? 'Searching…' : `${matchingProducts.length} premium products`}
+                  </span>
                 </div>
 
-                {matchingProducts.length > 0 ? (
+                {isSearchingRemote ? (
+                  <div className="premium-search-no-results-state">
+                    <p>Searching collections for "{search}"…</p>
+                  </div>
+                ) : matchingProducts.length > 0 ? (
                   <div className="results-split-layout">
                     <div className="results-products-grid">
                       {matchingProducts.slice(0, 6).map((product) => {

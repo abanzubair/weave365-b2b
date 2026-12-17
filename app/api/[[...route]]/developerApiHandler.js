@@ -22,7 +22,12 @@ import {
   getCachedSheetDataRow,
   getOrFetchEdgeCached,
   isRealSupabaseClient,
+  registerCatalogMemoryInvalidator,
 } from '../../../src/utils/edgeDataCache.js';
+import {
+  fetchProductsByIdentifiers,
+  getUnifiedCatalog,
+} from '../../../src/services/catalogRepository.js';
 
 let _mockPartnersForTesting = null;
 export function _setShippingPartnersForTesting(partners) {
@@ -583,36 +588,11 @@ export function _clearStockMapCacheForTesting() {
   clearEdgeMemoryCache();
 }
 
-export function _setStockMapForTesting(stockMap) {
-  stockMapDataCache = stockMap ? { stockMap, timestamp: Date.now() } : null;
+export function _setStockMapForTesting() {
+  // No-op: stock_map table/cache removed; stock is queried directly from products & product_variants.
 }
 
-export async function getCachedStockMap(supabase) {
-  const now = Date.now();
-  if (stockMapDataCache && (now - stockMapDataCache.timestamp < STOCK_MAP_CACHE_TTL_MS)) {
-    return stockMapDataCache.stockMap;
-  }
-
-  if (!supabase) return null;
-
-  try {
-    const row = await getCachedSheetDataRow(supabase, 'stock_map', { ttlSeconds: 300 });
-
-    if (row?.csv_data) {
-      const parsed = typeof row.csv_data === 'string' ? JSON.parse(row.csv_data) : row.csv_data;
-      if (parsed && typeof parsed === 'object') {
-        stockMapDataCache = {
-          stockMap: parsed,
-          updatedAt: row.updated_at,
-          timestamp: now,
-        };
-        return parsed;
-      }
-    }
-  } catch (err) {
-    console.warn('[getCachedStockMap] Error reading stock_map cache:', err.message);
-  }
-
+export async function getCachedStockMap() {
   return null;
 }
 
@@ -622,38 +602,23 @@ async function getCachedCatalogProducts(supabase) {
     return catalogDataCache.products;
   }
 
-  const useEdgeCache = isRealSupabaseClient(supabase);
-  const [sheetRow, stockData] = await Promise.all([
-    getCachedSheetDataRow(supabase, 'products_json'),
-    getOrFetchEdgeCached(
-      'table:vendor_product_stock',
-      async () => {
-        const { data } = await supabase.from('vendor_product_stock').select('*');
-        return Array.isArray(data) ? data : [];
-      },
-      { ttlSeconds: 300, r2TtlSeconds: 1800, bypass: !useEdgeCache }
-    ),
-  ]);
-
-  let products = [];
-  try {
-    products = typeof sheetRow?.csv_data === 'string'
-      ? JSON.parse(sheetRow.csv_data || '[]')
-      : (Array.isArray(sheetRow?.csv_data) ? sheetRow.csv_data : []);
-  } catch {
-    products = [];
-  }
-
-  if (Array.isArray(stockData) && stockData.length > 0) {
-    products = applyStockOverrides(products, stockData);
-  }
+  const { products } = await getUnifiedCatalog(supabase, {
+    includeArchived: true,
+    includeCost: false,
+  });
 
   catalogDataCache = {
-    products,
+    products: Array.isArray(products) ? products : [],
     timestamp: now,
   };
-  return products;
+  return catalogDataCache.products;
 }
+
+registerCatalogMemoryInvalidator(() => {
+  catalogDataCache = null;
+  syncFeedCache.clear();
+  syncFeedResponseCache.clear();
+});
 
 /**
  * Compute SHA-256 hash using native Web Crypto API (Edge-safe)
@@ -2120,9 +2085,7 @@ export function formatForWooCommerceCsv(products, effectiveKey = null, markupOpt
 }
 
 /**
- * Ultra-fast stock status route handler (<0.5ms CPU).
- * Directly reads decoupled stock_map from memory cache or sheet_data (id: 'stock_map'),
- * completely bypassing the 437 KB products_json catalog download and JSON.parse.
+ * Stock status route handler querying `products` + `product_variants` directly.
  */
 export async function handleStockStatusRequest(request, supabase, auth, searchParams) {
   const cors = getCorsHeaders(request, auth?.keyRecord?.client_website);
@@ -2130,93 +2093,21 @@ export async function handleStockStatusRequest(request, supabase, auth, searchPa
   const isSandbox = isSandboxKey(auth?.keyRecord);
   const responseHeaders = { ...securePrivateHeaders, ...cors, ...envHeaders };
 
-  // 1. Fast path: Read decoupled lightweight stock_map (<0.5ms CPU)
-  const rawStockMap = await getCachedStockMap(supabase);
+  const stockSkusParam = searchParams?.get('skus') || searchParams?.get('ids') || searchParams?.get('sku');
+  const requestedList = stockSkusParam
+    ? stockSkusParam.split(',').map((s) => s.trim()).filter(Boolean)
+    : [];
 
-  if (rawStockMap && typeof rawStockMap === 'object' && Object.keys(rawStockMap).length > 0) {
-    const isCurated = auth?.keyRecord?.catalog_mode === 'curated' || (Array.isArray(auth?.keyRecord?.selected_skus) && auth.keyRecord.selected_skus.length > 0);
-    let authorizedSet = isCurated
-      ? new Set((auth.keyRecord.selected_skus || []).map((s) => String(s).trim().toLowerCase()).filter(Boolean))
-      : null;
+  const products = requestedList.length > 0
+    ? await fetchProductsByIdentifiers(supabase, requestedList, { includeArchived: true, includeCost: false })
+    : await getCachedCatalogProducts(supabase);
 
-    if (isSandbox) {
-      const products = await getCachedCatalogProducts(supabase);
-      const sandboxProducts = getAuthorizedProducts(products, auth.keyRecord);
-      authorizedSet = new Set();
-      sandboxProducts.forEach((p) => {
-        if (p?.id) authorizedSet.add(String(p.id).trim().toLowerCase());
-        if (p?.groupKey) authorizedSet.add(String(p.groupKey).trim().toLowerCase());
-        if (Array.isArray(p?.variants)) {
-          p.variants.forEach((v) => {
-            if (v?.code) authorizedSet.add(String(v.code).trim().toLowerCase());
-          });
-        }
-      });
-    }
-
-    const isSkuAuthorized = (sku) => {
-      if (!authorizedSet) return true;
-      const lower = String(sku || '').trim().toLowerCase();
-      if (authorizedSet.has(lower)) return true;
-      for (const authSku of authorizedSet) {
-        if (lower.startsWith(authSku + '-') || lower.startsWith(authSku + '_')) {
-          return true;
-        }
-      }
-      return false;
-    };
-
-    const stockSkusParam = searchParams?.get('skus') || searchParams?.get('ids') || searchParams?.get('sku');
-    const requestedSkus = stockSkusParam
-      ? new Set(stockSkusParam.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))
-      : null;
-
-    let stockMap = {};
-
-    if (requestedSkus) {
-      for (const [key, item] of Object.entries(rawStockMap)) {
-        const lowerKey = key.toLowerCase();
-        // Match if directly requested or if it's a variant of a requested parent SKU
-        const isRequested = requestedSkus.has(lowerKey) ||
-          Array.from(requestedSkus).some((r) => lowerKey.startsWith(r + '-'));
-        if (isRequested) {
-          if (isSkuAuthorized(lowerKey)) {
-            stockMap[key] = item;
-          }
-        }
-      }
-    } else if (authorizedSet) {
-      for (const [key, item] of Object.entries(rawStockMap)) {
-        if (isSkuAuthorized(key)) {
-          stockMap[key] = item;
-        }
-      }
-    } else {
-      stockMap = rawStockMap;
-    }
-
-    return Response.json({
-      status: 'success',
-      environment: isSandbox ? 'sandbox' : 'production',
-      is_sandbox: isSandbox,
-      timestamp: new Date().toISOString(),
-      total_items: Object.keys(stockMap).length,
-      stock_map: stockMap,
-    }, {
-      status: 200,
-      headers: responseHeaders,
-    });
-  }
-
-  // 2. Fallback path: Full catalog download & parse if stock_map is not yet initialized
-  const products = await getCachedCatalogProducts(supabase);
   const authorizedProducts = getAuthorizedProducts(products, auth?.keyRecord);
   let resultProducts = authorizedProducts;
 
-  const stockSkusParam = searchParams?.get('skus') || searchParams?.get('ids') || searchParams?.get('sku');
   let requestedSkus = null;
-  if (stockSkusParam) {
-    requestedSkus = new Set(stockSkusParam.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+  if (requestedList.length > 0) {
+    requestedSkus = new Set(requestedList.map((s) => s.toLowerCase()));
     resultProducts = resultProducts.filter((p) => {
       const pId = String(p.id || '').trim().toLowerCase();
       const pGroup = String(p.groupKey || '').trim().toLowerCase();
@@ -2690,11 +2581,12 @@ export async function handleDeveloperApiGet(request, pathSegments) {
       }, { status: 400, headers: { ...cors, ...envHeaders } });
     }
 
-    const products = await getCachedCatalogProducts(supabase);
+    const rawSkus = skuParam.split(',').map(s => s.trim()).filter(Boolean);
+    const products = await fetchProductsByIdentifiers(supabase, rawSkus, { includeArchived: true, includeCost: false });
 
     // Restrict product search to authorized catalog FIRST
     const authorizedProducts = getAuthorizedProducts(products, auth.keyRecord);
-    const skuList = skuParam.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    const skuList = rawSkus.map(s => s.toLowerCase());
 
     // If multiple SKUs requested (Batch Mode)
     if (skuList.length > 1) {
@@ -5147,12 +5039,9 @@ export async function handleDeveloperApiPost(request, pathSegments) {
       // Fetch catalog for SKU validation and item metadata enrichment (title, images, price)
       let catalogList = [];
       try {
-        const sheetRow = await getCachedSheetDataRow(supabase, 'products_json');
-        if (sheetRow?.csv_data) {
-          catalogList = typeof sheetRow.csv_data === 'string' ? JSON.parse(sheetRow.csv_data) : sheetRow.csv_data;
-        }
+        catalogList = await getCachedCatalogProducts(supabase);
       } catch (e) {
-        console.warn('Failed to load products_json for order enrichment:', e);
+        console.warn('Failed to load catalog for order enrichment:', e);
       }
 
       if (!Array.isArray(catalogList) || catalogList.length === 0) {
@@ -5407,18 +5296,31 @@ export async function handleDeveloperApiPost(request, pathSegments) {
       const codAmountToCollect = isCod ? (isMixedOrder ? calculatedRetailTotal : Number(body?.cod_amount || customerOrderAmount)) : 0;
       const resellerProfitMargin = orderCurrency === 'INR' ? Math.max(0, customerOrderAmount - totalWholesaleAmount) : 0;
 
-      // Check Real-Time Stock Availability for all items before placing
-      const { data: stockData } = await supabase.from('vendor_product_stock').select('*');
+      // Check Real-Time Stock Availability for ordered items directly from products & product_variants
+      const checkIds = Array.from(
+        new Set(
+          normalizedItems
+            .flatMap((it) => [it.sku, it.product_id])
+            .map((v) => String(v || '').trim())
+            .filter(Boolean)
+        )
+      );
+      const checkedProducts = checkIds.length > 0
+        ? await fetchProductsByIdentifiers(supabase, checkIds, { includeArchived: true, includeCost: false })
+        : [];
       const outOfStockItems = [];
 
       for (const item of normalizedItems) {
         const itemSkuLower = String(item.sku || '').toLowerCase();
         const itemProdLower = String(item.product_id || '').toLowerCase();
-        const override = (stockData || []).find((s) => {
-          const sId = String(s.product_id || '').toLowerCase();
-          return sId === itemSkuLower || (itemProdLower && sId === itemProdLower);
+        const matched = checkedProducts.find((p) => {
+          const pId = String(p.id || '').toLowerCase();
+          const pSku = String(p.sku || '').toLowerCase();
+          return (itemProdLower && (pId === itemProdLower || pSku === itemProdLower)) ||
+            (itemSkuLower && (pId === itemSkuLower || pSku === itemSkuLower)) ||
+            (Array.isArray(p.variants) && p.variants.some((v) => String(v.code || '').toLowerCase() === itemSkuLower));
         });
-        if (override && override.stock_status === 'out-of-stock') {
+        if (matched && (matched.isOutOfStock || matched.isArchived || matched.stockStatusOverride === 'out-of-stock')) {
           outOfStockItems.push({ sku: item.sku, reason: 'Out of stock in warehouse' });
         }
       }

@@ -18,7 +18,7 @@ export default function DashboardOverview({
   updateInquiryStatus,
   loadAdminData,
   setSelectedUserList,
-  handleManualSync,
+  handleRefreshCatalogCache,
   syncStatus,
   loading = false,
 }) {
@@ -657,8 +657,8 @@ export default function DashboardOverview({
   if (loading || syncStatus === 'loading') {
     return (
       <AdminLoadingScreen
-        title={syncStatus === 'loading' ? 'Syncing Google Sheets Catalog...' : 'Loading Dashboard Overview...'}
-        subtitle={syncStatus === 'loading' ? 'Updating inventory and synchronizing Supabase tables…' : 'Calculating sales volume, order metrics, and pending tasks…'}
+        title={syncStatus === 'loading' ? 'Refreshing Catalog Cache...' : 'Loading Dashboard Overview...'}
+        subtitle={syncStatus === 'loading' ? 'Purging edge caches and refreshing dashboard data…' : 'Calculating sales volume, order metrics, and pending tasks…'}
       />
     );
   }
@@ -670,12 +670,12 @@ export default function DashboardOverview({
         <button
           type="button"
           className="admin-sync-sheets-btn"
-          onClick={handleManualSync}
+          onClick={handleRefreshCatalogCache}
           disabled={syncStatus === 'loading'}
-          title="Manually trigger Google Sheets sync to refresh live inventory & pricing"
+          title="Purge edge caches and refresh live catalog data"
         >
           <RefreshCw size={13.5} className={`sync-icon ${syncStatus === 'loading' ? 'spin-icon' : ''}`} />
-          <span>{syncStatus === 'loading' ? 'Syncing...' : 'Sync Google Sheet'}</span>
+          <span>{syncStatus === 'loading' ? 'Refreshing...' : 'Refresh Catalog Cache'}</span>
         </button>
       </div>
 

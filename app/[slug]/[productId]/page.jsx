@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { fetchProducts } from '../../../src/productData.js';
 import { getProductCategorySlug, siteUrl, storeConfig } from '../../../src/config.js';
 import { isSupabaseConfigured, supabase } from '../../../src/supabaseClient.js';
+import { fetchProductByIdentifier } from '../../../src/services/catalogRepository.js';
 import { getSeoMetadata } from '../../../src/utils/seoHelper.js';
 import { getOptimizedImageUrl, getImageSrcSet } from '../../../src/utils/imageOptimizer.js';
 import ProductPageClient from './ProductPageClient.jsx';
@@ -233,7 +234,13 @@ export async function generateMetadata({ params, searchParams }) {
   const resolvedSearchParams = await searchParams;
   const rawId = decodeURIComponent(resolvedParams?.productId || '');
   const products = await getCachedProducts();
-  let product = products.find((item) => item.id === rawId);
+  const rawLower = rawId.toLowerCase();
+  let product = products.find(
+    (item) =>
+      item.id === rawId ||
+      item.sku === rawId ||
+      (item.seoSlug && item.seoSlug.toLowerCase() === rawLower)
+  );
   let requestedColor = resolvedSearchParams?.color || null;
 
   if (!product) {
@@ -242,6 +249,11 @@ export async function generateMetadata({ params, searchParams }) {
       const v = product.variants.find((v) => v.code === rawId);
       if (v?.color) requestedColor = v.color;
     }
+  }
+
+  if (!product && isSupabaseConfigured && supabase) {
+    const { product: resolved } = await fetchProductByIdentifier(supabase, rawId).catch(() => ({ product: null }));
+    if (resolved) product = resolved;
   }
 
   if (!product || product.isArchived) {
@@ -327,7 +339,13 @@ export default async function ProductPage({ params, searchParams }) {
   const categoryParam = resolvedParams?.slug || resolvedParams?.category || '';
 
   const products = await getCachedProducts();
-  let product = products.find((item) => item.id === rawId);
+  const rawLower = rawId.toLowerCase();
+  let product = products.find(
+    (item) =>
+      item.id === rawId ||
+      item.sku === rawId ||
+      (item.seoSlug && item.seoSlug.toLowerCase() === rawLower)
+  );
 
   // If rawId is a variant code (e.g. 102045-4), redirect to parent product with ?color=
   if (!product) {
@@ -339,6 +357,24 @@ export default async function ProductPage({ params, searchParams }) {
         ? `?color=${encodeURIComponent(matchedVariant.color)}`
         : `?variant=${encodeURIComponent(rawId)}`;
       redirect(`/${catSlug}/${encodeURIComponent(product.id)}${colorQuery}`);
+    }
+  }
+
+  // Fallback: lookup by legacy_id, sku, slug, or product_slug_redirects in Supabase
+  if (!product && isSupabaseConfigured && supabase) {
+    const { product: resolved, redirectedFromSlug } = await fetchProductByIdentifier(supabase, rawId).catch(() => ({
+      product: null,
+      redirectedFromSlug: null,
+    }));
+    if (resolved) {
+      if (redirectedFromSlug) {
+        const catSlug = getProductCategorySlug(resolved.id, resolved.category);
+        const colorQuery = resolvedSearchParams?.color
+          ? `?color=${encodeURIComponent(resolvedSearchParams.color)}`
+          : '';
+        redirect(`/${catSlug}/${encodeURIComponent(resolved.id)}${colorQuery}`);
+      }
+      product = resolved;
     }
   }
 

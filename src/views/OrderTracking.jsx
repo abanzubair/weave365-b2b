@@ -419,45 +419,65 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
     };
   }, [resolvedItems, order, totalOrderValue, customerStoreCurrency, isInternationalOrder, isApiWholesaleBilling]);
 
-  // Ensure catalog products are available for image & title lookups
+  // Sync passed-in products if available, otherwise fetch only missing product IDs for the active order
   useEffect(() => {
     if (products && products.length > 0) {
       setCatalogProducts(products);
-      return;
     }
+  }, [products]);
+
+  useEffect(() => {
+    if (!order) return;
+    const rawItems = Array.isArray(order.order_items) && order.order_items.length > 0
+      ? order.order_items
+      : (Array.isArray(order.items) ? order.items : []);
+
+    const missingIds = Array.from(
+      new Set(
+        rawItems
+          .filter((item) => !item.thumbnail_url && !item.image && !item.image_url)
+          .map((item) => {
+            const rawCode = String(
+              item.product_id || item.product_group_key || item.groupKey || item.variant_code || item.sku || item.id || ''
+            ).trim();
+            if (!rawCode) return '';
+            return rawCode.includes('-') ? rawCode.split('-')[0].trim() : rawCode;
+          })
+          .filter(Boolean)
+      )
+    );
+
+    if (missingIds.length === 0) return;
 
     let active = true;
-    async function loadCatalog() {
+    async function loadOrderProductsByIds() {
       try {
-        // Prefer CDN-cached Edge catalog API to avoid direct browser Supabase PostgREST egress
-        const res = await fetch('/api/catalog?type=products');
-        if (res.ok) {
-          const apiProducts = await res.json();
-          if (active && Array.isArray(apiProducts) && apiProducts.length > 0) {
-            setCatalogProducts(apiProducts);
-            return;
-          }
-        }
-      } catch {
-        // Fall through to Supabase fallback
-      }
-
-      try {
-        const { data: sheetRow } = await supabase.from('sheet_data').select('csv_data').eq('id', 'products_json').maybeSingle();
-        if (active && sheetRow?.csv_data) {
-          const parsed = typeof sheetRow.csv_data === 'string' ? JSON.parse(sheetRow.csv_data) : sheetRow.csv_data;
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setCatalogProducts(parsed);
-          }
+        const res = await fetch(`/api/catalog?ids=${encodeURIComponent(missingIds.join(','))}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const fetched = Array.isArray(data) ? data : (Array.isArray(data?.products) ? data.products : []);
+        if (active && fetched.length > 0) {
+          setCatalogProducts((prev) => {
+            const existingIds = new Set((prev || []).map((p) => String(p.id || p.groupKey || '')));
+            const merged = [...(prev || [])];
+            fetched.forEach((p) => {
+              const key = String(p.id || p.groupKey || '');
+              if (key && !existingIds.has(key)) {
+                existingIds.add(key);
+                merged.push(p);
+              }
+            });
+            return merged;
+          });
         }
       } catch (err) {
-        console.warn('Failed to load fallback products for tracking view:', err);
+        console.warn('Failed to load order item catalog metadata:', err);
       }
     }
 
-    void loadCatalog();
+    void loadOrderProductsByIds();
     return () => { active = false; };
-  }, [products]);
+  }, [order]);
 
   // Fetch order tracking data by ID
   useEffect(() => {

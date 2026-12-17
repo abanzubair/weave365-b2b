@@ -39,7 +39,7 @@ import {
 } from '../components/icons.jsx';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { getStorefrontSupabase } from '../services/boutiqueSyncService.js';
-import { clearProductDataCache, fetchProducts } from '../productData.js';
+import { clearProductDataCache } from '../productData.js';
 import { useStorefront } from '../store/useStorefront.js';
 import { blogPosts } from '../data/blogPosts.js';
 
@@ -59,7 +59,7 @@ import EnquiresManager from './admin/EnquiresManager.jsx';
 import InfluencerManager from './admin/InfluencerManager.jsx';
 import BuyerActivity from './admin/BuyerActivity.jsx';
 import { InvoiceCourierManager } from './admin/InvoiceCourierManager.jsx';
-import AdminStockManager from './admin/AdminStockManager.jsx';
+import AdminProductsManager from '../components/admin/products/AdminProductsManager.jsx';
 import ApiManager from './admin/ApiManager.jsx';
 import CountryPricingManager from './admin/CountryPricingManager.jsx';
 import ShippingRatesManager from './admin/ShippingRatesManager.jsx';
@@ -256,7 +256,7 @@ export function Admin({
   const [activeTab, setActiveTabState] = useState(() => {
     if (typeof window !== 'undefined') {
       const urlTab = new URLSearchParams(window.location.search).get('tab');
-      if (urlTab === 'stock' || urlTab === 'vendor-stock' || urlTab === 'inventory') return 'stock';
+      if (urlTab === 'products' || urlTab === 'stock' || urlTab === 'vendor-stock' || urlTab === 'inventory') return 'stock';
       if (urlTab) return urlTab;
 
       try {
@@ -277,8 +277,12 @@ export function Admin({
       try {
         localStorage.setItem('weave365_admin_active_tab', tabKey);
         const url = new URL(window.location.href);
-        url.searchParams.set('tab', tabKey);
-        window.history.replaceState({}, '', url.toString());
+        if (url.searchParams.get('tab') !== tabKey) {
+          url.searchParams.set('tab', tabKey);
+          url.searchParams.delete('product');
+          url.searchParams.delete('mode');
+          window.history.pushState({ adminTab: tabKey }, '', url.toString());
+        }
       } catch (e) {
         console.warn('Failed to persist active tab:', e);
       }
@@ -290,8 +294,10 @@ export function Admin({
     if (typeof window === 'undefined') return;
     const handlePopState = () => {
       const urlTab = new URLSearchParams(window.location.search).get('tab');
-      if (urlTab) {
-        setActiveTabState(urlTab);
+      if (urlTab === 'products' || urlTab === 'stock' || urlTab === 'vendor-stock' || urlTab === 'inventory') {
+        setActiveTabState('stock');
+      } else {
+        setActiveTabState(urlTab || 'dashboard');
       }
     };
     window.addEventListener('popstate', handlePopState);
@@ -306,7 +312,7 @@ export function Admin({
         const url = new URL(window.location.href);
         if (url.searchParams.get('tab') !== activeTab) {
           url.searchParams.set('tab', activeTab);
-          window.history.replaceState({}, '', url.toString());
+          window.history.replaceState(window.history.state || {}, '', url.toString());
         }
       } catch {}
     }
@@ -488,8 +494,8 @@ export function Admin({
     }
   }
 
-  // API Call: Sync Google Sheets manual trigger
-  async function handleManualSync() {
+  // API Call: Purge edge caches and refresh catalog cache
+  async function handleRefreshCatalogCache() {
     if (!isSupabaseConfigured || !allowed || syncStatus === 'loading') return;
     setSyncStatus('loading');
     try {
@@ -506,21 +512,13 @@ export function Admin({
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Server sync request failed.');
+        throw new Error(data.error || 'Catalog cache refresh failed.');
       }
       clearProductDataCache();
-      try {
-        const freshProducts = await fetchProducts();
-        if (Array.isArray(freshProducts) && freshProducts.length > 0) {
-          useStorefront.getState().setProducts(freshProducts);
-        }
-      } catch (e) {
-        // Non-blocking storefront refresh
-      }
-      alert('Successfully synced Google Sheets to Supabase and refreshed catalog cache!');
+      alert('Successfully refreshed catalog cache!');
       await loadAdminData();
     } catch (err) {
-      alert('Sync failed: ' + err.message);
+      alert('Cache refresh failed: ' + err.message);
     } finally {
       setSyncStatus('idle');
     }
@@ -1305,7 +1303,7 @@ export function Admin({
                   updateInquiryStatus={updateInquiryStatus}
                   loadAdminData={loadAdminData}
                   setSelectedUserList={setSelectedUserList}
-                  handleManualSync={handleManualSync}
+                  handleRefreshCatalogCache={handleRefreshCatalogCache}
                   syncStatus={syncStatus}
                   loading={isDataLoading}
                 />
@@ -1326,7 +1324,7 @@ export function Admin({
                   status={status}
                   syncStatus={syncStatus}
                   loadAdminData={loadAdminData}
-                  handleManualSync={handleManualSync}
+                  handleRefreshCatalogCache={handleRefreshCatalogCache}
                   setSelectedUserList={setSelectedUserList}
                   toggleResellerDashboard={toggleResellerDashboard}
                   updateInquiryStatus={updateInquiryStatus}
@@ -1408,8 +1406,8 @@ export function Admin({
                 />
               )}
 
-              {activeTab === 'stock' && (
-                <AdminStockManager
+              {(activeTab === 'stock' || activeTab === 'products') && (
+                <AdminProductsManager
                   products={products}
                   user={activeUser}
                   buyerProfile={buyerProfile}
