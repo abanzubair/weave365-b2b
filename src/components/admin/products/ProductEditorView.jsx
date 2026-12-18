@@ -25,6 +25,7 @@ import {
   SUIT_DUPATTA_FABRICS,
 } from '../../../constants/sellerProductOptions.js';
 import { adminProductsFetch, slugifyText } from './apiClient.js';
+import { clearProductDataCache } from '../../../productData.js';
 import ProductMediaManager from './ProductMediaManager.jsx';
 import ProductVariantsEditor from './ProductVariantsEditor.jsx';
 
@@ -78,6 +79,7 @@ function buildInitialForm(product) {
     category: raw?.category || product?.category || 'Saree',
     subcategory: raw?.subcategory || product?.subcategory || '',
     supplier_id: raw?.supplier_id || product?.supplier_id || '',
+    seller_product_id: raw?.seller_product_id || product?.sellerProductId || '',
     vendor_code: raw?.vendor_code || product?.vendor_code || product?.vendorCode || '',
     partner_name: raw?.partner_name || product?.partner_name || product?.partner || '',
     tags: Array.isArray(raw?.tags) ? raw.tags : Array.isArray(product?.tags) ? product.tags : [],
@@ -221,8 +223,7 @@ export default function ProductEditorView({
     setTagInput('');
   };
 
-  const handleSave = async (e) => {
-    e?.preventDefault();
+  const saveWithStatus = async (overrideStatus = null) => {
     if (!form.title.trim()) {
       setError('Product title is required.');
       return;
@@ -231,8 +232,10 @@ export default function ProductEditorView({
     setSaving(true);
     setError('');
     try {
+      const nextStatus = overrideStatus || form.status;
       const payload = {
         ...form,
+        status: nextStatus,
         supplier_id: UUID_RE.test(String(form.supplier_id || '').trim())
           ? String(form.supplier_id).trim()
           : null,
@@ -263,6 +266,7 @@ export default function ProductEditorView({
             body: JSON.stringify(payload),
           });
 
+      clearProductDataCache();
       const savedProduct = data?.product || payload;
       const nextForm = buildInitialForm(savedProduct);
       setForm(nextForm);
@@ -272,7 +276,10 @@ export default function ProductEditorView({
       const redirectNote = data?.slugChanged
         ? ' (Previous slug preserved with automatic 301 redirect)'
         : '';
-      onNotify?.('success', `Saved "${savedProduct.title}"${redirectNote}`);
+      const actionMsg = overrideStatus === 'active'
+        ? `Published "${savedProduct.title}"${redirectNote}`
+        : `Saved "${savedProduct.title}"${redirectNote}`;
+      onNotify?.('success', actionMsg);
       onSaved?.(savedProduct);
     } catch (err) {
       setError(err.message || 'Failed to save product');
@@ -281,14 +288,20 @@ export default function ProductEditorView({
     }
   };
 
+  const handleSave = async (e) => {
+    e?.preventDefault();
+    await saveWithStatus(null);
+  };
+
   const handleDelete = async () => {
     if (!isEdit) return;
     if (!window.confirm(`Permanently delete "${form.title}"? This cannot be undone.`)) return;
     setDeleting(true);
     try {
-      await adminProductsFetch(`/api/admin/products/${productId}`, {
+      await adminProductsFetch(`/api/admin/products/${productId}?hard=true`, {
         method: 'DELETE',
       });
+      clearProductDataCache();
       onNotify?.('success', `Deleted "${form.title}"`);
       onDeleted?.();
     } catch (err) {
@@ -362,9 +375,23 @@ export default function ProductEditorView({
           >
             Discard
           </button>
-          <button type="submit" className="ap-btn ap-btn-primary" disabled={saving}>
+          <button
+            type="submit"
+            className={form.status === 'active' ? 'ap-btn ap-btn-primary' : 'ap-btn'}
+            disabled={saving}
+          >
             {saving ? 'Saving…' : 'Save Product'}
           </button>
+          {form.status !== 'active' && (
+            <button
+              type="button"
+              className="ap-btn ap-btn-primary"
+              disabled={saving || deleting}
+              onClick={() => void saveWithStatus('active')}
+            >
+              {saving ? 'Publishing…' : form.seller_product_id ? 'Approve & Publish' : 'Publish Product'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -454,6 +481,10 @@ export default function ProductEditorView({
           {/* Media Manager */}
           <ProductMediaManager
             images={form.images}
+            variants={form.variants}
+            sku={form.sku}
+            vendorCode={form.vendor_code}
+            productTitle={form.title}
             onChange={(nextImages) => updateField('images', nextImages)}
           />
 

@@ -14,12 +14,14 @@ import {
   DocumentDuplicateIcon,
   ExternalLink,
   ArchiveBoxIcon,
+  Trash2,
   RefreshCw,
   ChevronLeft,
   ChevronRight,
 } from '../../icons.jsx';
 import { getProductCategorySlug } from '../../../config.js';
 import { fallbackProductImage } from '../../../storefrontShared.jsx';
+import { clearProductDataCache } from '../../../productData.js';
 import { adminProductsFetch, formatInr, getAdminAuthHeaders } from './apiClient.js';
 import ProductBulkActionBar from './ProductBulkActionBar.jsx';
 
@@ -122,10 +124,32 @@ export default function ProductsListView({
         method: 'PATCH',
         body: JSON.stringify({ status: 'archived' }),
       });
+      clearProductDataCache();
       onNotify?.('success', `Archived "${product.title || product.sku}"`);
       onRefresh?.();
     } catch (err) {
       onNotify?.('error', err.message || 'Archive failed');
+    } finally {
+      setSavingRowId(null);
+    }
+  };
+
+  const handleDelete = async (product) => {
+    const label = product.title || product.sku || 'this product';
+    if (!window.confirm(`Permanently delete "${label}"? This cannot be undone.`)) {
+      return;
+    }
+    setSavingRowId(product.id);
+    try {
+      await adminProductsFetch(`/api/admin/products/${product.id}?hard=true`, {
+        method: 'DELETE',
+      });
+      clearProductDataCache();
+      setSelectedIds((prev) => prev.filter((id) => id !== product.id));
+      onNotify?.('success', `Permanently deleted "${label}"`);
+      onRefresh?.();
+    } catch (err) {
+      onNotify?.('error', err.message || 'Delete failed');
     } finally {
       setSavingRowId(null);
     }
@@ -536,6 +560,16 @@ export default function ProductsListView({
                               <ArchiveBoxIcon size={15} />
                             </button>
                           )}
+                          <button
+                            type="button"
+                            className="ap-btn ap-btn-icon ap-btn-danger"
+                            disabled={savingRowId === product.id}
+                            onClick={() => handleDelete(product)}
+                            title="Delete product permanently"
+                            aria-label={`Delete ${product.title || product.sku || 'product'}`}
+                          >
+                            <Trash2 size={15} />
+                          </button>
                         </div>
                       </td>
                     </tr>

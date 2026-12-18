@@ -25,6 +25,23 @@ import {
   Layers,
 } from '../../components/icons.jsx';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
+import { adminProductsFetch } from '../../components/admin/products/apiClient.js';
+import { fallbackProductImage } from '../../storefrontShared.jsx';
+import { clearProductDataCache } from '../../productData.js';
+import { extractImagePath } from '../../utils/imageOptimizer.js';
+
+function getDesignR2Folder(item) {
+  const sampleUrl =
+    item?.cover_image ||
+    item?.colors?.[0]?.image_url ||
+    (Array.isArray(item?.images) ? item.images[0] : '') ||
+    '';
+  const path = extractImagePath(sampleUrl);
+  if (!path || !path.includes('/')) return '';
+  const parts = path.split('/').filter(Boolean);
+  if (parts.length <= 1) return '';
+  return parts.slice(0, -1).join('/');
+}
 
 export function SellerUploadsModeration() {
   const [products, setProducts] = useState([]);
@@ -50,11 +67,13 @@ export function SellerUploadsModeration() {
     else setLoading(true);
 
     try {
-      const res = await fetch('/api/seller/products?status=all');
-      const data = await res.json();
-      if (data && Array.isArray(data.products)) {
-        setProducts(data.products);
-      }
+      const data = await adminProductsFetch('/api/admin/products/seller-submissions?status=all');
+      const list = Array.isArray(data?.submissions)
+        ? data.submissions
+        : Array.isArray(data?.products)
+          ? data.products
+          : [];
+      setProducts(list);
     } catch (err) {
       console.error('Failed to load seller products for moderation:', err);
     } finally {
@@ -111,17 +130,15 @@ export function SellerUploadsModeration() {
     setActionMessage('');
 
     try {
-      const res = await fetch('/api/admin/seller-products', {
+      await adminProductsFetch('/api/admin/seller-products', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: item.id,
           status: 'approved',
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || 'Failed to approve');
+      clearProductDataCache();
 
       // Update local state
       setProducts((prev) =>
@@ -145,9 +162,8 @@ export function SellerUploadsModeration() {
     setActionMessage('');
 
     try {
-      const res = await fetch('/api/admin/seller-products', {
+      await adminProductsFetch('/api/admin/seller-products', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: item.id,
           status: 'rejected',
@@ -155,8 +171,7 @@ export function SellerUploadsModeration() {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || 'Failed to reject');
+      clearProductDataCache();
 
       setProducts((prev) =>
         prev.map((p) => (p.id === item.id ? { ...p, status: 'rejected', admin_notes: rejectNote.trim() } : p))
@@ -384,9 +399,12 @@ export function SellerUploadsModeration() {
                         }}
                       >
                         <img
-                          src={p.cover_image || colors[0]?.image_url || '/placeholder.png'}
+                          src={p.cover_image || colors[0]?.image_url || fallbackProductImage}
                           alt={p.sku}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          onError={(e) => {
+                            e.currentTarget.src = fallbackProductImage;
+                          }}
                         />
                       </div>
                     </td>
@@ -592,10 +610,13 @@ export function SellerUploadsModeration() {
                       inspectItem.colors?.[activePreviewIndex]?.image_url ||
                       inspectItem.images?.[activePreviewIndex] ||
                       inspectItem.cover_image ||
-                      '/placeholder.png'
+                      fallbackProductImage
                     }
                     alt={inspectItem.sku}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    onError={(e) => {
+                      e.currentTarget.src = fallbackProductImage;
+                    }}
                   />
                   <div
                     style={{
@@ -630,7 +651,14 @@ export function SellerUploadsModeration() {
                         flexShrink: 0,
                       }}
                     >
-                      <img src={c.image_url || '/placeholder.png'} alt={c.color} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img
+                        src={c.image_url || fallbackProductImage}
+                        alt={c.color}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        onError={(e) => {
+                          e.currentTarget.src = fallbackProductImage;
+                        }}
+                      />
                     </div>
                   ))}
                 </div>
@@ -646,6 +674,12 @@ export function SellerUploadsModeration() {
                     <div style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--fw-bold)', color: 'var(--admin-success)' }}>
                       ₹{Number(inspectItem.wholesale_price).toLocaleString('en-IN')}{' '}
                       <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-medium)', color: 'var(--admin-text-muted)' }}>per piece (B2B)</span>
+                    </div>
+                  )}
+                  {getDesignR2Folder(inspectItem) && (
+                    <div style={{ marginTop: 6, fontSize: 'var(--text-xs)', color: 'var(--admin-text-muted)', wordBreak: 'break-all' }}>
+                      <span>R2 Folder: </span>
+                      <code style={{ color: 'var(--admin-text-secondary)' }}>{getDesignR2Folder(inspectItem)}/</code>
                     </div>
                   )}
                 </div>

@@ -6,8 +6,9 @@
  * exact attribute taxonomies, conditional suit fabrics, and admin approval workflows.
  */
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import '../styles/sellerUpload.css';
+import { fallbackProductImage } from '../storefrontShared.jsx';
 import {
   Upload,
   Boxes,
@@ -127,6 +128,16 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
     user?.user_metadata?.buyer_profile?.business_name ||
     ''
   ).trim();
+  const vendorCustomerName = String(
+    buyerProfile?.full_name ||
+    user?.user_metadata?.full_name ||
+    buyerProfile?.business_name ||
+    buyerProfile?.partner_name ||
+    user?.user_metadata?.buyer_profile?.business_name ||
+    user?.email?.split('@')[0] ||
+    'vendor'
+  ).trim();
+  const designFolderRef = useRef('');
 
   // 2. Form state for Product Attributes (initially blank)
   const [category, setCategory] = useState('');
@@ -328,9 +339,18 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
         )
       );
 
+      if (!designFolderRef.current) {
+        const uid = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+        designFolderRef.current = category ? `${baseSku}-${uid}` : `design-${uid}`;
+      }
+      const activeDesignFolder = designFolderRef.current;
+
       const formData = new FormData();
       formData.append('file', fileToUpload);
-      formData.append('folder', 'products');
+      formData.append('folder', 'vendor_uploads');
+      formData.append('vendorName', vendorCustomerName);
+      formData.append('vendorId', sellerCode);
+      formData.append('designFolder', activeDesignFolder);
       formData.append('sku', baseSku);
       formData.append('color', colorName);
       formData.append('index', String(colorRows.findIndex((r) => r.id === rowId) + 1));
@@ -556,8 +576,14 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
 
       const resData = await res.json();
       if (!res.ok || resData.error) {
+        if (res.status === 409) {
+          void loadSubmissions();
+        }
         throw new Error(resData.error || 'Failed to submit product.');
       }
+
+      // Reset design folder so the next uploaded design uses a separate R2 folder
+      designFolderRef.current = '';
 
       setSubmitSuccess({
         sku: baseSku,
@@ -729,9 +755,12 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
                   <div className="submission-card" key={item.id || item.sku}>
                     <div className="submission-card-img-wrap">
                       <img
-                        src={item.cover_image || (colors[0]?.image_url) || '/placeholder.png'}
+                        src={item.cover_image || (colors[0]?.image_url) || fallbackProductImage}
                         alt={item.title || item.sku}
                         loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.src = fallbackProductImage;
+                        }}
                       />
                       <span className={`submission-status-badge ${item.status || 'submitted'}`}>
                         {item.status === 'approved'
@@ -755,6 +784,17 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
                       {item.wholesale_price && (
                         <p className="submission-meta-line" style={{ color: 'var(--emerald-600)', fontWeight: 600 }}>
                           Wholesale: ₹{Number(item.wholesale_price).toLocaleString('en-IN')}
+                        </p>
+                      )}
+                      {item.admin_notes && (
+                        <p
+                          className="submission-meta-line"
+                          style={{
+                            color: item.status === 'rejected' ? 'var(--color-danger-text)' : 'var(--color-text-muted)',
+                            fontWeight: 500,
+                          }}
+                        >
+                          <strong>Admin Note:</strong> {item.admin_notes}
                         </p>
                       )}
                       <div className="submission-color-chips">

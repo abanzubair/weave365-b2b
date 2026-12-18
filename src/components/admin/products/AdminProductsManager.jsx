@@ -211,6 +211,7 @@ export default function AdminProductsManager() {
           pendingSubmissionsCount={pendingSubmissionsCount}
           onBack={handleBackToList}
           onSaved={(saved) => {
+            void fetchPendingCount();
             if (saved?.id && view === 'create') {
               setEditingProductId(saved.id);
               setView('edit');
@@ -222,7 +223,10 @@ export default function AdminProductsManager() {
               }
             }
           }}
-          onDeleted={handleBackToList}
+          onDeleted={() => {
+            void fetchPendingCount();
+            handleBackToList();
+          }}
           onOpenSubmissions={() => setSubmissionsOpen(true)}
           onNotify={notify}
         />
@@ -243,12 +247,17 @@ export default function AdminProductsManager() {
         onCountChange={setPendingSubmissionsCount}
         onImportedProduct={(imported) => {
           setSubmissionsOpen(false);
+          void fetchPendingCount();
           if (imported?.id) {
             handleOpenEdit(imported.id);
-            notify('success', `Imported "${imported.title || imported.sku}" into catalog.`);
+            notify('success', `Opened "${imported.title || imported.sku}" as Draft for review. Edit details and publish when ready.`);
           } else {
             void fetchCatalog();
           }
+        }}
+        onRejectedProduct={(rejected) => {
+          void fetchPendingCount();
+          notify('success', `Rejected submission ${rejected?.sku || ''}.`);
         }}
       />
     </div>

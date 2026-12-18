@@ -685,13 +685,22 @@
 
 /* Media Manager */
 .ap-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   border: 2px dashed var(--admin-border-strong);
   border-radius: var(--admin-radius-lg);
   padding: var(--admin-space-6);
   text-align: center;
   background: var(--admin-surface-subtle);
+  color: var(--admin-text-heading);
   cursor: pointer;
   transition: var(--admin-transition-fast);
+}
+
+.ap-dropzone svg {
+  color: var(--admin-text-secondary);
 }
 
 .ap-dropzone:hover,
@@ -924,9 +933,17 @@
 }
 
 .ap-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: var(--admin-space-10) var(--admin-space-4);
   text-align: center;
   color: var(--admin-text-secondary);
   font-size: var(--admin-text-sm);
   font-weight: var(--admin-font-medium);
+}
+
+.ap-empty-state svg {
+  color: var(--admin-text-muted);
 }

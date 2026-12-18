@@ -13,6 +13,16 @@ import { getProductCategorySlug } from '../../../src/config.js';
 import { normalizeSpecValue } from '../../../src/utils/catalogSanitizer.js';
 import { invalidateCatalogCaches } from '../../../src/utils/edgeDataCache.js';
 import { transformSupabaseRowToCatalog } from '../../../src/services/catalogRepository.js';
+import {
+  buildNormalizedSpecs,
+  buildVariantRows,
+  isUuid,
+  normalizeImagesInput,
+  publishSellerProductToCatalog,
+  slugifyText,
+  toNullableUuid,
+  transferVendorImagesToCatalogFolder,
+} from '../../../src/services/sellerProductCatalogSync.js';
 import { deleteFromR2ByUrl } from './uploadHandler.js';
 
 const ALLOWED_ADMIN_ORIGINS = [
@@ -83,76 +93,8 @@ async function verifyAdminAuth(request, supabase) {
   return { authorized: true, user: authUser };
 }
 
-function isUuid(val) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val || '').trim());
-}
-
-function toNullableUuid(val) {
-  const s = String(val ?? '').trim();
-  return isUuid(s) ? s : null;
-}
-
-function slugifyText(text) {
-  return String(text || '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-function buildNormalizedSpecs(input = {}) {
-  const src = (input.specs && typeof input.specs === 'object') ? input.specs : input;
-  const specs = {};
-  const fields = [
-    ['fabric', 'fabric'],
-    ['fabricTop', 'fabricTop'],
-    ['fabricBottom', 'fabricBottom'],
-    ['fabricDupatta', 'fabricDupatta'],
-    ['work', 'work'],
-    ['pattern', 'pattern'],
-    ['weave', 'weave'],
-    ['purity', 'purity'],
-    ['type', 'type'],
-    ['style', 'style'],
-    ['occasion', 'occasion'],
-  ];
-  for (const [outKey, inKey] of fields) {
-    const val = src[inKey] ?? input[inKey];
-    if (val !== undefined && val !== null && String(val).trim() !== '') {
-      specs[outKey] = normalizeSpecValue(val);
-    }
-  }
-  const pcSet = src.pcSet ?? src.pc_set ?? input.pcSet;
-  if (pcSet) specs.pcSet = String(pcSet).trim();
-  const length = src.length ?? input.length;
-  if (length) specs.length = String(length).trim();
-  const dispatchTime = src.dispatchTime ?? src.dispatch_time ?? input.dispatchTime;
-  if (dispatchTime) specs.dispatchTime = String(dispatchTime).trim();
-  return specs;
-}
-
-function normalizeImagesInput(rawImages) {
-  if (!Array.isArray(rawImages)) return [];
-  return rawImages
-    .map((item, idx) => {
-      if (typeof item === 'string') {
-        const url = item.trim();
-        return url ? { url, alt: '', is_cover: idx === 0, sort_order: idx } : null;
-      }
-      if (item && typeof item === 'object') {
-        const url = String(item.url || item.src || '').trim();
-        if (!url) return null;
-        return {
-          url,
-          alt: String(item.alt || '').trim(),
-          is_cover: item.is_cover !== undefined ? Boolean(item.is_cover) : idx === 0,
-          sort_order: item.sort_order !== undefined ? Number(item.sort_order) : idx,
-        };
-      }
-      return null;
-    })
-    .filter(Boolean);
-}
+// Helper functions (isUuid, toNullableUuid, slugifyText, buildNormalizedSpecs, normalizeImagesInput, buildVariantRows)
+// are shared via ../../../src/services/sellerProductCatalogSync.js
 
 function extractImageUrlSet(imagesJson, variants = []) {
   const urls = new Set();
@@ -234,6 +176,13 @@ async function isR2ImageReferencedElsewhere(supabase, url, excludeProductId) {
       .ilike('images::text', `%${url}%`)
       .limit(1);
     if (Array.isArray(prodRefs) && prodRefs.length > 0) return true;
+
+    const { data: sellerProdRefs } = await supabase
+      .from('seller_products')
+      .select('id')
+      .ilike('images::text', `%${url}%`)
+      .limit(1);
+    if (Array.isArray(sellerProdRefs) && sellerProdRefs.length > 0) return true;
   } catch (err) {
     console.warn('[adminProducts] R2 reference check failed (preserving image):', err?.message || err);
     return true;
@@ -241,61 +190,7 @@ async function isR2ImageReferencedElsewhere(supabase, url, excludeProductId) {
   return false;
 }
 
-function buildVariantRows(productId, baseSku, basePrices, variantsInput = []) {
-  if (!Array.isArray(variantsInput) || variantsInput.length === 0) {
-    return [
-      {
-        product_id: productId,
-        variant_sku: `${baseSku}-1`,
-        pre_code: '',
-        title: 'Standard',
-        color: 'Standard',
-        size: '',
-        price_override_inr: basePrices.base_price_inr ?? null,
-        prices: {
-          mrp: basePrices.base_price_inr ?? 0,
-          b2r: basePrices.reseller_price_inr ?? basePrices.base_price_inr ?? 0,
-          single: basePrices.single_price_inr ?? null,
-          cod: basePrices.cod_price_inr ?? null,
-          offer: basePrices.offer_price_inr ?? null,
-        },
-        stock_qty: 10,
-        image_url: null,
-        sort_order: 0,
-        is_active: true,
-      },
-    ];
-  }
-
-  return variantsInput.map((v, idx) => {
-    const color = normalizeSpecValue(v.color || v.title || `Variant ${idx + 1}`);
-    const vSku = String(v.variant_sku || v.sku || v.code || `${baseSku}-${idx + 1}`).trim();
-    const pricesObj = (v.prices && typeof v.prices === 'object') ? v.prices : {};
-    const mrp = pricesObj.mrp ?? v.price_override_inr ?? basePrices.base_price_inr ?? 0;
-
-    return {
-      ...(v.id && isUuid(v.id) ? { id: v.id } : {}),
-      product_id: productId,
-      variant_sku: vSku,
-      pre_code: String(v.pre_code || v.preCode || '').trim(),
-      title: String(v.title || color || vSku).trim(),
-      color,
-      size: String(v.size || '').trim(),
-      price_override_inr: v.price_override_inr != null ? Number(v.price_override_inr) : Number(mrp),
-      prices: {
-        mrp: Number(mrp) || 0,
-        b2r: Number(pricesObj.b2r ?? pricesObj.reseller ?? basePrices.reseller_price_inr ?? mrp) || 0,
-        single: pricesObj.single != null ? Number(pricesObj.single) : (basePrices.single_price_inr ?? null),
-        cod: pricesObj.cod != null ? Number(pricesObj.cod) : (basePrices.cod_price_inr ?? null),
-        offer: pricesObj.offer != null ? Number(pricesObj.offer) : (basePrices.offer_price_inr ?? null),
-      },
-      stock_qty: Math.max(0, parseInt(v.stock_qty ?? v.stock ?? 10, 10) || 0),
-      image_url: v.image_url || v.image || null,
-      sort_order: v.sort_order !== undefined ? Number(v.sort_order) : idx,
-      is_active: v.is_active !== false,
-    };
-  });
-}
+// Variant row builder imported from sellerProductCatalogSync.js
 
 /**
  * GET /api/admin/products
@@ -750,6 +645,25 @@ async function handleUpdateProduct(request, supabase, idOrKey, authUser, corsHea
   if (body.stock_status !== undefined || body.status !== undefined) {
   }
 
+  if (updatedRow.status === 'active') {
+    if (updatedRow.seller_product_id) {
+      await supabase
+        .from('seller_products')
+        .update({
+          status: 'approved',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', updatedRow.seller_product_id);
+    }
+
+    const transferred = await transferVendorImagesToCatalogFolder(
+      supabase,
+      updatedRow,
+      finalVariants
+    );
+    updatedRow = transferred.productRow;
+  }
+
   await invalidateCatalogCaches(supabase);
 
   const product = await fetchFullAdminProduct(supabase, updatedRow);
@@ -766,20 +680,52 @@ async function handleDeleteProduct(request, supabase, idOrKey, authUser, corsHea
   }
 
   const { searchParams } = new URL(request.url);
-  const hardDelete = searchParams.get('hard') === 'true' || existing.status === 'draft';
+  const explicitHard = searchParams.get('hard') === 'true';
+  const hardDelete = explicitHard || existing.status === 'draft' || existing.status === 'archived';
 
   if (hardDelete) {
-    const { data: orderRefs } = await supabase
-      .from('order_items')
-      .select('id')
-      .or(`product_id.eq.${existing.id},product_legacy_id.eq.${existing.legacy_id || existing.sku}`)
-      .limit(1);
+    let hasOrderRefs = false;
+    if (!explicitHard) {
+      const refIds = [existing.id, existing.legacy_id, existing.sku].filter(Boolean);
+      const { data: orderRefs } = await supabase
+        .from('order_items')
+        .select('id')
+        .in('product_id', refIds)
+        .limit(1);
+      hasOrderRefs = Array.isArray(orderRefs) && orderRefs.length > 0;
+    }
 
-    if (!orderRefs || orderRefs.length === 0) {
+    if (!hasOrderRefs) {
+      const { data: existingVariants } = await supabase
+        .from('product_variants')
+        .select('image_url')
+        .eq('product_id', existing.id);
+      const candidateUrls = extractImageUrlSet(existing.images, existingVariants);
+
       const { error: delErr } = await supabase.from('products').delete().eq('id', existing.id);
       if (delErr) {
         return Response.json({ error: delErr.message }, { status: 500, headers: corsHeaders });
       }
+      if (existing.seller_product_id) {
+        await supabase
+          .from('seller_products')
+          .update({
+            status: 'rejected',
+            admin_notes: 'Removed from catalog by admin',
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existing.seller_product_id);
+      }
+
+      for (const oldUrl of candidateUrls) {
+        if (oldUrl.includes('assets.weave365.com/')) {
+          const referenced = await isR2ImageReferencedElsewhere(supabase, oldUrl, existing.id);
+          if (!referenced) {
+            await deleteFromR2ByUrl(oldUrl);
+          }
+        }
+      }
+
       await invalidateCatalogCaches(supabase);
       return Response.json({ deleted: true, id: existing.id }, { status: 200, headers: corsHeaders });
     }
@@ -951,6 +897,22 @@ async function handleBulkAction(request, supabase, authUser, corsHeaders) {
         .update({ stock_qty: Math.max(0, parseInt(payload.stock_qty, 10)) })
         .in('product_id', targetIds);
     }
+  } else if (action === 'delete') {
+    const { error: delErr } = await supabase.from('products').delete().in('id', targetIds);
+    if (delErr) {
+      return Response.json({ error: delErr.message }, { status: 500, headers: corsHeaders });
+    }
+    const sellerProdIds = targets.map((t) => t.seller_product_id).filter(Boolean);
+    if (sellerProdIds.length > 0) {
+      await supabase
+        .from('seller_products')
+        .update({
+          status: 'rejected',
+          admin_notes: 'Removed from catalog by admin',
+          updated_at: new Date().toISOString(),
+        })
+        .in('id', sellerProdIds);
+    }
   } else {
     return Response.json({ error: `Unsupported bulk action: ${action}` }, { status: 400, headers: corsHeaders });
   }
@@ -1105,106 +1067,32 @@ async function handleImportCsv(request, supabase, corsHeaders) {
 /**
  * POST /api/admin/products/from-seller-upload/:uploadId
  */
-async function handleApproveSellerUpload(supabase, uploadId, authUser, corsHeaders) {
-  const { data: sp, error: spErr } = await supabase
-    .from('seller_products')
-    .select('*')
-    .eq('id', uploadId)
-    .maybeSingle();
+async function handleApproveSellerUpload(request, supabase, uploadId, authUser, corsHeaders) {
+  let mode = 'publish';
+  try {
+    const body = await request.json();
+    if (body?.mode === 'review') mode = 'review';
+  } catch {
+    // Empty body defaults to 'publish'
+  }
+  const urlMode = new URL(request.url).searchParams.get('mode');
+  if (urlMode === 'review') mode = 'review';
 
-  if (spErr || !sp) {
-    return Response.json({ error: 'Seller submission not found.' }, { status: 404, headers: corsHeaders });
+  const result = await publishSellerProductToCatalog(supabase, uploadId, {
+    publishImmediately: mode !== 'review',
+  });
+  if (!result.ok) {
+    return Response.json(
+      { error: result.error || 'Failed to import seller upload.' },
+      { status: result.status || 500, headers: corsHeaders }
+    );
   }
 
-  // Mark seller submission approved
-  await supabase
-    .from('seller_products')
-    .update({ status: 'approved', updated_at: new Date().toISOString() })
-    .eq('id', uploadId);
-
-  // Check if already linked in products
-  const { data: existingProd } = await supabase
-    .from('products')
-    .select('*')
-    .or(`seller_product_id.eq.${uploadId},sku.eq.${sp.sku}`)
-    .maybeSingle();
-
-  if (existingProd) {
-    await invalidateCatalogCaches(supabase);
-    const product = await fetchFullAdminProduct(supabase, existingProd);
-    return Response.json({ product, alreadyExists: true }, { status: 200, headers: corsHeaders });
-  }
-
-  const category = normalizeSpecValue(sp.category || 'Saree') || 'Saree';
-  const title = sp.title || `${sp.fabric || ''} ${sp.work || ''} ${category}`.trim();
-  const slug = slugifyText(`${title}-${sp.sku}`);
-  const images = normalizeImagesInput(
-    Array.isArray(sp.images) && sp.images.length ? sp.images : (sp.cover_image ? [sp.cover_image] : [])
+  const product = await fetchFullAdminProduct(supabase, result.productRow);
+  return Response.json(
+    { product, mode, ...(result.alreadyExists ? { alreadyExists: true } : {}) },
+    { status: result.alreadyExists ? 200 : 201, headers: corsHeaders }
   );
-  const wholesalePrice = Number(sp.wholesale_price) || 0;
-
-  const insertRow = {
-    legacy_id: sp.sku,
-    sku: sp.sku,
-    slug,
-    category_slug: getProductCategorySlug(sp.sku, category),
-    title,
-    category,
-    category_code: sp.category_code || sp.sku[0] || '1',
-    vendor_code: sp.seller_code || '',
-    design_code: sp.design_code || '',
-    partner_name: sp.seller_name || `Vendor ${sp.seller_code || ''}`.trim(),
-    seller_product_id: sp.id,
-    status: 'active',
-    base_price_inr: wholesalePrice,
-    reseller_price_inr: wholesalePrice,
-    weight_grams: sp.weight ? Math.max(1, Math.round(Number(sp.weight) * 1000)) : 1200,
-    images,
-    specs: buildNormalizedSpecs({
-      fabric: sp.fabric,
-      fabricTop: sp.fabric_top,
-      fabricBottom: sp.fabric_bottom,
-      fabricDupatta: sp.fabric_dupatta,
-      work: sp.work,
-      pattern: sp.pattern,
-      weave: sp.weave,
-      purity: sp.purity,
-      type: sp.type,
-      dispatchTime: sp.dispatch_time,
-    }),
-    stock_status: 'in_stock',
-    stock_status_label: 'Ready Stock',
-    stock_in_date: new Date().toISOString(),
-  };
-
-  const { data: created, error: createErr } = await supabase
-    .from('products')
-    .insert([insertRow])
-    .select()
-    .single();
-
-  if (createErr) {
-    return Response.json({ error: createErr.message }, { status: 500, headers: corsHeaders });
-  }
-
-  const colors = Array.isArray(sp.colors) ? sp.colors : [];
-  const variantRows = buildVariantRows(
-    created.id,
-    sp.sku,
-    insertRow,
-    colors.map((c, idx) => ({
-      variant_sku: c.sku || `${sp.sku}-${idx + 1}`,
-      color: c.color || 'Standard',
-      image_url: c.image_url || sp.cover_image || null,
-      stock_qty: 10,
-    }))
-  );
-  await supabase.from('product_variants').insert(variantRows);
-
-  await invalidateCatalogCaches(supabase);
-
-  const product = await fetchFullAdminProduct(supabase, created);
-  return Response.json({ product }, { status: 201, headers: corsHeaders });
 }
 
 /**
@@ -1266,7 +1154,7 @@ export async function handleAdminProductsRequest(request, routeArray) {
         return handleImportCsv(request, supabase, corsHeaders);
       }
       if (sub[0] === 'from-seller-upload' && sub[1]) {
-        return handleApproveSellerUpload(supabase, sub[1], auth.user, corsHeaders);
+        return handleApproveSellerUpload(request, supabase, sub[1], auth.user, corsHeaders);
       }
       if (sub[1] === 'duplicate') {
         return handleDuplicateProduct(supabase, sub[0], corsHeaders);

@@ -1,4 +1,5 @@
 import { getRequestContext } from '@cloudflare/next-on-pages';
+import { getVendorDigits } from '../../../src/constants/sellerProductOptions.js';
 
 export const runtime = 'edge';
 
@@ -128,6 +129,16 @@ async function deleteFromR2ViaS3(key, env = {}) {
   }
 }
 
+function sanitizePathSegment(val, fallback = 'item') {
+  const cleaned = String(val || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^[-_]+|[-_]+$/g, '');
+  return cleaned || fallback;
+}
+
 export async function POST(request) {
   try {
     const formData = await request.formData();
@@ -150,8 +161,12 @@ export async function POST(request) {
     }
 
     const folderRaw = String(formData.get('folder') || formData.get('type') || '').trim().toLowerCase();
-    const isProduct = folderRaw === 'products' || folderRaw === 'product';
-    const folder = isProduct ? 'products' : 'reviews';
+    const isVendorUpload =
+      folderRaw === 'vendor_uploads' ||
+      folderRaw === 'vendor-uploads' ||
+      folderRaw === 'vendor_upload';
+    const isProduct = folderRaw === 'products' || folderRaw === 'product' || isVendorUpload;
+    const folder = isVendorUpload ? 'vendor_uploads' : isProduct ? 'products' : 'reviews';
 
     // Security: Validate MIME type
     // For product designs: strictly image files only (no PDFs, documents, or archives)
@@ -179,17 +194,60 @@ export async function POST(request) {
     const indexRaw = formData.get('index') || '';
 
     // Sanitize and create an organized bucket key:
-    // For products: products/{sku}/{color}-{timestamp}[-{index}].{ext}
-    // For reviews: reviews/{sku}/{uploader}-{timestamp}[-{index}].{ext}
+    // For vendor uploads: vendor_uploads/{customer_name}_{vendor_id}/{design_folder}/{color}-{timestamp}[-{index}].{ext}
+    // For products:       products/{sku}/{color}-{timestamp}[-{index}].{ext}
+    // For reviews:        reviews/{sku}/{uploader}-{timestamp}[-{index}].{ext}
     const timestamp = Date.now();
     const cleanSku = String(skuRaw).trim().toLowerCase().replace(/[^a-z0-9.-]/g, '-').replace(/-+/g, '-') || 'general';
     const cleanUploader = String(uploaderRaw).trim().toLowerCase().replace(/[^a-z0-9.-]/g, '-').replace(/-+/g, '-') || (isProduct ? 'variant' : 'buyer');
     const cleanFileName = (file.name || 'photo.jpg').toLowerCase().replace(/[^a-z0-9.-]/g, '-').replace(/-+/g, '-');
     const ext = cleanFileName.split('.').pop() || 'jpg';
     const indexSuffix = indexRaw ? `-${indexRaw}` : '';
-    
+
+    let keyPrefix = `${folder}/${cleanSku}`;
+    if (isVendorUpload) {
+      const vendorNameRaw =
+        formData.get('vendorName') ||
+        formData.get('customerName') ||
+        formData.get('sellerName') ||
+        '';
+      const vendorIdRaw =
+        formData.get('vendorId') ||
+        formData.get('vendorCode') ||
+        formData.get('sellerCode') ||
+        '';
+      const designFolderRaw =
+        formData.get('designFolder') ||
+        formData.get('designKey') ||
+        skuRaw ||
+        '';
+
+      const cleanVendorName = sanitizePathSegment(vendorNameRaw, 'vendor');
+      const cleanVendorId = sanitizePathSegment(vendorIdRaw, 'unknown');
+      const vendorFolder =
+        cleanVendorId !== 'unknown' && cleanVendorName !== cleanVendorId
+          ? `${cleanVendorName}_${cleanVendorId}`
+          : cleanVendorId !== 'unknown'
+            ? cleanVendorId
+            : cleanVendorName;
+      const cleanDesignFolder = sanitizePathSegment(designFolderRaw, `design-${timestamp}`);
+      keyPrefix = `vendor_uploads/${vendorFolder}/${cleanDesignFolder}`;
+    } else if (isProduct && skuRaw) {
+      const vendorCodeRaw = String(
+        formData.get('vendorCode') ||
+        formData.get('vendorId') ||
+        ''
+      ).trim();
+      if (vendorCodeRaw) {
+        const vendorFolder = /\d/.test(vendorCodeRaw)
+          ? getVendorDigits(vendorCodeRaw)
+          : sanitizePathSegment(vendorCodeRaw, '00');
+        keyPrefix = `${vendorFolder}/${cleanSku}`;
+      }
+    }
+
     // Key format in Cloudflare R2 bucket:
-    const key = `${folder}/${cleanSku}/${cleanUploader}-${timestamp}${indexSuffix}.${ext}`;
+    const key = `${keyPrefix}/${cleanUploader}-${timestamp}${indexSuffix}.${ext}`;
 
     // Optional lightweight thumbnail file uploaded alongside
     const thumbFile = formData.get('thumbnail') || formData.get('thumb');
@@ -203,7 +261,7 @@ export async function POST(request) {
         const thumbCleanName = (thumbFile.name || 'thumb.webp').toLowerCase().replace(/[^a-z0-9.-]/g, '-');
         const thumbExt = thumbCleanName.split('.').pop() || 'webp';
         thumbContentType = thumbFile.type || (thumbExt === 'webp' ? 'image/webp' : 'image/jpeg');
-        thumbKey = `${folder}/${cleanSku}/${cleanUploader}-${timestamp}${indexSuffix}-thumb.${thumbExt}`;
+        thumbKey = `${keyPrefix}/${cleanUploader}-${timestamp}${indexSuffix}-thumb.${thumbExt}`;
       } catch (tErr) {
         console.warn('[Upload Route] Failed to read thumbnail buffer:', tErr);
       }
@@ -232,7 +290,7 @@ export async function POST(request) {
             cacheControl: 'public, max-age=31536000, immutable',
           },
         });
-        const baseUrl = process.env.NEXT_PUBLIC_R2_URL || 'https://assets.weave365.com';
+        const baseUrl = context.env.NEXT_PUBLIC_R2_URL || process.env.NEXT_PUBLIC_R2_URL || R2_CONFIG.publicUrl || 'https://assets.weave365.com';
         publicUrl = `${baseUrl.replace(/\/$/, '')}/${key}`;
         storageProvider = 'cloudflare-r2-binding';
 
@@ -319,6 +377,51 @@ export async function POST(request) {
   }
 }
 
+function inferMimeTypeFromKey(key) {
+  const ext = String(key || '').split('?')[0].split('.').pop()?.toLowerCase() || '';
+  if (ext === 'webp') return 'image/webp';
+  if (ext === 'png') return 'image/png';
+  if (ext === 'avif') return 'image/avif';
+  if (ext === 'gif') return 'image/gif';
+  return 'image/jpeg';
+}
+
+export function extractR2KeyFromUrl(imageUrl) {
+  const urlStr = String(imageUrl || '').trim();
+  if (!urlStr) return '';
+
+  if (urlStr.startsWith('/api/image')) {
+    try {
+      const parsed = new URL(urlStr, 'https://www.weave365.com');
+      return String(parsed.searchParams.get('key') || '').replace(/^\/+/, '');
+    } catch {
+      return '';
+    }
+  }
+
+  if (urlStr.includes('assets.weave365.com/')) {
+    try {
+      const parsed = new URL(urlStr);
+      return parsed.pathname.replace(/^\/+/, '');
+    } catch {
+      const parts = urlStr.split('assets.weave365.com/');
+      return (parts[1] || '').split('?')[0].replace(/^\/+/, '');
+    }
+  }
+
+  if (urlStr.includes('.r2.cloudflarestorage.com/')) {
+    const parts = urlStr.split('.r2.cloudflarestorage.com/');
+    if (parts[1]) {
+      const pathParts = parts[1].split('/').filter(Boolean);
+      const bucket = process.env.R2_BUCKET_NAME || R2_CONFIG.bucket;
+      if (pathParts[0] === bucket) pathParts.shift();
+      return pathParts.join('/').split('?')[0];
+    }
+  }
+
+  return '';
+}
+
 /**
  * Safely deletes an R2 object by its public URL (`https://assets.weave365.com/...`)
  * using the native Cloudflare R2 binding if available, or logs/skips safely.
@@ -332,15 +435,7 @@ export async function deleteFromR2ByUrl(imageUrl) {
     return { deleted: false, reason: 'not_r2_url' };
   }
 
-  let key = '';
-  try {
-    const parsed = new URL(urlStr);
-    key = parsed.pathname.replace(/^\/+/, '');
-  } catch {
-    const parts = urlStr.split('assets.weave365.com/');
-    key = (parts[1] || '').split('?')[0].replace(/^\/+/, '');
-  }
-
+  const key = extractR2KeyFromUrl(urlStr);
   if (!key) {
     return { deleted: false, reason: 'empty_key' };
   }
@@ -370,4 +465,98 @@ export async function deleteFromR2ByUrl(imageUrl) {
 
   console.info(`[R2 Delete] Unable to delete key ${key}: ${s3Res.reason || 'r2_binding_unavailable'}`);
   return { deleted: false, key, reason: s3Res.reason || 'r2_binding_unavailable' };
+}
+
+/**
+ * Transfers an R2 object from its current key (e.g. `vendor_uploads/...`) to `destKey`
+ * (e.g. `02/102046/rani-satin-silk-saree-102046-0.webp`) and removes the source object.
+ *
+ * @param {string} sourceUrl
+ * @param {string} destKey
+ * @returns {Promise<{ moved: boolean, url: string, key?: string, via?: string, reason?: string }>}
+ */
+export async function moveR2ObjectByUrl(sourceUrl, destKey) {
+  const cleanDestKey = String(destKey || '').trim().replace(/^\/+/, '');
+  const sourceKey = extractR2KeyFromUrl(sourceUrl);
+
+  if (!sourceKey || !cleanDestKey || sourceKey === cleanDestKey) {
+    return { moved: false, url: sourceUrl, reason: sourceKey === cleanDestKey ? 'same_key' : 'invalid_key' };
+  }
+
+  let context = null;
+  try {
+    context = getRequestContext();
+  } catch {
+    // Outside Cloudflare Pages request context
+  }
+
+  const env = context?.env || {};
+  const r2Bucket = env?.R2_BUCKET;
+
+  // 1. Try Cloudflare Pages native R2 binding
+  if (r2Bucket && typeof r2Bucket.get === 'function' && typeof r2Bucket.put === 'function') {
+    try {
+      const obj = await r2Bucket.get(sourceKey);
+      if (obj) {
+        const buffer = await obj.arrayBuffer();
+        const contentType = obj.httpMetadata?.contentType || inferMimeTypeFromKey(cleanDestKey);
+        await r2Bucket.put(cleanDestKey, buffer, {
+          httpMetadata: {
+            contentType,
+            cacheControl: 'public, max-age=31536000, immutable',
+          },
+        });
+        await r2Bucket.delete(sourceKey).catch((delErr) => {
+          console.warn(`[R2 Move] Failed to delete source ${sourceKey} after binding copy:`, delErr?.message || delErr);
+        });
+        const baseUrl = env?.NEXT_PUBLIC_R2_URL || process.env.NEXT_PUBLIC_R2_URL || R2_CONFIG.publicUrl || 'https://assets.weave365.com';
+        return {
+          moved: true,
+          url: `${baseUrl.replace(/\/$/, '')}/${cleanDestKey}`,
+          key: cleanDestKey,
+          via: 'cloudflare-r2-binding',
+        };
+      }
+    } catch (err) {
+      console.warn(`[R2 Move] Binding move failed for ${sourceKey}:`, err?.message || err);
+    }
+  }
+
+  // 2. Try direct R2 S3 API (local dev or outside Pages binding)
+  try {
+    const getRes = await sendR2S3Request('GET', sourceKey, { env });
+    if (getRes && getRes.ok) {
+      const buffer = await getRes.arrayBuffer();
+      const contentType = getRes.headers.get('content-type') || inferMimeTypeFromKey(cleanDestKey);
+      const putUrl = await uploadToR2ViaS3(cleanDestKey, buffer, contentType, env);
+      if (putUrl) {
+        await deleteFromR2ViaS3(sourceKey, env).catch((delErr) => {
+          console.warn(`[R2 Move] Failed to delete source ${sourceKey} after S3 copy:`, delErr?.message || delErr);
+        });
+        return {
+          moved: true,
+          url: putUrl,
+          key: cleanDestKey,
+          via: 'cloudflare-r2-s3',
+        };
+      }
+    }
+  } catch (s3Err) {
+    console.warn(`[R2 Move] S3 move failed for ${sourceKey}:`, s3Err?.message || s3Err);
+  }
+
+  // 3. Fallback: local dev in-memory map
+  if (globalThis.__localUploads.has(sourceKey)) {
+    const entry = globalThis.__localUploads.get(sourceKey);
+    globalThis.__localUploads.set(cleanDestKey, entry);
+    globalThis.__localUploads.delete(sourceKey);
+    return {
+      moved: true,
+      url: `/api/image?key=${cleanDestKey}`,
+      key: cleanDestKey,
+      via: 'local-in-memory',
+    };
+  }
+
+  return { moved: false, url: sourceUrl, reason: 'source_not_found' };
 }

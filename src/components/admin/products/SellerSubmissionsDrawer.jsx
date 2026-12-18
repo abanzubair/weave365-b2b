@@ -7,17 +7,21 @@ import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, RefreshCw, Check, ArrowRight } from '../../icons.jsx';
 import { fallbackProductImage } from '../../../storefrontShared.jsx';
+import { clearProductDataCache } from '../../../productData.js';
 import { adminProductsFetch, formatInr } from './apiClient.js';
 
 export default function SellerSubmissionsDrawer({
   open,
   onClose,
   onImportedProduct,
+  onRejectedProduct,
   onCountChange,
 }) {
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [importingId, setImportingId] = useState(null);
+  const [rejectingId, setRejectingId] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
   const [error, setError] = useState('');
 
   const loadSubmissions = useCallback(async () => {
@@ -45,22 +49,47 @@ export default function SellerSubmissionsDrawer({
     }
   }, [open, loadSubmissions]);
 
-  const handleImport = async (upload) => {
+  const handleReview = async (upload) => {
     if (!upload?.id || importingId) return;
     setImportingId(upload.id);
     setError('');
     try {
       const data = await adminProductsFetch(`/api/admin/products/from-seller-upload/${upload.id}`, {
         method: 'POST',
+        body: JSON.stringify({ mode: 'review' }),
       });
+      onImportedProduct?.(data?.product || null);
+    } catch (err) {
+      setError(err.message || 'Failed to open seller upload for review');
+    } finally {
+      setImportingId(null);
+    }
+  };
+
+  const handleReject = async (upload) => {
+    if (!upload?.id || importingId) return;
+    setImportingId(upload.id);
+    setError('');
+    try {
+      await adminProductsFetch('/api/admin/seller-products', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          id: upload.id,
+          status: 'rejected',
+          admin_notes: rejectReason.trim() || undefined,
+        }),
+      });
+      clearProductDataCache();
       setSubmissions((prev) => {
         const next = prev.filter((item) => item.id !== upload.id);
         onCountChange?.(next.length);
         return next;
       });
-      onImportedProduct?.(data?.product || null);
+      setRejectingId(null);
+      setRejectReason('');
+      onRejectedProduct?.(upload);
     } catch (err) {
-      setError(err.message || 'Failed to import seller upload');
+      setError(err.message || 'Failed to reject seller upload');
     } finally {
       setImportingId(null);
     }
@@ -107,11 +136,13 @@ export default function SellerSubmissionsDrawer({
           ) : (
             submissions.map((item) => {
               const thumb =
+                item.cover_image ||
                 item.image_url ||
                 (Array.isArray(item.images) && item.images[0]?.url) ||
                 (Array.isArray(item.images) && typeof item.images[0] === 'string' ? item.images[0] : '') ||
                 fallbackProductImage;
               const isBusy = importingId === item.id;
+              const colorCount = Array.isArray(item.colors) ? item.colors.length : 0;
 
               return (
                 <div key={item.id} className="ap-submission-card">
@@ -134,21 +165,66 @@ export default function SellerSubmissionsDrawer({
                     </div>
                     <div className="ap-product-sub">
                       {item.category && <span>{item.category}</span>}
+                      {colorCount > 0 && <span>· {colorCount} color{colorCount === 1 ? '' : 's'}</span>}
                       {(item.wholesale_price ?? item.price_inr) != null && (
                         <span>· {formatInr(item.wholesale_price ?? item.price_inr)}</span>
                       )}
                     </div>
-                    <div style={{ marginTop: 'var(--admin-space-2)' }}>
-                      <button
-                        type="button"
-                        className="ap-btn ap-btn-primary ap-btn-sm"
-                        disabled={isBusy}
-                        onClick={() => handleImport(item)}
-                      >
-                        <span>{isBusy ? 'Importing…' : 'Review & Import to Catalog'}</span>
-                        <ArrowRight size={13} />
-                      </button>
-                    </div>
+                    {rejectingId === item.id ? (
+                      <div style={{ marginTop: 'var(--admin-space-2)', display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-2)' }}>
+                        <input
+                          type="text"
+                          className="ap-input"
+                          placeholder="Rejection reason (optional)..."
+                          value={rejectReason}
+                          onChange={(e) => setRejectReason(e.target.value)}
+                        />
+                        <div style={{ display: 'flex', gap: 'var(--admin-space-2)' }}>
+                          <button
+                            type="button"
+                            className="ap-btn ap-btn-danger ap-btn-sm"
+                            disabled={isBusy}
+                            onClick={() => handleReject(item)}
+                          >
+                            {isBusy ? 'Rejecting…' : 'Confirm Reject'}
+                          </button>
+                          <button
+                            type="button"
+                            className="ap-btn ap-btn-sm"
+                            disabled={isBusy}
+                            onClick={() => {
+                              setRejectingId(null);
+                              setRejectReason('');
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ marginTop: 'var(--admin-space-2)', display: 'flex', flexWrap: 'wrap', gap: 'var(--admin-space-2)' }}>
+                        <button
+                          type="button"
+                          className="ap-btn ap-btn-primary ap-btn-sm"
+                          disabled={isBusy}
+                          onClick={() => handleReview(item)}
+                        >
+                          <span>{isBusy ? 'Opening…' : 'Review'}</span>
+                          <ArrowRight size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="ap-btn ap-btn-sm"
+                          disabled={isBusy}
+                          onClick={() => {
+                            setRejectingId(item.id);
+                            setRejectReason('');
+                          }}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               );

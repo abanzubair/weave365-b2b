@@ -8,7 +8,10 @@
 
 export const runtime = 'edge';
 
-import { invalidateCatalogCaches, invalidateEdgeDataCache } from '../../../src/utils/edgeDataCache.js';
+import {
+  publishSellerProductToCatalog,
+  unpublishSellerProductFromCatalog,
+} from '../../../src/services/sellerProductCatalogSync.js';
 
 let supabaseInstance = null;
 async function getSupabase() {
@@ -117,6 +120,30 @@ export async function handleSellerProductPost(request) {
       return Response.json(
         { error: 'Database service is currently unconfigured.' },
         { status: 503, headers: corsHeaders }
+      );
+    }
+
+    // 5b. Prevent duplicate active/pending SKU collisions
+    const [{ data: existingSellerSku }, { data: existingCatalogSku }] = await Promise.all([
+      supabase
+        .from('seller_products')
+        .select('id, sku, status')
+        .eq('sku', cleanSku)
+        .in('status', ['submitted', 'approved'])
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('products')
+        .select('id, sku')
+        .eq('sku', cleanSku)
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+    if (existingSellerSku || existingCatalogSku) {
+      return Response.json(
+        { error: `SKU ${cleanSku} is already registered. Please refresh and try again for the next design number.` },
+        { status: 409, headers: corsHeaders }
       );
     }
 
@@ -308,6 +335,28 @@ export async function handleAdminSellerProductPatch(request) {
       );
     }
 
+    if (status === 'approved') {
+      const result = await publishSellerProductToCatalog(supabase, id, {
+        adminNotes: admin_notes,
+      });
+      if (!result.ok) {
+        return Response.json(
+          { error: result.error || 'Failed to publish approved seller product.' },
+          { status: result.status || 500, headers: corsHeaders }
+        );
+      }
+
+      return Response.json(
+        {
+          status: 'success',
+          message: `Product ${result.sp.sku} approved and published to catalog.`,
+          product: result.sp,
+          catalogProductId: result.productRow?.id || null,
+        },
+        { status: 200, headers: corsHeaders }
+      );
+    }
+
     const updatePayload = {
       status,
       updated_at: new Date().toISOString(),
@@ -328,8 +377,7 @@ export async function handleAdminSellerProductPatch(request) {
       return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
     }
 
-    await invalidateEdgeDataCache('table:seller_products_approved');
-    await invalidateCatalogCaches(supabase);
+    await unpublishSellerProductFromCatalog(supabase, id, data?.sku);
 
     return Response.json(
       {

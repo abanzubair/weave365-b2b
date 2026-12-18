@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { X } from '../../icons.jsx';
 import { adminProductsFetch } from './apiClient.js';
+import { clearProductDataCache } from '../../../productData.js';
 
 export default function ProductBulkActionBar({
   selectedIds = [],
@@ -29,10 +30,15 @@ export default function ProductBulkActionBar({
         method: 'POST',
         body: JSON.stringify({ ids: selectedIds, action, payload }),
       });
+      clearProductDataCache();
       setActiveTool(null);
       setPriceDelta('');
       setTagValue('');
-      onSuccess?.(`Updated ${selectedIds.length} product(s).`);
+      onSuccess?.(
+        action === 'delete'
+          ? `Deleted ${selectedIds.length} product(s).`
+          : `Updated ${selectedIds.length} product(s).`
+      );
     } catch (err) {
       onError?.(err.message || 'Bulk update failed');
     } finally {
@@ -67,6 +73,19 @@ export default function ProductBulkActionBar({
         onClick={() => runBulk('set_status', { status: 'archived' })}
       >
         Archive
+      </button>
+      <button
+        type="button"
+        className="ap-bulk-btn"
+        style={{ background: 'var(--admin-danger)', borderColor: 'var(--admin-danger)' }}
+        disabled={busy}
+        onClick={() => {
+          if (window.confirm(`Permanently delete ${selectedIds.length} selected product(s)? This cannot be undone.`)) {
+            void runBulk('delete', {});
+          }
+        }}
+      >
+        Delete
       </button>
 
       <button
