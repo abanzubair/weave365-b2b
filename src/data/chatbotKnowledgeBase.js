@@ -23,7 +23,7 @@ export const WEAVE365_KNOWLEDGE_BASE = `WEAVE 365 VERIFIED SOURCE-OF-TRUTH KNOWL
 - Official WhatsApp: +91 9919101369 (https://wa.me/919919101369)
 - Support Email: support@weave365.com
 - Sales Email: sales@weave365.com
-- Core Offerings: Direct-from-Varanasi-loom Banarasi Sarees, Suits, Dupattas, Lehengas, and Under-999 collections.
+- Core Offerings: Direct-from-Varanasi-loom Banarasi Sarees, Suits, Dupattas, Lehengas, Ghararas, and Under-999 collections.
 
 2. BUYER PATHS (5 CORE SEGMENTS)
 A) Wholesale & Boutiques (/wholesale-banarasi-sarees, /bulk-inquiry, /catalogue)

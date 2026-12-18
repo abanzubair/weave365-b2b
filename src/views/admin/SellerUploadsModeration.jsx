@@ -328,6 +328,7 @@ export function SellerUploadsModeration() {
           <option value="Suit">Suit (2)</option>
           <option value="Dupatta">Dupatta (3)</option>
           <option value="Lehenga">Lehenga (4)</option>
+          <option value="Gharara">Gharara (5)</option>
         </select>
 
         <select

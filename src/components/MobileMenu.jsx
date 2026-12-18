@@ -298,23 +298,27 @@ export function MobileMenu(props) {
               <span>New Arrivals</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
-            <AppLink to="sarees" href="/sarees" className="mobile-subpanel-link" navigate={navigate} onClick={() => { if (setCategory) setCategory('Saree'); onClose(); }}>
+            <AppLink to="sarees" href="/sarees" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
               <span>Banarasi Sarees</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
-            <AppLink to="suits" href="/suits" className="mobile-subpanel-link" navigate={navigate} onClick={() => { if (setCategory) setCategory('Suit'); onClose(); }}>
+            <AppLink to="suits" href="/suits" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
               <span>Banarasi Suits</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
-            <AppLink to="lehengas" href="/lehengas" className="mobile-subpanel-link" navigate={navigate} onClick={() => { if (setCategory) setCategory('Lehenga'); onClose(); }}>
+            <AppLink to="lehengas" href="/lehengas" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
               <span>Banarasi Lehengas</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
-            <AppLink to="dupattas" href="/dupattas" className="mobile-subpanel-link" navigate={navigate} onClick={() => { if (setCategory) setCategory('Dupatta'); onClose(); }}>
+            <AppLink to="dupattas" href="/dupattas" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
               <span>Statement Dupattas</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
-            <AppLink to="under-999" href="/under-999" className="mobile-subpanel-link" navigate={navigate} onClick={() => { if (setCategory) setCategory('Under 999'); onClose(); }}>
+            <AppLink to="ghararas" href="/ghararas" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
+              <span>Banarasi Ghararas</span>
+              <ChevronRight size={16} className="mobile-subpanel-arrow" />
+            </AppLink>
+            <AppLink to="under-999" href="/under-999" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
               <span>Under ₹999</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>

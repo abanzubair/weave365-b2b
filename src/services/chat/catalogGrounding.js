@@ -345,6 +345,7 @@ const CATEGORY_SYNONYMS = [
   { category: 'Suit', regex: /\bsuits?\b|\bsalwar\b|\bun[\s-]*stitched\b/i, keyword: 'suit' },
   { category: 'Dupatta', regex: /\bdupattas?\b|\bodhani\b/i, keyword: 'dupatta' },
   { category: 'Lehenga', regex: /\blehengas?\b/i, keyword: 'lehenga' },
+  { category: 'Gharara', regex: /\bghararas?\b|\bshararas?\b/i, keyword: 'gharara' },
 ];
 
 const FABRIC_PURITY_SYNONYMS = [
@@ -981,7 +982,7 @@ export const CHAT_TOOL_DECLARATIONS = [
       properties: {
         category: {
           type: 'STRING',
-          description: 'Optional category: "Saree", "Suit", "Dupatta", "Lehenga", or "Under 999".',
+          description: 'Optional category: "Saree", "Suit", "Dupatta", "Lehenga", "Gharara", or "Under 999".',
         },
         fabricLabel: {
           type: 'STRING',
@@ -1059,7 +1060,7 @@ export const CHAT_TOOL_DECLARATIONS = [
         },
         category: {
           type: 'STRING',
-          description: 'Optional category filter: "Saree", "Suit", "Dupatta", "Lehenga", or "Under 999".',
+          description: 'Optional category filter: "Saree", "Suit", "Dupatta", "Lehenga", "Gharara", or "Under 999".',
         },
         fabricLabel: {
           type: 'STRING',
@@ -1835,7 +1836,7 @@ export async function extractVisualSearchTags({
     'Inspect corners, margins, and image edges carefully for any visible Weave 365 SKU or variant code (often numeric like "102006-4", "102006", "121008", sometimes vertical/faint in the bottom-right margin). Only report detectedSku if characters/digits are genuinely legible; otherwise null.',
     'Ignore UI overlays like "<", ">", or "4/12" carousel badges when describing pattern and primaryColor.',
     'Return STRICT JSON only with keys:',
-    '{"detectedSku":string|null,"category":"Saree"|"Suit"|"Dupatta"|"Lehenga"|null,"primaryColor":string|null,"secondaryColors":string[],"pattern":string|null,"borderStyle":string|null,"zariTone":string|null,"searchKeywords":string[]}',
+    '{"detectedSku":string|null,"category":"Saree"|"Suit"|"Dupatta"|"Lehenga"|"Gharara"|null,"primaryColor":string|null,"secondaryColors":string[],"pattern":string|null,"borderStyle":string|null,"zariTone":string|null,"searchKeywords":string[]}',
     message ? `Customer note: ${message}` : '',
   ]
     .filter(Boolean)

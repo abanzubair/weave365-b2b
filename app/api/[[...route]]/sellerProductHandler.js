@@ -8,6 +8,7 @@
 
 export const runtime = 'edge';
 
+import { getVendorDigits } from '../../../src/constants/sellerProductOptions.js';
 import {
   publishSellerProductToCatalog,
   unpublishSellerProductFromCatalog,
@@ -33,11 +34,11 @@ const corsHeaders = {
 
 /**
  * Validates predefined SKU format: [Category 1][Vendor 2][Design 3]
- * Must be exactly 6 digits starting with 1-4.
+ * Must be exactly 6 digits starting with 1-6 (1: Saree, 2: Suit, 3: Dupatta, 4: Lehenga, 5: Gharara, 6: Under 999).
  */
 function isValidSku(sku) {
   if (!sku || typeof sku !== 'string') return false;
-  return /^[1-4][0-9]{2}[0-9]{3}$/.test(sku.trim());
+  return /^[1-6][0-9]{2}[0-9]{3}$/.test(sku.trim());
 }
 
 /**
@@ -111,6 +112,21 @@ export async function handleSellerProductPost(request) {
     if (colorsList.length === 0 || imagesList.length === 0) {
       return Response.json(
         { error: 'At least one color variation with an image uploaded to Cloudflare is required.' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    // 5a. Validate mandatory price
+    const numericPrice = Number(wholesale_price);
+    if (
+      wholesale_price === undefined ||
+      wholesale_price === null ||
+      wholesale_price === '' ||
+      !Number.isFinite(numericPrice) ||
+      numericPrice <= 0
+    ) {
+      return Response.json(
+        { error: 'A valid Price (₹ / pc) greater than 0 is required.' },
         { status: 400, headers: corsHeaders }
       );
     }
@@ -245,8 +261,116 @@ export async function handleSellerProductGet(request) {
       return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
     }
 
+    const submissions = Array.isArray(data) ? data : [];
+
+    // Also include existing live catalog products for this vendor_code (imported via Admin/Sheet/CSV)
+    // when querying a specific seller's designs (without filtering to only submitted/rejected).
+    const shouldIncludeCatalog =
+      Boolean(sellerCode && sellerCode !== 'all') &&
+      (!status || status === 'all' || status === 'approved');
+
+    if (!shouldIncludeCatalog) {
+      return Response.json(
+        { status: 'success', products: submissions },
+        {
+          status: 200,
+          headers: {
+            ...corsHeaders,
+            'Cache-Control': 'private, no-store, max-age=0',
+          },
+        }
+      );
+    }
+
+    const cleanVendor = sellerCode.trim();
+    const venDigits = getVendorDigits(cleanVendor);
+    let catalogQuery = supabase
+      .from('products')
+      .select(
+        'id, legacy_id, sku, title, category, category_code, design_code, vendor_code, partner_name, seller_product_id, status, base_price_inr, images, specs, created_at, updated_at, product_variants(variant_sku, color, image_url, is_active, sort_order)'
+      )
+      .or(`vendor_code.ilike.${cleanVendor},sku.like._${venDigits}%`)
+      .order('created_at', { ascending: false });
+
+    if (sku) {
+      catalogQuery = catalogQuery.eq('sku', sku.trim());
+    }
+    if (category && category !== 'all') {
+      catalogQuery = catalogQuery.ilike('category', category.trim());
+    }
+
+    const { data: catalogRows } = await catalogQuery;
+    const seenSellerProdIds = new Set(submissions.map((s) => s.id).filter(Boolean));
+    const seenSkus = new Set(submissions.map((s) => String(s.sku || '').trim()).filter(Boolean));
+    const usedSkuSet = new Set(
+      submissions
+        .filter((s) => s.status !== 'rejected')
+        .map((s) => String(s.sku || '').trim())
+        .filter(Boolean)
+    );
+
+    const merged = [...submissions];
+    for (const row of Array.isArray(catalogRows) ? catalogRows : []) {
+      const rowSku = String(row.sku || row.legacy_id || '').trim();
+      if (rowSku) usedSkuSet.add(rowSku);
+      if (row.legacy_id) usedSkuSet.add(String(row.legacy_id).trim());
+
+      // Only show active catalog products in "My Uploaded Designs"
+      if (row.status !== 'active') continue;
+      const matchesVendor = String(row.vendor_code || '').trim().toLowerCase() === cleanVendor.toLowerCase();
+      if (!matchesVendor) continue;
+
+      if (row.seller_product_id && seenSellerProdIds.has(row.seller_product_id)) continue;
+      if (rowSku && seenSkus.has(rowSku)) continue;
+      if (rowSku) seenSkus.add(rowSku);
+
+      const imageUrls = (Array.isArray(row.images) ? row.images : [])
+        .map((img) => (typeof img === 'string' ? img.trim() : String(img?.url || img?.src || '').trim()))
+        .filter(Boolean);
+
+      const variants = (Array.isArray(row.product_variants) ? row.product_variants : [])
+        .filter((v) => v && v.is_active !== false)
+        .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+
+      const colors = variants.map((v, idx) => ({
+        color: v.color || `Color ${idx + 1}`,
+        image_url: v.image_url || imageUrls[0] || '',
+        sku: v.variant_sku || `${rowSku}-${idx + 1}`,
+        is_cover: idx === 0,
+      }));
+
+      const specs = (row.specs && typeof row.specs === 'object') ? row.specs : {};
+      merged.push({
+        id: row.id,
+        seller_code: row.vendor_code || sellerCode.trim().toUpperCase(),
+        seller_name: row.partner_name || '',
+        sku: rowSku,
+        category: row.category || 'Saree',
+        category_code: row.category_code || rowSku[0] || '1',
+        design_code: row.design_code || rowSku.slice(3) || '001',
+        title: row.title || '',
+        fabric: specs.fabric || '—',
+        fabric_top: specs.fabricTop || specs.fabric_top || null,
+        fabric_bottom: specs.fabricBottom || specs.fabric_bottom || null,
+        fabric_dupatta: specs.fabricDupatta || specs.fabric_dupatta || null,
+        work: specs.work || '—',
+        pattern: specs.pattern || '—',
+        weave: specs.weave || '—',
+        purity: specs.purity || '—',
+        type: specs.type || '—',
+        colors,
+        images: imageUrls,
+        cover_image: imageUrls[0] || colors[0]?.image_url || '',
+        wholesale_price: row.base_price_inr != null ? Number(row.base_price_inr) : null,
+        status: 'approved',
+        source: 'catalog',
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+      });
+    }
+
     return Response.json(
-      { status: 'success', products: data || [] },
+      { status: 'success', products: merged, usedSkus: Array.from(usedSkuSet) },
       {
         status: 200,
         headers: {

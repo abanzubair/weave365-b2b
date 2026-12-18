@@ -36,6 +36,7 @@ const CATEGORY_OPTIONS = [
   'Suit',
   'Dupatta',
   'Lehenga',
+  'Gharara',
   'Under 999',
   'Fabric',
   'Stole',

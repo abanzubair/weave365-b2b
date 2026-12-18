@@ -200,6 +200,7 @@ export const SUPPLIER_PRODUCTS = [
   'Suits',
   'Dupattas',
   'Lehengas',
+  'Ghararas',
   'Fabrics',
   'Home Furnishing',
 ];

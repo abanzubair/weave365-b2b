@@ -10,6 +10,7 @@ export const PRODUCT_CATEGORIES = [
   { label: 'Suit', code: '2' },
   { label: 'Dupatta', code: '3' },
   { label: 'Lehenga', code: '4' },
+  { label: 'Gharara', code: '5' },
 ];
 
 export const COLOR_OPTIONS = [
@@ -204,8 +205,10 @@ export const SUIT_DUPATTA_FABRICS = [
  * Helper to get the 1-digit category code from category name
  */
 export function getCategoryCode(categoryName = 'Saree') {
+  const normalized = String(categoryName).toLowerCase().trim();
+  if (normalized === 'under 999' || normalized === 'under-999') return '6';
   const match = PRODUCT_CATEGORIES.find(
-    (c) => c.label.toLowerCase() === String(categoryName).toLowerCase().trim()
+    (c) => c.label.toLowerCase() === normalized
   );
   return match ? match.code : '1';
 }

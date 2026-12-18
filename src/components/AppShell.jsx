@@ -478,18 +478,28 @@ export function AppShell({ children }) {
           return;
         }
 
-        const response = await fetch('/api/user-bootstrap', {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        });
+        const fetchBootstrap = async () => {
+          const g = typeof globalThis !== 'undefined' ? globalThis : {};
+          if (g.__w365UserBootstrapInFlight?.userId === currentUserId) {
+            return g.__w365UserBootstrapInFlight.promise;
+          }
+          const reqPromise = fetch('/api/user-bootstrap', {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          })
+            .then((res) => (res.ok ? res.json() : null))
+            .finally(() => {
+              if (g.__w365UserBootstrapInFlight?.promise === reqPromise) {
+                g.__w365UserBootstrapInFlight = null;
+              }
+            });
+          g.__w365UserBootstrapInFlight = { userId: currentUserId, promise: reqPromise };
+          return reqPromise;
+        };
 
-        if (!isActive || !response.ok) {
-          return;
-        }
-
-        const payload = await response.json();
+        const payload = await fetchBootstrap();
         if (!isActive || !payload) return;
 
         const pendingOAuth =
@@ -603,10 +613,17 @@ export function AppShell({ children }) {
   useEffect(() => {
     if (!currentUserId || typeof window === 'undefined') return;
 
+    const PRESENCE_INTERVAL_MS = 3 * 60 * 1000;
+    const presenceKey = `weave365_last_presence_${currentUserId}`;
     let heartbeatTimer = null;
     const sendHeartbeat = () => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       try {
+        const lastTs = Number(sessionStorage.getItem(presenceKey) || 0);
+        if (lastTs && Date.now() - lastTs < PRESENCE_INTERVAL_MS - 5000) {
+          return;
+        }
+        sessionStorage.setItem(presenceKey, String(Date.now()));
         void fetch('/api/presence', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -617,7 +634,7 @@ export function AppShell({ children }) {
     };
 
     const cancelInitialHeartbeat = scheduleIdleTask(sendHeartbeat, 2500);
-    heartbeatTimer = setInterval(sendHeartbeat, 3 * 60 * 1000);
+    heartbeatTimer = setInterval(sendHeartbeat, PRESENCE_INTERVAL_MS);
 
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {

@@ -108,6 +108,8 @@ function formatGoogleShoppingTitle(product, variant, brandName = 'Weave 365') {
     ? 'Banarasi Dupatta'
     : cat === 'lehenga' 
     ? 'Banarasi Lehenga'
+    : cat === 'gharara'
+    ? 'Banarasi Gharara'
     : 'Banarasi Saree';
 
   if (!base.toLowerCase().includes('banarasi')) {
@@ -116,6 +118,8 @@ function formatGoogleShoppingTitle(product, variant, brandName = 'Weave 365') {
     base = `${base} Saree`;
   } else if (cat === 'suit' && !base.toLowerCase().includes('suit')) {
     base = `${base} Suit`;
+  } else if (cat === 'gharara' && !base.toLowerCase().includes('gharara')) {
+    base = `${base} Gharara`;
   }
 
   if (!base.toLowerCase().startsWith(brandName.toLowerCase())) {
@@ -137,7 +141,7 @@ function formatGoogleShoppingDescription(product, title, cat, brandName = 'Weave
   const baseDesc = (product.summary || product.description || '').trim();
   const fabricStr = product.fabric ? `in ${product.fabric}` : 'in authentic handloom silk';
   const workStr = product.work ? `featuring exquisite ${product.work} work` : 'with intricate gold and silver zari craftsmanship';
-  const itemType = cat === 'suit' ? 'Banarasi suit' : cat === 'dupatta' ? 'Banarasi dupatta' : cat === 'lehenga' ? 'Banarasi lehenga' : 'Banarasi saree';
+  const itemType = cat === 'suit' ? 'Banarasi suit' : cat === 'dupatta' ? 'Banarasi dupatta' : cat === 'lehenga' ? 'Banarasi lehenga' : cat === 'gharara' ? 'Banarasi gharara' : 'Banarasi saree';
 
   if (baseDesc && baseDesc.length > 30) {
     return `${baseDesc}. Authentic handwoven ${itemType} ${fabricStr} ${workStr}, sourced directly from heritage Varanasi master weavers. Authentic Indian ethnic wear by ${brandName}.`;
@@ -203,6 +207,9 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
     } else if (cat === 'lehenga') {
       googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Lehengas';
       productType = 'Ethnic Wear > Lehengas > Banarasi Lehengas';
+    } else if (cat === 'gharara') {
+      googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Salwar Kameez';
+      productType = 'Ethnic Wear > Ghararas > Banarasi Ghararas';
     } else if (cat === 'under 999') {
       googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Sarees';
       productType = 'Ethnic Wear > Traditional Sarees > Budget Banarasi Sarees';

@@ -9,7 +9,7 @@ import { getBuyerAccess } from '../../src/utils/buyerAccess.js';
 import { checkProductPriceInRange, isProductMatchingCategory } from '../../src/storefrontShared.jsx';
 import { sortByStockDateDesc } from '../../src/utils/sortProducts.js';
 import { upsertCart, persistCart, persistFavorites } from '../../src/utils/cartHelpers.js';
-const defaultCategoryNames = ['Saree', 'Suit', 'Dupatta', 'Lehenga', 'Under 999'];
+const defaultCategoryNames = ['Saree', 'Suit', 'Dupatta', 'Lehenga', 'Gharara', 'Under 999'];
 import { getCategorySlug } from '../../src/config.js';
 
 export default function CatalogueClient({
@@ -57,12 +57,25 @@ export default function CatalogueClient({
   }, [user, buyerProfile]);
 
   const categories = useMemo(() => {
-    const list = config.categories?.length > 0
-      ? ['All', ...config.categories]
-      : ['All', ...defaultCategoryNames];
-    return list.filter(
+    const rawList = config.categories?.length > 0 ? config.categories : defaultCategoryNames;
+    const cleaned = rawList.filter(
       (c) => c && c.toLowerCase().trim() !== 'fabric' && c.toLowerCase().trim() !== 'fabrics'
     );
+    const seen = new Set(cleaned.map((c) => c.toLowerCase().trim()));
+    const merged = [...cleaned];
+    for (const def of defaultCategoryNames) {
+      const defLower = def.toLowerCase().trim();
+      if (!seen.has(defLower)) {
+        seen.add(defLower);
+        const under999Idx = merged.findIndex((c) => c.toLowerCase().trim() === 'under 999');
+        if (under999Idx >= 0 && def !== 'Under 999') {
+          merged.splice(under999Idx, 0, def);
+        } else {
+          merged.push(def);
+        }
+      }
+    }
+    return ['All', ...merged];
   }, [config.categories]);
 
   const fabrics = useMemo(() => {

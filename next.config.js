@@ -181,6 +181,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/banarasi-ghararas',
+        destination: '/ghararas',
+        permanent: true,
+      },
+      {
         source: '/banarasi-fabrics',
         destination: '/catalogue',
         permanent: true,
@@ -213,6 +218,11 @@ const nextConfig = {
       {
         source: '/dupatta',
         destination: '/dupattas',
+        permanent: true,
+      },
+      {
+        source: '/gharara',
+        destination: '/ghararas',
         permanent: true,
       },
     ];

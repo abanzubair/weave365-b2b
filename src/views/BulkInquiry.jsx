@@ -42,7 +42,7 @@ const initialInquiry = {
   message: '',
 };
 
-const categories = ['Sarees', 'Suits', 'Dupattas', 'Lehengas', 'Mixed order'];
+const categories = ['Sarees', 'Suits', 'Dupattas', 'Lehengas', 'Ghararas', 'Mixed order'];
 const timelines = ['Urgent', 'Within 7 days', 'Within 15 days', 'Flexible'];
 
 export function BulkInquiry({ navigate }) {

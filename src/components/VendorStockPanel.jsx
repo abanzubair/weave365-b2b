@@ -15,6 +15,7 @@ import {
 } from './icons.jsx';
 import { supabase, isSupabaseConfigured } from '../supabaseClient.js';
 import { fallbackProductImage } from '../storefrontShared.jsx';
+import { getOptimizedImageUrl } from '../utils/imageOptimizer.js';
 import { AppLink } from './AppLink.jsx';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
 import { adminEmails } from '../config.js';
@@ -393,14 +394,29 @@ export function VendorStockPanel({ user, buyerProfile }) {
               const pKey = product.id || product.legacy_id || product.sku;
               const activeStatus = product.stock_status || 'ready-stock';
               const lastUpdatedText = formatISTDateTime(product.updated_at);
-              const image = (Array.isArray(product.images) && product.images[0]) || fallbackProductImage;
+              const firstImg = Array.isArray(product.images) ? product.images[0] : null;
+              const rawImageUrl =
+                typeof firstImg === 'string'
+                  ? firstImg.trim()
+                  : String(firstImg?.url || firstImg?.src || '').trim();
+              const image = rawImageUrl
+                ? (getOptimizedImageUrl(rawImageUrl, 'card') || rawImageUrl)
+                : fallbackProductImage;
               const linkId = product.legacy_id || product.id;
 
               return (
                 <div className="vendor-product-card" key={pKey}>
                   <AppLink to="product" productId={linkId} className="vendor-card-main vendor-card-link">
                     <div className="vendor-card-img-wrap">
-                      <img src={image} alt={product.title || product.sku} className="vendor-card-img" loading="lazy" />
+                      <img
+                        src={image}
+                        alt={product.title || product.sku}
+                        className="vendor-card-img"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.src = fallbackProductImage;
+                        }}
+                      />
                     </div>
                     <div className="vendor-card-meta">
                       <div className="vendor-card-code-row">

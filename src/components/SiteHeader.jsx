@@ -9,7 +9,7 @@ import { storeConfig, getCategorySlug, adminEmails } from '../config.js';
 import { useStorefront } from '../store/useStorefront.js';
 import { isVendorProfile, detectAccountCategory } from '../utils/buyerAccess.js';
 
-const defaultCategoryNames = ['All', 'Saree', 'Suit', 'Dupatta', 'Lehenga', 'Under 999'];
+const defaultCategoryNames = ['All', 'Saree', 'Suit', 'Dupatta', 'Lehenga', 'Gharara', 'Under 999'];
 
 export const pluralizeCategory = (cat) => {
   if (!cat) return '';
@@ -20,6 +20,7 @@ export const pluralizeCategory = (cat) => {
   if (lower === 'suit') return 'Suits';
   if (lower === 'lehenga') return 'Lehengas';
   if (lower === 'dupatta') return 'Dupattas';
+  if (lower === 'gharara') return 'Ghararas';
   if (lower.endsWith('s')) return cat;
   return cat + 's';
 };
@@ -401,10 +402,7 @@ export function SiteHeader(props) {
               to="sarees"
               href="/sarees"
               navigate={navigate}
-              onClick={() => {
-                if (setCategory) setCategory('Saree');
-                setDropdownOpen(null);
-              }}
+              onClick={() => setDropdownOpen(null)}
             >
               Sarees
             </AppLink>
@@ -412,10 +410,7 @@ export function SiteHeader(props) {
               to="suits"
               href="/suits"
               navigate={navigate}
-              onClick={() => {
-                if (setCategory) setCategory('Suit');
-                setDropdownOpen(null);
-              }}
+              onClick={() => setDropdownOpen(null)}
             >
               Suits
             </AppLink>
@@ -423,10 +418,7 @@ export function SiteHeader(props) {
               to="lehengas"
               href="/lehengas"
               navigate={navigate}
-              onClick={() => {
-                if (setCategory) setCategory('Lehenga');
-                setDropdownOpen(null);
-              }}
+              onClick={() => setDropdownOpen(null)}
             >
               Lehengas
             </AppLink>
@@ -434,21 +426,23 @@ export function SiteHeader(props) {
               to="dupattas"
               href="/dupattas"
               navigate={navigate}
-              onClick={() => {
-                if (setCategory) setCategory('Dupatta');
-                setDropdownOpen(null);
-              }}
+              onClick={() => setDropdownOpen(null)}
             >
               Dupattas
+            </AppLink>
+            <AppLink
+              to="ghararas"
+              href="/ghararas"
+              navigate={navigate}
+              onClick={() => setDropdownOpen(null)}
+            >
+              Ghararas
             </AppLink>
             <AppLink
               to="under-999"
               href="/under-999"
               navigate={navigate}
-              onClick={() => {
-                if (setCategory) setCategory('Under 999');
-                setDropdownOpen(null);
-              }}
+              onClick={() => setDropdownOpen(null)}
             >
               Under ₹999
             </AppLink>

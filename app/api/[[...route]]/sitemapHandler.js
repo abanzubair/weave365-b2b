@@ -72,6 +72,7 @@ export async function buildSitemapXmlString(siteUrl) {
     { url: `${siteUrl}/suits`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${siteUrl}/lehengas`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/dupattas`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${siteUrl}/ghararas`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/fabrics`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/under-999`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${siteUrl}/shipping-delivery`, lastModified: staticLastMod, changeFrequency: 'monthly', priority: 0.5 },

@@ -158,9 +158,14 @@ export function InternalLinkNetwork({ navigate, setCategory, initialConfig }) {
 
     if (targetRoute === 'category') {
       e.preventDefault();
-      if (setCategory) setCategory(param);
       const slug = getCategorySlug(param);
-      navigate(slug || 'catalogue');
+      if (slug) {
+        navigate(slug);
+      } else if (setCategory) {
+        setCategory(param);
+      } else {
+        navigate('catalogue');
+      }
     } else if (targetRoute === 'blog-guide') {
       e.preventDefault();
       navigate('blog', param);

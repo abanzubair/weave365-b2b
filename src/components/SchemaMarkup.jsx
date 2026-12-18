@@ -71,7 +71,7 @@ export default function SchemaMarkup() {
         url: siteUrl,
         image: `${siteUrl}/favicon.png`,
         description:
-          "Wholesale Banarasi sarees, suits, lehengas and ethnic fabrics for B2B buyers, resellers and boutiques across India.",
+          "Wholesale Banarasi sarees, suits, lehengas, ghararas and ethnic fabrics for B2B buyers, resellers and boutiques across India.",
         priceRange: "₹₹",
         currenciesAccepted: "INR",
         paymentAccepted: "Cash, Bank Transfer, UPI",
@@ -104,6 +104,11 @@ export default function SchemaMarkup() {
               "@type": "OfferCatalog",
               name: "Dupattas",
               url: `${siteUrl}/dupattas`,
+            },
+            {
+              "@type": "OfferCatalog",
+              name: "Ghararas",
+              url: `${siteUrl}/ghararas`,
             },
             {
               "@type": "OfferCatalog",

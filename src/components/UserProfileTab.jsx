@@ -33,7 +33,7 @@ import {
 
 const countryCodes = COUNTRY_DIAL_CODES;
 
-const categoryOptions = ['Saree', 'Suit', 'Lehenga', 'Dupatta', 'Under 999'];
+const categoryOptions = ['Saree', 'Suit', 'Dupatta', 'Lehenga', 'Gharara', 'Under 999'];
 
 function toTitleCase(str) {
   return String(str || '')

@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import '../styles/sellerUpload.css';
+import { useSegmentedSlider } from './developer/SegmentedControl.jsx';
 import { fallbackProductImage } from '../storefrontShared.jsx';
 import {
   Upload,
@@ -90,6 +91,7 @@ function uploadWithProgress(formData, onProgress) {
 export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }) {
   const [activeTab, setActiveTab] = useState('upload'); // 'upload' | 'submissions'
   const [mySubmissions, setMySubmissions] = useState([]);
+  const [usedSkus, setUsedSkus] = useState([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(null);
@@ -121,6 +123,10 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
   ).trim();
 
   const isAssigned = Boolean(rawSellerCode);
+  const { trackRef: navTabsTrackRef, sliderReady: navTabsSliderReady } = useSegmentedSlider(
+    activeTab,
+    `${isAssigned ? '1' : '0'}:${mySubmissions.length}`
+  );
   const sellerCode = rawSellerCode.toUpperCase();
   const sellerName = String(
     buyerProfile?.business_name ||
@@ -195,11 +201,22 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
       }
     }
 
-    // Check seller submissions
+    // Check seller submissions (exclude rejected so rejected SKUs aren't permanently blocked unless in products)
     for (const s of mySubmissions) {
+      if (s.status === 'rejected') continue;
       const sSku = String(s.sku || '').trim();
       if (sSku.startsWith(prefix) && sSku.length >= 6) {
         const dStr = sSku.slice(3, 6);
+        const dNum = parseInt(dStr, 10);
+        if (!isNaN(dNum)) existingDesignNumbers.add(dNum);
+      }
+    }
+
+    // Check authoritative server-side usedSkus (includes archived & draft catalog SKUs)
+    for (const rawSku of usedSkus) {
+      const uSku = String(rawSku || '').trim();
+      if (uSku.startsWith(prefix) && uSku.length >= 6) {
+        const dStr = uSku.slice(3, 6);
         const dNum = parseInt(dStr, 10);
         if (!isNaN(dNum)) existingDesignNumbers.add(dNum);
       }
@@ -212,7 +229,7 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
     }
 
     return String(candidate).padStart(3, '0').slice(-3);
-  }, [sellerCode, category, catalogProducts, localCatalogProducts, mySubmissions]);
+  }, [sellerCode, category, catalogProducts, localCatalogProducts, mySubmissions, usedSkus]);
 
   // 5. Predefined Base SKU
   const baseSku = useMemo(() => {
@@ -229,6 +246,9 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
       const data = await res.json();
       if (data && Array.isArray(data.products)) {
         setMySubmissions(data.products);
+      }
+      if (data && Array.isArray(data.usedSkus)) {
+        setUsedSkus(data.usedSkus);
       }
     } catch (err) {
       console.warn('Failed to load seller submissions:', err);
@@ -528,6 +548,11 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
       setSubmitError('Please select a Type.');
       return;
     }
+    const numericPrice = Number(wholesalePrice);
+    if (wholesalePrice === '' || wholesalePrice === null || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+      setSubmitError('Please enter a valid Price (₹ / pc).');
+      return;
+    }
 
     setSubmitting(true);
 
@@ -622,7 +647,7 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
       // Refresh list
       void loadSubmissions();
     } catch (err) {
-      console.error('Submit failed:', err);
+      console.warn('Submit failed:', err?.message || err);
       setSubmitError(err.message || 'Failed to submit product.');
     } finally {
       setSubmitting(false);
@@ -675,11 +700,19 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="seller-upload-nav-tabs">
+        {/* Tab Navigation (Spring-Sliding Segmented Control) */}
+        <div
+          ref={navTabsTrackRef}
+          data-slider={navTabsSliderReady ? 'ready' : 'static'}
+          className="w365-seg-track seller-upload-nav-tabs"
+          role="tablist"
+          aria-label="Product upload sections"
+        >
           <button
             type="button"
-            className={`seller-tab-btn ${activeTab === 'upload' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'upload'}
+            className={`w365-seg-btn w365-seg-btn--tab seller-tab-btn ${activeTab === 'upload' ? 'active' : ''}`}
             onClick={() => setActiveTab('upload')}
           >
             <Upload size={16} />
@@ -688,7 +721,9 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
           </button>
           <button
             type="button"
-            className={`seller-tab-btn ${activeTab === 'submissions' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'submissions'}
+            className={`w365-seg-btn w365-seg-btn--tab seller-tab-btn ${activeTab === 'submissions' ? 'active' : ''}`}
             onClick={() => setActiveTab('submissions')}
           >
             <Boxes size={16} />
@@ -1240,17 +1275,20 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
                 </select>
               </div>
 
-              {/* Wholesale Price (Optional) */}
+              {/* Price (Required) */}
               <div className="seller-form-group">
-                <label className="seller-field-label">Wholesale Price (₹ / pc)</label>
+                <label className="seller-field-label">
+                  Price (₹ / pc) <span className="required">*</span>
+                </label>
                 <input
                   type="number"
-                  min="0"
+                  min="1"
                   step="1"
                   className="seller-text-input"
                   placeholder="e.g. 2400"
                   value={wholesalePrice}
                   onChange={(e) => setWholesalePrice(e.target.value)}
+                  required
                 />
               </div>
 

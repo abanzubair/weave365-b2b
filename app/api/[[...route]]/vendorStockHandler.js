@@ -114,6 +114,28 @@ function mapIncomingStockStatus(rawStatus) {
   };
 }
 
+function extractNormalizedImageUrls(rawImages, variants = []) {
+  const urls = [];
+  const seen = new Set();
+  const pushUrl = (raw) => {
+    const u = String(raw || '').trim();
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    urls.push(u);
+  };
+
+  if (Array.isArray(rawImages)) {
+    for (const entry of rawImages) {
+      if (typeof entry === 'string') pushUrl(entry);
+      else if (entry && typeof entry === 'object') pushUrl(entry.url || entry.src);
+    }
+  }
+  for (const v of Array.isArray(variants) ? variants : []) {
+    if (v?.image_url) pushUrl(v.image_url);
+  }
+  return urls;
+}
+
 function isUuid(val) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     String(val || '').trim()
@@ -150,7 +172,7 @@ export async function handleVendorStockGet(request) {
     let query = supabase
       .from('products')
       .select(
-        'id, legacy_id, sku, title, category, partner_name, vendor_code, status, stock_status, stock_status_label, images, updated_at, product_variants(id, stock_qty, is_active)',
+        'id, legacy_id, sku, title, category, partner_name, vendor_code, status, stock_status, stock_status_label, images, updated_at, product_variants(id, stock_qty, is_active, image_url)',
         { count: 'exact' }
       );
 
@@ -210,7 +232,7 @@ export async function handleVendorStockGet(request) {
         stock_status: row.status === 'archived' ? 'archived' : row.stock_status,
         stock_status_label: row.status === 'archived' ? 'Archived' : row.stock_status_label,
         total_stock_qty: totalStockQty,
-        images: Array.isArray(row.images) ? row.images : [],
+        images: extractNormalizedImageUrls(row.images, activeVariants),
         updated_at: row.updated_at,
       };
     });

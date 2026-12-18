@@ -30,13 +30,14 @@ import { CustomerSegmentation } from '../components/CustomerSegmentation.jsx';
 
 export const SHOW_OVERLAP_HERO = true;
 
-export const homeCategoryNames = ['Saree', 'Suit', 'Dupatta', 'Lehenga', 'Under 999'];
+export const homeCategoryNames = ['Saree', 'Suit', 'Dupatta', 'Lehenga', 'Gharara', 'Under 999'];
 
 export const categoryCdnImages = {
   saree: 'https://assets.weave365.com/image/c1saree.webp',
   suit: 'https://assets.weave365.com/image/c2suit.webp',
   dupatta: 'https://assets.weave365.com/image/c3dupatta.webp',
   lehenga: 'https://assets.weave365.com/image/c4lehenga.webp',
+  gharara: 'https://assets.weave365.com/image/c5gharara.avif',
   'under 999': 'https://assets.weave365.com/image/c6under999.webp',
 };
 
@@ -779,14 +780,14 @@ export function Home({
                 href={targetHref}
                 className="category-card"
                 navigate={navigate}
-                onClick={() => {
-                  if (setCategory) setCategory(name);
-                }}
                 style={{ textDecoration: 'none' }}
               >
                 {(() => {
                   const key = name.toLowerCase();
-                  const rawCategoryImg = categoryImages[key] || categoryCdnImages[key] || categoryPreviewImages[index % categoryPreviewImages.length];
+                  const activeCategoryProductImg = products.find(
+                    (p) => !p.isArchived && String(p.category || '').trim().toLowerCase() === key && p.images?.[0]
+                  )?.images?.[0];
+                  const rawCategoryImg = categoryImages[key] || categoryCdnImages[key] || activeCategoryProductImg || categoryPreviewImages[index % categoryPreviewImages.length];
                   const imgSrc = getOptimizedImageUrl(rawCategoryImg, 'card');
                   const imgSrcSet = getImageSrcSet(rawCategoryImg, ['thumbnail', 'card']);
 

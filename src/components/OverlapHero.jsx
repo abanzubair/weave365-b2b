@@ -174,7 +174,6 @@ const OVERLAP_HERO_CSS = `
   flex-direction: column;
   align-items: flex-start;
   gap: 0.65rem;
-  animation: heroFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
 }
 
 .overlap-hero-actions {
@@ -207,6 +206,7 @@ const OVERLAP_HERO_CSS = `
   box-sizing: border-box;
   touch-action: manipulation;
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  animation: heroFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s backwards;
   cursor: pointer;
 }
 
@@ -268,6 +268,7 @@ const OVERLAP_HERO_CSS = `
   margin: 0;
   text-align: left;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72), 0 2px 12px rgba(0, 0, 0, 0.55);
+  animation: heroFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.36s backwards;
 }
 
 .overlap-hero-micro-link {
@@ -349,7 +350,8 @@ const OVERLAP_HERO_CSS = `
   .overlap-hero-bg-img,
   .overlap-hero-description,
   .overlap-hero-tagline .hero-line,
-  .overlap-hero-cta-col,
+  .overlap-hero-btn,
+  .overlap-hero-micro-trust,
   .overlap-hero-features-bar {
     animation: none !important;
     opacity: 1 !important;

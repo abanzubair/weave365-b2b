@@ -110,6 +110,15 @@ export function useAppNavigate() {
       href = `/${catSlug}${q ? `?${q}` : ''}`;
     }
 
+    const now = Date.now();
+    if (typeof window !== 'undefined') {
+      const last = window.__w365LastNav;
+      if (last && last.href === href && now - last.ts < 200) {
+        return;
+      }
+      window.__w365LastNav = { href, ts: now };
+    }
+
     const updateDOM = () => {
       router.push(href, { scroll: true });
     };

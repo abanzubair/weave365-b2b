@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: 32px;
   width: 100%;
-  max-width: 1000px;
+  max-width: none;
   margin: 0 auto;
   padding: 8px 0 48px 0;
   color: var(--neutral-860);
@@ -76,15 +76,28 @@
   color: var(--amber-800);
 }
 
-/* Tab Switcher - Minimal Flat Segmented */
-.seller-upload-nav-tabs {
+/* Tab Switcher - Minimal Flat Segmented with Spring Slider */
+.seller-upload-nav-tabs,
+.seller-upload-nav-tabs.w365-seg-track {
+  --seg-track-bg: var(--neutral-100);
+  --seg-track-border: transparent;
+  --seg-pill-border: transparent;
+  --seg-radius: calc(var(--radius-btn) + 4px);
+  --seg-pill-radius: var(--radius-btn);
   display: inline-flex;
   align-self: flex-start;
+  align-items: stretch;
   width: fit-content;
   background: var(--neutral-100);
+  border: 1px solid transparent;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: calc(var(--radius-btn) + 4px);
   gap: 4px;
+}
+
+.seller-upload-nav-tabs.w365-seg-track::before {
+  background: var(--neutral-0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .seller-tab-btn {
@@ -100,8 +113,24 @@
   padding: 8px 16px;
   border-radius: var(--radius-btn);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, transform 0.15s ease;
   white-space: nowrap;
+}
+
+.seller-upload-nav-tabs .seller-tab-btn,
+.seller-upload-nav-tabs .w365-seg-btn--tab {
+  min-block-size: 36px;
+  padding: 6px 16px;
+  line-height: 1.25;
+}
+
+.seller-upload-nav-tabs .seller-sku-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  line-height: 1.2;
 }
 
 .seller-tab-btn:hover {
@@ -109,11 +138,23 @@
   background: rgba(255, 255, 255, 0.6);
 }
 
+.seller-upload-nav-tabs .seller-tab-btn:hover {
+  background: transparent;
+}
+
 .seller-tab-btn.active {
   color: var(--slate-900);
   background: var(--neutral-0);
   font-weight: 700;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.seller-upload-nav-tabs[data-slider="ready"] .seller-tab-btn.active {
+  color: var(--slate-900);
+  background: transparent;
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: none;
 }
 
 .seller-tab-text-desktop {
@@ -623,18 +664,25 @@
    ========================================================= */
 @media (max-width: 640px) {
   /* Section 1: Top Navigation Tabs on Mobile */
-  .seller-upload-nav-tabs {
+  .seller-upload-nav-tabs,
+  .seller-upload-nav-tabs.w365-seg-track {
+    --seg-radius: calc(var(--radius-btn) + 3px);
     display: flex;
     align-self: stretch;
     width: 100%;
     padding: 3px;
+    border-radius: calc(var(--radius-btn) + 3px);
     gap: 3px;
   }
 
-  .seller-tab-btn {
+  .seller-tab-btn,
+  .seller-upload-nav-tabs .seller-tab-btn,
+  .seller-upload-nav-tabs .w365-seg-btn--tab {
     flex: 1;
+    min-inline-size: 0;
+    min-block-size: 38px;
     font-size: var(--text-xs);
-    padding: 10px 6px;
+    padding: 6px 10px;
     gap: 6px;
   }
 

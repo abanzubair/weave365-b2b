@@ -81,6 +81,27 @@ const categoryPersonas = {
       }
     ]
   },
+  gharara: {
+    h2: 'Varanasi Weaving Clusters: Custom Gharara Production',
+    narrative: 'Our weaving clusters in Varanasi custom-craft Banarasi Ghararas and coordinated kurti-dupatta sets. From bridal and festive heritage zari weaves to boutique pastel editions, we support custom color matches and tailored border motifs.',
+    badge: 'Bridal & Festive Custom Ghararas',
+    fabricBaseOptions: ['Pure Katan Silk', 'Tissue Silk Blend', 'Silk Georgette', 'Banarasi Organza'],
+    workOptions: ['Kadwa Gold & Silver Zari', 'Antique Metallic Zari', 'Meenakari Border Work', 'Jangla Floral Jaal'],
+    faqs: [
+      {
+        q: 'Can I order a single Banarasi Gharara set for bridal or personal wear?',
+        a: 'Yes! We accept single-piece semi-stitched and custom-woven Gharara set orders as well as boutique wholesale runs.'
+      },
+      {
+        q: 'What components are included in a Banarasi Gharara set?',
+        a: 'A standard Banarasi Gharara set includes flared Banarasi Gharara bottom fabric, matching kurti fabric, and a coordinated woven Banarasi dupatta.'
+      },
+      {
+        q: 'How long does custom Gharara weaving take?',
+        a: 'Custom weaving takes 3 to 6 weeks depending on zari work complexity, followed by finishing, quality inspection, and dispatch.'
+      }
+    ]
+  },
   default: {
     h2: 'Varanasi Custom Sourcing & Loom Clusters',
     narrative: 'We connect retail buyers, boutiques, and designers directly to active weaving clusters in Varanasi. Custom-order specific colors, designs, and dimensions in sarees, suits, fabrics, and bridal wear.',
@@ -107,11 +128,12 @@ const categoryPersonas = {
 export default function EmptyCategorySourcing({ categoryName = 'Banarasi', navigate }) {
   const normalizedKey = categoryName.toLowerCase().trim();
   
-  // Resolve key to lehenga/fabric/dupatta or fallback
+  // Resolve key to lehenga/fabric/dupatta/gharara or fallback
   const categoryKey = useMemo(() => {
     if (normalizedKey.includes('fabric')) return 'fabric';
     if (normalizedKey.includes('lehenga') || normalizedKey.includes('lhenga')) return 'lehenga';
     if (normalizedKey.includes('dupatta')) return 'dupatta';
+    if (normalizedKey.includes('gharara') || normalizedKey.includes('sharara')) return 'gharara';
     return 'default';
   }, [normalizedKey]);
 

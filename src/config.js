@@ -13,6 +13,7 @@ export const categoryCodes = {
   2: 'Suit',
   3: 'Dupatta',
   4: 'Lehenga',
+  5: 'Gharara',
   6: 'Under 999',
 };
 
@@ -57,16 +58,19 @@ export const seoCategoryRoutes = {
   'suits': 'Suit',
   'dupattas': 'Dupatta',
   'lehengas': 'Lehenga',
+  'ghararas': 'Gharara',
   'under-999': 'Under 999',
   // Backward compatibility / legacy aliases:
   'saree': 'Saree',
   'suit': 'Suit',
   'dupatta': 'Dupatta',
   'lehenga': 'Lehenga',
+  'gharara': 'Gharara',
   'banarasi-sarees': 'Saree',
   'banarasi-suits': 'Suit',
   'banarasi-lehengas': 'Lehenga',
   'banarasi-dupattas': 'Dupatta',
+  'banarasi-ghararas': 'Gharara',
 };
 
 /**
@@ -82,6 +86,8 @@ export const seoCategoryMap = {
   'lehengas': 'lehengas',
   'dupatta': 'dupattas',
   'dupattas': 'dupattas',
+  'gharara': 'ghararas',
+  'ghararas': 'ghararas',
   'under 999': 'under-999',
   'under-999': 'under-999',
 };
@@ -154,11 +160,13 @@ export const NON_PRODUCT_ROUTES = new Set([
   'suits',
   'dupattas',
   'lehengas',
+  'ghararas',
   'under-999',
   'banarasi-sarees',
   'banarasi-suits',
   'banarasi-dupattas',
   'banarasi-lehengas',
+  'banarasi-ghararas',
 ]);
 
 export function getProductCategorySlug(productId, productCategory = null) {

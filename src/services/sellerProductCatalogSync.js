@@ -199,7 +199,7 @@ function resolveVendorCodeFolder(vendorCode, sku) {
     if (slug) return slug;
   }
   const cleanSku = String(sku || '').trim();
-  if (/^[1-4]\d{5}$/.test(cleanSku)) {
+  if (/^[1-6]\d{5}$/.test(cleanSku)) {
     return cleanSku.slice(1, 3);
   }
   return '00';

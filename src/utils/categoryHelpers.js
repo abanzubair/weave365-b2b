@@ -19,7 +19,11 @@ export function isSareeProduct(product) {
     const title = String(product.title || '').toLowerCase();
     const subCat = String(product.subCategory || '').toLowerCase();
     const desc = String(product.description || '').toLowerCase();
-    const isOther = title.includes('suit') || title.includes('dupatta') || title.includes('lehenga');
+    const isOther =
+      title.includes('suit') ||
+      title.includes('dupatta') ||
+      title.includes('lehenga') ||
+      title.includes('gharara');
     return !isOther && (title.includes('saree') || subCat.includes('saree') || desc.includes('saree') || true);
   }
 
@@ -32,7 +36,7 @@ export function isSareeProduct(product) {
  * - "All"
  * - "New Arrivals" / "Bestsellers"
  * - Fabric categories
- * - Garment categories (Saree, Suit, Dupatta, Lehenga)
+ * - Garment categories (Saree, Suit, Dupatta, Lehenga, Gharara)
  * - Cross-matching: "Under 999" sarees appear when Category: Saree is selected.
  *
  * @param {Object} product
@@ -83,6 +87,14 @@ export function isProductMatchingCategory(product, targetCategory) {
       const title = String(product.title || '').toLowerCase();
       const subCat = String(product.subCategory || '').toLowerCase();
       return title.includes('lehenga') || subCat.includes('lehenga');
+    }
+  }
+
+  if (cleanTarget === 'gharara' || cleanTarget === 'ghararas') {
+    if (isUnder999) {
+      const title = String(product.title || '').toLowerCase();
+      const subCat = String(product.subCategory || '').toLowerCase();
+      return title.includes('gharara') || subCat.includes('gharara');
     }
   }
 
