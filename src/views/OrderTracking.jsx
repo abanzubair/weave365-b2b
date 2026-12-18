@@ -28,6 +28,7 @@ import { formatMoney, fallbackProductImage } from '../storefrontShared.jsx';
 import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
 import { storeConfig } from '../config.js';
+import { trackWhatsAppClick } from '../utils/analytics.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import '../styles/orderTracking.css';
 
@@ -1288,7 +1289,7 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
       <div className="order-tracking-container">
         <Breadcrumb items={[{ name: 'Home', url: '/', route: 'home' }, { name: 'Order Tracking' }]} navigate={navigate} />
         <div className="order-tracking-card">
-          <h2 className="order-tracking-title">Track Your Order</h2>
+          <h1 className="order-tracking-title">Track Your Order</h1>
           <p className="order-tracking-subtitle">
             Enter your order or inquiry ID to track the real-time fulfillment status of your Banarasi sarees.
           </p>
@@ -2041,6 +2042,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
               target="_blank"
               rel="noopener noreferrer"
               className="btn-whatsapp-support"
+              onClick={() =>
+                trackWhatsAppClick({
+                  source: 'order_tracking_support',
+                  page_path: '/order-tracking',
+                  label: 'WhatsApp Support',
+                })
+              }
             >
               <MessageSquareText size={16} /> <span>Chat with Support</span>
             </a>

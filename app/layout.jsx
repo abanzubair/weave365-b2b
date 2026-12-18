@@ -105,7 +105,7 @@ export default function RootLayout({ children }) {
         {/* Google tag (gtag.js) */}
         <Script id="google-analytics" strategy="lazyOnload">
           {`
-            if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+            if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' && !window.location.pathname.startsWith('/admin')) {
               var s = document.createElement('script');
               s.async = true;
               s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4K369BHS5L';

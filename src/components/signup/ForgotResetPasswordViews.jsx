@@ -29,7 +29,7 @@ export function ForgotPasswordForm({
   return (
     <BlurFade className="signup-canvas-stage">
       <div className="signup-canvas-header">
-        <h2 className="signup-canvas-title">Reset your password</h2>
+        <h1 className="signup-canvas-title">Reset your password</h1>
         <p className="signup-canvas-subtitle">
           Enter your email and we&apos;ll send a reset link.
         </p>
@@ -140,7 +140,7 @@ export function ResetPasswordForm({
   return (
     <BlurFade className="signup-canvas-stage">
       <div className="signup-canvas-header">
-        <h2 className="signup-canvas-title">Set new password</h2>
+        <h1 className="signup-canvas-title">Set new password</h1>
         <p className="signup-canvas-subtitle">
           Choose a strong new password with at least 6 characters.
         </p>

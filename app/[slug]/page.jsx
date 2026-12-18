@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { fetchProducts, fetchConfigOptions, fetchSupabaseLandingPages } from '../../src/productData.js';
 import { seoCategoryRoutes, seoCategoryMap, getCategorySlug, siteUrl } from '../../src/config.js';
 import { seoLandingPages } from '../../src/data/seoLandingPages.js';
@@ -111,7 +111,7 @@ export default async function SlugPage({ params, searchParams }) {
     if (slug !== canonicalSlug) {
       const resolvedSearchParams = await searchParams;
       const q = resolvedSearchParams ? new URLSearchParams(resolvedSearchParams).toString() : '';
-      redirect(`/${canonicalSlug}${q ? `?${q}` : ''}`);
+      permanentRedirect(`/${canonicalSlug}${q ? `?${q}` : ''}`);
     }
 
     const [products, configOptions] = await Promise.all([

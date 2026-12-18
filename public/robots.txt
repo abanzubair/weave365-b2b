@@ -2,28 +2,83 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 # Explicitly permit AI Search and Answer Engine Bots
+# Note: Dedicated bot groups do not inherit rules from User-agent: *
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /api/
+Disallow: /checkout
+Disallow: /favorites
+Disallow: /reseller-dashboard
+Disallow: /order-tracking/
 
 Sitemap: https://www.weave365.com/sitemap.xml
 # LLM Context File: https://www.weave365.com/llms.txt

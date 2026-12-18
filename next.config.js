@@ -225,6 +225,36 @@ const nextConfig = {
         destination: '/ghararas',
         permanent: true,
       },
+      {
+        source: '/wholesale-banarasi-sarees-in-varanasi',
+        destination: '/wholesale-banarasi-sarees',
+        permanent: true,
+      },
+      {
+        source: '/home',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/wholesale-under-999/:id',
+        destination: '/under-999/:id',
+        permanent: true,
+      },
+      {
+        source: '/product/:id',
+        destination: '/saree/:id',
+        permanent: true,
+      },
+      {
+        source: '/under%20999/:id',
+        destination: '/under-999/:id',
+        permanent: true,
+      },
+      {
+        source: '/under 999/:id',
+        destination: '/under-999/:id',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

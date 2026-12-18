@@ -27,7 +27,7 @@ export function SignedInAccountView({
               <div className="signup-locked-icon-pill">
                 <Lock size={24} aria-hidden="true" />
               </div>
-              <h2 className="signup-form-title is-danger">Action Required: Account Locked</h2>
+              <h1 className="signup-form-title is-danger">Action Required: Account Locked</h1>
               <p className="signup-form-subtitle is-centered">
                 Your account has been switched to {isVendor ? 'a Supplier Partner' : 'a Business & Reseller'} account. Access to orders, addresses, and wholesale features is locked until you complete your required profile details.
               </p>
@@ -66,7 +66,7 @@ export function SignedInAccountView({
       <div className="signup-form-centered-body">
         <BlurFade className="signup-signedin-card">
           <div className="signup-form-header is-centered">
-            <h2 className="signup-form-title">You&apos;re signed in</h2>
+            <h1 className="signup-form-title">You&apos;re signed in</h1>
             <p className="signup-form-subtitle is-centered">
               Welcome, <strong>{displayName}</strong>. Your account is active.
             </p>

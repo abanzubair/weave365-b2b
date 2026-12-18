@@ -519,5 +519,128 @@ By equipping your boutique staff with these simple verification methods, you bui
         a: "Yes. All our premium luxury sarees, especially under our Katan Silk and Bridal Banarasi collections, are 100% pure silk and come with official Silk Mark certification options for wholesale buyers."
       }
     ]
+  },
+  {
+    slug: "mashru-silk-vs-katan-silk",
+    title: "Mashru Silk vs Katan Silk: Purity, Weight, Drape & Real Prices",
+    metaTitle: "Mashru Silk vs Katan Silk: Is Mashru Pure? Real Price Guide | Weave 365",
+    metaDescription: "Real difference between Mashru Silk and Katan Silk: purity (blend vs 100% mulberry), weight (1,200g vs 900g), summer wear, Mashru Katan explained & live Varanasi prices.",
+    category: "Banarasi Insights",
+    tag: "Mashru Silk, Katan Silk, Banarasi Sarees, Fabric Guide, Pure Silk",
+    date: "December 18, 2026",
+    readTime: "6-7 Minutes Read",
+    author: "Weave 365 Editorial Team",
+    image: "https://assets.weave365.com/blog/blog08.webp",
+    intro: "Understand the real difference between Mashru Silk and Katan Silk—including silk purity, weight, summer comfort, what Mashru Katan means, and live Varanasi wholesale price bands.",
+    content: `If you are shopping for a Banarasi saree—or sourcing stock for a boutique—two names come up constantly: **Mashru Silk** and **Katan Silk**.
+
+They can look equally rich in photos, yet their **fiber composition, inner texture, weight, and wholesale price bands** are very different. This guide breaks down every real difference using live Varanasi catalog data so you can buy or sell with full confidence.
+
+> **Direct Answer:** **Pure Katan Silk** is 100% twisted mulberry silk (crisp, regal, ~900g, from ₹12,600 wholesale base for pure semi-handloom), while **Mashru Silk** is a hybrid **silk-cotton blend weave** featuring a glossy silk-finish exterior and a soft cotton-rich reverse (~1,200g, ₹3,822–₹4,788 wholesale base). **Mashru is NOT 100% pure silk**, which is actually why many buyers choose it for softer skin feel and winter-wedding comfort.
+
+## Mashru Silk vs Katan Silk: Side-by-Side Comparison
+
+Data below comes directly from **active Weave 365 Varanasi SKUs** (each 6.3m incl. 85cm blouse).
+
+| Feature | Pure Katan Silk | Katan Silk (Blend / Powerloom) | Mashru Silk |
+| :--- | :--- | :--- | :--- |
+| **Purity / Composition** | 100% Pure Mulberry Silk (twisted filament) | Blended / Faux silk filament | Hybrid Silk-Cotton Blend (silk face + cotton back) |
+| **Weave Type** | Semi-Handloom / Handloom | Powerloom | Semi-Handloom |
+| **Typical Weight (incl. blouse)** | ~900g | 700g – 900g | ~1,200g |
+| **Skin Feel (Reverse Side)** | Smooth silk, crisp structure | Smooth filament finish | Soft, breathable cotton-touch backing |
+| **Exterior Sheen** | Deep, regal natural silk luster | Subtle uniform sheen | Glossy satin-like sheen |
+| **Drape & Pleats** | Crisp, holds sculptural pleats | Firm, easy-manage pleats | Plush, heavier, flowing fall |
+| **Best Season / Occasion** | Bridal, weddings & heirloom gifting | Festive, office & boutique everyday | Winter weddings, bridal & long ceremonies |
+| **Real Wholesale Base (INR)** | ₹12,600+ (single ₹16,120) | ₹1,260 – ₹2,835 | ₹3,822 – ₹4,788 (median ₹3,906) |
+| **Reseller Rate (INR)** | ₹13,650+ | ₹1,323 – ₹3,024 | ₹4,095 – ₹5,145 |
+
+## What Is the Difference Between Mashru Silk and Katan Silk?
+
+The core difference comes down to **yarn structure**:
+
+- **Katan Silk** twists multiple raw silk filaments together into strong, crisp warp threads. That gives Katan its structured body, sharp zari/resham motif definition, and long-term heirloom durability.
+- **Mashru Silk** (historically woven so the inner side touching the skin stayed soft and non-silk) combines a lustrous silk-finish outer warp with a softer cotton weft inside. You get high-shine visual drama without crisp stiffness against the skin.
+
+## Is Mashru Silk Pure Silk?
+
+**No—authentic Mashru silk is a silk-cotton blend, not 100% pure silk.** That is why you should always be wary of any seller pitching Mashru as "pure mulberry silk" at a heavy markup.
+
+If you specifically need 100% pure silk for bridal heirloom value, choose **Pure Katan Silk** (for example, check our pure semi-handloom Katan tier). If you want the look of heavy bridal satin-silk with a gentler cotton backing, **Mashru Silk** is built for that exact purpose.
+
+## What Is "Mashru Katan Silk"?
+
+In Banarasi markets, **"Mashru Katan"** is a trade phrase used for richer, heavier semi-handloom Mashru sarees woven with dense **Banarasi Katan-style zari jaal, alfi buta, or designer border work**. It combines the glossy face and softer backing of Mashru with traditional Katan-inspired motifs—it does **not** mean 100% pure Katan mulberry silk.
+
+Always confirm the exact **purity label** (Pure vs Blend vs Faux), **weave** (Handloom vs Semi-Handloom vs Powerloom), and **weight in grams** before placing bulk orders.
+
+## Can You Wear Mashru Silk in Summer?
+
+Mashru's cotton-rich backing feels softer and less sticky than pure satin synthetics, which helps in moderate indoor venues. However, because authentic Banarasi Mashru sarees with full zari jaal weigh around **1,200g**, **they are best suited for air-conditioned indoor events, evening weddings, autumn, and winter.**
+
+For hot daytime summer functions, lighter **Kora Organza** (600g–700g) or **Georgette** (~700g) will feel noticeably cooler. See our [Top Banarasi Saree Fabrics Explained](/blog/top-banarasi-saree-fabrics-explained-katan-silk-organza-tissue-mashru-and-more) guide for summer picks.
+
+## Is Mashru Silk Heavy?
+
+Yes—compared with everyday Banarasi drapes, Mashru sits on the heavier side:
+- **Mashru Silk (11 active SKUs):** ~1,200g (including 85cm blouse)
+- **Katan Silk (14 active SKUs):** 700g – 900g
+- **Kora Organza (7 active SKUs):** 600g – 700g
+
+That extra weight gives Mashru its rich, anchored fall—ideal for brides and wedding guests who want a regal silhouette that doesn't ride up.
+
+## Why Is Mashru Silk Priced Differently from Katan Silk?
+
+Buyers are often surprised when **Mashru Silk (₹3,822–₹4,788 wholesale base)** costs **more** than **Powerloom Katan Silk blends (₹1,260–₹2,835)** yet **much less** than **Pure Semi-Handloom Katan Silk (₹12,600+)**. Three real factors explain the gap:
+
+1. **Weave complexity:** All active Weave 365 Mashru SKUs are **semi-handloom** woven with dense zari and resham jaal—far more labor-intensive than powerloom filament blends.
+2. **Yarn weight:** At ~1,200g, Mashru uses significantly more yarn and zari per saree than a 700g powerloom Katan blend.
+3. **Silk purity:** Pure mulberry silk (as in our ₹12,600+ Pure Katan tier) carries much higher raw yarn cost than a silk-cotton Mashru blend.
+
+## Real Catalog Examples to Compare
+
+- **Mashru Silk Zari Work Jaal:** [View SKU 102015](/saree/102015) — Semi-Handloom, Blend, 1,200g, ₹3,969 base.
+- **Mashru Silk Resham & Zari Jaal:** [View SKU 106002](/saree/106002) — Semi-Handloom, Blend, 1,200g, ₹3,906 base.
+- **Katan Silk Zari Buta Work:** [View SKU 103009](/saree/103009) — Powerloom, Blend, 900g, ₹1,533 base.
+- **Pure Katan Silk Collection:** Browse [Katan Silk Sarees](/katan-silk-sarees) and [All Banarasi Sarees](/sarees).
+
+## Care & Authenticity Tips for Buyers and Boutiques
+
+- **Dry clean only:** Both Mashru and Pure Katan contain zari and delicate silk yarns—never machine-wash or soak.
+- **Steam or iron on reverse:** Always press on low heat from the cotton/reverse side using a thin muslin cloth to protect the zari luster.
+- **Fold inside muslin:** Refold every 4–6 months along fresh creases to keep zari threads from snapping.
+- **Check the reverse side:** On genuine Mashru, the inside feels softer and slightly matte compared with the glossy exterior face.
+
+## Ready to Source Mashru or Katan Silk from Varanasi?
+
+Weave 365 supports **1-piece single/dropship orders**, **4–5 saree B2B starter trial packs**, and **worldwide export** in INR, USD, EUR, GBP, AED, CAD, and AUD.
+
+- **Browse collections:** [Banarasi Sarees](/sarees) · [Katan Silk Sarees](/katan-silk-sarees) · [Wholesale Banarasi Sarees](/wholesale-banarasi-sarees) · [Live Catalogue](/catalogue)
+- **Request fabric close-up videos & current rates:** [WhatsApp Weave 365 (+91 99191 01369)](https://wa.me/919919101369?text=Hi%20Weave%20365%2C%20please%20share%20Mashru%20Silk%20and%20Katan%20Silk%20videos%20and%20wholesale%20prices.)`,
+    faqs: [
+      {
+        q: "What is the difference between Mashru silk and Katan silk?",
+        a: "Pure Katan Silk is 100% twisted mulberry silk (~900g) with a crisp, structured drape ideal for bridal heirlooms. Mashru Silk is a hybrid silk-cotton blend (~1,200g) with a glossy silk-finish exterior and a soft cotton-rich reverse side for plush drape and gentler skin feel."
+      },
+      {
+        q: "Is Mashru silk pure silk?",
+        a: "No. Traditional Mashru silk is a silk-cotton blend (hybrid weave) rather than 100% pure mulberry silk. Its exterior carries a satin-like silk sheen while the underside is softer and cotton-rich."
+      },
+      {
+        q: "What is Mashru Katan silk?",
+        a: "Mashru Katan silk is a market term for heavier semi-handloom Mashru sarees woven with traditional Banarasi Katan-style zari jaal, buta, or border patterns. It is still a silk-cotton blend—not 100% pure Katan mulberry silk."
+      },
+      {
+        q: "Can we wear Mashru silk in summer?",
+        a: "Its cotton-rich backing feels softer than synthetic satin, making it comfortable in air-conditioned venues. Because Banarasi Mashru sarees weigh around 1,200g with heavy zari work, they are best suited for evening weddings, AC indoor events, autumn, and winter rather than outdoor peak summer heat."
+      },
+      {
+        q: "Is Mashru silk heavy?",
+        a: "Yes, Banarasi Mashru sarees typically weigh around 1,200g (including the 85cm blouse), compared with 700g–900g for Katan Silk and 600g–700g for Kora Organza."
+      },
+      {
+        q: "Why is Mashru silk priced differently from Katan silk?",
+        a: "In the live Weave 365 catalog, Semi-Handloom Mashru Silk blends (1,200g) cost ₹3,822–₹4,788 wholesale base—more than Powerloom Katan blends (₹1,260–₹2,835, 700g–900g) due to semi-handloom weaving and heavier yarn weight, but far less than Pure Semi-Handloom Katan Silk (₹12,600+)."
+      }
+    ]
   }
 ];

@@ -68,7 +68,7 @@ export function SteppedLoginForm({
   return (
     <div className="signup-canvas-stage">
       <BlurFade className="signup-canvas-header">
-        <h2 className="signup-canvas-title">Welcome back</h2>
+        <h1 className="signup-canvas-title">Welcome back</h1>
         <p className="signup-canvas-subtitle">
           Sign in to access wholesale pricing and orders
         </p>

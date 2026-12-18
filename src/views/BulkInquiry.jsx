@@ -21,6 +21,7 @@ import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import { useStorefront } from '../store/useStorefront.js';
 import { getStoredReferralCode, recordReferral } from '../utils/influencerHelpers.js';
+import { trackGenerateLead, trackWhatsAppClick } from '../utils/analytics.js';
 import '../styles/bulkInquiry.css';
 
 const initialInquiry = {
@@ -73,6 +74,13 @@ export function BulkInquiry({ navigate }) {
     const targetUrl = buildBulkInquiryWhatsappUrl(inquiry, activeRefCode);
     setSubmitted(true);
 
+    trackGenerateLead({
+      form_name: 'bulk_inquiry',
+      category: inquiry.category || undefined,
+      quantity: inquiry.quantity || undefined,
+      timeline: inquiry.timeline || undefined,
+    });
+
     // Open WhatsApp synchronously within the user gesture so async referral logging never triggers popup blockers.
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
 
@@ -112,7 +120,19 @@ export function BulkInquiry({ navigate }) {
             Tell us what you need, and we will curate the right catalog for you. Share your quantity, budget, fabric preference, and delivery timeline. Our team will reply with suitable options on WhatsApp.
           </p>
           <div className="bulk-hero-actions">
-            <a className="primary-button" href={`https://wa.me/${storeConfig.whatsapp}`} target="_blank" rel="noreferrer">
+            <a
+              className="primary-button"
+              href={`https://wa.me/${storeConfig.whatsapp}`}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() =>
+                trackWhatsAppClick({
+                  source: 'bulk_inquiry_hero',
+                  page_path: '/bulk-inquiry',
+                  label: 'Chat Directly',
+                })
+              }
+            >
               <WhatsappIcon size={18} /> Chat Directly
             </a>
             <button className="secondary-button" type="button" onClick={() => navigate('catalogue')}>

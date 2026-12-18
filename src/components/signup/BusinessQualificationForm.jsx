@@ -143,7 +143,7 @@ export function BusinessQualificationForm({
       </span>
 
       <BlurFade key={currentStep.field} className="signup-canvas-header">
-        <h2 className="signup-canvas-title">{currentStep.title}</h2>
+        <h1 className="signup-canvas-title">{currentStep.title}</h1>
         <p className="signup-canvas-subtitle">{currentStep.subtitle}</p>
       </BlurFade>
 

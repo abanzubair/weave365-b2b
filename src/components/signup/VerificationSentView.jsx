@@ -28,7 +28,7 @@ export function VerificationSentView({
           <div className="seller-verify-icon-wrap">
             <Mail size={22} strokeWidth={1.8} aria-hidden="true" />
           </div>
-          <h2 className="seller-verify-title">Check your email</h2>
+          <h1 className="seller-verify-title">Check your email</h1>
           <p className="seller-verify-desc">
             We sent a verification link to <span className="seller-verify-email">{targetEmail}</span>. Click the link to confirm your email and activate your seller account.
           </p>
@@ -98,7 +98,7 @@ export function VerificationSentView({
         <div className="signup-status-icon">
           <Mail size={24} aria-hidden="true" />
         </div>
-        <h2 className="signup-status-title">Check your inbox</h2>
+        <h1 className="signup-status-title">Check your inbox</h1>
         <p className="signup-status-desc">
           We sent a verification link to <strong className="signup-status-email-highlight">{targetEmail}</strong>.{' '}
           {selectedUserType === 'affiliate'

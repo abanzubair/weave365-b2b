@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../styles/customerSegmentation.css';
 import { AppLink } from './AppLink.jsx';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from './icons.jsx';
+import { trackEvent } from '../utils/analytics.js';
 
 const SEGMENT_R2_BASE = 'https://assets.weave365.com/assets/how%20you%20buy%20from%20us';
 
@@ -120,12 +121,10 @@ export function CustomerSegmentation({ navigate }) {
   const [failedImages, setFailedImages] = useState({});
 
   const trackSegmentClick = useCallback((segment) => {
-    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-      window.gtag('event', 'homepage_segment_selection', {
-        segment_id: segment.id,
-        event_label: segment.title,
-      });
-    }
+    trackEvent('homepage_segment_selection', {
+      segment_id: segment.id,
+      event_label: segment.title,
+    });
   }, []);
 
   useEffect(() => {

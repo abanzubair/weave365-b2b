@@ -25,11 +25,63 @@ function escapeXml(unsafe) {
 }
 
 function formatLastMod(val) {
+  if (!val) return null;
   try {
     const d = val instanceof Date ? val : new Date(val);
     if (!isNaN(d.getTime())) return d.toISOString();
   } catch {}
-  return new Date().toISOString();
+  return null;
+}
+
+function parseValidDate(val) {
+  if (!val) return null;
+  try {
+    const d = val instanceof Date ? val : new Date(val);
+    if (!isNaN(d.getTime())) return d;
+  } catch {}
+  return null;
+}
+
+// Keep in sync with redirects() in next.config.js so /sitemap.xml never emits redirected URLs
+const REDIRECTED_PATHS = new Set([
+  '/login',
+  '/register',
+  '/store',
+  '/custom-woven',
+  '/weaver-onboarding',
+  '/become-a-supplier',
+  '/reseller-banarasi-sarees',
+  '/private-label',
+  '/banarasi-sarees/occasion',
+  '/banarasi-sarees',
+  '/banarasi-suits',
+  '/banarasi-lehengas',
+  '/banarasi-dupattas',
+  '/banarasi-ghararas',
+  '/banarasi-fabrics',
+  '/fabrics',
+  '/fabric',
+  '/saree',
+  '/suit',
+  '/lehenga',
+  '/dupatta',
+  '/gharara',
+  '/wholesale-banarasi-sarees-in-varanasi',
+  '/home',
+]);
+
+function isRedirectedPath(pathname) {
+  const normalized = String(pathname || '').toLowerCase();
+  if (REDIRECTED_PATHS.has(normalized)) return true;
+  if (
+    normalized.startsWith('/wholesale-under-999/') ||
+    normalized.startsWith('/product/') ||
+    normalized.startsWith('/under%20999/') ||
+    normalized.startsWith('/under 999/')
+  ) {
+    return true;
+  }
+  return false;
 }
 
 let supabaseInstance = null;
@@ -73,7 +125,6 @@ export async function buildSitemapXmlString(siteUrl) {
     { url: `${siteUrl}/lehengas`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/dupattas`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/ghararas`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${siteUrl}/fabrics`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${siteUrl}/under-999`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${siteUrl}/shipping-delivery`, lastModified: staticLastMod, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${siteUrl}/returns-cancellation`, lastModified: staticLastMod, changeFrequency: 'monthly', priority: 0.5 },
@@ -98,7 +149,7 @@ export async function buildSitemapXmlString(siteUrl) {
 
   const seoLandingSitemaps = (activeLandingPages || []).map((page) => ({
     url: `${siteUrl}/${page.slug.replace(/^\//, '')}`,
-    lastModified: new Date(),
+    lastModified: parseValidDate(page.updatedAt || page.updated_at || page.createdAt),
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
@@ -127,17 +178,22 @@ export async function buildSitemapXmlString(siteUrl) {
       const activeProducts = products.filter((p) => !p.isArchived);
       productPages = activeProducts.map((product) => ({
         url: `${siteUrl}/${getProductCategorySlug(product.id, product.category)}/${encodeURIComponent(product.id)}`,
-        lastModified: product.stockInDate || new Date(),
+        lastModified: parseValidDate(product.updatedAt || product.updated_at || product.stockInDate),
         changeFrequency: 'weekly',
         priority: 0.7,
       }));
-      const partnerNames = new Set();
+      const partnerLatestDates = new Map();
       activeProducts.forEach((product) => {
-        if (product.partner) partnerNames.add(product.partner);
+        if (!product.partner) return;
+        const pDate = parseValidDate(product.updatedAt || product.updated_at || product.stockInDate);
+        const existing = partnerLatestDates.get(product.partner) || null;
+        if (!partnerLatestDates.has(product.partner) || (pDate && (!existing || pDate > existing))) {
+          partnerLatestDates.set(product.partner, pDate);
+        }
       });
-      partnerPages = Array.from(partnerNames).map((name) => ({
+      partnerPages = Array.from(partnerLatestDates.entries()).map(([name, latestDate]) => ({
         url: `${siteUrl}/partner/${encodeURIComponent(name.toLowerCase().trim().replace(/\s+/g, '-'))}`,
-        lastModified: new Date(),
+        lastModified: latestDate,
         changeFrequency: 'weekly',
         priority: 0.6,
       }));
@@ -156,22 +212,28 @@ export async function buildSitemapXmlString(siteUrl) {
       console.warn('Sitemap: Failed to fetch Supabase blog posts:', dbError.message || dbError);
     }
     const slugMap = new Map();
-    const categorySet = new Set();
+    const categoryLatestDates = new Map();
     const slugifyCategory = (cat) => cat.toLowerCase().trim().replace(/\s+/g, '-');
 
+    const recordCategoryDate = (category, dateVal) => {
+      if (!category) return;
+      const existing = categoryLatestDates.get(category) || null;
+      if (!categoryLatestDates.has(category) || (dateVal && (!existing || dateVal > existing))) {
+        categoryLatestDates.set(category, dateVal);
+      }
+    };
+
     blogPosts.forEach((post) => {
-      let parsedDate = new Date(post.date);
-      if (isNaN(parsedDate.getTime())) parsedDate = new Date();
+      const parsedDate = parseValidDate(post.updatedAt || post.updated_at || post.date || post.createdAt);
       slugMap.set(post.slug, { slug: post.slug, date: parsedDate });
-      if (post.category) categorySet.add(post.category);
+      recordCategoryDate(post.category, parsedDate);
     });
 
     if (dbPosts && Array.isArray(dbPosts)) {
       dbPosts.forEach((post) => {
-        let parsedDate = post.createdAt ? new Date(post.createdAt) : post.date ? new Date(post.date) : new Date();
-        if (isNaN(parsedDate.getTime())) parsedDate = new Date();
+        const parsedDate = parseValidDate(post.updatedAt || post.updated_at || post.createdAt || post.date);
         slugMap.set(post.slug, { slug: post.slug, date: parsedDate });
-        if (post.category) categorySet.add(post.category);
+        recordCategoryDate(post.category, parsedDate);
       });
     }
 
@@ -183,12 +245,12 @@ export async function buildSitemapXmlString(siteUrl) {
     }));
 
     const staticCatSlugs = new Set(['wholesale-guides', 'reseller-business', 'banarasi-insights', 'business-growth']);
-    dynamicCategoryPages = Array.from(categorySet).reduce((acc, cat) => {
+    dynamicCategoryPages = Array.from(categoryLatestDates.entries()).reduce((acc, [cat, latestDate]) => {
       const slug = slugifyCategory(cat);
       if (!staticCatSlugs.has(slug)) {
         acc.push({
           url: `${siteUrl}/blog/category/${slug}`,
-          lastModified: new Date(),
+          lastModified: latestDate,
           changeFrequency: 'weekly',
           priority: 0.7,
         });
@@ -214,7 +276,7 @@ export async function buildSitemapXmlString(siteUrl) {
         const fullUrl = `${siteUrl}${setting.path === '/' ? '' : setting.path}`;
         rawEntries.push({
           url: fullUrl,
-          lastModified: setting.updatedAt ? new Date(setting.updatedAt) : new Date(),
+          lastModified: parseValidDate(setting.updatedAt || setting.updated_at),
           changeFrequency: 'weekly',
           priority: 0.8,
         });
@@ -235,11 +297,15 @@ export async function buildSitemapXmlString(siteUrl) {
     if (entryPath.length > 1 && entryPath.endsWith('/')) {
       entryPath = entryPath.slice(0, -1);
     }
+    if (isRedirectedPath(entryPath)) return;
     const adminSeo = pageSeoMap.get(entryPath);
     if (adminSeo && adminSeo.robotsIndex === false) return;
     let finalUrl = entry.url;
+    let finalPath = entryPath;
     if (adminSeo && adminSeo.canonicalPath && adminSeo.canonicalPath !== entryPath) {
-      finalUrl = `${siteUrl}${adminSeo.canonicalPath === '/' ? '' : adminSeo.canonicalPath}`;
+      finalPath = adminSeo.canonicalPath === '/' ? '/' : adminSeo.canonicalPath;
+      if (isRedirectedPath(finalPath)) return;
+      finalUrl = `${siteUrl}${finalPath === '/' ? '' : finalPath}`;
     }
     if (!sitemapMap.has(finalUrl)) {
       sitemapMap.set(finalUrl, { ...entry, url: finalUrl });
@@ -250,14 +316,14 @@ export async function buildSitemapXmlString(siteUrl) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries
-  .map(
-    (e) => `  <url>
-    <loc>${escapeXml(e.url)}</loc>
-    <lastmod>${formatLastMod(e.lastModified)}</lastmod>
+  .map((e) => {
+    const lastModStr = formatLastMod(e.lastModified);
+    return `  <url>
+    <loc>${escapeXml(e.url)}</loc>${lastModStr ? `\n    <lastmod>${lastModStr}</lastmod>` : ''}
     <changefreq>${escapeXml(e.changeFrequency || 'weekly')}</changefreq>
     <priority>${typeof e.priority === 'number' ? e.priority.toFixed(2).replace(/\.00$/, '.0') : '0.7'}</priority>
-  </url>`
-  )
+  </url>`;
+  })
   .join('\n')}
 </urlset>`;
 }

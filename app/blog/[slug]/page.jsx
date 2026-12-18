@@ -8,11 +8,48 @@ import BlogPostClient from './BlogPostClient.jsx';
 export const revalidate = 3600;
 export const runtime = 'edge';
 
+function mergeBlogPosts(dbPosts = [], staticPosts = []) {
+  const mergedMap = new Map();
+  (staticPosts || []).forEach((post) => {
+    if (post?.slug) mergedMap.set(post.slug, post);
+  });
+  (dbPosts || []).forEach((post) => {
+    if (post?.slug) mergedMap.set(post.slug, post);
+  });
+  return Array.from(mergedMap.values());
+}
+
+function toValidIsoDate(val) {
+  if (!val) return undefined;
+  try {
+    const d = val instanceof Date ? val : new Date(val);
+    if (!isNaN(d.getTime())) return d.toISOString();
+  } catch {}
+  return undefined;
+}
+
+function isGenericBrandAuthor(authorName) {
+  const normalized = String(authorName || '').trim().toLowerCase();
+  if (!normalized) return true;
+  return (
+    normalized.includes('weave 365') ||
+    normalized.includes('weave365') ||
+    normalized.includes('editorial') ||
+    normalized.includes('team') ||
+    normalized.includes('staff') ||
+    normalized.includes('admin') ||
+    normalized.includes('desk') ||
+    normalized.includes('studio') ||
+    normalized.includes('official')
+  );
+}
+
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
   const slug = resolvedParams?.slug || '';
   const dbPosts = await fetchSupabaseBlogPosts().catch(() => []);
-  const post = dbPosts.find((p) => p.slug === slug) || blogPosts.find((p) => p.slug === slug);
+  const allPosts = mergeBlogPosts(dbPosts, blogPosts);
+  const post = allPosts.find((p) => p.slug === slug);
 
   if (!post) {
     return { title: 'Blog Post | Weave 365' };
@@ -38,29 +75,71 @@ export default async function BlogPostPage({ params }) {
   const resolvedParams = await params;
   const slug = resolvedParams?.slug || '';
   const dbPosts = await fetchSupabaseBlogPosts().catch(() => []);
-  const allPosts = dbPosts.length > 0 ? dbPosts : blogPosts;
+  const allPosts = mergeBlogPosts(dbPosts, blogPosts);
   const post = allPosts.find((p) => p.slug === slug);
 
   if (!post) {
     notFound();
   }
 
+  const brandName = storeConfig.name || 'Weave 365';
+  const postUrl = `${siteUrl}/blog/${encodeURIComponent(slug)}`;
+  const datePublished = toValidIsoDate(post.date) || toValidIsoDate(post.createdAt);
+  const dateModified = toValidIsoDate(post.updatedAt || post.updated_at || post.modifiedDate) || datePublished;
+  const authorName = (post.author || '').trim() || brandName;
+
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.title,
-    description: post.summary || post.metaDescription,
+    description: post.summary || post.metaDescription || post.intro,
     image: post.image ? [post.image] : [],
-    datePublished: post.date || new Date().toISOString(),
+    ...(datePublished ? { datePublished } : {}),
+    ...(dateModified ? { dateModified } : {}),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': postUrl,
+    },
     author: {
-      '@type': 'Organization',
-      name: post.author || storeConfig.name || 'Weave 365',
+      '@type': isGenericBrandAuthor(authorName) ? 'Organization' : 'Person',
+      name: authorName,
     },
     publisher: {
       '@type': 'Organization',
-      name: storeConfig.name || 'Weave 365',
+      name: brandName,
       url: siteUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/weave365-logo.png`,
+        width: 1200,
+        height: 223,
+      },
     },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: siteUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: `${siteUrl}/blog`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: post.title,
+        item: postUrl,
+      },
+    ],
   };
 
   const faqSchema = post.faqs && post.faqs.length > 0 ? {
@@ -82,6 +161,12 @@ export default async function BlogPostPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c'),
         }}
       />
       {faqSchema && (

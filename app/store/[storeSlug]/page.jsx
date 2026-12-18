@@ -72,6 +72,7 @@ export async function generateMetadata({ params }) {
     return {
       title: 'Boutique Storefront Not Found | Weave 365',
       description: 'The requested boutique storefront is not available on Weave 365.',
+      robots: { index: false, follow: false },
     };
   }
 
@@ -93,6 +94,7 @@ export async function generateMetadata({ params }) {
     return {
       title: storeTitle,
       description: storeDescription,
+      robots: { index: false, follow: false },
       alternates: {
         canonical: canonicalUrl,
       },

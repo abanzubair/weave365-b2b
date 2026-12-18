@@ -33,7 +33,7 @@ export function RoleEntryCards({
   return (
     <div className="signup-canvas-stage is-roles">
       <BlurFade className="signup-canvas-header">
-        <h2 className="signup-canvas-title">Get started with Us</h2>
+        <h1 className="signup-canvas-title">Get started with Us</h1>
         <p className="signup-canvas-subtitle">
           Which best describes how you&apos;ll use Weave 365?
         </p>

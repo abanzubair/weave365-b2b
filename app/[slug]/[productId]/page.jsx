@@ -1,7 +1,8 @@
 import { cache } from 'react';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { fetchProducts } from '../../../src/productData.js';
 import { getProductCategorySlug, siteUrl, storeConfig } from '../../../src/config.js';
+import { BUSINESS_FACTS } from '../../../src/data/businessFacts.js';
 import { isSupabaseConfigured, supabase } from '../../../src/supabaseClient.js';
 import { fetchProductByIdentifier } from '../../../src/services/catalogRepository.js';
 import { getSeoMetadata } from '../../../src/utils/seoHelper.js';
@@ -15,19 +16,28 @@ const getCachedProducts = cache(async () => {
   return fetchProducts().catch(() => []);
 });
 
+function getRealVariantPrice(v) {
+  const candidates = [v?.prices?.single, v?.prices?.mrp];
+  for (const val of candidates) {
+    const num = Number(val);
+    if (Number.isFinite(num) && num > 0) return num;
+  }
+  return 0;
+}
+
 function generateProductSchemas(product, activeReviews = [], requestedColor = null) {
   if (!product) return null;
 
   const categorySlug = getProductCategorySlug(product.id, product.category);
+  const parentUrl = `${siteUrl}/${categorySlug}/${encodeURIComponent(product.id)}`;
   const colorQuery = requestedColor ? `?color=${encodeURIComponent(requestedColor)}` : '';
-  const prodUrl = `${siteUrl}/${categorySlug}/${encodeURIComponent(product.id)}${colorQuery}`;
+  const prodUrl = `${parentUrl}${colorQuery}`;
 
-  const totalColors = product.totalColors ?? (product.variants?.length > 1 ? product.variants.length : Math.max(1, Math.min(product.images?.length || 0, 4)));
-
-  let variant = product.variants?.[0] || { code: product.id, prices: {} };
+  const allVariants = Array.isArray(product.variants) ? product.variants : [];
+  let variant = allVariants[0] || { code: product.id, prices: {} };
   let primaryImage = product.images?.[0] || '';
   if (requestedColor) {
-    const matchedV = (product.variants || []).find(
+    const matchedV = allVariants.find(
       (v) => String(v.color || '').toLowerCase() === String(requestedColor).toLowerCase()
     );
     if (matchedV) {
@@ -40,8 +50,12 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
     .replace(new RegExp(`\\s*\\|?\\s*${storeConfig.name || 'Weave 365'}\\s*$`, 'i'), '')
     .trim();
   const schemaProductName = requestedColor ? `${requestedColor} ${cleanTitle}` : (product.title || cleanTitle);
-  const displayPrice = variant.prices?.single || variant.prices?.mrp || 2500;
-  const images = primaryImage ? [primaryImage, ...(product.images || []).filter(img => img !== primaryImage)] : (product.images || []);
+  const images = primaryImage
+    ? [primaryImage, ...(product.images || []).filter((img) => img !== primaryImage)]
+    : (product.images || []);
+  const description =
+    product.description ||
+    `Elegant handwoven Banarasi saree styled in ${product.fabric || 'pure silk'}. Sourced directly from Varanasi.`;
 
   const merchantReturnPolicy = {
     '@type': 'MerchantReturnPolicy',
@@ -65,14 +79,14 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
       '@type': 'ShippingDeliveryTime',
       handlingTime: {
         '@type': 'QuantitativeValue',
-        minValue: 1,
-        maxValue: 1,
+        minValue: BUSINESS_FACTS.fulfillment.handlingDays.min,
+        maxValue: BUSINESS_FACTS.fulfillment.handlingDays.max,
         unitCode: 'DAY',
       },
       transitTime: {
         '@type': 'QuantitativeValue',
-        minValue: 3,
-        maxValue: 4,
+        minValue: BUSINESS_FACTS.fulfillment.domesticTransitDays.min,
+        maxValue: BUSINESS_FACTS.fulfillment.domesticTransitDays.max,
         unitCode: 'DAY',
       },
     },
@@ -83,47 +97,79 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
     ? 'https://schema.org/OutOfStock'
     : 'https://schema.org/InStock';
 
-  const productOffers = requestedColor
-    ? {
-        '@type': 'Offer',
-        priceCurrency: 'INR',
-        price: displayPrice,
-        priceValidUntil: '2027-12-31',
-        itemCondition: 'https://schema.org/NewCondition',
-        availability: schemaAvailability,
-        url: prodUrl,
-        hasMerchantReturnPolicy: merchantReturnPolicy,
-        shippingDetails: shippingDetails,
-      }
-    : {
-        '@type': 'AggregateOffer',
-        priceCurrency: 'INR',
-        lowPrice: displayPrice,
-        highPrice: Math.round(displayPrice * 1.5),
-        offerCount: Math.max(1, totalColors),
-        priceValidUntil: '2027-12-31',
-        itemCondition: 'https://schema.org/NewCondition',
-        availability: schemaAvailability,
-        url: prodUrl,
-        hasMerchantReturnPolicy: merchantReturnPolicy,
-        shippingDetails: shippingDetails,
-      };
-
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: schemaProductName,
-    image: images,
-    description: product.description || `Elegant handwoven Banarasi saree styled in ${product.fabric || 'pure silk'}. Sourced directly from Varanasi.`,
-    sku: variant.code || product.id,
-    mpn: variant.code || product.id,
-    ...(requestedColor ? { color: requestedColor } : {}),
-    brand: {
-      '@type': 'Brand',
-      name: storeConfig.name || 'Weave 365',
-    },
-    offers: productOffers,
+  const brandObj = {
+    '@type': 'Brand',
+    name: BUSINESS_FACTS.brandName,
   };
+
+  const buildOfferForVariant = (v, url) => {
+    const price = getRealVariantPrice(v);
+    if (price <= 0) return null;
+    const vOutOfStock = isOutOfStock || (v?.stock !== undefined && v?.stock !== null && Number(v.stock) <= 0);
+    return {
+      '@type': 'Offer',
+      priceCurrency: 'INR',
+      price,
+      priceValidUntil: '2027-12-31',
+      itemCondition: 'https://schema.org/NewCondition',
+      availability: vOutOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+      url,
+      hasMerchantReturnPolicy: merchantReturnPolicy,
+      shippingDetails,
+    };
+  };
+
+  const hasMultipleColorVariants = allVariants.length > 1;
+  let productSchema;
+
+  if (hasMultipleColorVariants) {
+    const hasVariant = allVariants.map((v, idx) => {
+      const vColor = v.color ? String(v.color).trim() : '';
+      const vUrl = vColor ? `${parentUrl}?color=${encodeURIComponent(vColor)}` : parentUrl;
+      const vImg = v.image ? [v.image] : images.slice(0, 1);
+      const vSku = v.code || `${product.id}-${idx + 1}`;
+      const vOffer = buildOfferForVariant(v, vUrl);
+      return {
+        '@type': 'Product',
+        name: vColor ? `${cleanTitle} - ${vColor}` : cleanTitle,
+        sku: vSku,
+        mpn: vSku,
+        ...(vColor ? { color: vColor } : {}),
+        image: vImg,
+        description,
+        brand: brandObj,
+        ...(vOffer ? { offers: vOffer } : {}),
+      };
+    });
+
+    productSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'ProductGroup',
+      productGroupID: String(product.id),
+      name: cleanTitle,
+      url: parentUrl,
+      image: images,
+      description,
+      brand: brandObj,
+      variesBy: ['https://schema.org/color'],
+      hasVariant,
+    };
+  } else {
+    const singleOffer = buildOfferForVariant(variant, parentUrl);
+    productSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: schemaProductName,
+      url: parentUrl,
+      image: images,
+      description,
+      sku: variant.code || product.id,
+      mpn: variant.code || product.id,
+      ...(requestedColor ? { color: requestedColor } : {}),
+      brand: brandObj,
+      ...(singleOffer ? { offers: singleOffer } : {}),
+    };
+  }
 
   if (activeReviews && activeReviews.length > 0) {
     const total = activeReviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
@@ -144,7 +190,7 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
         '@type': 'Person',
         name: r.reviewer_name || 'Verified Buyer',
       },
-      datePublished: r.created_at ? r.created_at.split('T')[0] : new Date().toISOString().split('T')[0],
+      ...(r.created_at ? { datePublished: r.created_at.split('T')[0] } : {}),
       reviewBody: r.comment || '',
       name: r.title || 'Product Review',
       reviewRating: {
@@ -155,48 +201,6 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
       },
     }));
   }
-
-  const isUnder999 = String(product.category || '').toLowerCase() === 'under 999';
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What is the Minimum Order Quantity (MOQ) for wholesale?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: isUnder999
-            ? 'For retailers and boutique owners, our MOQ starts at just 1 piece. This allows you to test our premium Banarasi collection with minimal upfront capital.'
-            : 'For retailers and boutique owners, our MOQ starts at just 1 set (which typically contains all available color variants of the design). This allows you to test our premium Banarasi collection with minimal upfront capital.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Are these Banarasi sarees authentically sourced?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes, all Weave 365 sarees and suits are crafted directly in Varanasi by expert weavers. We use premium pure katan silk, organza, and georgette with authentic gold and silver zari work, preserving the heritage weaving tradition.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Do you support resellers, boutiques, and dropshipping?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Absolutely! We support boutiques, resellers, and global export partners. Registered resellers get access to our white-labeled marketing toolkit, live catalog links, and dedicated support for direct boutique dispatch.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Is international shipping available for wholesale orders?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes, we ship globally including USA, UK, Canada, UAE, Europe, and Australia. We handle standard custom declarations and cargo documentation to ensure door-to-door delivery.',
-        },
-      },
-    ],
-  };
 
   const categoryName = product.category || (categorySlug === 'saree' ? 'Sarees' : categorySlug.charAt(0).toUpperCase() + categorySlug.slice(1));
   const categoryUrl = `${siteUrl}/${categorySlug === 'saree' ? 'sarees' : categorySlug === 'suit' ? 'suits' : categorySlug}`;
@@ -220,13 +224,13 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
       {
         '@type': 'ListItem',
         position: 3,
-        name: schemaProductName,
-        item: prodUrl,
+        name: cleanTitle,
+        item: parentUrl,
       },
     ],
   };
 
-  return { productSchema, faqSchema, breadcrumbSchema };
+  return { productSchema, breadcrumbSchema };
 }
 
 export async function generateMetadata({ params, searchParams }) {
@@ -274,9 +278,9 @@ export async function generateMetadata({ params, searchParams }) {
   }
 
   const categorySlug = getProductCategorySlug(product.id, product.category);
-  const colorQuery = requestedColor ? `?color=${encodeURIComponent(requestedColor)}` : '';
-  const canonicalUrl = `${siteUrl}/${categorySlug}/${encodeURIComponent(product.id)}${colorQuery}`;
-  const brandName = storeConfig.name || 'Weave 365';
+  const canonicalPath = `/${categorySlug}/${encodeURIComponent(product.id)}`;
+  const canonicalUrl = `${siteUrl}${canonicalPath}`;
+  const brandName = BUSINESS_FACTS.brandName;
   const rawTitle = product.metaTitle || product.title || `${brandName} Product`;
   const cleanBaseTitle = rawTitle.replace(new RegExp(`\\s*\\|?\\s*${brandName}\\s*$`, 'i'), '').trim();
   const title = requestedColor
@@ -326,7 +330,7 @@ export async function generateMetadata({ params, searchParams }) {
     },
   };
 
-  return getSeoMetadata(`/${categorySlug}/${encodeURIComponent(product.id)}${colorQuery}`, defaultMeta, {
+  return getSeoMetadata(canonicalPath, defaultMeta, {
     firstImage: imageUrl,
     pageImage: imageUrl,
   });
@@ -356,7 +360,7 @@ export default async function ProductPage({ params, searchParams }) {
       const colorQuery = matchedVariant?.color
         ? `?color=${encodeURIComponent(matchedVariant.color)}`
         : `?variant=${encodeURIComponent(rawId)}`;
-      redirect(`/${catSlug}/${encodeURIComponent(product.id)}${colorQuery}`);
+      permanentRedirect(`/${catSlug}/${encodeURIComponent(product.id)}${colorQuery}`);
     }
   }
 
@@ -372,7 +376,7 @@ export default async function ProductPage({ params, searchParams }) {
         const colorQuery = resolvedSearchParams?.color
           ? `?color=${encodeURIComponent(resolvedSearchParams.color)}`
           : '';
-        redirect(`/${catSlug}/${encodeURIComponent(resolved.id)}${colorQuery}`);
+        permanentRedirect(`/${catSlug}/${encodeURIComponent(resolved.id)}${colorQuery}`);
       }
       product = resolved;
     }
@@ -387,7 +391,7 @@ export default async function ProductPage({ params, searchParams }) {
     const colorQuery = resolvedSearchParams?.color
       ? `?color=${encodeURIComponent(resolvedSearchParams.color)}`
       : '';
-    redirect(`/${expectedCategorySlug}/${encodeURIComponent(product.id)}${colorQuery}`);
+    permanentRedirect(`/${expectedCategorySlug}/${encodeURIComponent(product.id)}${colorQuery}`);
   }
 
   const initialColorName = resolvedSearchParams?.color || null;
@@ -413,11 +417,35 @@ export default async function ProductPage({ params, searchParams }) {
 
   const schemas = generateProductSchemas(product, activeReviews, initialColorName);
 
-  // Trim related products to avoid serializing heavy database records into initial SSR HTML
+  // Score & sort related products by category, fabric/weave/work similarity, and stock status
+  const norm = (val) => String(val || '').trim().toLowerCase();
+  const baseCat = norm(product.category);
+  const baseFabric = norm(product.fabric);
+  const baseWork = norm(product.work);
+  const basePattern = norm(product.pattern);
+  const basePurity = norm(product.purity);
+  const baseIdNum = Number(String(product.id).replace(/\D/g, '')) || 0;
+
   const trimmedRelated = products
     .filter((p) => p.id !== product.id && !p.isArchived)
+    .map((p) => {
+      let score = 0;
+      if (baseCat && norm(p.category) === baseCat) score += 10;
+      if (!p.isOutOfStock) score += 5;
+      if (baseFabric && norm(p.fabric) === baseFabric) score += 4;
+      if (baseWork && norm(p.work) === baseWork) score += 3;
+      if (basePattern && norm(p.pattern) === basePattern) score += 2;
+      if (basePurity && norm(p.purity) === basePurity) score += 2;
+      const candIdNum = Number(String(p.id).replace(/\D/g, '')) || 0;
+      const distance = Math.abs(candIdNum - baseIdNum);
+      return { p, score, distance };
+    })
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.distance - b.distance;
+    })
     .slice(0, 4)
-    .map((p) => ({
+    .map(({ p }) => ({
       id: p.id,
       title: p.title,
       category: p.category || '',
@@ -487,14 +515,6 @@ export default async function ProductPage({ params, searchParams }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(schemas.productSchema).replace(/</g, '\\u003c'),
-          }}
-        />
-      )}
-      {schemas?.faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(schemas.faqSchema).replace(/</g, '\\u003c'),
           }}
         />
       )}

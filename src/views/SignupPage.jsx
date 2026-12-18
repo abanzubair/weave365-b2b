@@ -16,6 +16,7 @@ import { syncProfileFromUser, loadProfileForUser, isProfileComplete } from '../u
 import { isAccountLocked, isVendorProfile } from '../utils/buyerAccess.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { clearCachedAuth } from '../utils/authCache.js';
+import { trackSignUp } from '../utils/analytics.js';
 
 import { ConfettiCanvas } from '../components/ui/ConfettiCanvas.jsx';
 import { GradientBackground } from '../components/ui/GradientBackground.jsx';
@@ -1059,6 +1060,10 @@ export function SignupPage({
       if (mode === 'register') {
         localStorage.setItem('just_registered_b2b', 'true');
         clearSignupDraft();
+        trackSignUp({
+          method: 'email',
+          user_type: selectedUserType || registeredProfile.user_type || 'unknown',
+        });
 
         if (!result.data.session) {
           setModalStatus('closed');
@@ -1171,7 +1176,7 @@ export function SignupPage({
             {oauthResolving && !user ? (
               <div className="signup-canvas-stage">
                 <div className="signup-canvas-header">
-                  <h2 className="signup-canvas-title">Completing Google sign-in</h2>
+                  <h1 className="signup-canvas-title">Completing Google sign-in</h1>
                   <p className="signup-canvas-subtitle">
                     Please wait a moment while we prepare your profile setup...
                   </p>

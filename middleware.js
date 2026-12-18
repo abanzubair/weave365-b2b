@@ -40,6 +40,41 @@ export function middleware(request) {
     return applySecurityHeaders(redirectRes);
   }
 
+  // Return 410 Gone for legacy PrestaShop demo URLs (edge-safe, no upstream hit)
+  const pathnameLower = url.pathname.toLowerCase();
+  if (
+    pathnameLower === '/en' ||
+    pathnameLower.startsWith('/en/') ||
+    pathnameLower === '/home-accessories' ||
+    pathnameLower.startsWith('/home-accessories/')
+  ) {
+    const goneRes = new NextResponse('410 Gone', {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=86400',
+        'X-Robots-Tag': 'noindex',
+      },
+    });
+    return applySecurityHeaders(goneRes);
+  }
+
+  // Edge-safe 308 redirects for URL-encoded / duplicate legacy paths
+  let decodedPath = url.pathname;
+  try {
+    decodedPath = decodeURIComponent(url.pathname);
+  } catch {}
+  const decodedLower = decodedPath.toLowerCase();
+  if (decodedLower === '/sourcing-partners-for-banarasi-sarees-&-suits') {
+    const targetUrl = new URL('/sourcing-partners-for-banarasi-sarees-and-suits' + url.search, url.origin);
+    return applySecurityHeaders(NextResponse.redirect(targetUrl, 308));
+  }
+  if (decodedLower.startsWith('/under 999/')) {
+    const rest = decodedPath.slice('/under 999/'.length);
+    const targetUrl = new URL(`/under-999/${rest}${url.search}`, url.origin);
+    return applySecurityHeaders(NextResponse.redirect(targetUrl, 308));
+  }
+
   const requestHeaders = new Headers(request.headers);
   const rawDetectedCountry = request.headers.get('cf-ipcountry') ||
                              request.cf?.country ||

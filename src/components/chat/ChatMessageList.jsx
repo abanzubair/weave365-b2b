@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { ArrowRight } from '../icons.jsx';
 import { WhatsappIcon } from '../WhatsappIcon.jsx';
 import { ProductMatchCard } from './ProductMatchCard.jsx';
+import { trackWhatsAppClick } from '../../utils/analytics.js';
 
 function renderInlineBold(text, keyPrefix) {
   const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
@@ -60,6 +61,7 @@ export function ChatMessageList({
   isLoading = false,
   onFollowUpAction,
   onProductSelect,
+  pagePath = '/',
   endRef,
 }) {
   return (
@@ -111,6 +113,13 @@ export function ChatMessageList({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="wc-handoff-btn"
+                    onClick={() =>
+                      trackWhatsAppClick({
+                        source: 'concierge_handoff',
+                        page_path: pagePath,
+                        label: msg.handoff.reason || 'Continue on WhatsApp',
+                      })
+                    }
                   >
                     <WhatsappIcon size={15} aria-hidden="true" />
                     <span>Continue on WhatsApp</span>
@@ -129,6 +138,13 @@ export function ChatMessageList({
                         target="_blank"
                         rel="noopener noreferrer"
                         className="wc-followup-chip wc-followup-chip-wa"
+                        onClick={() =>
+                          trackWhatsAppClick({
+                            source: 'concierge_followup',
+                            page_path: pagePath,
+                            label: action.label || action.id,
+                          })
+                        }
                       >
                         <WhatsappIcon size={13} aria-hidden="true" />
                         <span>{action.label}</span>

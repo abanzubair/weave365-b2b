@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { trackAddToCart, trackWhatsAppClick } from './utils/analytics.js';
 import {
   Award,
   Bookmark,
@@ -1448,6 +1449,31 @@ export function ProductDetail({
     } else {
       addToCart(product, variant, 1);
     }
+    const unitPrice = Number(
+      variant?.prices?.wholesale ||
+        variant?.prices?.b2b ||
+        variant?.prices?.b2r ||
+        variant?.prices?.single ||
+        variant?.prices?.reseller ||
+        variant?.prices?.mrp ||
+        variant?.prices?.offer ||
+        product?.price ||
+        0
+    );
+    trackAddToCart({
+      currency: 'INR',
+      value: unitPrice,
+      items: [
+        {
+          item_id: String(variant?.code || product?.sku || product?.id || ''),
+          item_name: product?.title || '',
+          item_category: product?.category || undefined,
+          item_variant: colorToUse || undefined,
+          price: unitPrice,
+          quantity: 1,
+        },
+      ],
+    });
   }
 
   const downloadImagesAsZip = useCallback(async () => {
@@ -2443,6 +2469,12 @@ export function ProductDetail({
                     type="button"
                     className="reseller-whatsapp-btn"
                     onClick={() => {
+                      trackWhatsAppClick({
+                        source: 'product_page',
+                        page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+                        sku: variant?.code || product?.sku || product?.id || undefined,
+                        label: 'Ask on WhatsApp',
+                      });
                       const url = buildSingleProductWhatsappUrl(product, variant, totalColors, pincode, codStatus, priceAccess);
                       window.open(url, '_blank');
                     }}

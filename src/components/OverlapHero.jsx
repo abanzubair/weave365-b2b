@@ -1,4 +1,5 @@
 import { AppLink } from './AppLink.jsx';
+import { trackEvent } from '../utils/analytics.js';
 
 const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/homepage/hero-bright.avif';
 
@@ -602,12 +603,10 @@ export function OverlapHero({ navigate }) {
                 className="overlap-hero-btn primary-btn"
                 navigate={navigate}
                 onClick={() => {
-                  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-                    window.gtag('event', 'homepage_wholesale_click', {
-                      event_category: 'engagement',
-                      event_label: 'Explore Wholesale Catalog',
-                    });
-                  }
+                  trackEvent('homepage_wholesale_click', {
+                    event_category: 'engagement',
+                    event_label: 'Explore Wholesale Catalog',
+                  });
                 }}
               >
                 <span>Wholesale Catalog</span>
@@ -618,12 +617,10 @@ export function OverlapHero({ navigate }) {
                 className="overlap-hero-btn secondary-btn"
                 navigate={navigate}
                 onClick={() => {
-                  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-                    window.gtag('event', 'homepage_bulk_quote_click', {
-                      event_category: 'engagement',
-                      event_label: 'Request Bulk Quote',
-                    });
-                  }
+                  trackEvent('homepage_bulk_quote_click', {
+                    event_category: 'engagement',
+                    event_label: 'Request Bulk Quote',
+                  });
                 }}
               >
                 <span>Request Bulk Quote</span>
@@ -637,12 +634,10 @@ export function OverlapHero({ navigate }) {
                 className="overlap-hero-micro-link"
                 navigate={navigate}
                 onClick={() => {
-                  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-                    window.gtag('event', 'homepage_reseller_click', {
-                      event_category: 'engagement',
-                      event_label: 'Start Free Dropshipping',
-                    });
-                  }
+                  trackEvent('homepage_reseller_click', {
+                    event_category: 'engagement',
+                    event_label: 'Start Free Dropshipping',
+                  });
                 }}
               >
                 Start Free Dropshipping
@@ -654,12 +649,10 @@ export function OverlapHero({ navigate }) {
                 className="overlap-hero-micro-link"
                 navigate={navigate}
                 onClick={() => {
-                  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-                    window.gtag('event', 'homepage_custom_weaving_click', {
-                      event_category: 'engagement',
-                      event_label: 'Custom Weaving',
-                    });
-                  }
+                  trackEvent('homepage_custom_weaving_click', {
+                    event_category: 'engagement',
+                    event_label: 'Custom Weaving',
+                  });
                 }}
               >
                 Custom Weaving

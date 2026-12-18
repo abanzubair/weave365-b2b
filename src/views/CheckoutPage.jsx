@@ -28,6 +28,7 @@ import {
 } from '../storefrontShared.jsx';
 import { PAYPAL_SUPPORTED_CURRENCIES, PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
+import { trackBeginCheckout, trackPurchase, trackWhatsAppClick } from '../utils/analytics.js';
 import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 import {
@@ -1129,6 +1130,70 @@ export function CheckoutPage({
     const gst = Number((netItems - base).toFixed(2));
     return { baseAmount: base, gstAmount: gst };
   }, [baseTotal, discount, couponDiscount, currentCountry]);
+
+  // GA4 conversion tracking refs (fire begin_checkout and purchase once each)
+  const beginCheckoutTrackedRef = useRef(false);
+  const purchaseTrackedRef = useRef(null);
+  const lastCheckoutSnapshotRef = useRef({ inrValue: 0, items: [] });
+
+  useEffect(() => {
+    if (!items || items.length === 0) return;
+    const gaItems = items.map((item) => {
+      const unitPrice = Number(
+        item.variant?.prices?.wholesale ||
+          item.variant?.prices?.b2b ||
+          item.variant?.prices?.b2r ||
+          item.variant?.prices?.single ||
+          item.variant?.prices?.reseller ||
+          item.variant?.prices?.mrp ||
+          item.variant?.prices?.offer ||
+          item.product?.price ||
+          0
+      );
+      return {
+        item_id: String(item.variant?.code || item.product?.id || item.productGroupKey || ''),
+        item_name: item.product?.title || '',
+        item_category: item.product?.category || undefined,
+        item_variant: item.selectedColorName || undefined,
+        price: unitPrice,
+        quantity: Number(item.quantity) || 1,
+      };
+    });
+    const inrValue = Number(markedUpInrTotal || 0);
+    lastCheckoutSnapshotRef.current = { inrValue, items: gaItems };
+
+    if (!beginCheckoutTrackedRef.current) {
+      beginCheckoutTrackedRef.current = true;
+      trackBeginCheckout({
+        currency: 'INR',
+        value: inrValue,
+        items: gaItems,
+      });
+    }
+  }, [items, markedUpInrTotal]);
+
+  useEffect(() => {
+    if (!orderSuccess || !createdOrder) return;
+    const txnId = String(createdOrder.orderNumber || createdOrder.id || '');
+    if (!txnId || purchaseTrackedRef.current === txnId) return;
+    purchaseTrackedRef.current = txnId;
+
+    const snap = lastCheckoutSnapshotRef.current;
+    const isOrderInr = String(createdOrder.currency || 'INR').toUpperCase() === 'INR';
+    const valueInr =
+      isOrderInr && Number.isFinite(Number(createdOrder.total))
+        ? Number(createdOrder.total)
+        : Number(snap.inrValue || 0);
+
+    trackPurchase({
+      transaction_id: txnId,
+      currency: 'INR',
+      value: valueInr,
+      items: snap.items,
+      coupon: createdOrder.couponCode || appliedCoupon?.code || undefined,
+      shipping: Number.isFinite(Number(shippingAmountInr)) ? Number(shippingAmountInr) : undefined,
+    });
+  }, [orderSuccess, createdOrder, appliedCoupon, shippingAmountInr]);
 
   // Handle Buyer Applying Private Coupon Code
   const handleApplyCoupon = async (e) => {
@@ -3873,6 +3938,13 @@ export function CheckoutPage({
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() =>
+                              trackWhatsAppClick({
+                                source: 'checkout_export_desk',
+                                page_path: '/checkout',
+                                label: 'Contact Export Desk on WhatsApp',
+                              })
+                            }
                             style={{ color: 'var(--green-650)', fontWeight: '600', textDecoration: 'none' }}
                           >
                             Contact Export Desk on WhatsApp &rarr;

@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import SellerPageHindiClient from './SellerPageHindiClient.jsx';
 import { siteUrl } from '../../../src/config.js';
+import { BUSINESS_FACTS } from '../../../src/data/businessFacts.js';
 import { getSeoMetadata } from '../../../src/utils/seoHelper.js';
 import { SUPPLIER_FAQS_HI } from '../../../src/data/supplierPageContent.js';
 
@@ -138,36 +139,26 @@ const varanasiHubSchemaHi = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
   '@id': `${siteUrl}/#varanasi-hub`,
-  name: 'Weave 365 — वाराणसी सप्लायर हब (Nexrize Ventures)',
+  name: `${BUSINESS_FACTS.brandName} — वाराणसी सप्लायर हब (${BUSINESS_FACTS.legalName})`,
   image: HERO_BANNER_URL,
   url: `${siteUrl}/hi/sell-banarasi-sarees`,
-  telephone: '+91-9919101369',
-  email: 'support@weave365.com',
+  telephone: BUSINESS_FACTS.contact.phone,
+  email: BUSINESS_FACTS.contact.email,
+  currenciesAccepted: BUSINESS_FACTS.payments.currenciesAccepted,
+  paymentAccepted: BUSINESS_FACTS.payments.paymentAccepted,
   parentOrganization: {
     '@id': `${siteUrl}/#organization`,
   },
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Chhattatale, Govindpura, Chowk',
-    addressLocality: 'Varanasi',
-    addressRegion: 'Uttar Pradesh',
-    postalCode: '221001',
-    addressCountry: 'IN',
+    ...BUSINESS_FACTS.address,
   },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      opens: '10:00',
-      closes: '19:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Sunday'],
-      opens: '10:00',
-      closes: '14:00',
-    },
-  ],
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: BUSINESS_FACTS.geo.latitude,
+    longitude: BUSINESS_FACTS.geo.longitude,
+  },
+  openingHoursSpecification: BUSINESS_FACTS.openingHoursSpecification,
 };
 
 export default function SellBanarasiSareesHindiRoute() {

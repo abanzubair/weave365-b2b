@@ -19,6 +19,7 @@ import {
 } from '../components/icons.jsx';
 import { siteUrl, storeConfig } from '../config.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
+import { trackGenerateLead } from '../utils/analytics.js';
 import '../styles/contact.css';
 
 function PinterestIcon({ size = 20, className = "" }) {
@@ -75,6 +76,10 @@ export function ContactSection({ navigate }) {
       const data = await res.json();
       if (res.ok && data.status === 'success') {
         setStatus('success');
+        trackGenerateLead({
+          form_name: 'contact_form',
+          subject: formData.subject || undefined,
+        });
         setFormData({
           name: '',
           email: '',

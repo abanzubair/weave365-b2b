@@ -334,7 +334,7 @@ export function SteppedRegisterForm({
 
       {/* Centered Editorial Serif Headline */}
       <BlurFade key={`${isOnboarding ? 'onb' : authStep}-heading`} className="signup-canvas-header">
-        <h2 className="signup-canvas-title">{heroTitle}</h2>
+        <h1 className="signup-canvas-title">{heroTitle}</h1>
         {heroSubtitle && <p className="signup-canvas-subtitle">{heroSubtitle}</p>}
       </BlurFade>
 

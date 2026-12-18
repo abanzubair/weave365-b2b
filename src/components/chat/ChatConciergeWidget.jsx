@@ -16,6 +16,7 @@ import {
 } from '../../data/chatbotKnowledgeBase.js';
 import { ChatMessageList } from './ChatMessageList.jsx';
 import { ChatImageUpload } from './ChatImageUpload.jsx';
+import { trackWhatsAppClick } from '../../utils/analytics.js';
 
 const SESSION_AUTO_SHOWN_KEY = 'w365_chat_auto_shown';
 const SESSION_ID_KEY = 'w365_chat_session_id';
@@ -2136,6 +2137,7 @@ export function ChatConciergeWidget() {
                 messages={messages}
                 isLoading={isLoading}
                 onFollowUpAction={handleFollowUpAction}
+                pagePath={pathname}
                 endRef={messagesEndRef}
               />
             )}
@@ -2165,6 +2167,13 @@ export function ChatConciergeWidget() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="wc-wa-cta"
+                  onClick={() =>
+                    trackWhatsAppClick({
+                      source: 'concierge_home',
+                      page_path: pathname,
+                      label: 'WhatsApp',
+                    })
+                  }
                 >
                   <WhatsappIcon
                     size={15}

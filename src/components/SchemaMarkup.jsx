@@ -1,4 +1,5 @@
 import { siteUrl } from '../config.js';
+import { BUSINESS_FACTS } from '../data/businessFacts.js';
 
 export default function SchemaMarkup() {
   const schema = {
@@ -7,80 +8,64 @@ export default function SchemaMarkup() {
       {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: "Weave 365",
+        name: BUSINESS_FACTS.brandName,
+        legalName: BUSINESS_FACTS.legalName,
         url: siteUrl,
         logo: {
           "@type": "ImageObject",
-          url: `${siteUrl}/favicon.png`,
-          width: 512,
-          height: 512,
+          url: `${siteUrl}${BUSINESS_FACTS.brandMedia.logo.path}`,
+          width: BUSINESS_FACTS.brandMedia.logo.width,
+          height: BUSINESS_FACTS.brandMedia.logo.height,
         },
         description:
-          "Weave 365 is India's trusted B2B wholesale platform for premium Banarasi sarees, suits, lehengas and ethnic fabrics.",
+          "Weave 365 is India's trusted B2B wholesale platform for authentic Banarasi sarees, suits, lehengas, dupattas and ghararas sourced directly from Varanasi weavers.",
+        address: {
+          "@type": "PostalAddress",
+          ...BUSINESS_FACTS.address,
+        },
         contactPoint: {
           "@type": "ContactPoint",
-          telephone: "+91-9919101369",
+          telephone: BUSINESS_FACTS.contact.phone,
           contactType: "customer service",
-          availableLanguage: ["English", "Hindi"],
-          hoursAvailable: {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday",
-            ],
-            opens: "10:00",
-            closes: "18:00",
-          },
+          availableLanguage: BUSINESS_FACTS.contact.availableLanguages,
+          hoursAvailable: BUSINESS_FACTS.openingHoursSpecification,
         },
-        email: "support@weave365.com",
-        sameAs: [
-          "https://www.instagram.com/weaves365.wholesale",
-          "https://www.facebook.com/weaves365",
-          "https://www.linkedin.com/company/weaves365",
-          "https://www.youtube.com/@weaves365",
-          "https://in.pinterest.com/weaves365/",
-        ],
+        email: BUSINESS_FACTS.contact.email,
+        sameAs: BUSINESS_FACTS.socialProfiles,
       },
       {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
-        name: "Weave 365",
-        alternateName: ["Weave365", "Weave 365 B2B", "Weave365 B2B"],
+        name: BUSINESS_FACTS.brandName,
+        alternateName: BUSINESS_FACTS.alternateNames,
         publisher: {
           "@id": `${siteUrl}/#organization`,
-        },
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate:
-              `${siteUrl}/catalogue?search={search_term_string}`,
-          },
-          "query-input": "required name=search_term_string",
         },
       },
       {
         "@type": "Store",
         "@id": `${siteUrl}/#store`,
-        name: "Weave 365 Wholesale",
+        name: `${BUSINESS_FACTS.brandName} Wholesale`,
         url: siteUrl,
-        image: `${siteUrl}/favicon.png`,
+        image: `${siteUrl}${BUSINESS_FACTS.brandMedia.ogImage.path}`,
         description:
-          "Wholesale Banarasi sarees, suits, lehengas, ghararas and ethnic fabrics for B2B buyers, resellers and boutiques across India.",
-        priceRange: "₹₹",
-        currenciesAccepted: "INR",
-        paymentAccepted: "Cash, Bank Transfer, UPI",
+          "Wholesale Banarasi sarees, suits, lehengas, dupattas and ghararas for B2B buyers, resellers, boutiques and global importers across India and 25+ countries.",
+        telephone: BUSINESS_FACTS.contact.phone,
+        email: BUSINESS_FACTS.contact.email,
+        priceRange: BUSINESS_FACTS.payments.priceRange,
+        currenciesAccepted: BUSINESS_FACTS.payments.currenciesAccepted,
+        paymentAccepted: BUSINESS_FACTS.payments.paymentAccepted,
         address: {
           "@type": "PostalAddress",
-          addressLocality: "Varanasi",
-          addressRegion: "Uttar Pradesh",
-          addressCountry: "IN",
+          ...BUSINESS_FACTS.address,
         },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: BUSINESS_FACTS.geo.latitude,
+          longitude: BUSINESS_FACTS.geo.longitude,
+        },
+        openingHoursSpecification: BUSINESS_FACTS.openingHoursSpecification,
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "Banarasi Saree Catalogue",
@@ -109,11 +94,6 @@ export default function SchemaMarkup() {
               "@type": "OfferCatalog",
               name: "Ghararas",
               url: `${siteUrl}/ghararas`,
-            },
-            {
-              "@type": "OfferCatalog",
-              name: "Fabrics",
-              url: `${siteUrl}/fabrics`,
             },
             {
               "@type": "OfferCatalog",

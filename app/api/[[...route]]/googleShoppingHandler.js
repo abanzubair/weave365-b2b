@@ -184,7 +184,7 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
       activeVariants = [{
         code: product.id,
         color: product.colorOptions?.[0]?.name || 'multicolor',
-        image: product.images?.[0] || 'https://assets.weave365.com/assets/banner/favicon.svg',
+        image: product.images?.[0] || null,
         prices: {}
       }];
     }
@@ -216,8 +216,23 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
     }
 
     for (const variant of activeVariants) {
-      const displayPrice = variant.prices?.single || variant.prices?.mrp || 2500;
+      const rawPrice = variant.prices?.single ?? variant.prices?.mrp ?? null;
+      const displayPrice = Number(rawPrice);
+      if (!Number.isFinite(displayPrice) || displayPrice <= 0) {
+        continue; // Skip variants without a real positive price (never fabricate fallback pricing)
+      }
+
       const color = variant.color || 'multicolor';
+
+      // Map variant images (first is main image, subsequent are additional images)
+      // Google Merchant Center rejects SVGs and missing images, so skip invalid variants
+      const isValidRasterImage = (img) => typeof img === 'string' && img.trim() !== '' && !/\.svg(\?|#|$)/i.test(img.trim());
+      const variantImages = getImagesForVariant(product, variant, hasSubVariants).filter(isValidRasterImage);
+      const mainImage = variantImages[0];
+      if (!mainImage) {
+        continue;
+      }
+      const additionalImages = variantImages.slice(1, 11); // Max 10 additional images per Google Merchant specs
 
       // Construct a variant-specific URL linking back to the landing page with the selected color parameter
       const variantUrl = variant.color 
@@ -229,11 +244,6 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
 
       // Enhance description with Varanasi origin and fabric details
       const description = formatGoogleShoppingDescription(product, title, cat, brandName);
-
-      // Map variant images (first is main image, subsequent are additional images)
-      const variantImages = getImagesForVariant(product, variant, hasSubVariants);
-      const mainImage = variantImages[0] || 'https://assets.weave365.com/assets/banner/favicon.svg';
-      const additionalImages = variantImages.slice(1, 11); // Max 10 additional images per Google Merchant specs
 
       let additionalImageXml = '';
       for (const img of additionalImages) {
