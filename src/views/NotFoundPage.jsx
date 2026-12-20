@@ -178,7 +178,7 @@ export function NotFoundPage() {
       <div className="nf-orb nf-orb-1" aria-hidden="true" />
       <div className="nf-orb nf-orb-2" aria-hidden="true" />
 
-      <main className="nf-main">
+      <div className="nf-main">
         {/* Giant decorative number */}
         <div className="nf-code" aria-hidden="true">404</div>
 
@@ -207,7 +207,7 @@ export function NotFoundPage() {
             </a>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

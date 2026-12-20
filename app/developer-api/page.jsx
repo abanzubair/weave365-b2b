@@ -112,44 +112,6 @@ export default function DeveloperApiRoute() {
             item: `${siteUrl}/developer-api`
           }
         ]
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${siteUrl}/developer-api#faq`,
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'Can I connect Shopify or WooCommerce without writing custom backend code?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Yes. For Shopify, we provide pre-formatted JSON and CSV feed URLs compatible with SyncX, Stock Sync, and Matrixify, plus native webhook order forwarding. For WooCommerce, our official v1.2.0 WordPress plugin (.zip) provides one-click 22-column catalog CSV export with custom markup and rounding, hourly stock sync, live Classic & Blocks checkout protection, HPOS support, and optional automated order forwarding with zero coding.'
-            }
-          },
-          {
-            '@type': 'Question',
-            name: 'Does the customer know the parcel came from Weave365?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'No. All dropship orders dispatched through the API feature 100% white-label packaging. The courier dispatch slip displays your store name as the sender, your customer retail purchase price, and includes zero Weave365 branding.'
-            }
-          },
-          {
-            '@type': 'Question',
-            name: 'How does live loom stock verification work?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Our GET /stock-status endpoint updates continuously with Varanasi loom production status. If an order is submitted for a SKU that is exhausted, the API immediately returns a 409 Conflict with the estimated loom replenishment date to prevent unexpected billing.'
-            }
-          },
-          {
-            '@type': 'Question',
-            name: 'What rate limits and monthly quotas apply?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'The Growth Partner plan (₹299/mo) provides 10,000 requests per month (3 req/sec), ideal for automated catalog and stock syncing. The Pro Scale plan (₹499/mo) provides 25,000 requests per month (5 req/sec), including full automated dropship order placement.'
-            }
-          }
-        ]
       }
     ]
   };

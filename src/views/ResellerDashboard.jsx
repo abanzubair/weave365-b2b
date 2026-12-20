@@ -74,9 +74,9 @@ export function ResellerDashboard({ user, buyerProfile, navigate }) {
           </div>
         </header>
 
-        <main style={{ maxWidth: '1000px', margin: '2rem auto', padding: '0 1.5rem' }}>
+        <div style={{ maxWidth: '1000px', margin: '2rem auto', padding: '0 1.5rem' }}>
           <ResellerUpgradeCard user={user} buyerProfile={buyerProfile} />
-        </main>
+        </div>
       </div>
     );
   }
@@ -121,7 +121,7 @@ export function ResellerDashboard({ user, buyerProfile, navigate }) {
       </header>
 
       {/* Main Container */}
-      <main style={{ maxWidth: '1100px', margin: '2rem auto', padding: '0 1.5rem' }}>
+      <div style={{ maxWidth: '1100px', margin: '2rem auto', padding: '0 1.5rem' }}>
         <div style={{ marginBottom: '2rem' }}>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'var(--h1-size)', fontWeight: 'var(--h1-weight)', color: 'var(--ink)', margin: '0 0 0.25rem 0' }}>
             Build Your Own Website
@@ -139,7 +139,7 @@ export function ResellerDashboard({ user, buyerProfile, navigate }) {
           <ShieldCheck size={18} style={{ color: 'var(--emerald-600)' }} />
           <span>Your business data is secure. Products synced to your external website are served with your customized retail markup.</span>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

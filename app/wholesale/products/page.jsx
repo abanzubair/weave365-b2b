@@ -1,4 +1,5 @@
 import '../../../src/styles/wholesale.css';
+import { permanentRedirect } from 'next/navigation';
 import { siteUrl, storeConfig } from '../../../src/config.js';
 import { BUSINESS_FACTS } from '../../../src/data/businessFacts.js';
 import { queryWholesaleProducts, WHOLESALE_INDEX_THRESHOLD } from '../../../src/services/wholesaleRepository.js';
@@ -60,18 +61,20 @@ export async function generateMetadata({ searchParams }) {
   }
 
   const totalLots = data?.summary?.totalLots ?? data?.total ?? 0;
+  const totalPages = Math.max(1, data?.totalPages ?? Math.ceil(totalLots / PAGE_SIZE));
+  const isOutOfRangePage = page > totalPages;
   const isThinContent = data?.summary?.isIndexable === false || totalLots < WHOLESALE_INDEX_THRESHOLD;
-  const shouldIndex = !hasFilterOrSortOrItem && !isThinContent;
+  const shouldIndex = !hasFilterOrSortOrItem && !isThinContent && !isOutOfRangePage;
 
-  // Clean paginated URLs (?page=2, ?page=3) MUST have self-referencing canonicals.
-  // Filtered/sorted/lightbox query states (?q=, ?fabric=, ?sort=, ?item=) canonicalize to base URL.
+  // Clean paginated URLs (?page=2, ?page=3) MUST have self-referencing canonicals when in range.
+  // Out-of-range pagination and filtered/sorted/lightbox states canonicalize to base URL.
   const canonical =
-    !hasFilterOrSortOrItem && page > 1
+    !hasFilterOrSortOrItem && !isOutOfRangePage && page > 1
       ? `${siteUrl}/wholesale/products?page=${page}`
       : `${siteUrl}/wholesale/products`;
 
   const baseTitle = 'Wholesale Banarasi Sarees & Ready Lots Catalog | Weave 365';
-  const title = !hasFilterOrSortOrItem && page > 1
+  const title = !hasFilterOrSortOrItem && !isOutOfRangePage && page > 1
     ? `Wholesale Banarasi Sarees Catalog — Page ${page} | Weave 365`
     : baseTitle;
   const description =
@@ -134,6 +137,11 @@ export default async function WholesaleProductsPage({ searchParams }) {
     }
   } catch (err) {
     console.warn('[WholesaleProductsPage] Failed to load wholesale products:', err?.message || err);
+  }
+
+  const totalPages = Math.max(1, result.totalPages || Math.ceil((result.total || 0) / PAGE_SIZE));
+  if (result.total > 0 && page > totalPages && !hasFilterOrSortOrItem) {
+    permanentRedirect(totalPages > 1 ? `/wholesale/products?page=${totalPages}` : '/wholesale/products');
   }
 
   const pageUrl =

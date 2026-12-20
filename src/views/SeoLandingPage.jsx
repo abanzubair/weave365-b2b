@@ -185,20 +185,6 @@ export function SeoLandingPage({
     );
   }
 
-  // Generate dynamic JSON-LD FAQ Schema
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": pageData.faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.q,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.a
-      }
-    }))
-  };
-
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
   };
@@ -210,10 +196,6 @@ export function SeoLandingPage({
 
   return (
     <article className="seo-landing-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
       <Breadcrumb 
         items={breadcrumbItems} 
         navigate={navigate} 

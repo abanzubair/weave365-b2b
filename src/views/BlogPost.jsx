@@ -618,7 +618,7 @@ export function BlogPost({ postSlug, navigate, blogs = [] }) {
 
   return (
     <div className="blog-post-page">
-      <Breadcrumb items={breadcrumbItems} navigate={navigate} contained={true} />
+      <Breadcrumb items={breadcrumbItems} navigate={navigate} contained={true} emitSchema={false} />
 
 
 

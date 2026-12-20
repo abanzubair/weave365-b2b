@@ -141,7 +141,7 @@ export default function WholesaleLandingClient({
     ? getOptimizedImageUrl(heroRawImg, 1200)
     : heroRawImg;
   const heroImgAlt = heroProduct
-    ? buildWholesaleAltText(heroProduct)
+    ? `${buildWholesaleAltText(heroProduct)} – Hero view`
     : 'Weave 365 Varanasi Banarasi wholesale saree lots';
 
   // Live product details strictly when a real DB lot exists (zero fabricated numbers)
@@ -356,7 +356,7 @@ export default function WholesaleLandingClient({
                       <div className="ws-edge-preview-photo-wrap">
                         <img
                           src={liveImgUrl}
-                          alt={buildWholesaleAltText(heroProduct)}
+                          alt={`${buildWholesaleAltText(heroProduct)} – Lot preview`}
                           width={800}
                           height={800}
                           loading="lazy"
@@ -831,7 +831,7 @@ export default function WholesaleLandingClient({
                       <th scope="col">Weave / Grade</th>
                       <th scope="col">Ready Lots</th>
                       <th scope="col">Wholesale Rate (INR)</th>
-                      <th scope="col">Avg Weight</th>
+                      <th scope="col">Set Weight</th>
                       {showLengthCol && <th scope="col">Length</th>}
                       <th scope="col">MOQ / Set</th>
                       <th scope="col">HSN</th>

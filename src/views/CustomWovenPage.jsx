@@ -230,27 +230,8 @@ export function CustomWovenPage({ navigate }) {
     }
   ];
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    'mainEntity': faqs.map(faq => ({
-      '@type': 'Question',
-      'name': faq.q,
-      'acceptedAnswer': {
-        '@type': 'Answer',
-        'text': faq.a
-      }
-    }))
-  };
-
   return (
     <div className="custom-woven-page">
-      {/* Schema Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       {/* ATELIER EDITORIAL HERO SECTION */}
       <section className="cw-editorial-hero">
         <div className="cw-container">

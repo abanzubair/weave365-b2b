@@ -122,7 +122,7 @@ export function WeaveComparisonGuidePage({ navigate }) {
         <p className="tagline">5-Second Reverse-Weave &amp; Silk Mark Check — Know your Banarasi Saree before you buy</p>
       </header>
 
-      <main className="weave-guide-layout">
+      <div className="weave-guide-layout">
         {/* Intro Narrative */}
         <section className="weave-guide-intro" aria-label="Introduction">
           {introParagraphs.map((para, idx) => (
@@ -518,7 +518,7 @@ export function WeaveComparisonGuidePage({ navigate }) {
             </a>
           </div>
         </section>
-      </main>
+      </div>
     </article>
   );
 }

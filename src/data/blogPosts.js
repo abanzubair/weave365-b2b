@@ -136,7 +136,7 @@ export const blogPosts = [
   {
     "slug": "mashru-silk-vs-katan-silk",
     "title": "Mashru Silk vs Katan Silk: Purity, Weight, Drape & Real Prices",
-    "metaTitle": "Mashru Silk vs Katan Silk: Is Mashru Pure? Real Price Guide | Weave 365",
+    "metaTitle": "Mashru Silk vs Katan Silk: Prices & Guide | Weave 365",
     "metaDescription": "Real difference between Mashru Silk and Katan Silk: purity (blend vs 100% mulberry), weight (1,200g vs 900g), summer wear, Mashru Katan explained & live Varanasi prices.",
     "category": "Banarasi Insights",
     "tag": "Mashru Silk, Katan Silk, Banarasi Sarees, Fabric Guide, Pure Silk",

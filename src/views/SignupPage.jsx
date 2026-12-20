@@ -1170,7 +1170,7 @@ export function SignupPage({
 
       <SignupBrandHeader navigate={navigate} />
 
-      <main className="signup-canvas-main">
+      <div className="signup-canvas-main">
         <div className="signup-canvas-inner">
           <Suspense fallback={null}>
             {oauthResolving && !user ? (
@@ -1363,7 +1363,7 @@ export function SignupPage({
           )}
           </Suspense>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

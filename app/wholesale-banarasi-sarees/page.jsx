@@ -6,7 +6,7 @@ import WholesaleSareesClient from './WholesaleSareesClient.jsx';
 export const revalidate = 3600;
 
 export async function generateMetadata() {
-  const title = 'Wholesale Banarasi Saree Manufacturer & Exporter (USD/GBP/AED) | Weave 365';
+  const title = 'Banarasi Saree Wholesale & Export (USD/GBP) | Weave 365';
   const description =
     'Direct Banarasi saree manufacturer, exporter & wholesale supplier from Varanasi clusters. MOQ 1 pc, B2B Trial Pack (4–5 sarees), USD/GBP/AED export & global shipping.';
   const canonical = `${siteUrl}/wholesale-banarasi-sarees`;

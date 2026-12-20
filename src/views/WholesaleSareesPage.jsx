@@ -345,7 +345,7 @@ export function WholesaleSareesPage({ navigate }) {
     <article className="ws-page-container">
       {/* 1. HERO SECTION */}
       <section className="ws-hero">
-        <Breadcrumb items={breadcrumbItems} navigate={navigate} />
+        <Breadcrumb items={breadcrumbItems} navigate={navigate} emitSchema={false} />
 
         <div className="ws-hero-inner">
           <div className="ws-hero-content">

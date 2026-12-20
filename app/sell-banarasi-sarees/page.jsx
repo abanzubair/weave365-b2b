@@ -3,7 +3,6 @@ import SellerPageClient from './SellerPageClient.jsx';
 import { siteUrl } from '../../src/config.js';
 import { BUSINESS_FACTS } from '../../src/data/businessFacts.js';
 import { getSeoMetadata } from '../../src/utils/seoHelper.js';
-import { SUPPLIER_FAQS_EN } from '../../src/data/supplierPageContent.js';
 
 export const revalidate = 3600;
 
@@ -61,21 +60,6 @@ export async function generateMetadata() {
 
   return getSeoMetadata('/sell-banarasi-sarees', defaultMeta);
 }
-
-// Structured Data: FAQPage Schema (All 15 FAQs matching visible English page verbatim)
-const sellerFaqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  inLanguage: 'en-IN',
-  mainEntity: SUPPLIER_FAQS_EN.map((faq) => ({
-    '@type': 'Question',
-    name: faq.q,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: faq.a,
-    },
-  })),
-};
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -175,12 +159,6 @@ export default function SellBanarasiSareesRoute() {
   return (
     <>
       <link rel="preload" as="image" href={HERO_BANNER_URL} fetchPriority="high" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(sellerFaqSchema).replace(/</g, '\\u003c'),
-        }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

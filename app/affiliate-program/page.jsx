@@ -96,24 +96,12 @@ const affiliateSchema = {
       ],
     },
     {
-      '@type': 'FAQPage',
-      '@id': `${siteUrl}/affiliate-program#faq`,
-      mainEntity: affiliateFaqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.a,
-        },
-      })),
-    },
-    {
       '@type': 'Organization',
       '@id': `${siteUrl}/#organization`,
       name: storeConfig.name || 'Weave 365',
       legalName: storeConfig.companyName || 'Nexrize Ventures',
       url: siteUrl,
-      logo: `${siteUrl}/favicon.png`,
+      logo: `${siteUrl}/weave365-logo.png`,
       taxID: storeConfig.gstin || '09ADDPA8944K1ZA',
       address: {
         '@type': 'PostalAddress',

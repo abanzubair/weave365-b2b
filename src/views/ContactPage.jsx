@@ -98,7 +98,7 @@ export function ContactSection({ navigate }) {
   };
 
   return (
-    <main className="contact-main">
+    <div className="contact-main">
       <h1 className="contact-h1">Get in touch</h1>
       
       <div className="contact-split-layout">
@@ -313,7 +313,7 @@ export function ContactSection({ navigate }) {
         </div>
 
       </div>
-    </main>
+    </div>
   );
 }
 

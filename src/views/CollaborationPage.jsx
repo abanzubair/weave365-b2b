@@ -53,26 +53,8 @@ export function CollaborationPage({ navigate, openAuth }) {
     }
   }, []);
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map(faq => ({
-      "@type": "Question",
-      "name": faq.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.answer
-      }
-    }))
-  };
-
   return (
     <div className="offerings-page-container minimal-luxury">
-      <script 
-        type="application/ld+json" 
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} 
-      />
-
       <section className="offerings-hero-section">
         <Breadcrumb items={[{ name: 'Home', url: '/', route: 'home' }, { name: 'Brand Partnership' }]} navigate={navigate} />
 

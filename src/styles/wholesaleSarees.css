@@ -16,16 +16,16 @@
 ------------------------------------------------------------- */
 
 .ws-page-container {
-  /* Fixed 3-Color Page Palette: Pure White (#FFFFFF) + Cool Mist (#F1F5F9) + Mineral Teal (#1D7874) */
-  --ws-base: #ffffff;
-  --ws-mist: #f1f5f9;
-  --ws-accent: #1d7874;
-  --ws-accent-hover: #16605d;
+  /* Fixed 3-Color Page Palette: Pure White + Cool Mist + Mineral Teal (tokenized) */
+  --ws-base: var(--neutral-0);
+  --ws-mist: var(--slate-100);
+  --ws-accent: var(--teal-600);
+  --ws-accent-hover: color-mix(in oklab, var(--teal-600) 80%, var(--slate-900));
   --ws-accent-soft: color-mix(in oklab, var(--ws-accent) 8%, var(--ws-base));
   --ws-accent-border: color-mix(in oklab, var(--ws-accent) 26%, transparent);
-  --ws-heading: #1e293b;
-  --ws-ink: #334155;
-  --ws-border: #cbd5e1;
+  --ws-heading: var(--slate-800);
+  --ws-ink: var(--slate-700);
+  --ws-border: var(--slate-300);
 
   background-color: var(--ws-base);
   color: var(--ws-ink);

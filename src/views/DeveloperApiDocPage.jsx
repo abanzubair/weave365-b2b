@@ -515,7 +515,7 @@ export default function DeveloperApiDocPage({ onSwitchToLanding }) {
         </aside>
 
         {/* Main Content Stream */}
-        <main className="api-main-content">
+        <div className="api-main-content">
           {/* Header */}
           <header className="api-header">
             <div className="api-breadcrumbs">
@@ -2649,7 +2649,7 @@ console.log('Total live products:', data.total_products);`}</code></pre>
               </a>
             </div>
           </section>
-        </main>
+        </div>
       </div>
     </div>
   );
