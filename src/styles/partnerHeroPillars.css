@@ -1,67 +1,7 @@
 /* ==========================================================================
-   Partner Hero Pillars — Light Indigo CardDeal Feature Integration
+   Partner Hero Pillars — Static 4-Card Feature Grid
    Built strictly from Weave 365 design tokens (zero raw hex, zero px font sizes)
    ========================================================================== */
-
-.pillars-deal-wrap {
-  --pillar-accent: var(--partner-accent, var(--indigo-600));
-  --pillar-soft: var(--partner-accent-soft, var(--indigo-100));
-  --pillar-tint: var(--partner-accent-tint, var(--indigo-50));
-  position: relative;
-  background: var(--neutral-0);
-}
-
-.pillars-deal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: var(--neutral-0);
-  pointer-events: none;
-}
-
-.pillars-deal-bloom-wrap {
-  position: absolute;
-  inset-inline: -16%;
-  inset-block-end: 0;
-  block-size: 105svh;
-  pointer-events: none;
-}
-
-.pillars-deal-bloom {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    56% 62% at 50% 100%,
-    color-mix(in srgb, var(--pillar-accent) 26%, var(--neutral-0)) 0%,
-    var(--pillar-soft) 30%,
-    var(--pillar-tint) 58%,
-    transparent 92%
-  );
-}
-
-.pillars-deal-edge-fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    var(--neutral-0) 0%,
-    transparent 16%,
-    transparent 84%,
-    var(--neutral-0) 100%
-  );
-  pointer-events: none;
-}
-
-.pillars-deal-intro {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-inline: var(--space-5);
-  padding-block-end: 6svh;
-  text-align: center;
-  pointer-events: none;
-}
 
 .pillars-deal-heading {
   font-family: var(--font-hero-heading, 'Marcellus', serif);
@@ -72,12 +12,6 @@
   color: var(--slate-900);
   margin: 0;
   text-wrap: balance;
-}
-
-.pillars-deal-heading-sub {
-  display: block;
-  margin-block-start: var(--space-2);
-  color: var(--pillar-accent);
 }
 
 /* Editorial Lookbook Split Card */
@@ -171,7 +105,7 @@
   margin: 0;
 }
 
-/* Static Non-Animated Pillars (Sourcing Partners) */
+/* Static Non-Animated Pillars */
 .pillars-static-section {
   background: var(--neutral-0);
   padding-block: clamp(3rem, 5vw, 4.5rem);

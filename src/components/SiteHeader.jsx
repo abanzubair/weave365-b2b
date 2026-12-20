@@ -1,6 +1,5 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
 import { ChevronDown, Search, User, X, Bars2Icon } from './icons.jsx';
-import { WhatsappIcon } from './WhatsappIcon.jsx';
 import { DropdownPortal } from './DropdownPortal.jsx';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { AppLink } from './AppLink.jsx';
@@ -8,6 +7,11 @@ import { CountrySelector } from './CountrySelector.jsx';
 import { storeConfig, getCategorySlug, adminEmails } from '../config.js';
 import { useStorefront } from '../store/useStorefront.js';
 import { isVendorProfile, detectAccountCategory } from '../utils/buyerAccess.js';
+import {
+  NAV_MENUS,
+  isNavMenuActive,
+  isNavLinkCurrent,
+} from '../data/navigationConfig.js';
 
 const defaultCategoryNames = ['All', 'Saree', 'Suit', 'Dupatta', 'Lehenga', 'Gharara', 'Under 999'];
 
@@ -28,10 +32,10 @@ export const pluralizeCategory = (cat) => {
 export function SiteHeader(props) {
   const store = useStorefront();
 
+  const internalCollectionsRef = useRef(null);
   const internalWholesaleRef = useRef(null);
   const internalResellRef = useRef(null);
-  const internalCustomWovenRef = useRef(null);
-  const internalCategoriesRef = useRef(null);
+  const internalGuidesRef = useRef(null);
   const internalCompanyRef = useRef(null);
   const internalProfileRef = useRef(null);
 
@@ -70,7 +74,10 @@ export function SiteHeader(props) {
     if (!dropdownOpen) return;
 
     const handleClickOutside = (e) => {
-      if (!e.target.closest('.nav-item-dropdown')) {
+      if (
+        !e.target.closest('.nav-item-dropdown') &&
+        !e.target.closest('[data-dropdown-portal="true"]')
+      ) {
         setDropdownOpen(null);
       }
     };
@@ -78,10 +85,10 @@ export function SiteHeader(props) {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         const refMap = {
+          collections: collectionsRef,
           wholesale: wholesaleRef,
           resell: resellRef,
-          'custom-woven': customWovenRef,
-          categories: categoriesRef,
+          guides: guidesRef,
           company: companyRef,
           account: profileRef,
         };
@@ -111,11 +118,19 @@ export function SiteHeader(props) {
   const setMenuOpen = props.setMenuOpen ?? store.setMenuOpen;
   const brandLogoSrc = props.brandLogoSrc || null;
   const navigate = props.navigate;
+  const collectionsRef = props.collectionsRef || props.categoriesRef || internalCollectionsRef;
   const wholesaleRef = props.wholesaleRef || internalWholesaleRef;
   const resellRef = props.resellRef || internalResellRef;
-  const customWovenRef = props.customWovenRef || internalCustomWovenRef;
-  const categoriesRef = props.categoriesRef || internalCategoriesRef;
+  const guidesRef = props.guidesRef || internalGuidesRef;
   const companyRef = props.companyRef || internalCompanyRef;
+
+  const menuRefMap = {
+    collections: collectionsRef,
+    wholesale: wholesaleRef,
+    resell: resellRef,
+    guides: guidesRef,
+    company: companyRef,
+  };
 
   const setCategory = props.setCategory;
   const [isMounted, setIsMounted] = useState(false);
@@ -197,18 +212,6 @@ export function SiteHeader(props) {
 
   const showCartAndFavorites = !isAdmin && !isSupplier && (isCustomer || isBusiness);
 
-  const whatsappPhone = String(storeConfig.whatsapp || storeConfig.phone || '9919101369').replace(/\D/g, '');
-  const fullPhone = whatsappPhone.length === 10 ? `91${whatsappPhone}` : whatsappPhone;
-  const wholesaleWaLink = `https://wa.me/${fullPhone}?text=${encodeURIComponent('Hi Weave 365, I would like to talk to the Wholesale Team regarding bulk sourcing.')}`;
-  const resellWaLink = `https://wa.me/${fullPhone}?text=${encodeURIComponent('Hi Weave 365, I would like to talk to Reseller Support regarding selling without inventory.')}`;
-  const customWovenWaLink = `https://wa.me/${fullPhone}?text=${encodeURIComponent('Hi Weave 365, I would like to discuss a custom woven / private label saree requirement.')}`;
-
-  const isWholesaleActive = ['wholesale', 'wholesale/products', 'catalogue', 'sarees', 'suits', 'bulk-inquiry', 'sourcing-partners', 'wholesale-banarasi-sarees'].includes(route);
-  const isResellActive = ['resell-sarees-online', 'dropshipping', 'white-label', 'reseller-faqs', 'reseller-dashboard'].includes(route);
-  const isCustomWovenActive = ['custom-weaving', 'custom-woven', 'handloom-vs-powerloom-guide'].includes(route);
-  const isCollectionsActive = ['new-arrivals', 'lehengas', 'dupattas', 'under-999', 'katan-silk-sarees', 'organza-banarasi-sarees', 'pure-handloom-banarasi-silk-sarees'].includes(route);
-  const isCompanyActive = ['about', 'contact', 'affiliate-program', 'collaboration', 'sell-banarasi-sarees', 'become-a-supplier', 'shipping-delivery', 'returns-cancellation', 'payment-policy'].includes(route);
-
   return (
     <header className={`site-header ${route === 'home' ? 'home-header' : ''} ${scrolled ? 'scrolled' : ''} ${pastHero ? 'past-hero' : ''} ${menuOpen ? 'menu-open' : ''}`}>
       <a
@@ -251,289 +254,63 @@ export function SiteHeader(props) {
           </svg>
         )}
       </a>
-      <nav className="main-nav">
-        {/* 1. WHOLESALE */}
-        <div className="nav-item-dropdown" ref={wholesaleRef}>
-          <button
-            type="button"
-            aria-expanded={dropdownOpen === 'wholesale'}
-            aria-haspopup="true"
-            className={dropdownOpen === 'wholesale' || isWholesaleActive ? 'active' : ''}
-            onClick={(e) => {
-              e.stopPropagation();
-              setDropdownOpen(dropdownOpen === 'wholesale' ? null : 'wholesale');
-            }}
-          >
-            WHOLESALE <ChevronDown size={14} className={dropdownOpen === 'wholesale' ? 'rotate' : ''} />
-          </button>
-          <DropdownPortal anchorRef={wholesaleRef} isOpen={dropdownOpen === 'wholesale'} className="dropdown-menu nav-standard-dropdown">
-            <AppLink to="wholesale" href="/wholesale" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Wholesale
-            </AppLink>
-            <AppLink to="wholesale/products" href="/wholesale/products" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Wholesale Catalog
-            </AppLink>
-            <AppLink to="wholesale-banarasi-sarees" href="/wholesale-banarasi-sarees" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Manufacturer &amp; Export
-            </AppLink>
-            <AppLink to="sourcing-partners" href="/sourcing-partners" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Wholesale Sourcing
-            </AppLink>
-            <AppLink to="bulk-inquiry" href="/bulk-inquiry" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Bulk &amp; Export Enquiry
-            </AppLink>
-            <AppLink to="sarees" href="/sarees" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Banarasi Sarees
-            </AppLink>
-            <AppLink to="suits" href="/suits" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Banarasi Suits
-            </AppLink>
-            <div className="nav-dropdown-divider" />
-            <a
-              href={wholesaleWaLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-contextual-action"
-              onClick={() => setDropdownOpen(null)}
-            >
-              <WhatsappIcon size={14} />
-              <span>Talk to Wholesale Team</span>
-            </a>
-          </DropdownPortal>
-        </div>
+      <nav className="main-nav" aria-label="Primary Navigation">
+        {NAV_MENUS.map((menu) => {
+          const isOpen = dropdownOpen === menu.id;
+          const isActive = isNavMenuActive(menu, route);
+          const panelId = `nav-panel-${menu.id}`;
+          const menuRef = menuRefMap[menu.id];
+          const panelClass = `dropdown-menu nav-split-dropdown is-align-${menu.align}${menu.compact ? ' is-compact' : ''}`;
 
-        {/* 2. RESELL */}
-        <div className="nav-item-dropdown" ref={resellRef}>
-          <button
-            type="button"
-            className={dropdownOpen === 'resell' || isResellActive ? 'active' : ''}
-            onClick={(e) => {
-              e.stopPropagation();
-              setDropdownOpen(dropdownOpen === 'resell' ? null : 'resell');
-            }}
-          >
-            RESELL <ChevronDown size={14} className={dropdownOpen === 'resell' ? 'rotate' : ''} />
-          </button>
-          <DropdownPortal anchorRef={resellRef} isOpen={dropdownOpen === 'resell'} className="dropdown-menu nav-standard-dropdown">
-            <AppLink to="resell-sarees-online" href="/resell-sarees-online" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Resell Sarees
-            </AppLink>
-            <AppLink to="dropshipping" href="/dropshipping" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Dropshipping
-            </AppLink>
-            <AppLink to="white-label" href="/white-label" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              White-Label Fulfilment
-            </AppLink>
-            <AppLink to="dropshipping" href="/dropshipping" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              How Reselling Works
-            </AppLink>
-            <AppLink to="reseller-faqs" href="/reseller-faqs" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Reseller FAQs
-            </AppLink>
-            <div className="nav-dropdown-divider" />
-            <a
-              href={resellWaLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-contextual-action"
-              onClick={() => setDropdownOpen(null)}
-            >
-              <WhatsappIcon size={14} />
-              <span>Talk to Reseller Support</span>
-            </a>
-          </DropdownPortal>
-        </div>
-
-        {/* 3. CUSTOM WEAVING */}
-        <div className="nav-item-dropdown" ref={customWovenRef}>
-          <button
-            type="button"
-            className={dropdownOpen === 'custom-woven' || isCustomWovenActive ? 'active' : ''}
-            onClick={(e) => {
-              e.stopPropagation();
-              setDropdownOpen(dropdownOpen === 'custom-woven' ? null : 'custom-woven');
-            }}
-          >
-            CUSTOM WEAVING <ChevronDown size={14} className={dropdownOpen === 'custom-woven' ? 'rotate' : ''} />
-          </button>
-          <DropdownPortal anchorRef={customWovenRef} isOpen={dropdownOpen === 'custom-woven'} className="dropdown-menu nav-standard-dropdown">
-            <AppLink to="custom-weaving" href="/custom-weaving" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Custom Weaving Sarees
-            </AppLink>
-            <AppLink to="white-label" href="/white-label" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Private Label Manufacturing
-            </AppLink>
-            <AppLink to="bulk-inquiry" href="/bulk-inquiry" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Custom / Bulk Requirement
-            </AppLink>
-            <AppLink
-              to="custom-weaving#weaving-techniques"
-              href="/custom-weaving#weaving-techniques"
-              navigate={navigate}
-              onClick={(e) => {
-                setDropdownOpen(null);
-                const el = document.getElementById('weaving-techniques');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-            >
-              Weaving Techniques
-            </AppLink>
-            <AppLink to="handloom-vs-powerloom-guide" href="/handloom-vs-powerloom-guide" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Handloom vs Powerloom Guide
-            </AppLink>
-            <div className="nav-dropdown-divider" />
-            <a
-              href={customWovenWaLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-contextual-action"
-              onClick={() => setDropdownOpen(null)}
-            >
-              <WhatsappIcon size={14} />
-              <span>Discuss Your Requirement</span>
-            </a>
-          </DropdownPortal>
-        </div>
-
-        {/* 4. COLLECTIONS */}
-        <div className="nav-item-dropdown" ref={categoriesRef}>
-          <button
-            type="button"
-            aria-expanded={dropdownOpen === 'categories'}
-            aria-haspopup="true"
-            className={dropdownOpen === 'categories' || isCollectionsActive ? 'active' : ''}
-            onClick={(e) => {
-              e.stopPropagation();
-              setDropdownOpen(dropdownOpen === 'categories' ? null : 'categories');
-            }}
-          >
-            COLLECTIONS <ChevronDown size={14} className={dropdownOpen === 'categories' ? 'rotate' : ''} />
-          </button>
-          <DropdownPortal anchorRef={categoriesRef} isOpen={dropdownOpen === 'categories'} className="dropdown-menu nav-standard-dropdown">
-            <AppLink
-              to="catalogue"
-              href="/catalogue"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              All Collections
-            </AppLink>
-            <AppLink
-              to="new-arrivals"
-              href="/new-arrivals"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              New Arrivals
-            </AppLink>
-            <AppLink
-              to="sarees"
-              href="/sarees"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Sarees
-            </AppLink>
-            <AppLink
-              to="katan-silk-sarees"
-              href="/katan-silk-sarees"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Katan Silk Sarees
-            </AppLink>
-            <AppLink
-              to="organza-banarasi-sarees"
-              href="/organza-banarasi-sarees"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Organza Banarasi Sarees
-            </AppLink>
-            <AppLink
-              to="pure-handloom-banarasi-silk-sarees"
-              href="/pure-handloom-banarasi-silk-sarees"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Pure Handloom Silk Sarees
-            </AppLink>
-            <AppLink
-              to="suits"
-              href="/suits"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Suits
-            </AppLink>
-            <AppLink
-              to="lehengas"
-              href="/lehengas"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Lehengas
-            </AppLink>
-            <AppLink
-              to="dupattas"
-              href="/dupattas"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Dupattas
-            </AppLink>
-            <AppLink
-              to="ghararas"
-              href="/ghararas"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Ghararas
-            </AppLink>
-            <AppLink
-              to="under-999"
-              href="/under-999"
-              navigate={navigate}
-              onClick={() => setDropdownOpen(null)}
-            >
-              Under ₹999
-            </AppLink>
-          </DropdownPortal>
-        </div>
-
-        {/* 5. COMPANY */}
-        <div className="nav-item-dropdown" ref={companyRef}>
-          <button
-            type="button"
-            className={dropdownOpen === 'company' || isCompanyActive ? 'active' : ''}
-            onClick={(e) => {
-              e.stopPropagation();
-              setDropdownOpen(dropdownOpen === 'company' ? null : 'company');
-            }}
-          >
-            COMPANY <ChevronDown size={14} className={dropdownOpen === 'company' ? 'rotate' : ''} />
-          </button>
-          <DropdownPortal anchorRef={companyRef} isOpen={dropdownOpen === 'company'} className="dropdown-menu nav-standard-dropdown">
-            <AppLink to="about" href="/about" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              About Weave 365
-            </AppLink>
-            <AppLink to="contact" href="/contact" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Contact Us
-            </AppLink>
-            <AppLink to="affiliate-program" href="/affiliate-program" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Affiliates
-            </AppLink>
-            <AppLink to="collaboration" href="/collaboration" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Collaborations
-            </AppLink>
-            <AppLink to="developer-api" href="/developer-api" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              API Access
-            </AppLink>
-            <AppLink to="sell-banarasi-sarees" href="/sell-banarasi-sarees" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Become a Supplier
-            </AppLink>
-          </DropdownPortal>
-        </div>
+          return (
+            <div key={menu.id} className="nav-item-dropdown" ref={menuRef}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-haspopup="true"
+                aria-controls={panelId}
+                className={isOpen || isActive ? 'active' : ''}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDropdownOpen(isOpen ? null : menu.id);
+                }}
+              >
+                {menu.label} <ChevronDown size={14} className={isOpen ? 'rotate' : ''} />
+              </button>
+              <DropdownPortal
+                id={panelId}
+                role="region"
+                aria-label={menu.label}
+                anchorRef={menuRef}
+                align={menu.align}
+                isOpen={isOpen}
+                className={panelClass}
+              >
+                {menu.columns.map((col) => (
+                  <div key={col.heading} className="nav-split-col">
+                    <div className="nav-split-col-heading">{col.heading}</div>
+                    {col.links.map((link) => {
+                      const isCurrent = isNavLinkCurrent(link.href, route);
+                      return (
+                        <AppLink
+                          key={link.href}
+                          to={link.to}
+                          href={link.href}
+                          navigate={navigate}
+                          aria-current={isCurrent ? 'page' : undefined}
+                          className={isCurrent ? 'is-current' : undefined}
+                          onClick={() => setDropdownOpen(null)}
+                        >
+                          {link.label}
+                        </AppLink>
+                      );
+                    })}
+                  </div>
+                ))}
+              </DropdownPortal>
+            </div>
+          );
+        })}
       </nav>
 
       <button className="icon-button mobile-search-button" type="button" onClick={() => setSearchActive(true)} aria-label="Search">
@@ -562,7 +339,7 @@ export function SiteHeader(props) {
             const pct = profileCompletion ? profileCompletion.percentage : 100;
             const isDone = pct >= 100;
             const pageAccentMap = {
-              'wholesale-banarasi-sarees': { cls: 'accent-teal', ring: '#1d7874' },
+              'wholesale-banarasi-sarees': { cls: 'accent-teal', ring: 'var(--teal-600)' },
               'resell-sarees-online': { cls: 'accent-blue', ring: 'var(--blue-600)' },
               'sourcing-partners': { cls: 'accent-indigo', ring: 'var(--indigo-600)' },
               'white-label': {
@@ -622,7 +399,7 @@ export function SiteHeader(props) {
           </button>
 
           {activeUser && (
-            <DropdownPortal anchorRef={profileRef} isOpen={dropdownOpen === 'account'}>
+            <DropdownPortal anchorRef={profileRef} align="right" isOpen={dropdownOpen === 'account'}>
               {isAdmin && (
                 <button
                   type="button"

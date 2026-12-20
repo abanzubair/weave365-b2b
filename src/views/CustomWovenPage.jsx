@@ -15,8 +15,6 @@ import {
   Clock, 
   ShieldCheck, 
   ChevronDown, 
-  ChevronLeft,
-  ChevronRight,
   FileText, 
   Compass, 
   Cpu, 
@@ -43,7 +41,6 @@ import Breadcrumb from '../components/Breadcrumb.jsx';
 import '../styles/customWoven.css';
 
 export function CustomWovenPage({ navigate }) {
-  const [activeStep, setActiveStep] = useState(1);
   const [openFaq, setOpenFaq] = useState(null);
 
   useEffect(() => {
@@ -439,11 +436,10 @@ export function CustomWovenPage({ navigate }) {
                 </div>
               </div>
 
-              {/* Right column — interactive focus list */}
+              {/* Right column — flat editorial list */}
               <div className="cw-assist-steps-list" role="list">
                 {teamAssistance.map((item, idx) => (
                   <div className="cw-assist-step-card" key={idx} role="listitem">
-                    <div className="cw-assist-step-num-bg">{idx + 1}</div>
                     <div className="cw-assist-step-content">
                       <span className="cw-assist-step-num">{idx + 1}</span>
                       <div className="cw-assist-step-body">
@@ -458,112 +454,42 @@ export function CustomWovenPage({ navigate }) {
           </div>
       </section>
 
-      {/* CUSTOM BANARASI SAREE WEAVING PROCESS — UI/UX PRO MAX REDESIGN */}
-      <section id="weaving-process" className="cw-section cw-bg-light cw-process-section-pro">
+      {/* CUSTOM BANARASI SAREE WEAVING PROCESS — SIMPLE FLAT LIST */}
+      <section id="weaving-process" className="cw-section cw-bg-light cw-process-section-simple">
         <div className="cw-container">
-          <div className="cw-section-header cw-process-header-pro">
+          <div className="cw-section-header cw-process-header-simple">
             <h2>Custom Banarasi Saree Weaving Process</h2>
             <p className="cw-section-subtitle">
               A transparent, step-by-step journey from initial artwork review to final loom execution and quality inspection.
             </p>
           </div>
 
-          {/* STEP CONTROLS / TIMELINE TRACK */}
-          <div className="cw-step-tabs-container-pro">
-            <div className="cw-step-tabs-pro">
-              {steps.map((st) => (
-                <button
-                  key={st.step}
-                  type="button"
-                  className={`cw-step-tab-pro ${activeStep === st.step ? 'active' : ''}`}
-                  onClick={() => setActiveStep(st.step)}
-                >
-                  <span className="cw-step-tab-num-pro">0{st.step}</span>
-                  <span className="cw-step-tab-name-pro">{st.short}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* ACTIVE STEP BENTO CARD */}
-          {(() => {
-            const cur = steps.find(s => s.step === activeStep) || steps[0];
-            return (
-              <div className="cw-active-step-card-pro">
-                <div className="cw-step-card-top-pro">
-                  <div className="cw-step-card-header-pro">
-                    <div className="cw-step-badge-pro">
-                      <span className="cw-step-badge-label">STAGE 0{cur.step} OF 0{steps.length}</span>
-                    </div>
-                    <h3>{cur.name}</h3>
-                  </div>
-                  <p className="cw-step-card-desc-pro">{cur.desc}</p>
+          <ol className="cw-process-list-simple">
+            {steps.map((st) => (
+              <li className="cw-process-row-simple" key={st.step}>
+                <span className="cw-process-num-simple">0{st.step}</span>
+                <div className="cw-process-heading-simple">
+                  <h3>{st.name}</h3>
+                  <p>{st.desc}</p>
                 </div>
-
-                <div className="cw-step-body-pro">
-                  {cur.intro && (
-                    <p className="cw-step-intro-text-pro">
-                      {cur.intro}
-                    </p>
+                <div className="cw-process-details-simple">
+                  {st.intro && (
+                    <p className="cw-process-intro-simple">{st.intro}</p>
                   )}
-
-                  {cur.details && cur.details.length > 0 && (
-                    <div className="cw-step-details-grid-pro">
-                      {cur.details.map((d, i) => (
-                        <div className="cw-step-detail-card-pro" key={i}>
-                          <div className="cw-detail-icon-pill">
-                            <Check size={14} />
-                          </div>
-                          <span>{d}</span>
-                        </div>
+                  {st.details && st.details.length > 0 && (
+                    <ul className="cw-process-bullets-simple">
+                      {st.details.map((d, i) => (
+                        <li key={i}>{d}</li>
                       ))}
-                    </div>
+                    </ul>
                   )}
-
-                  {cur.note && (
-                    <div className="cw-step-note-box-pro">
-                      <Info size={16} className="cw-note-icon-pro" />
-                      <span>{cur.note}</span>
-                    </div>
+                  {st.note && (
+                    <p className="cw-process-note-simple">{st.note}</p>
                   )}
                 </div>
-
-                <div className="cw-step-nav-bar-pro">
-                  <button
-                    type="button"
-                    className="cw-step-nav-btn-pro prev"
-                    disabled={activeStep === 1}
-                    onClick={() => setActiveStep(Math.max(1, activeStep - 1))}
-                  >
-                    <ChevronLeft size={16} /> Previous Step
-                  </button>
-
-                  <div className="cw-step-progress-indicator-pro">
-                    <div className="cw-progress-track-dots">
-                      {steps.map(s => (
-                        <span
-                          key={s.step}
-                          className={`cw-progress-dot ${s.step === activeStep ? 'active' : ''} ${s.step < activeStep ? 'completed' : ''}`}
-                          onClick={() => setActiveStep(s.step)}
-                          title={s.name}
-                        />
-                      ))}
-                    </div>
-                    <span className="cw-step-counter-pro">Step {activeStep} of {steps.length}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="cw-step-nav-btn-pro next"
-                    disabled={activeStep === steps.length}
-                    onClick={() => setActiveStep(Math.min(steps.length, activeStep + 1))}
-                  >
-                    Next Step <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
-            );
-          })()}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

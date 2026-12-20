@@ -160,11 +160,11 @@ export function Footer({ navigate }) {
               <ul className="footer-link-list" role="list">
                 <li><AppLink to="about" href="/about" navigate={navigate}>About</AppLink></li>
                 <li><AppLink to="contact" href="/contact" navigate={navigate}>Contact</AppLink></li>
+                <li><AppLink to="reviews" href="/reviews" navigate={navigate}>Verified Reviews</AppLink></li>
                 <li><AppLink to="sell-banarasi-sarees" href="/sell-banarasi-sarees" navigate={navigate}>Sell Banarasi Sarees</AppLink></li>
                 <li><AppLink to="sourcing-partners" href="/sourcing-partners" navigate={navigate}>Partners</AppLink></li>
                 <li><AppLink to="affiliate-program" href="/affiliate-program" navigate={navigate}>Affiliates</AppLink></li>
                 <li><AppLink to="developer-api" href="/developer-api" navigate={navigate}>Developer API</AppLink></li>
-                <li><AppLink to="reseller-faqs" href="/reseller-faqs" navigate={navigate}>Reseller FAQs</AppLink></li>
               </ul>
             </div>
 
@@ -183,22 +183,28 @@ export function Footer({ navigate }) {
             <div className="footer-nav-col">
               <h3 className="footer-col-heading">Resources</h3>
               <ul className="footer-link-list" role="list">
-                <li><AppLink to="resell-sarees-online" href="/resell-sarees-online" navigate={navigate}>Reseller Guides</AppLink></li>
+                <li><AppLink to="resell-sarees-online" href="/resell-sarees-online" navigate={navigate}>Resell Sarees Online</AppLink></li>
+                <li><AppLink to="dropshipping" href="/dropshipping" navigate={navigate}>Saree Dropshipping</AppLink></li>
+                <li><AppLink to="reseller-faqs" href="/reseller-faqs" navigate={navigate}>Reseller FAQs</AppLink></li>
                 <li><AppLink to="wholesale" href="/wholesale" navigate={navigate}>Wholesale</AppLink></li>
                 <li><AppLink to="wholesale/products" href="/wholesale/products" navigate={navigate}>Wholesale Catalog</AppLink></li>
-                <li><AppLink to="custom-weaving" href="/custom-weaving" navigate={navigate}>Fabric &amp; Weave</AppLink></li>
-                <li><AppLink to="collaboration" href="/collaboration" navigate={navigate}>Business Growth</AppLink></li>
+                <li><AppLink to="custom-weaving" href="/custom-weaving" navigate={navigate}>Custom Loom Weaving</AppLink></li>
+                <li><AppLink to="collaboration" href="/collaboration" navigate={navigate}>Collaborations</AppLink></li>
+                <li><AppLink to="handloom-vs-powerloom-guide" href="/handloom-vs-powerloom-guide" navigate={navigate}>Handloom vs Powerloom</AppLink></li>
                 <li><AppLink to="blog" href="/blog" navigate={navigate}>Banarasi Insights</AppLink></li>
               </ul>
             </div>
 
             <div className="footer-nav-col footer-account-col">
-              <h3 className="footer-col-heading">My Account</h3>
+              <h3 className="footer-col-heading">Shop &amp; Account</h3>
               <ul className="footer-link-list" role="list">
                 <li><AppLink to="account" href="/account" navigate={navigate}>Dashboard</AppLink></li>
-                <li><AppLink to="catalogue" href="/catalogue" navigate={navigate}>Sell Catalogue</AppLink></li>
+                <li><AppLink to="catalogue" href="/catalogue" navigate={navigate}>All Collections</AppLink></li>
+                <li><AppLink to="sarees" href="/sarees" navigate={navigate}>Banarasi Sarees</AppLink></li>
+                <li><AppLink to="suits" href="/suits" navigate={navigate}>Banarasi Suits</AppLink></li>
+                <li><AppLink to="katan-silk-sarees" href="/katan-silk-sarees" navigate={navigate}>Katan Silk Sarees</AppLink></li>
+                <li><AppLink to="organza-banarasi-sarees" href="/organza-banarasi-sarees" navigate={navigate}>Organza Banarasi Sarees</AppLink></li>
                 <li><AppLink to="white-label" href="/white-label" navigate={navigate}>Brand Building</AppLink></li>
-                <li><AppLink to="developer-api" href="/developer-api" navigate={navigate}>Agentic Commerce</AppLink></li>
                 <li><a href={storeConfig.whatsappCommunity || storeConfig.whatsappChannel || 'https://chat.whatsapp.com/J6DAhAYZDrC5JPguNLfrga'} target="_blank" rel="noopener noreferrer">WhatsApp Community</a></li>
               </ul>
             </div>

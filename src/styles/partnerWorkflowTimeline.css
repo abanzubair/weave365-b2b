@@ -29,7 +29,7 @@
 .journey-timeline-fill {
   width: 100%;
   height: calc(var(--timeline-progress, 0) * 100%);
-  background: var(--slate-900);
+  background: var(--partner-accent, var(--slate-900));
   border-radius: var(--radius-full);
   transition: height 0.08s linear;
 }
@@ -138,7 +138,7 @@
   width: 14px;
   height: 14px;
   background: var(--neutral-0);
-  border: 2.5px solid var(--slate-900);
+  border: 2.5px solid var(--partner-accent, var(--slate-900));
   box-shadow: 0 0 0 4px var(--neutral-0);
 }
 
@@ -160,8 +160,9 @@
 }
 
 .journey-step.is-active .journey-step-pill {
-  color: var(--slate-900);
-  border-color: var(--slate-300);
+  color: var(--partner-accent, var(--slate-900));
+  background: var(--partner-accent-tint, var(--slate-100));
+  border-color: var(--partner-accent-soft, var(--slate-300));
 }
 
 .journey-step-content h3 {

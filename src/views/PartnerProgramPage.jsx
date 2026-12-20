@@ -87,7 +87,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
         </div>
       </section>
 
-      {/* Scroll-Dealt 4 Core Feature Pillars */}
+      {/* 4 Core Feature Pillars */}
       <PartnerHeroPillars activeType={activeType} pillars={page.pillars} />
 
       {/* Scroll-Driven Vertical Workflow Timeline */}

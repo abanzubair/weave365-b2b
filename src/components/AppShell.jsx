@@ -29,13 +29,10 @@ import {
 
 import dynamic from 'next/dynamic';
 import { SiteHeader } from './SiteHeader.jsx';
+import { MobileMenu } from './MobileMenu.jsx';
 
 const SearchOverlay = dynamic(
   () => import('./SearchOverlay.jsx').then((m) => m.SearchOverlay),
-  { ssr: false }
-);
-const MobileMenu = dynamic(
-  () => import('./MobileMenu.jsx').then((m) => m.MobileMenu),
   { ssr: false }
 );
 const CartDrawer = dynamic(
@@ -143,36 +140,7 @@ export function AppShell({ children }) {
     setConfigOptions,
   } = useStorefront();
 
-  // Smooth mobile menu mount and unmount animation state
-  const [mobileMenuMounted, setMobileMenuMounted] = useState(false);
-  const [mobileMenuClosing, setMobileMenuClosing] = useState(false);
-  const menuCloseTimerRef = useRef(null);
-
-  useEffect(() => {
-    if (menuOpen) {
-      if (menuCloseTimerRef.current) {
-        clearTimeout(menuCloseTimerRef.current);
-        menuCloseTimerRef.current = null;
-      }
-      setMobileMenuMounted(true);
-      setMobileMenuClosing(false);
-    } else if (mobileMenuMounted && !mobileMenuClosing) {
-      setMobileMenuClosing(true);
-      menuCloseTimerRef.current = setTimeout(() => {
-        setMobileMenuMounted(false);
-        setMobileMenuClosing(false);
-        menuCloseTimerRef.current = null;
-      }, 280);
-    }
-  }, [menuOpen, mobileMenuMounted, mobileMenuClosing]);
-
-  useEffect(() => {
-    return () => {
-      if (menuCloseTimerRef.current) {
-        clearTimeout(menuCloseTimerRef.current);
-      }
-    };
-  }, []);
+  // Mobile menu opens instantly via CSS transform (no dynamic fetch or mount lag)
 
   // Expose global navigate for legacy AppLink / window clicks
   useEffect(() => {
@@ -912,9 +880,9 @@ export function AppShell({ children }) {
         />
       )}
 
-      {mobileMenuMounted && !hideShellSections && (
+      {!hideShellSections && (
         <MobileMenu
-          isClosing={mobileMenuClosing}
+          isOpen={menuOpen}
           onClose={() => setMenuOpen(false)}
           navigate={navigate}
           user={user}

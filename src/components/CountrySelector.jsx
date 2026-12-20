@@ -35,9 +35,9 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
     }
   }, [isOpen, variant]);
 
-  // Handle outside click & escape key for desktop
+  // Handle outside click & escape key
   useEffect(() => {
-    if (!isOpen || variant === 'mobile') return;
+    if (!isOpen) return;
 
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -46,17 +46,23 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
     };
 
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setIsOpen(false);
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
+    if (variant !== 'mobile') {
+      document.addEventListener('keydown', handleKeyDown);
+    }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
+      if (variant !== 'mobile') {
+        document.removeEventListener('keydown', handleKeyDown);
+      }
     };
   }, [isOpen, variant]);
 
@@ -95,48 +101,40 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
   };
 
   // ---------------------------------------------------------
-  // 1. MOBILE VARIANT (Used inside MobileMenu.jsx)
+  // 1. MOBILE VARIANT (Compact pill + pop-up picker inside MobileMenu dock)
   // ---------------------------------------------------------
   if (variant === 'mobile') {
     return (
-      <div className={`mobile-account-dropdown mobile-country-dropdown ${isOpen ? 'is-open' : ''}`} ref={dropdownRef}>
+      <div className={`mobile-country-picker ${isOpen ? 'is-open' : ''}`} ref={dropdownRef}>
         <button
           type="button"
-          className="mobile-menu-item mobile-menu-account-trigger"
+          className={`mobile-country-pill-btn ${isOpen ? 'is-open' : ''}`}
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
           aria-label="Change country or currency"
           suppressHydrationWarning
         >
-          <span className="mobile-menu-icon">
-            <Globe size={20} />
-          </span>
-          <span className="mobile-menu-label">
-            <span>Country &amp; Currency</span>
-            <span className="mobile-menu-curr-pill" suppressHydrationWarning>
-              <span
-                className={`curr-pill-flag fi fi-${String(currentCountry?.code || 'IN').trim().toLowerCase()}`}
-                aria-hidden="true"
-              />
-              <span className="curr-pill-code">{currentCountry?.code || 'IN'}</span>
-              <span className="curr-pill-sym">({currentCountry?.currency || 'INR'})</span>
-            </span>
-          </span>
+          <span
+            className={`curr-pill-flag fi fi-${String(currentCountry?.code || 'IN').trim().toLowerCase()}`}
+            aria-hidden="true"
+          />
+          <span className="mobile-country-pill-code">{currentCountry?.code || 'IN'}</span>
+          <span className="mobile-country-pill-curr">{currentCountry?.currency || 'INR'}</span>
           <ChevronDown
-            size={18}
-            className={`mobile-menu-chevron ${isOpen ? 'rotated' : ''}`}
+            size={14}
+            className={`mobile-country-pill-chevron ${isOpen ? 'rotated' : ''}`}
           />
         </button>
 
-        <div className={`mobile-account-items ${isOpen ? 'is-open' : ''}`}>
-          <div className="mobile-account-items-inner">
-            <div className="country-search-wrapper" style={{ margin: '6px 0 8px' }}>
+        {isOpen && (
+          <div className="mobile-country-popover" role="region" aria-label="Select country and currency">
+            <div className="country-search-wrapper mobile-country-search">
               <Search size={14} className="country-search-icon" />
               <input
                 ref={searchInputRef}
                 type="text"
                 className="country-search-input"
-                placeholder="Search country..."
+                placeholder="Search country or currency..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -152,40 +150,37 @@ export function CountrySelector({ variant = 'desktop', onClose = null }) {
               )}
             </div>
 
-            {filteredCountries.length === 0 ? (
-              <div className="country-dropdown-empty">No matching countries found</div>
-            ) : (
-              filteredCountries.map((country) => {
-                const isSelected = country.code === currentCountry?.code;
-                return (
-                  <button
-                    key={country.code}
-                    type="button"
-                    className={`mobile-account-subitem ${isSelected ? 'is-selected' : ''}`}
-                    onClick={() => handleSelectCountry(country)}
-                  >
-                    <span className="subitem-icon">
+            <div className="mobile-country-list">
+              {filteredCountries.length === 0 ? (
+                <div className="country-dropdown-empty">No matching countries found</div>
+              ) : (
+                filteredCountries.map((country) => {
+                  const isSelected = country.code === currentCountry?.code;
+                  return (
+                    <button
+                      key={country.code}
+                      type="button"
+                      className={`mobile-country-option ${isSelected ? 'is-selected' : ''}`}
+                      onClick={() => handleSelectCountry(country)}
+                    >
                       <span
                         className={`country-item-flag fi fi-${String(country.code || '').trim().toLowerCase()}`}
                         aria-hidden="true"
                       />
-                    </span>
-                    <span className="subitem-label country-subitem-row">
-                      <span className="country-item-code">{country.code}</span>
                       <span className="country-item-name">{country.name}</span>
                       <span className="country-subitem-curr">
                         {formatCurrencyDisplay(country)}
                       </span>
-                    </span>
-                    <span className="country-subitem-check" aria-hidden="true">
-                      {isSelected && <Check size={16} strokeWidth={2.4} />}
-                    </span>
-                  </button>
-                );
-              })
-            )}
+                      <span className="mobile-country-check" aria-hidden="true">
+                        {isSelected && <Check size={15} strokeWidth={2.2} />}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }

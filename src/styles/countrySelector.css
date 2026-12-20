@@ -11,13 +11,12 @@
 }
 
 .country-selector-trigger {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   background: transparent;
-  border: none;
+  border: 1px solid var(--slate-300);
   border-radius: var(--radius-full);
   padding: 0 11px;
   height: 34px;
@@ -29,50 +28,15 @@
   line-height: 1;
   color: var(--ink);
   cursor: pointer;
-  --border-angle: 200deg;
-  --border-color-1: var(--neutral-400);
-  --border-color-2: var(--neutral-400);
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
   user-select: none;
   white-space: nowrap;
-  outline: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .country-selector-trigger {
-    transition:
-      --border-angle 0.5s,
-      --border-color-1 0.5s,
-      --border-color-2 0.5s,
-      background-color var(--transition-normal),
-      color var(--transition-normal);
-  }
-}
-
-.country-selector-trigger::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    var(--border-angle),
-    var(--border-color-1),
-    var(--border-color-2)
-  );
-  -webkit-mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 .country-selector-trigger:hover,
 .country-selector-trigger.is-open {
-  background: var(--blue-50);
-  --border-angle: 210deg;
-  --border-color-1: rgba(59, 130, 246, 0.22);
-  --border-color-2: rgba(79, 70, 229, 0.55);
+  background: var(--slate-100);
+  border-color: var(--slate-400);
   color: var(--slate-900);
 }
 
@@ -331,23 +295,36 @@
 }
 
 /* =========================================================
-   Mobile Variant (Inside Mobile Menu)
+   Mobile Variant (Compact Pill + Pop-up Sheet in MobileMenu Dock)
    ========================================================= */
-.mobile-country-dropdown {
-  display: flex;
-  flex-direction: column;
+.mobile-country-picker {
+  flex: 0 0 auto;
 }
 
-.mobile-menu-curr-pill {
+.mobile-country-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
-  background: var(--slate-100);
-  padding: 1px 7px;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--slate-200);
   border-radius: var(--radius-full);
+  background: var(--slate-50);
+  color: var(--slate-900);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.mobile-country-pill-btn:active,
+.mobile-country-pill-btn.is-open {
+  background: var(--slate-100);
+  border-color: var(--slate-300);
 }
 
 .curr-pill-flag {
@@ -361,40 +338,6 @@
   flex: none;
 }
 
-.curr-pill-code {
-  color: var(--color-text-heading);
-  font-weight: var(--fw-bold);
-}
-
-.curr-pill-sym {
-  color: var(--color-text-secondary);
-  font-weight: var(--fw-small);
-}
-
-.mobile-country-dropdown .mobile-account-subitem {
-  gap: 8px;
-  padding: 10px;
-  min-block-size: 44px;
-  text-align: left;
-  touch-action: manipulation;
-}
-
-.mobile-country-dropdown .mobile-account-subitem.is-selected {
-  background: var(--slate-100);
-}
-
-.mobile-country-dropdown .subitem-icon {
-  width: auto;
-  flex: none;
-}
-
-.country-subitem-row {
-  min-width: 0;
-  min-inline-size: 0;
-  text-align: left;
-  white-space: nowrap;
-}
-
 .country-subitem-curr {
   font-size: var(--text-xs);
   font-weight: var(--fw-small);
@@ -404,9 +347,85 @@
   flex: none;
 }
 
-.country-subitem-check {
-  width: 18px;
-  color: var(--gold);
+.mobile-country-pill-code {
+  color: var(--slate-900);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+}
+
+.mobile-country-pill-curr {
+  color: var(--slate-600);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+}
+
+.mobile-country-pill-chevron {
+  color: var(--slate-500);
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.mobile-country-pill-chevron.rotated {
+  transform: rotate(180deg);
+}
+
+.mobile-country-popover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  background: var(--neutral-0);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.18),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  padding: 10px;
+  z-index: 30;
+}
+
+.mobile-country-search {
+  margin-bottom: 6px;
+}
+
+.mobile-country-list {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-country-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-country-option:active,
+.mobile-country-option.is-selected {
+  background: var(--slate-100);
+}
+
+.mobile-country-option.is-selected .country-item-name {
+  font-weight: var(--fw-semibold);
+  color: var(--slate-900);
+}
+
+.mobile-country-check {
+  width: 16px;
+  color: var(--slate-900);
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;

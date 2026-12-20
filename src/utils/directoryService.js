@@ -8,7 +8,7 @@
 // Note: supabaseClient is dynamically imported inside fetchDirectoryConfigRemote and saveDirectoryConfig
 // to avoid bundling @supabase/supabase-js into the critical layout bundle.
 
-export const DIRECTORY_STORAGE_KEY = 'weave365_directory_config_v2';
+export const DIRECTORY_STORAGE_KEY = 'weave365_directory_config_v3';
 export const DIRECTORY_UPDATED_EVENT = 'directory-config-updated';
 
 export const DEFAULT_DIRECTORY_CONFIG = {
@@ -20,13 +20,15 @@ export const DEFAULT_DIRECTORY_CONFIG = {
       title: 'B2B Sourcing & Wholesale',
       icon: 'Briefcase',
       links: [
-        { label: 'Wholesale Banarasi Sarees', type: 'route', target: 'wholesale-saree-supplier-india', path: '/wholesale-saree-supplier-india' },
-        { label: 'Wholesale Saree Catalog', type: 'category', target: 'Saree', path: '/sarees' },
-        { label: 'Unstitched Banarasi Suits Wholesale', type: 'category', target: 'Suit', path: '/suits' },
-        { label: 'Pure Silk Dupattas in Bulk', type: 'category', target: 'Dupatta', path: '/dupattas' },
-        { label: 'Bulk Sourcing & Export Inquiries', type: 'route', target: 'bulk-inquiry', path: '/bulk-inquiry' },
-        { label: 'B2B Sourcing Partners Program', type: 'route', target: 'sourcing-partners', path: '/sourcing-partners' },
-        { label: 'Wholesale Saree Buying Guide', type: 'blog-guide', target: 'the-ultimate-wholesale-banarasi-saree-buying-guide-for-wholesalers-and-resellers', path: '/blog/the-ultimate-wholesale-banarasi-saree-buying-guide-for-wholesalers-and-resellers' }
+        { label: 'Wholesale Hub', type: 'route', target: 'wholesale', path: '/wholesale' },
+        { label: 'Ready Wholesale Catalog', type: 'route', target: 'wholesale/products', path: '/wholesale/products' },
+        { label: 'Banarasi Wholesale & Export', type: 'route', target: 'wholesale-banarasi-sarees', path: '/wholesale-banarasi-sarees' },
+        { label: 'Pan-India Saree Supplier', type: 'route', target: 'wholesale-saree-supplier-india', path: '/wholesale-saree-supplier-india' },
+        { label: 'B2B Sourcing Partners', type: 'route', target: 'sourcing-partners', path: '/sourcing-partners' },
+        { label: 'Bulk Sourcing & Export Quotes', type: 'route', target: 'bulk-inquiry', path: '/bulk-inquiry' },
+        { label: 'Banarasi Sarees', type: 'category', target: 'Saree', path: '/sarees' },
+        { label: 'Unstitched Banarasi Suits', type: 'category', target: 'Suit', path: '/suits' },
+        { label: 'Pure Silk Dupattas', type: 'category', target: 'Dupatta', path: '/dupattas' }
       ]
     },
     {
@@ -45,32 +47,35 @@ export const DEFAULT_DIRECTORY_CONFIG = {
     },
     {
       id: 'col_reseller',
-      title: 'Reseller & Dropshipping Hub',
+      title: 'Reseller, API & Business Guides',
       icon: 'Award',
       links: [
-        { label: 'Saree Reselling from Home', type: 'route', target: 'resell-sarees-online', path: '/resell-sarees-online' },
-        { label: 'Start Saree Business from Home', type: 'blog-guide', target: 'how-to-start-a-saree-reselling-business-from-home-in-india', path: '/blog/how-to-start-a-saree-reselling-business-from-home-in-india' },
-        { label: 'Low MOQ Dropshipping for Resellers', type: 'route', target: 'dropshipping-white-label-low-moq-banarasi-sarees', path: '/dropshipping-white-label-low-moq-banarasi-sarees' },
-        { label: 'Banarasi Saree Dropshipping Services', type: 'route', target: 'dropshipping', path: '/dropshipping' },
+        { label: 'Resell Sarees Online', type: 'route', target: 'resell-sarees-online', path: '/resell-sarees-online' },
+        { label: 'Banarasi Saree Dropshipping', type: 'route', target: 'dropshipping', path: '/dropshipping' },
         { label: 'Developer API & Storefront Feeds', type: 'route', target: 'developer-api', path: '/developer-api' },
-        { label: 'Zero-Investment Reselling Blueprint', type: 'blog-guide', target: 'how-to-start-a-banarasi-saree-and-suit-reselling-business-with-zero-investment', path: '/blog/how-to-start-a-banarasi-saree-and-suit-reselling-business-with-zero-investment' },
-        { label: 'Reseller Pricing & FAQs Guide', type: 'route', target: 'reseller-faqs', path: '/reseller-faqs' },
-        { label: 'Sell on Weave 365 (Artisan Network)', type: 'route', target: 'sell-banarasi-sarees', path: '/sell-banarasi-sarees' }
+        { label: 'Reseller Pricing & FAQs', type: 'route', target: 'reseller-faqs', path: '/reseller-faqs' },
+        { label: 'Sell as Varanasi Weaver', type: 'route', target: 'sell-banarasi-sarees', path: '/sell-banarasi-sarees' },
+        { label: 'बनारसी साड़ी बेचें (Hindi)', type: 'route', target: 'hi/sell-banarasi-sarees', path: '/hi/sell-banarasi-sarees' },
+        { label: 'Start Saree Business from Home', type: 'blog-guide', target: 'how-to-start-a-saree-reselling-business-from-home-in-india', path: '/blog/how-to-start-a-saree-reselling-business-from-home-in-india' },
+        { label: 'Saree Ka Business Kaise Start Kare', type: 'blog-guide', target: 'saree-ka-business-kaise-start-kare', path: '/blog/saree-ka-business-kaise-start-kare' }
       ]
     },
     {
       id: 'col_craft',
-      title: 'Pure Silk & Heritage Weaves',
+      title: 'Fabrics, Weaves & Heritage Guides',
       icon: 'ShoppingBag',
       links: [
-        { label: 'Pure Handloom Banarasi Silk Sarees', type: 'route', target: 'pure-handloom-banarasi-silk-sarees', path: '/pure-handloom-banarasi-silk-sarees' },
         { label: 'Katan Silk Sarees', type: 'route', target: 'katan-silk-sarees', path: '/katan-silk-sarees' },
-        { label: 'Pure Katan Silk Sarees for Wedding', type: 'route', target: 'banarasi-katan-silk-saree-for-wedding', path: '/banarasi-katan-silk-saree-for-wedding' },
         { label: 'Handloom Kora Organza Sarees', type: 'route', target: 'organza-banarasi-sarees', path: '/organza-banarasi-sarees' },
-        { label: 'Bridal Banarasi Sarees Online India', type: 'route', target: 'bridal-banarasi-sarees-online-india', path: '/bridal-banarasi-sarees-online-india' },
-        { label: 'Semi Handloom Banarasi Silk Sarees', type: 'route', target: 'semi-handloom-banarasi-silk-saree', path: '/semi-handloom-banarasi-silk-saree' },
-        { label: 'Handloom vs Powerloom Fabric Guide', type: 'route', target: 'handloom-vs-powerloom-guide', path: '/handloom-vs-powerloom-guide' },
-        { label: 'Banarasi Meenakari Sarees', type: 'route', target: 'meenakari-sarees', path: '/meenakari-sarees' }
+        { label: 'Pure Handloom Banarasi Silk Sarees', type: 'route', target: 'pure-handloom-banarasi-silk-sarees', path: '/pure-handloom-banarasi-silk-sarees' },
+        { label: 'Handloom vs Powerloom Guide', type: 'route', target: 'handloom-vs-powerloom-guide', path: '/handloom-vs-powerloom-guide' },
+        { label: 'Top Banarasi Saree Fabrics & Prices', type: 'blog-guide', target: 'top-banarasi-saree-fabrics-explained-katan-silk-organza-tissue-mashru-and-more', path: '/blog/top-banarasi-saree-fabrics-explained-katan-silk-organza-tissue-mashru-and-more' },
+        { label: 'Mashru Silk vs Katan Silk', type: 'blog-guide', target: 'mashru-silk-vs-katan-silk', path: '/blog/mashru-silk-vs-katan-silk' },
+        { label: 'Banarasi Weaves Guide', type: 'blog-guide', target: 'banarasi-weaves-guide', path: '/blog/banarasi-weaves-guide' },
+        { label: 'Pure Banarasi Saree Kaise Pehchane', type: 'blog-guide', target: 'pure-banarasi-saree-kaise-pehchane', path: '/blog/pure-banarasi-saree-kaise-pehchane' },
+        { label: 'Organza vs Tissue vs Georgette', type: 'blog-guide', target: 'organza-vs-tissue-vs-georgette-banarasi-sarees', path: '/blog/organza-vs-tissue-vs-georgette-banarasi-sarees' },
+        { label: 'Store & Dry-Clean Pure Banarasi Silk', type: 'blog-guide', target: 'how-to-store-dry-clean-pure-banarasi-silk-saree', path: '/blog/how-to-store-dry-clean-pure-banarasi-silk-saree' },
+        { label: 'Kashi Visitor Saree Buying Guide', type: 'blog-guide', target: 'banarasi-saree-buying-guide-for-kashi-visitors', path: '/blog/banarasi-saree-buying-guide-for-kashi-visitors' }
       ]
     }
   ]
