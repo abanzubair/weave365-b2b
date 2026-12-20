@@ -82,6 +82,37 @@ export function DynamicIcon({ name, size = 18, className = 'col-icon' }) {
   return <IconComp size={size} className={className} />;
 }
 
+const CORE_COLLECTION_LINKS = [
+  { label: 'Pure Handloom Banarasi Silk Sarees', type: 'route', target: 'pure-handloom-banarasi-silk-sarees', path: '/pure-handloom-banarasi-silk-sarees' },
+  { label: 'Katan Silk Sarees', type: 'route', target: 'katan-silk-sarees', path: '/katan-silk-sarees' },
+  { label: 'Organza Banarasi Sarees', type: 'route', target: 'organza-banarasi-sarees', path: '/organza-banarasi-sarees' },
+];
+
+function ensureCoreCollectionLinks(columns) {
+  if (!Array.isArray(columns) || columns.length === 0) return columns;
+  const existingPaths = new Set();
+  columns.forEach((col) => {
+    (col?.links || []).forEach((link) => {
+      if (link?.path) existingPaths.add(String(link.path).toLowerCase());
+      if (link?.target) existingPaths.add(`/${String(link.target).replace(/^\//, '').toLowerCase()}`);
+    });
+  });
+
+  const missing = CORE_COLLECTION_LINKS.filter((link) => !existingPaths.has(link.path.toLowerCase()));
+  if (missing.length === 0) return columns;
+
+  const targetIdx = columns.findIndex((col) => col?.id === 'col_craft');
+  const insertIdx = targetIdx >= 0 ? targetIdx : columns.length - 1;
+
+  return columns.map((col, idx) => {
+    if (idx !== insertIdx) return col;
+    return {
+      ...col,
+      links: [...(col.links || []), ...missing],
+    };
+  });
+}
+
 export function InternalLinkNetwork({ navigate, setCategory, initialConfig }) {
   const [config, setConfig] = useState(() => initialConfig || DEFAULT_DIRECTORY_CONFIG);
 
@@ -195,7 +226,7 @@ export function InternalLinkNetwork({ navigate, setCategory, initialConfig }) {
         )}
 
         <div className="directory-grid">
-          {config.columns && config.columns.map((col, colIdx) => (
+          {ensureCoreCollectionLinks(config.columns)?.map((col, colIdx) => (
             <div className="directory-col" key={col.id || colIdx}>
               <div className="col-header">
                 <DynamicIcon name={col.icon} size={18} />

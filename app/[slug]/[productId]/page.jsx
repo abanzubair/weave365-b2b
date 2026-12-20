@@ -7,6 +7,7 @@ import { isSupabaseConfigured, supabase } from '../../../src/supabaseClient.js';
 import { fetchProductByIdentifier } from '../../../src/services/catalogRepository.js';
 import { getSeoMetadata } from '../../../src/utils/seoHelper.js';
 import { getOptimizedImageUrl, getImageSrcSet } from '../../../src/utils/imageOptimizer.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 import ProductPageClient from './ProductPageClient.jsx';
 
 export const revalidate = 3600;
@@ -237,6 +238,10 @@ export async function generateMetadata({ params, searchParams }) {
   const resolvedParams = await params;
   const resolvedSearchParams = await searchParams;
   const rawId = decodeURIComponent(resolvedParams?.productId || '');
+  const categoryParam = String(resolvedParams?.slug || resolvedParams?.category || '').trim().toLowerCase();
+  if (categoryParam === 'wholesale') {
+    return { title: 'Wholesale Archive | Weave 365', robots: { index: false, follow: false } };
+  }
   const products = await getCachedProducts();
   const rawLower = rawId.toLowerCase();
   let product = products.find(
@@ -260,8 +265,8 @@ export async function generateMetadata({ params, searchParams }) {
     if (resolved) product = resolved;
   }
 
-  if (!product || product.isArchived) {
-    return { title: 'Product Not Found | Weave 365' };
+  if (!product || product.isArchived || isWholesaleProduct(product)) {
+    return { title: 'Product Not Found | Weave 365', robots: { index: false, follow: false } };
   }
 
   let imageUrl = product.images?.[0] || undefined;
@@ -341,6 +346,15 @@ export default async function ProductPage({ params, searchParams }) {
   const resolvedSearchParams = await searchParams;
   const rawId = decodeURIComponent(resolvedParams?.productId || '');
   const categoryParam = resolvedParams?.slug || resolvedParams?.category || '';
+  const isWholesaleSlug = String(categoryParam || '').trim().toLowerCase() === 'wholesale';
+
+  if (isWholesaleSlug) {
+    permanentRedirect(
+      rawId
+        ? `/wholesale/products?item=${encodeURIComponent(rawId)}`
+        : '/wholesale/products'
+    );
+  }
 
   const products = await getCachedProducts();
   const rawLower = rawId.toLowerCase();
@@ -382,7 +396,7 @@ export default async function ProductPage({ params, searchParams }) {
     }
   }
 
-  if (!product || product.isArchived) {
+  if (!product || product.isArchived || isWholesaleProduct(product)) {
     notFound();
   }
 
@@ -427,7 +441,7 @@ export default async function ProductPage({ params, searchParams }) {
   const baseIdNum = Number(String(product.id).replace(/\D/g, '')) || 0;
 
   const trimmedRelated = products
-    .filter((p) => p.id !== product.id && !p.isArchived)
+    .filter((p) => p.id !== product.id && !p.isArchived && !isWholesaleProduct(p))
     .map((p) => {
       let score = 0;
       if (baseCat && norm(p.category) === baseCat) score += 10;

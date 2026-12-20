@@ -55,20 +55,36 @@ export async function generateMetadata({ params }) {
     return { title: 'Blog Post | Weave 365' };
   }
 
+  const canonicalUrl = `${siteUrl}/blog/${encodeURIComponent(slug)}`;
   const defaultMeta = {
     title: post.metaTitle || post.title,
     description: post.metaDescription || post.summary,
-    alternates: { canonical: `${siteUrl}/blog/${encodeURIComponent(slug)}` },
+    alternates: { canonical: canonicalUrl },
     firstImage: post.image || undefined,
     openGraph: {
       title: post.metaTitle || post.title,
       description: post.metaDescription || post.summary,
-      url: `${siteUrl}/blog/${encodeURIComponent(slug)}`,
+      url: canonicalUrl,
       ...(post.image ? { images: [{ url: post.image }] } : {}),
     },
   };
 
-  return getSeoMetadata(`/blog/${encodeURIComponent(slug)}`, defaultMeta);
+  const resolvedMeta = await getSeoMetadata(`/blog/${encodeURIComponent(slug)}`, defaultMeta);
+  const rawCanonical = resolvedMeta?.alternates?.canonical;
+  const absoluteCanonical =
+    typeof rawCanonical === 'string' && /^https?:\/\//i.test(rawCanonical)
+      ? rawCanonical
+      : typeof rawCanonical === 'string' && rawCanonical.startsWith('/')
+      ? `${siteUrl}${rawCanonical}`
+      : canonicalUrl;
+
+  return {
+    ...resolvedMeta,
+    alternates: {
+      ...resolvedMeta?.alternates,
+      canonical: absoluteCanonical,
+    },
+  };
 }
 
 export default async function BlogPostPage({ params }) {
@@ -142,19 +158,6 @@ export default async function BlogPostPage({ params }) {
     ],
   };
 
-  const faqSchema = post.faqs && post.faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: post.faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.a,
-      },
-    })),
-  } : null;
-
   return (
     <>
       <script
@@ -169,14 +172,6 @@ export default async function BlogPostPage({ params }) {
           __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c'),
         }}
       />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
-          }}
-        />
-      )}
       <BlogPostClient slug={slug} initialBlogs={allPosts} />
     </>
   );

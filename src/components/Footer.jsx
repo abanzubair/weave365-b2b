@@ -184,7 +184,8 @@ export function Footer({ navigate }) {
               <h3 className="footer-col-heading">Resources</h3>
               <ul className="footer-link-list" role="list">
                 <li><AppLink to="resell-sarees-online" href="/resell-sarees-online" navigate={navigate}>Reseller Guides</AppLink></li>
-                <li><AppLink to="wholesale-catalogue" href="/wholesale-catalogue" navigate={navigate}>Wholesale Guides</AppLink></li>
+                <li><AppLink to="wholesale" href="/wholesale" navigate={navigate}>Wholesale</AppLink></li>
+                <li><AppLink to="wholesale/products" href="/wholesale/products" navigate={navigate}>Wholesale Catalog</AppLink></li>
                 <li><AppLink to="custom-weaving" href="/custom-weaving" navigate={navigate}>Fabric &amp; Weave</AppLink></li>
                 <li><AppLink to="collaboration" href="/collaboration" navigate={navigate}>Business Growth</AppLink></li>
                 <li><AppLink to="blog" href="/blog" navigate={navigate}>Banarasi Insights</AppLink></li>
@@ -206,7 +207,7 @@ export function Footer({ navigate }) {
               <h3 className="footer-col-heading">Connect</h3>
               <ul className="footer-link-list footer-connect-list" role="list">
                 <li>
-                  <a href="https://www.instagram.com/weaves365/" target="_blank" rel="noopener noreferrer" className="footer-connect-link">
+                  <a href="https://www.instagram.com/weaves365.wholesale" target="_blank" rel="noopener noreferrer" className="footer-connect-link">
                     <Instagram size={18} strokeWidth={1.85} className="social-icon" aria-hidden="true" />
                     <span>Instagram</span>
                   </a>

@@ -8,7 +8,7 @@
  * @module views/WholesaleSareesPage
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   CheckCircle, 
   Building2, 
@@ -22,27 +22,159 @@ import {
   Factory,
   Tag,
   Palette,
-  MapPin
+  MapPin,
+  ArrowRight
 } from '../components/icons.jsx';
 import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
 import { AppLink } from '../components/AppLink.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import { storeConfig } from '../config.js';
+import { BUSINESS_FACTS } from '../data/businessFacts.js';
+import { trackWhatsAppClick } from '../utils/analytics.js';
+import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import '../styles/wholesaleSarees.css';
 
 export function WholesaleSareesPage({ navigate }) {
   const [openFaq, setOpenFaq] = useState(null);
+  const [verifiedReviews, setVerifiedReviews] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadApprovedReviews() {
+      if (!isSupabaseConfigured || !supabase) return;
+      try {
+        const { data, error } = await supabase
+          .from('service_reviews')
+          .select('id, reviewer_name, business_name, city, state, buyer_type, rating, title, comment, created_at')
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false })
+          .limit(4);
+        if (!error && active && Array.isArray(data) && data.length > 0) {
+          setVerifiedReviews(data);
+        }
+      } catch {
+        // Gracefully hide reviews section if unavailable
+      }
+    }
+    loadApprovedReviews();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
   };
 
-  const whatsappPhone = String(storeConfig.whatsapp || storeConfig.phone || '9919101369').replace(/\D/g, '');
+  const whatsappPhone = String(storeConfig.whatsapp || storeConfig.phone || BUSINESS_FACTS.contact.whatsapp).replace(/\D/g, '');
   const fullPhone = whatsappPhone.length === 10 ? `91${whatsappPhone}` : whatsappPhone;
   
   const trialPackWaLink = `https://wa.me/${fullPhone}?text=${encodeURIComponent(
     'Hi Weave 365, I have a question regarding wholesale Banarasi sarees and the Starter Trial Pack.'
   )}`;
+
+  const juteWaLink = `https://wa.me/${fullPhone}?text=${encodeURIComponent(
+    'Hi Weave 365, I am interested in custom weaving / direct Varanasi sourcing for Jute Banarasi Sarees (15-pc MOQ).'
+  )}`;
+
+  const wholesaleRateMatrix = [
+    {
+      fabric: 'Katan Silk Sarees (n=14)',
+      weave: 'Powerloom / Semi-Handloom',
+      range: '₹1,260 – ₹12,600',
+      weight: '829g avg',
+      moq: '1 pc (Trial 4–5 mix)',
+      gst: '5% GST domestic (0% export) · HSN 5007',
+    },
+    {
+      fabric: 'Mashru Silk — Wholesale Lots (n=6)',
+      weave: 'Semi-Handloom (SKUs 106501–106506)',
+      range: '₹3,000 / pc',
+      weight: '1,000g/pc (8–10 kg/set)',
+      moq: '8–10 pcs / set',
+      gst: '5% GST domestic (0% export) · HSN 5007',
+    },
+    {
+      fabric: 'Mashru Silk — Open Stock (n=11)',
+      weave: 'Semi-Handloom',
+      range: '₹3,822 – ₹4,788',
+      weight: '1,200g avg',
+      moq: '1 pc (Trial 4–5 mix)',
+      gst: '5% GST domestic (0% export) · HSN 5007',
+    },
+    {
+      fabric: 'Soft Silk Sarees (n=17)',
+      weave: 'Powerloom',
+      range: '₹1,344 – ₹2,184',
+      weight: '741g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · HSN 5007',
+    },
+    {
+      fabric: 'Satin Silk Sarees (n=15)',
+      weave: 'Powerloom',
+      range: '₹1,533 – ₹3,822',
+      weight: '1,200g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · HSN 5007',
+    },
+    {
+      fabric: 'Kora Organza Sarees (n=7)',
+      weave: 'Powerloom',
+      range: '₹1,617 – ₹2,352',
+      weight: '686g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · HSN 5007',
+    },
+    {
+      fabric: 'Cotton Banarasi Sarees (n=7)',
+      weave: 'Powerloom',
+      range: '₹1,617 – ₹1,785',
+      weight: '700g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · HSN 5208',
+    },
+    {
+      fabric: 'Dupion Silk Sarees (n=4)',
+      weave: 'Powerloom',
+      range: '₹1,701 – ₹1,932',
+      weight: '850g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · HSN 5007',
+    },
+    {
+      fabric: 'Art Silk Sarees (n=3)',
+      weave: 'Powerloom',
+      range: '₹1,071 – ₹1,533',
+      weight: '833g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · Confirm HSN on invoice',
+    },
+    {
+      fabric: 'Viscose & Georgette (n=3)',
+      weave: 'Powerloom',
+      range: '₹1,764 – ₹2,184',
+      weight: '700g – 800g',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · Confirm HSN on invoice',
+    },
+    {
+      fabric: 'Banarasi Suits (n=30)',
+      weave: 'Powerloom',
+      range: '₹903 – ₹2,268',
+      weight: '900g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · Confirm HSN on invoice',
+    },
+    {
+      fabric: 'Under ₹999 Cotton Silk (n=7)',
+      weave: 'Powerloom',
+      range: '₹714',
+      weight: '700g avg',
+      moq: '1 pc',
+      gst: '5% GST domestic (0% export) · HSN 5208',
+    },
+  ];
 
   const trialPackAssurances = [
     {
@@ -358,6 +490,12 @@ export function WholesaleSareesPage({ navigate }) {
               target="_blank"
               rel="noopener noreferrer"
               className="ws-btn-trial-wa"
+              onClick={() =>
+                trackWhatsAppClick({
+                  source: 'wholesale_sarees_trial_pack',
+                  label: 'Questions? WhatsApp us',
+                })
+              }
             >
               <WhatsappIcon size={19} className="ws-wa-icon" />
               <span>Questions? WhatsApp us</span>
@@ -451,7 +589,144 @@ export function WholesaleSareesPage({ navigate }) {
 
       <div className="ws-section-divider" />
 
-      {/* 6. WHOLESALE CATALOG SHOWCASE & INTERNAL LINK */}
+      {/* 6. WHOLESALE RATE MATRIX (Live Catalog Benchmarks) */}
+      <section className="ws-buyers-section" aria-label="Wholesale Rate and Margin Matrix">
+        <div className="ws-section-header">
+          <h2 className="ws-section-title">Live Wholesale Rate &amp; Weight Matrix (INR)</h2>
+          <p className="ws-section-desc">
+            Transparent base wholesale ranges across active Weave 365 catalog SKUs (all sarees 6.3m incl. 85cm blouse). Custom pit-loom pure handloom orders are quoted per motif density and zari specification.
+          </p>
+        </div>
+
+        <div
+          style={{
+            width: '100%',
+            overflowX: 'auto',
+            border: '1px solid var(--ws-border)',
+            borderRadius: '10px',
+            background: 'var(--ws-base)',
+          }}
+        >
+          <table
+            style={{
+              width: '100%',
+              borderCollapse: 'collapse',
+              minWidth: '820px',
+              textAlign: 'left',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 500,
+              color: 'var(--ws-ink)',
+            }}
+          >
+            <thead>
+              <tr style={{ background: 'var(--ws-mist)', borderBottom: '1px solid var(--ws-border)' }}>
+                <th style={{ padding: '1rem 1.25rem', color: 'var(--ws-heading)', fontWeight: 700 }}>Fabric</th>
+                <th style={{ padding: '1rem 1.25rem', color: 'var(--ws-heading)', fontWeight: 700 }}>Weave / Grade</th>
+                <th style={{ padding: '1rem 1.25rem', color: 'var(--ws-heading)', fontWeight: 700 }}>Wholesale INR Range</th>
+                <th style={{ padding: '1rem 1.25rem', color: 'var(--ws-heading)', fontWeight: 700 }}>Avg Weight</th>
+                <th style={{ padding: '1rem 1.25rem', color: 'var(--ws-heading)', fontWeight: 700 }}>MOQ / Set</th>
+              </tr>
+            </thead>
+            <tbody>
+              {wholesaleRateMatrix.map((row, idx) => (
+                <tr
+                  key={row.fabric}
+                  style={{
+                    borderBottom: idx === wholesaleRateMatrix.length - 1 ? 'none' : '1px solid var(--ws-border)',
+                    background: idx % 2 === 1 ? 'var(--ws-mist)' : 'var(--ws-base)',
+                  }}
+                >
+                  <td style={{ padding: '0.95rem 1.25rem', fontWeight: 600, color: 'var(--ws-heading)' }}>{row.fabric}</td>
+                  <td style={{ padding: '0.95rem 1.25rem' }}>{row.weave}</td>
+                  <td style={{ padding: '0.95rem 1.25rem', fontWeight: 600, color: 'var(--ws-accent)' }}>{row.range}</td>
+                  <td style={{ padding: '0.95rem 1.25rem' }}>{row.weight}</td>
+                  <td style={{ padding: '0.95rem 1.25rem' }}>{row.moq}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style={{ marginTop: '1rem', fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--ws-ink)', lineHeight: 1.6 }}>
+          Tax &amp; Customs Note: 5% GST applies on domestic INR textiles (0% zero-rated on exports) under HSN 5007 / 5208 — please confirm the exact rate and HSN code on your formal invoice. Need help distinguishing weave grades? Read our{' '}
+          <a href="/handloom-vs-powerloom-guide" style={{ color: 'var(--ws-accent)', fontWeight: 600, textDecoration: 'underline' }}>
+            Handloom vs Powerloom 5-Second Check
+          </a>
+          .
+        </p>
+      </section>
+
+      <div className="ws-section-divider" />
+
+      {/* 6b. DEDICATED JUTE BANARASI SAREE WHOLESALE SECTION (0 active stock SKUs — transparent custom-weaving path) */}
+      <section
+        id="jute-banarasi-wholesale"
+        className="ws-jute-band"
+        aria-label="Jute Banarasi Saree Wholesale"
+      >
+        <div className="ws-jute-band__inner">
+          <div style={{ flex: '1 1 360px' }}>
+            <h2 className="ws-section-title">
+              Jute Banarasi Saree Wholesale (Custom Weaving)
+            </h2>
+            <p className="ws-section-desc">
+              We currently do not hold ready-stock Jute Banarasi sarees in our online catalog. Instead, our Varanasi weaving desk arranges direct cluster sourcing and captive loom production for Jute, Cotton-Jute, and Jute-Silk blend Banarasi sarees with a custom-weaving MOQ of <strong>{BUSINESS_FACTS.moq.customWeaving} pieces per design</strong>, Pantone dyeing, and strike-off sample approval before bulk dispatch. Share your target GSM, border style, and quantity for a formal mill quotation.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
+            <a
+              href={juteWaLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ws-btn-primary"
+              onClick={() =>
+                trackWhatsAppClick({
+                  source: 'wholesale_sarees_jute_custom',
+                  label: 'Inquire for Jute Banarasi',
+                })
+              }
+            >
+              <WhatsappIcon size={18} />
+              <span>Request Jute Quote</span>
+            </a>
+            <a href="/bulk-inquiry" className="ws-btn-secondary">
+              <span>Submit Spec Sheet</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div className="ws-section-divider" />
+
+      {/* 6c. VERIFIED PARTNER REVIEWS (Live Supabase service_reviews only — hidden if empty) */}
+      {verifiedReviews.length > 0 && (
+        <>
+          <section className="ws-buyers-section" aria-label="Verified Wholesale Partner Reviews">
+            <div className="ws-section-header">
+              <h2 className="ws-section-title">Verified Wholesale Partner Reviews</h2>
+              <p className="ws-section-desc">
+                Recent approved feedback submitted directly by verified Weave 365 buyers.
+              </p>
+            </div>
+            <div className="ws-buyers-grid">
+              {verifiedReviews.map((review) => (
+                <article className="ws-buyer-card" key={review.id}>
+                  <span className="ws-buyer-perk">{Number(review.rating) || 5} / 5 Verified</span>
+                  {review.title && <h3 className="ws-buyer-title">{review.title}</h3>}
+                  <p className="ws-buyer-desc">&ldquo;{review.comment}&rdquo;</p>
+                  <p style={{ margin: '0.75rem 0 0', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--ws-heading)' }}>
+                    {review.reviewer_name || 'Verified Buyer'}
+                    {review.business_name ? ` · ${review.business_name}` : ''}
+                    {review.city && (!review.business_name || !review.business_name.includes(review.city)) ? `, ${review.city}` : ''}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+          <div className="ws-section-divider" />
+        </>
+      )}
+
+      {/* 7. WHOLESALE CATALOG SHOWCASE & INTERNAL LINK */}
       <section className="ws-catalog-gateway-section">
         <div className="ws-catalog-gateway-inner">
           <div className="ws-section-header" style={{ marginBottom: '1.5rem' }}>
@@ -480,15 +755,18 @@ export function WholesaleSareesPage({ navigate }) {
             </div>
           </div>
 
-          <div className="ws-gateway-action-wrap">
+          <div className="ws-gateway-action-wrap" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1rem' }}>
             <AppLink
               to="catalogue"
               href="/catalogue"
               navigate={navigate}
               className="ws-btn-primary ws-btn-large"
             >
-              <span>Open Full Wholesale Catalog</span>
+              <span>Open Mix &amp; Match Catalog</span>
             </AppLink>
+            <a href="/wholesale" className="ws-btn-secondary">
+              <span>Wholesale Lot Program</span>
+            </a>
           </div>
         </div>
       </section>

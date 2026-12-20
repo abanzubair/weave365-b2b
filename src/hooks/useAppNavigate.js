@@ -63,7 +63,11 @@ export function useAppNavigate() {
       href = '/sell-banarasi-sarees';
     } else if (nextRoute === 'wholesale-banarasi-sarees') {
       href = '/wholesale-banarasi-sarees';
-    } else if (nextRoute === 'wholesale-catalogue' || nextRoute === 'catalogue') {
+    } else if (nextRoute === 'wholesale') {
+      href = '/wholesale';
+    } else if (nextRoute === 'wholesale/products' || nextRoute === 'wholesale-catalogue') {
+      href = '/wholesale/products';
+    } else if (nextRoute === 'catalogue') {
       const currentSearchParams =
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search)
@@ -129,7 +133,13 @@ export function useAppNavigate() {
       'startViewTransition' in document &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      document.startViewTransition(updateDOM);
+      try {
+        const vt = document.startViewTransition(updateDOM);
+        vt?.ready?.catch(() => {});
+        vt?.finished?.catch(() => {});
+      } catch {
+        updateDOM();
+      }
     } else {
       updateDOM();
     }

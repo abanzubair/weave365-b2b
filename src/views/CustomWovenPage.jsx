@@ -1005,7 +1005,7 @@ export function CustomWovenPage({ navigate }) {
               <p className="cw-inquiry-note" style={{ marginBottom: '1.75rem' }}>
                 <Info size={16} className="cw-gold-icon" style={{ display: 'inline', marginRight: 6 }} />
                 If your current requirement is only 5–10 pieces, we recommend selecting from our existing{' '}
-                <AppLink to="wholesale-catalogue" navigate={navigate} style={{ color: 'var(--slate-700)', textDecoration: 'underline', marginLeft: 4 }}>
+                <AppLink to="wholesale/products" href="/wholesale/products" navigate={navigate} style={{ color: 'var(--slate-700)', textDecoration: 'underline', marginLeft: 4 }}>
                   Banarasi Saree Wholesale Collections
                 </AppLink>. Custom loom development is generally recommended for brands, designers, boutiques, wholesalers, exporters, and private-label businesses planning larger production quantities.
               </p>

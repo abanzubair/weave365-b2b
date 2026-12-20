@@ -43,8 +43,10 @@ export function AppLink({
       url = `/partner/${encodeURIComponent(slug)}`;
     } else if (to === 'blog' && productId) {
       url = `/blog/${encodeURIComponent(productId)}`;
-    } else if (to === 'wholesale-catalogue') {
-      url = '/wholesale-catalogue';
+    } else if (to === 'wholesale') {
+      url = '/wholesale';
+    } else if (to === 'wholesale/products' || to === 'wholesale-catalogue') {
+      url = '/wholesale/products';
     } else if (to === 'catalogue') {
       if (navOptions.category && navOptions.category !== 'All' && navOptions.category !== 'all') {
         url = `/${getCategorySlug(navOptions.category)}`;

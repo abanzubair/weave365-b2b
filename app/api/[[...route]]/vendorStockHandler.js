@@ -7,6 +7,7 @@
 export const runtime = 'edge';
 
 import { invalidateCatalogCaches } from '../../../src/utils/edgeDataCache.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -172,7 +173,7 @@ export async function handleVendorStockGet(request) {
     let query = supabase
       .from('products')
       .select(
-        'id, legacy_id, sku, title, category, partner_name, vendor_code, status, stock_status, stock_status_label, images, updated_at, product_variants(id, stock_qty, is_active, image_url)',
+        'id, legacy_id, sku, title, category, category_slug, partner_name, vendor_code, status, stock_status, stock_status_label, images, updated_at, product_variants(id, stock_qty, is_active, image_url)',
         { count: 'exact' }
       );
 
@@ -215,7 +216,12 @@ export async function handleVendorStockGet(request) {
       return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
     }
 
-    const products = (Array.isArray(rows) ? rows : []).map((row) => {
+    const rawRows = Array.isArray(rows) ? rows : [];
+    // Intentional admin-only path: admins can inspect wholesale stock; non-admin vendors never see wholesale SKUs
+    const visibleRows = auth.isAdmin ? rawRows : rawRows.filter((row) => !isWholesaleProduct(row));
+    const filteredOutCount = rawRows.length - visibleRows.length;
+
+    const products = visibleRows.map((row) => {
       const activeVariants = (Array.isArray(row.product_variants) ? row.product_variants : [])
         .filter((v) => v && v.is_active !== false);
       const totalStockQty = activeVariants.reduce((sum, v) => sum + (Number(v.stock_qty) || 0), 0);
@@ -240,7 +246,7 @@ export async function handleVendorStockGet(request) {
     return Response.json(
       {
         products,
-        total: Number(count ?? products.length),
+        total: Math.max(products.length, Number(count ?? products.length) - filteredOutCount),
         page,
         limit,
         vendorCode: effectiveVendorCode || null,
@@ -297,7 +303,7 @@ export async function handleVendorStockPatch(request) {
 
       let findQuery = supabase
         .from('products')
-        .select('id, legacy_id, sku, vendor_code, status');
+        .select('id, legacy_id, sku, category, category_slug, vendor_code, status');
 
       if (isUuid(targetKey)) {
         findQuery = findQuery.eq('id', targetKey);
@@ -313,6 +319,10 @@ export async function handleVendorStockPatch(request) {
       }
 
       if (!auth.isAdmin) {
+        if (isWholesaleProduct(productRow)) {
+          errors.push({ productId: targetKey, error: 'Forbidden: Wholesale products are admin-only' });
+          continue;
+        }
         const rowVendor = String(productRow.vendor_code || '').trim().toLowerCase();
         if (!rowVendor || rowVendor !== auth.vendorCode.toLowerCase()) {
           errors.push({ productId: targetKey, error: 'Forbidden: Product belongs to another vendor' });

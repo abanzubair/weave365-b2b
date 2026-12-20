@@ -16,6 +16,7 @@ import {
   updateOrderWithSchemaFallback,
   verifyOrderPricing,
 } from '../../../src/services/orderPricingVerifier.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
 export const runtime = 'edge';
 
@@ -370,6 +371,35 @@ export async function POST(request) {
       return Response.json(
         { success: false, code: verified.code || 'VALIDATION_FAILED', error: verified.error },
         { status: verified.status || 400, headers: corsHeaders }
+      );
+    }
+
+    // Defense-in-depth: explicitly reject any wholesale SKU on retail /api/orders
+    const hasWholesaleItem = Array.isArray(verified.verifiedItems) && verified.verifiedItems.some((it) => isWholesaleProduct(it));
+    const hasRawWholesaleItem = Array.isArray(body?.items) && body.items.some((it) => {
+      if (isWholesaleProduct(it)) return true;
+      if (Array.isArray(_mockCatalog) && _mockCatalog.length > 0) {
+        const sku = String(it?.sku || it?.variant_code || it?.product_id || it?.id || '').trim().toLowerCase();
+        if (!sku) return false;
+        const baseSku = sku.includes('-') ? sku.split('-')[0].trim() : sku;
+        return _mockCatalog.some((p) => {
+          if (!isWholesaleProduct(p)) return false;
+          const pId = String(p?.id || p?.sku || p?.legacy_id || '').trim().toLowerCase();
+          const pGroup = String(p?.groupKey || '').trim().toLowerCase();
+          if (pId === sku || pId === baseSku || pGroup === sku || pGroup === baseSku) return true;
+          return Array.isArray(p?.variants) && p.variants.some((v) => String(v?.code || v?.sku || '').trim().toLowerCase() === sku);
+        });
+      }
+      return false;
+    });
+    if (hasWholesaleItem || hasRawWholesaleItem) {
+      return Response.json(
+        {
+          success: false,
+          code: 'UNAUTHORIZED_PRODUCT',
+          error: 'Wholesale products cannot be ordered via retail checkout. Please submit an inquiry on /wholesale.',
+        },
+        { status: 403, headers: corsHeaders }
       );
     }
 

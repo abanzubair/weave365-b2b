@@ -14,6 +14,7 @@ import {
 import { buildWhatsAppHandoffUrl } from '../../data/chatbotKnowledgeBase.js';
 import { registerCatalogMemoryInvalidator } from '../../utils/edgeDataCache.js';
 import { getUnifiedCatalog } from '../catalogRepository.js';
+import { isWholesaleProduct } from '../../utils/categoryHelpers.js';
 
 export const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 export const IMAGE_FETCH_TIMEOUT_MS = 4500;
@@ -281,7 +282,10 @@ async function getDefaultSupabaseClient() {
  */
 export async function loadLiveCatalog({ supabase, forceRefresh = false, catalogOverride = null } = {}) {
   if (Array.isArray(catalogOverride)) {
-    return catalogOverride.map(normalizeCatalogProduct).filter(Boolean);
+    return catalogOverride
+      .filter((p) => !isWholesaleProduct(p))
+      .map(normalizeCatalogProduct)
+      .filter(Boolean);
   }
 
   const now = Date.now();
@@ -298,9 +302,13 @@ export async function loadLiveCatalog({ supabase, forceRefresh = false, catalogO
     const { products } = await getUnifiedCatalog(client, {
       includeArchived: false,
       includeCost: false,
+      includeWholesale: false,
     });
 
-    const normalized = (products || []).map(normalizeCatalogProduct).filter(Boolean);
+    const normalized = (products || [])
+      .filter((p) => !isWholesaleProduct(p))
+      .map(normalizeCatalogProduct)
+      .filter(Boolean);
     catalogCache = {
       products: normalized,
       timestamp: now,

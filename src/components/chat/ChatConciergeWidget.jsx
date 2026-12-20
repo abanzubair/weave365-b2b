@@ -37,6 +37,7 @@ const NON_PRODUCT_TWO_SEG_PREFIXES = new Set([
   'checkout',
   'account',
   'catalogue',
+  'wholesale',
   'wholesale-catalogue',
   'new-arrivals',
   'hi',

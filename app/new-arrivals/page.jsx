@@ -2,13 +2,14 @@ import { fetchProducts } from '../../src/productData.js';
 import { getSeoMetadata } from '../../src/utils/seoHelper.js';
 import { getTopProductForCatalogue } from '../../src/utils/sortProducts.js';
 import { siteUrl } from '../../src/config.js';
+import { isWholesaleProduct } from '../../src/utils/categoryHelpers.js';
 import NewArrivalsClient from './NewArrivalsClient.jsx';
 
 export const revalidate = 300;
 export const runtime = 'edge';
 
 export async function generateMetadata() {
-  const products = await fetchProducts().catch(() => []);
+  const products = (await fetchProducts().catch(() => [])).filter((p) => !isWholesaleProduct(p));
   const topProduct = getTopProductForCatalogue(products);
   const firstImage = topProduct?.images?.[0] || undefined;
 
@@ -30,7 +31,7 @@ export async function generateMetadata() {
 }
 
 export default async function NewArrivalsRoute() {
-  const products = await fetchProducts().catch(() => []);
+  const products = (await fetchProducts().catch(() => [])).filter((p) => !isWholesaleProduct(p));
 
   return <NewArrivalsClient initialProducts={products} />;
 }

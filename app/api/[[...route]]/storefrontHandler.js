@@ -9,6 +9,7 @@ export const runtime = 'edge';
 
 import { fetchProductsByIdentifiers } from '../../../src/services/catalogRepository.js';
 import { getCatalogEpoch } from '../../../src/utils/edgeDataCache.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
 // Safe server-side client lazy initialization to prevent next build compilation errors
 let supabaseInstance = null;
@@ -180,12 +181,14 @@ export async function GET(request) {
       ? await fetchProductsByIdentifiers(supabase, shareKeys, {
           includeArchived: false,
           includeCost: false,
+          includeWholesale: false,
         })
       : [];
 
     // 4. Filter Catalog Products matching reseller shares
     const productsMap = new Map();
     for (const product of productsList) {
+      if (!product || isWholesaleProduct(product)) continue;
       const groupKey = product.groupKey || product.id;
       if (!shareItemsMap.has(groupKey)) continue;
 

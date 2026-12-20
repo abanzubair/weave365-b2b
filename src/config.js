@@ -15,6 +15,7 @@ export const categoryCodes = {
   4: 'Lehenga',
   5: 'Gharara',
   6: 'Under 999',
+  7: 'Wholesale',
 };
 
 export const serviceablePincodes = [
@@ -129,6 +130,7 @@ export const NON_PRODUCT_ROUTES = new Set([
   'blog',
   'order-tracking',
   'wholesale-catalogue',
+  'wholesale',
   'catalogue',
   'contact',
   'about',

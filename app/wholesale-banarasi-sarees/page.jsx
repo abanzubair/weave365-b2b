@@ -36,61 +36,6 @@ export async function generateMetadata() {
 }
 
 export default function WholesaleSareesRoute() {
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What is the B2B Starter Trial Pack (Buy Any 4–5 Sarees at Wholesale Rates)?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'The B2B Starter Trial Pack allows boutiques, retailers, and online resellers to test authentic Varanasi Banarasi sarees before committing to large bulk volumes. Business buyers can select any 4 to 5 sarees across our catalog—mixing fabrics like Katan silk, Kora Organza, Khaddi Georgette, and Tissue—at true wholesale prices. Under our Trial Pack Cost Adjustment Guarantee, when you place subsequent bulk orders, 10% of each bulk order value is credited back until 100% of your trial pack cost is fully adjusted.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Do you enforce mandatory multi-piece design sets, or can buyers mix and match?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'No, Weave 365 does not enforce rigid color or design sets. Unlike traditional Chowk wholesale traders who force buyers to purchase 10 to 20 identical sarees of one design, we allow complete curation flexibility. You can handpick individual sarees across different fabrics, weaves, colors, and price points to match your specific customer demand.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How does Weave 365 verify fabric quality and authentic weaving without middlemen?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Every saree undergoes a rigorous ${BUSINESS_FACTS.qualityControl.label} before packing—inspecting warp-weft alignment, zari float trimming, weave uniformity, selvedge finish, and fabric integrity. We provide 100% material transparency by detailing yarn composition (pure silk, semi-silk, organza, tissue) on tech specs, and provide high-definition inspection videos and weave swatches so buyers can order with complete peace of mind.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can overseas boutiques and international retailers import wholesale Banarasi sarees directly from Varanasi?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Yes, Weave 365 exports authentic Banarasi sarees directly from Varanasi to boutiques and distributors across the USA, UK, UAE, Canada, Australia, Singapore, Malaysia, and Europe. We manage complete export documentation, standard HS Code 5007 / 5208 classifications, commercial invoices, and doorstep air express courier delivery via ${BUSINESS_FACTS.fulfillment.internationalCouriers.join(', ')} with full shipment tracking (${BUSINESS_FACTS.fulfillment.internationalTransitLabel} after ${BUSINESS_FACTS.fulfillment.handlingLabel.toLowerCase()} processing).`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can fashion designers and private labels order custom Banarasi weaves and bespoke designs?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. We partner with fashion designers, couture labels, and private brands for custom captive weaving. You can provide your tech-packs, bespoke motifs, Pantone references, or CAD graph cards. Our Varanasi master weavers will produce strike-off sample swatches for approval before running the production batch, complete with custom boutique labels, hangtags, and branded packaging.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How does order-based captive manufacturing work for wholesale Banarasi sarees at Weave 365?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Weave 365 operates an on-demand captive manufacturing model connecting buyers directly to Varanasi weaving clusters. Instead of holding speculative warehouse dead-stock, dedicated looms in clusters like Madanpura, Bajardiha, Pilikothi, and Lohta are allocated exclusively to your order. This eliminates distributor markups, guarantees freshly woven sarees, enables custom colorways, and passes authentic loom-level wholesale pricing directly to you.',
-        },
-      },
-    ],
-  };
-
   const businessSchema = {
     '@context': 'https://schema.org',
     '@type': 'WholesaleStore',
@@ -138,12 +83,6 @@ export default function WholesaleSareesRoute() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
-        }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

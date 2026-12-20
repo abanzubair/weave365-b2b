@@ -5,15 +5,16 @@ import WeaveComparisonClient from './WeaveComparisonClient.jsx';
 export const revalidate = 3600;
 
 export async function generateMetadata() {
+  const title = 'Handloom vs Powerloom Saree: 5-Second Check | Weave 365';
+  const description =
+    '5-Second Reverse-Weave & Silk Mark Check to spot pure handloom vs semi-handloom vs powerloom Banarasi sarees. Compare real INR prices, zari floats & loom proof.';
   const defaultMeta = {
-    title: 'Handloom vs Semi Handloom vs Powerloom Guide | Weave 365',
-    description:
-      'Understand the real difference between handloom, semi handloom and powerloom sarees to choose genuine handwoven textiles direct from Varanasi weavers.',
+    title,
+    description,
     alternates: { canonical: `${siteUrl}/handloom-vs-powerloom-guide` },
     openGraph: {
-      title: 'Handloom vs Semi Handloom vs Powerloom Guide | Weave 365',
-      description:
-        'Understand the real difference between handloom, semi handloom and powerloom sarees to choose genuine handwoven textiles direct from Varanasi weavers.',
+      title,
+      description,
       url: `${siteUrl}/handloom-vs-powerloom-guide`,
     },
   };
@@ -24,9 +25,9 @@ export async function generateMetadata() {
 const comparisonGuideSchema = {
   '@context': 'https://schema.org',
   '@type': 'TechArticle',
-  headline: 'Handloom vs Semi Handloom vs Powerloom Guide',
+  headline: 'Handloom vs Powerloom Saree: 5-Second Check',
   description:
-    'Understand the real difference between handloom, semi handloom and powerloom sarees to choose genuine handwoven textiles direct from Varanasi weavers.',
+    '5-Second Reverse-Weave & Silk Mark Check to spot pure handloom vs semi-handloom vs powerloom Banarasi sarees. Compare real INR prices, zari floats & loom proof.',
   author: {
     '@type': 'Organization',
     name: storeConfig.name || 'Weave 365',

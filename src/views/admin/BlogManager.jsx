@@ -686,7 +686,7 @@ CREATE POLICY "Allow admin all access" ON public.blog_posts FOR ALL USING (true)
                     <p style={{ margin: '0 0 var(--admin-space-1) 0', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-primary)' }}>Links & Bold Text</p>
                     <code style={{ display: 'block', backgroundColor: 'var(--admin-surface-muted)', padding: 'var(--admin-space-1) var(--admin-space-2)', borderRadius: 'var(--admin-radius-xs)', fontFamily: 'monospace' }}>
                       [Link Text](https://example.com) (External)<br/>
-                      [Link Text](/wholesale-catalogue) (Internal)<br/>
+                      [Link Text](/wholesale/products) (Internal)<br/>
                       **Bold Text**
                     </code>
                   </div>

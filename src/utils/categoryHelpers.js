@@ -4,6 +4,26 @@
  */
 
 /**
+ * Canonical predicate determining whether a product belongs to the isolated
+ * Wholesale category. Safe across raw DB rows and transformed catalog objects.
+ *
+ * @param {Object|null|undefined} product
+ * @returns {boolean}
+ */
+export function isWholesaleProduct(product) {
+  if (!product || typeof product !== 'object') return false;
+  const cat = String(product.category || '').trim().toLowerCase();
+  if (cat === 'wholesale') return true;
+  const catSlugSnake = String(product.category_slug || '').trim().toLowerCase();
+  if (catSlugSnake === 'wholesale') return true;
+  const catSlugCamel = String(product.categorySlug || '').trim().toLowerCase();
+  if (catSlugCamel === 'wholesale') return true;
+  const slug = String(product.slug || '').trim().toLowerCase();
+  if (slug === 'wholesale') return true;
+  return false;
+}
+
+/**
  * Determines whether a product is a Saree, including sarees categorized under "Under 999"
  * or promotional price stores.
  *
@@ -11,7 +31,7 @@
  * @returns {boolean}
  */
 export function isSareeProduct(product) {
-  if (!product) return false;
+  if (!product || isWholesaleProduct(product)) return false;
   const cat = String(product.category || '').trim().toLowerCase();
   if (cat === 'saree' || cat === 'sarees') return true;
 
@@ -47,6 +67,8 @@ export function isProductMatchingCategory(product, targetCategory) {
   if (!product || !targetCategory) return false;
 
   const cleanTarget = String(targetCategory).trim().toLowerCase();
+  if (cleanTarget === 'wholesale') return isWholesaleProduct(product);
+  if (isWholesaleProduct(product)) return false;
   if (cleanTarget === 'all') return true;
   if (cleanTarget === 'new arrivals') return Boolean(product.isNew);
   if (cleanTarget === 'bestsellers') return Boolean(product.isTopSeller);

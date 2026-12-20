@@ -28,6 +28,7 @@ import {
   fetchProductsByIdentifiers,
   getUnifiedCatalog,
 } from '../../../src/services/catalogRepository.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
 let _mockPartnersForTesting = null;
 export function _setShippingPartnersForTesting(partners) {
@@ -605,10 +606,11 @@ async function getCachedCatalogProducts(supabase) {
   const { products } = await getUnifiedCatalog(supabase, {
     includeArchived: true,
     includeCost: false,
+    includeWholesale: false,
   });
 
   catalogDataCache = {
-    products: Array.isArray(products) ? products : [],
+    products: Array.isArray(products) ? products.filter((p) => !isWholesaleProduct(p)) : [],
     timestamp: now,
   };
   return catalogDataCache.products;
@@ -865,7 +867,7 @@ function selectSandboxProductsPerCategory(products) {
   if (!Array.isArray(products)) return [];
   const chosenByCategory = new Map();
   for (const p of products) {
-    if (!p || typeof p !== 'object' || p.isArchived) continue;
+    if (!p || typeof p !== 'object' || p.isArchived || isWholesaleProduct(p)) continue;
     const catKey = String(p.category || 'uncategorized').trim().toLowerCase() || 'uncategorized';
     const isInStock = !p.isOutOfStock && getProductQuantity(p, false) > 0;
     const existing = chosenByCategory.get(catKey);
@@ -883,12 +885,14 @@ function selectSandboxProductsPerCategory(products) {
  */
 export function getAuthorizedProducts(products, keyRecord) {
   if (!Array.isArray(products)) return [];
+  // Hard isolation: wholesale products are NEVER exposed via Developer API even if listed in selected_skus
+  const retailProducts = products.filter((p) => p && !isWholesaleProduct(p));
   const isCurated = keyRecord?.catalog_mode === 'curated' || (Array.isArray(keyRecord?.selected_skus) && keyRecord.selected_skus.length > 0);
-  let filtered = products;
+  let filtered = retailProducts;
 
   if (isCurated) {
     const authorizedSet = new Set((keyRecord?.selected_skus || []).map(s => String(s).trim().toLowerCase()).filter(Boolean));
-    filtered = products.filter((p) => {
+    filtered = retailProducts.filter((p) => {
       const pId = String(p.id || '').trim().toLowerCase();
       const pGroup = String(p.groupKey || '').trim().toLowerCase();
       if (authorizedSet.has(pId) || authorizedSet.has(pGroup)) return true;
@@ -2099,7 +2103,7 @@ export async function handleStockStatusRequest(request, supabase, auth, searchPa
     : [];
 
   const products = requestedList.length > 0
-    ? await fetchProductsByIdentifiers(supabase, requestedList, { includeArchived: true, includeCost: false })
+    ? await fetchProductsByIdentifiers(supabase, requestedList, { includeArchived: true, includeCost: false, includeWholesale: false })
     : await getCachedCatalogProducts(supabase);
 
   const authorizedProducts = getAuthorizedProducts(products, auth?.keyRecord);
@@ -2582,7 +2586,7 @@ export async function handleDeveloperApiGet(request, pathSegments) {
     }
 
     const rawSkus = skuParam.split(',').map(s => s.trim()).filter(Boolean);
-    const products = await fetchProductsByIdentifiers(supabase, rawSkus, { includeArchived: true, includeCost: false });
+    const products = await fetchProductsByIdentifiers(supabase, rawSkus, { includeArchived: true, includeCost: false, includeWholesale: false });
 
     // Restrict product search to authorized catalog FIRST
     const authorizedProducts = getAuthorizedProducts(products, auth.keyRecord);
@@ -5059,6 +5063,77 @@ export async function handleDeveloperApiPost(request, pathSegments) {
         request.headers.get('x-shopify-shop-domain')
       );
       const isStorefrontPlugin = isShopify || platform === 'woocommerce';
+
+      // Hard wholesale isolation for ALL POST /api/v1/orders branches (including Shopify/WooCommerce plugin requests)
+      const requestedOrderSkus = new Set();
+      for (const item of rawItems) {
+        const skuVal = String(item?.sku || item?.product_id || item?.code || item?.variant_code || item?.id || '').trim();
+        if (!skuVal) continue;
+        const skuLower = skuVal.toLowerCase();
+        const baseSku = skuLower.includes('-') ? skuLower.split('-')[0].trim() : skuLower;
+        requestedOrderSkus.add(skuVal);
+        if (baseSku && baseSku !== skuLower) requestedOrderSkus.add(baseSku);
+
+        // If a wholesale product somehow exists in catalogList or payload itself, reject immediately
+        if (isWholesaleProduct(item)) {
+          return Response.json({
+            status: 'error',
+            code: 'UNAUTHORIZED_PRODUCT',
+            message: `Product SKU '${skuVal}' is a wholesale-only item and is not authorized for Developer API orders.`,
+          }, { status: 403, headers: { ...cors, ...envHeaders } });
+        }
+
+        const matchedInCatalog = (catalogList || []).find((p) => {
+          const pId = String(p?.id || '').trim().toLowerCase();
+          const pGroup = String(p?.groupKey || '').trim().toLowerCase();
+          if (pId === skuLower || pGroup === skuLower || pId === baseSku || pGroup === baseSku) return true;
+          return Array.isArray(p?.variants) && p.variants.some((v) => String(v?.code || '').trim().toLowerCase() === skuLower);
+        });
+        if (matchedInCatalog && isWholesaleProduct(matchedInCatalog)) {
+          return Response.json({
+            status: 'error',
+            code: 'UNAUTHORIZED_PRODUCT',
+            message: `Product SKU '${skuVal}' is a wholesale-only item and is not authorized for Developer API orders.`,
+          }, { status: 403, headers: { ...cors, ...envHeaders } });
+        }
+      }
+
+      // Check Supabase for any SKU absent from retail catalogList (since catalogList excludes wholesale by default)
+      const retailMatchedKeys = new Set();
+      (catalogList || []).forEach((p) => {
+        if (!p || isWholesaleProduct(p)) return;
+        if (p.id) retailMatchedKeys.add(String(p.id).trim().toLowerCase());
+        if (p.groupKey) retailMatchedKeys.add(String(p.groupKey).trim().toLowerCase());
+        if (p.sku) retailMatchedKeys.add(String(p.sku).trim().toLowerCase());
+        if (Array.isArray(p.variants)) {
+          p.variants.forEach((v) => {
+            if (v?.code) retailMatchedKeys.add(String(v.code).trim().toLowerCase());
+            if (v?.sku) retailMatchedKeys.add(String(v.sku).trim().toLowerCase());
+          });
+        }
+      });
+      const unresolvedSkus = Array.from(requestedOrderSkus).filter(
+        (s) => !retailMatchedKeys.has(s.toLowerCase()) && isSafeFilterId(s)
+      );
+      if (unresolvedSkus.length > 0 && typeof supabase?.from === 'function') {
+        try {
+          const safeList = unresolvedSkus.slice(0, 50).map((s) => `"${s.replace(/"/g, '')}"`).join(',');
+          const { data: wholesaleHits } = await supabase
+            .from('products')
+            .select('id, legacy_id, sku, category, category_slug')
+            .or(`legacy_id.in.(${safeList}),sku.in.(${safeList})`);
+          const wholesaleHit = (Array.isArray(wholesaleHits) ? wholesaleHits : []).find((row) => isWholesaleProduct(row));
+          if (wholesaleHit) {
+            return Response.json({
+              status: 'error',
+              code: 'UNAUTHORIZED_PRODUCT',
+              message: `Product SKU '${wholesaleHit.legacy_id || wholesaleHit.sku || wholesaleHit.id}' is a wholesale-only item and is not authorized for Developer API orders.`,
+            }, { status: 403, headers: { ...cors, ...envHeaders } });
+          }
+        } catch {
+          // Ignore lookup errors on mock clients; retail catalog matching still blocks unknown SKUs below
+        }
+      }
 
       // Enforce product authorization boundary: ensure all requested SKUs are authorized for this API key
       const isCurated = auth.keyRecord?.catalog_mode === 'curated' || (Array.isArray(auth.keyRecord?.selected_skus) && auth.keyRecord.selected_skus.length > 0);

@@ -24,13 +24,40 @@ import {
   Code
 } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
+import { BUSINESS_FACTS } from '../data/businessFacts.js';
+import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import '../styles/dropshipping.css';
 
 export function DropshippingPage({ navigate, openAuth }) {
   const [openFaq, setOpenFaq] = useState(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [verifiedReviews, setVerifiedReviews] = useState([]);
   const tabsRef = useRef(null);
   const prevActiveStepRef = useRef(undefined);
+
+  useEffect(() => {
+    let active = true;
+    async function loadApprovedReviews() {
+      if (!isSupabaseConfigured || !supabase) return;
+      try {
+        const { data, error } = await supabase
+          .from('service_reviews')
+          .select('id, reviewer_name, business_name, city, state, buyer_type, rating, title, comment, created_at')
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false })
+          .limit(4);
+        if (!error && active && Array.isArray(data) && data.length > 0) {
+          setVerifiedReviews(data);
+        }
+      } catch {
+        // Gracefully hide reviews section if unavailable
+      }
+    }
+    loadApprovedReviews();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     // Only scroll if activeStep has actually changed from a previous step index
@@ -549,6 +576,222 @@ export function DropshippingPage({ navigate, openAuth }) {
           </div>
         </div>
       </section>
+
+      {/* Additive SLA & Reseller Economics Table */}
+      <section
+        aria-label="Fulfillment SLA and Illustrative Reseller Economics"
+        style={{
+          maxWidth: '1600px',
+          margin: '0 auto',
+          padding: 'clamp(2.5rem, 4vw, 4rem) 2rem',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div className="dropshipping-section-header">
+          <h2>Fulfillment SLA &amp; Reseller Economics</h2>
+          <p>
+            Verified dispatch timelines from Varanasi, blind-shipping claim rules, and illustrative markup examples built from live catalog ranges.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '1.75rem',
+          }}
+        >
+          {/* SLA Table */}
+          <div
+            style={{
+              border: '1px solid var(--line)',
+              borderRadius: '10px',
+              overflowX: 'auto',
+              background: 'var(--neutral-0)',
+            }}
+          >
+            <table
+              style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                minWidth: '340px',
+                textAlign: 'left',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 500,
+                color: 'var(--ink)',
+              }}
+            >
+              <thead>
+                <tr style={{ background: 'var(--surface-soft)', borderBottom: '1px solid var(--line)' }}>
+                  <th style={{ padding: '0.9rem 1.15rem', fontWeight: 700, color: 'var(--neutral-880)' }}>SLA / Policy Metric</th>
+                  <th style={{ padding: '0.9rem 1.15rem', fontWeight: 700, color: 'var(--neutral-880)' }}>Standard Term</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style={{ borderBottom: '1px solid var(--line)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Handling &amp; QC Check</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>
+                    {BUSINESS_FACTS.fulfillment.handlingLabel} ({BUSINESS_FACTS.qualityControl.label})
+                  </td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface-soft)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Domestic Transit (India)</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>
+                    {BUSINESS_FACTS.fulfillment.domesticTransitLabel} ({BUSINESS_FACTS.fulfillment.domesticCouriers.join(', ')})
+                  </td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--line)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>International Air Express</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>
+                    {BUSINESS_FACTS.fulfillment.internationalTransitLabel} ({BUSINESS_FACTS.fulfillment.internationalCouriers.slice(0, 4).join(', ')})
+                  </td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface-soft)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>MOQ &amp; Blind Packaging</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>
+                    1 piece minimum · Your brand name as sender, zero Weave 365 invoices
+                  </td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--line)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Damage / Defect Claim Rule</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>
+                    Continuous unboxing video from sealed parcel opening required for transit/wrong-item claims
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Zero-RTO Best Practice</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>
+                    Verify buyer phone &amp; pin code before placing order; prepaid/advance collection strongly reduces RTO risk
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Illustrative Reseller Economics Table */}
+          <div
+            style={{
+              border: '1px solid var(--line)',
+              borderRadius: '10px',
+              overflowX: 'auto',
+              background: 'var(--neutral-0)',
+            }}
+          >
+            <table
+              style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                minWidth: '380px',
+                textAlign: 'left',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 500,
+                color: 'var(--ink)',
+              }}
+            >
+              <thead>
+                <tr style={{ background: 'var(--surface-soft)', borderBottom: '1px solid var(--line)' }}>
+                  <th style={{ padding: '0.9rem 1.15rem', fontWeight: 700, color: 'var(--neutral-880)' }}>Category (Illustrative)</th>
+                  <th style={{ padding: '0.9rem 1.15rem', fontWeight: 700, color: 'var(--neutral-880)' }}>Live Reseller Base</th>
+                  <th style={{ padding: '0.9rem 1.15rem', fontWeight: 700, color: 'var(--neutral-880)' }}>Example Retail*</th>
+                  <th style={{ padding: '0.9rem 1.15rem', fontWeight: 700, color: 'var(--neutral-880)' }}>Gross Spread*</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style={{ borderBottom: '1px solid var(--line)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Under ₹999 Cotton Silk</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹756</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹1,299</td>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>₹543 (~42%)</td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface-soft)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Soft Silk Powerloom</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹1,428 – ₹2,331</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹2,499 – ₹3,899</td>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>₹1,071 – ₹1,568</td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--line)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Kora Organza</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹1,701 – ₹2,499</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹2,899 – ₹4,199</td>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>₹1,198 – ₹1,700</td>
+                </tr>
+                <tr style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface-soft)' }}>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Banarasi Suit Sets</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹945 – ₹2,415</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹1,650 – ₹3,999</td>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>₹705 – ₹1,584</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>Mashru Semi-Handloom</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹4,095 – ₹5,145</td>
+                  <td style={{ padding: '0.85rem 1.15rem' }}>₹6,999 – ₹8,499</td>
+                  <td style={{ padding: '0.85rem 1.15rem', fontWeight: 600 }}>₹2,904 – ₹3,354</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p style={{ marginTop: '0.9rem', fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--neutral-600)', lineHeight: 1.55 }}>
+          *Illustrative examples only — resellers set their own retail prices. Gross spread figures shown above are before courier charges, payment gateway fees, GST adjustments, and marketing spend. Weave 365 does not guarantee retail selling prices or sales volume.
+        </p>
+      </section>
+
+      {/* Verified Reseller & Partner Reviews (Live Supabase service_reviews only — hidden if empty) */}
+      {verifiedReviews.length > 0 && (
+        <section
+          aria-label="Verified Reseller and Partner Reviews"
+          style={{
+            maxWidth: '1600px',
+            margin: '0 auto',
+            padding: '0 2rem clamp(2.5rem, 4vw, 4rem)',
+            boxSizing: 'border-box',
+          }}
+        >
+          <div className="dropshipping-section-header">
+            <h2>Verified Partner Feedback</h2>
+            <p>Recent approved reviews submitted directly by verified Weave 365 buyers.</p>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: '1.25rem',
+            }}
+          >
+            {verifiedReviews.map((review) => (
+              <article
+                key={review.id}
+                style={{
+                  border: '1px solid var(--line)',
+                  borderRadius: '10px',
+                  padding: '1.25rem 1.5rem',
+                  background: 'var(--neutral-0)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                }}
+              >
+                <span style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--gold-dark)' }}>
+                  {Number(review.rating) || 5} / 5 Verified
+                </span>
+                {review.title && (
+                  <h3 style={{ margin: 0, fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--neutral-880)' }}>
+                    {review.title}
+                  </h3>
+                )}
+                <p style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--ink)', lineHeight: 1.6 }}>
+                  &ldquo;{review.comment}&rdquo;
+                </p>
+                <p style={{ margin: 'auto 0 0', paddingTop: '0.5rem', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--neutral-750)' }}>
+                  {review.reviewer_name || 'Verified Buyer'}
+                  {review.business_name ? ` · ${review.business_name}` : ''}
+                  {review.city && (!review.business_name || !review.business_name.includes(review.city)) ? `, ${review.city}` : ''}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FAQ Section */}
       <section className="w365-faq">

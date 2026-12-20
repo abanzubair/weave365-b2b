@@ -175,14 +175,17 @@ export function Catalog({
     (search && search.trim() !== '');
  
   const resetFilters = () => {
-    setCategory('All');
-    setFabric('All');
-    setWeave('All');
-    if (setOccasion) setOccasion('All');
-    setPriceRange('All');
     if (setSearch) setSearch('');
     setVisibleCount(getPageSize());
-    navigate('catalogue', null, null, { category: 'All', fabric: 'All', weave: 'All', occasion: 'All', price: 'All', search: '' });
+    navigate('catalogue', null, null, {
+      category: 'All',
+      fabric: 'All',
+      weave: 'All',
+      occasion: 'All',
+      price: 'All',
+      priceRange: 'All',
+      search: '',
+    });
   };
 
   const breadcrumbItems = useMemo(() => {

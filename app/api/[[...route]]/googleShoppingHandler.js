@@ -1,6 +1,7 @@
 import { fetchProducts } from '../../../src/productData.js';
 import { getProductCategorySlug, storeConfig, siteUrl } from '../../../src/config.js';
 import { getCatalogEpoch, registerCatalogMemoryInvalidator } from '../../../src/utils/edgeDataCache.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
 export const runtime = 'edge';
 export const revalidate = 21600; // Cache for 6 hours (6 * 3600 seconds)
@@ -158,7 +159,7 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
   }
 
   const effectiveSiteUrl = (siteUrlOverride || siteUrl || 'https://www.weave365.com').replace(/\/$/, '');
-  const activeProducts = products.filter((p) => !p.isArchived);
+  const activeProducts = products.filter((p) => !p.isArchived && !isWholesaleProduct(p));
 
   let itemsXml = '';
   for (const product of activeProducts) {

@@ -7,6 +7,18 @@ import { X } from '../../icons.jsx';
 import { adminProductsFetch } from './apiClient.js';
 import { clearProductDataCache } from '../../../productData.js';
 
+const BULK_CATEGORY_OPTIONS = [
+  'Saree',
+  'Suit',
+  'Dupatta',
+  'Lehenga',
+  'Gharara',
+  'Under 999',
+  'Fabric',
+  'Stole',
+  'Wholesale',
+];
+
 export default function ProductBulkActionBar({
   selectedIds = [],
   onClear,
@@ -14,12 +26,13 @@ export default function ProductBulkActionBar({
   onError,
 }) {
   const [busy, setBusy] = useState(false);
-  const [activeTool, setActiveTool] = useState(null); // 'price' | 'tags' | 'stock' | null
+  const [activeTool, setActiveTool] = useState(null); // 'price' | 'tags' | 'stock' | 'category' | null
   const [priceMode, setPriceMode] = useState('percent'); // 'percent' | 'fixed'
   const [priceDelta, setPriceDelta] = useState('');
   const [tagAction, setTagAction] = useState('add'); // 'add' | 'remove'
   const [tagValue, setTagValue] = useState('');
   const [stockStatus, setStockStatus] = useState('in_stock');
+  const [bulkCategory, setBulkCategory] = useState('Wholesale');
 
   if (!selectedIds || selectedIds.length === 0) return null;
 
@@ -111,6 +124,14 @@ export default function ProductBulkActionBar({
         onClick={() => setActiveTool(activeTool === 'stock' ? null : 'stock')}
       >
         Stock Status
+      </button>
+      <button
+        type="button"
+        className="ap-bulk-btn"
+        disabled={busy}
+        onClick={() => setActiveTool(activeTool === 'category' ? null : 'category')}
+      >
+        Category
       </button>
 
       {activeTool === 'price' && (
@@ -205,6 +226,30 @@ export default function ProductBulkActionBar({
             className="ap-btn ap-btn-primary ap-btn-sm"
             disabled={busy}
             onClick={() => runBulk('update_stock', { stock_status: stockStatus })}
+          >
+            Apply
+          </button>
+        </div>
+      )}
+
+      {activeTool === 'category' && (
+        <div className="ap-bulk-inline-form">
+          <select
+            className="ap-select"
+            style={{ width: 'auto', padding: '2px 6px' }}
+            value={bulkCategory}
+            onChange={(e) => setBulkCategory(e.target.value)}
+            aria-label="Bulk set category"
+          >
+            {BULK_CATEGORY_OPTIONS.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="ap-btn ap-btn-primary ap-btn-sm"
+            disabled={busy}
+            onClick={() => runBulk('set_category', { category: bulkCategory })}
           >
             Apply
           </button>

@@ -166,8 +166,8 @@ export async function resolveSeoImage({
     }
   }
 
-  // If it's catalogue / wholesale-catalogue / new-arrivals
-  if (['/catalogue', '/wholesale-catalogue', '/new-arrivals'].includes(normalizedPath)) {
+  // If it's catalogue / new-arrivals (keep wholesale isolated from retail image fallbacks)
+  if (['/catalogue', '/new-arrivals'].includes(normalizedPath)) {
     try {
       const products = await fetchProducts().catch(() => []);
       const topProduct = getTopProductForCatalogue(products);

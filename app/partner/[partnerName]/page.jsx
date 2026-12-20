@@ -1,6 +1,7 @@
 import { fetchProducts } from '../../../src/productData.js';
 import { siteUrl, storeConfig } from '../../../src/config.js';
 import { getSeoMetadata } from '../../../src/utils/seoHelper.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 import PartnerClient from './PartnerClient.jsx';
 
 export const revalidate = 3600;
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }) {
         .join(' ')
     : 'Partner';
 
-  const products = await fetchProducts().catch(() => []);
+  const products = (await fetchProducts().catch(() => [])).filter((p) => !isWholesaleProduct(p));
   const partnerProduct = products.find((p) => {
     const slug = (p.sourcePartner || p.sellerName || '').toLowerCase().replace(/\s+/g, '-');
     return slug === partnerSlug.toLowerCase();
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }) {
 export default async function PartnerRoute({ params }) {
   const resolvedParams = await params;
   const partnerSlug = decodeURIComponent(resolvedParams?.partnerName || '');
-  const products = await fetchProducts().catch(() => []);
+  const products = (await fetchProducts().catch(() => [])).filter((p) => !isWholesaleProduct(p));
 
   return <PartnerClient partnerSlug={partnerSlug} initialProducts={products} />;
 }

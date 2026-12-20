@@ -186,8 +186,16 @@ export function MobileMenu(props) {
       case 'wholesale':
         return (
           <>
+            <AppLink to="wholesale" href="/wholesale" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
+              <span>Wholesale</span>
+              <ChevronRight size={16} className="mobile-subpanel-arrow" />
+            </AppLink>
+            <AppLink to="wholesale/products" href="/wholesale/products" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
+              <span>Wholesale Catalog</span>
+              <ChevronRight size={16} className="mobile-subpanel-arrow" />
+            </AppLink>
             <AppLink to="wholesale-banarasi-sarees" href="/wholesale-banarasi-sarees" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
-              <span>Wholesale Sarees</span>
+              <span>Manufacturer &amp; Export</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
             <AppLink to="sourcing-partners" href="/sourcing-partners" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
@@ -196,10 +204,6 @@ export function MobileMenu(props) {
             </AppLink>
             <AppLink to="bulk-inquiry" href="/bulk-inquiry" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
               <span>Bulk &amp; Export Enquiry</span>
-              <ChevronRight size={16} className="mobile-subpanel-arrow" />
-            </AppLink>
-            <AppLink to="catalogue" href="/catalogue" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
-              <span>Wholesale Catalog</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
             <AppLink to="sarees" href="/sarees" navigate={navigate} className="mobile-subpanel-link" onClick={onClose}>
@@ -300,6 +304,18 @@ export function MobileMenu(props) {
             </AppLink>
             <AppLink to="sarees" href="/sarees" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
               <span>Banarasi Sarees</span>
+              <ChevronRight size={16} className="mobile-subpanel-arrow" />
+            </AppLink>
+            <AppLink to="katan-silk-sarees" href="/katan-silk-sarees" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
+              <span>Katan Silk Sarees</span>
+              <ChevronRight size={16} className="mobile-subpanel-arrow" />
+            </AppLink>
+            <AppLink to="organza-banarasi-sarees" href="/organza-banarasi-sarees" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
+              <span>Organza Banarasi Sarees</span>
+              <ChevronRight size={16} className="mobile-subpanel-arrow" />
+            </AppLink>
+            <AppLink to="pure-handloom-banarasi-silk-sarees" href="/pure-handloom-banarasi-silk-sarees" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>
+              <span>Pure Handloom Silk Sarees</span>
               <ChevronRight size={16} className="mobile-subpanel-arrow" />
             </AppLink>
             <AppLink to="suits" href="/suits" className="mobile-subpanel-link" navigate={navigate} onClick={onClose}>

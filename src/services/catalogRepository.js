@@ -12,6 +12,7 @@ import {
   isRealSupabaseClient,
 } from '../utils/edgeDataCache.js';
 import { normalizeSpecValue, stripCostFromCatalog } from '../utils/catalogSanitizer.js';
+import { isWholesaleProduct } from '../utils/categoryHelpers.js';
 
 const TAG_KEY_LABELS = {
   'new-arrival': 'New Arrival',
@@ -388,6 +389,7 @@ export function transformSellerProductToCatalog(sp) {
  *   sort?: string,
  *   includeArchived?: boolean,
  *   includeCost?: boolean,
+ *   includeWholesale?: boolean,
  * }} [options]
  * @returns {Promise<{ products: Array<Object>, total: number, page: number, limit: number, totalPages: number }>}
  */
@@ -409,7 +411,13 @@ export async function queryCatalogProducts(supabase, options = {}) {
     sort = 'default',
     includeArchived = false,
     includeCost = false,
+    includeWholesale = false,
   } = options;
+
+  const cleanCat = String(category || '').trim();
+  if (!includeWholesale && cleanCat.toLowerCase() === 'wholesale') {
+    return { products: [], total: 0, page, limit, totalPages: 0 };
+  }
 
   const productCols = includeCost
     ? '*'
@@ -438,9 +446,16 @@ export async function queryCatalogProducts(supabase, options = {}) {
     }
   }
 
-  const cleanCat = String(category || '').trim();
   if (cleanCat && cleanCat.toLowerCase() !== 'all') {
     query = query.ilike('category', cleanCat);
+  }
+  if (!includeWholesale) {
+    if (typeof query.neq === 'function') {
+      query = query.neq('category_slug', 'wholesale');
+    }
+    if (typeof query.not === 'function') {
+      query = query.not('category', 'ilike', 'wholesale');
+    }
   }
 
   const cleanPartner = String(partner || '').trim();
@@ -513,6 +528,9 @@ export async function queryCatalogProducts(supabase, options = {}) {
   let products = productRows.map((row) =>
     transformSupabaseRowToCatalog(row, variantsByProductId.get(row.id) || [], { includeCost })
   );
+  if (!includeWholesale) {
+    products = products.filter((p) => !isWholesaleProduct(p));
+  }
   if (!includeCost) {
     products = stripCostFromCatalog(products);
   }
@@ -533,7 +551,7 @@ export async function queryCatalogProducts(supabase, options = {}) {
  *
  * @param {any} supabase
  * @param {Array<string>} ids
- * @param {{ includeArchived?: boolean, includeCost?: boolean }} [options]
+ * @param {{ includeArchived?: boolean, includeCost?: boolean, includeWholesale?: boolean }} [options]
  * @returns {Promise<Array<Object>>}
  */
 export async function fetchProductsByIdentifiers(supabase, ids = [], options = {}) {
@@ -547,7 +565,7 @@ export async function fetchProductsByIdentifiers(supabase, ids = [], options = {
   );
   if (cleanIds.length === 0) return [];
 
-  const { includeArchived = false, includeCost = false } = options;
+  const { includeArchived = false, includeCost = false, includeWholesale = false } = options;
   const productCols = includeCost
     ? '*'
     : 'id, legacy_id, sku, slug, category_slug, title, subtitle, summary, description, category, subcategory, category_code, vendor_code, design_code, partner_name, supplier_id, seller_product_id, status, base_price_inr, reseller_price_inr, single_price_inr, cod_price_inr, offer_price_inr, compare_at_price_inr, combo_discount, price_range, weight_grams, images, video_url, tags, seo_title, seo_description, specs, stock_status, stock_status_label, stock_in_date, sort_order, created_at, updated_at';
@@ -641,9 +659,12 @@ export async function fetchProductsByIdentifiers(supabase, ids = [], options = {
     variantsByProductId.get(v.product_id).push(v);
   }
 
-  const products = allRows.map((row) =>
+  let products = allRows.map((row) =>
     transformSupabaseRowToCatalog(row, variantsByProductId.get(row.id) || [], { includeCost })
   );
+  if (!includeWholesale) {
+    products = products.filter((p) => !isWholesaleProduct(p));
+  }
 
   return includeCost ? products : stripCostFromCatalog(products);
 }
@@ -653,18 +674,27 @@ export async function fetchProductsByIdentifiers(supabase, ids = [], options = {
  * Returns `null` if the `products` table is empty or does not exist (safe cutover fallback).
  *
  * @param {any} supabase
- * @param {{ includeArchived?: boolean, includeCost?: boolean, bypassCache?: boolean }} [options]
+ * @param {{ includeArchived?: boolean, includeCost?: boolean, includeWholesale?: boolean, bypassCache?: boolean }} [options]
  * @returns {Promise<Array<Object>|null>}
  */
 export async function fetchCatalogFromSupabase(supabase, options = {}) {
   if (!supabase?.from) return null;
-  const { includeArchived = false, includeCost = false, bypassCache = false } = options;
+  const {
+    includeArchived = false,
+    includeCost = false,
+    includeWholesale = false,
+    bypassCache = false,
+  } = options;
 
   const useEdgeCache = !bypassCache && isRealSupabaseClient(supabase);
   const epoch = useEdgeCache ? await getCatalogEpoch() : '0';
-  const cacheKey = includeArchived
-    ? `catalog:supabase:v${epoch}:all`
-    : `catalog:supabase:v${epoch}:active`;
+  const cacheKey = includeWholesale
+    ? (includeArchived
+        ? `catalog:supabase:v${epoch}:all:wholesale`
+        : `catalog:supabase:v${epoch}:wholesale`)
+    : (includeArchived
+        ? `catalog:supabase:v${epoch}:all`
+        : `catalog:supabase:v${epoch}:active`);
 
   const loadRaw = async () => {
     const productCols = includeCost
@@ -740,9 +770,10 @@ export async function fetchCatalogFromSupabase(supabase, options = {}) {
       variantsByProductId.get(v.product_id).push(v);
     }
 
-    return allProducts.map((row) =>
+    const transformed = allProducts.map((row) =>
       transformSupabaseRowToCatalog(row, variantsByProductId.get(row.id) || [], { includeCost })
     );
+    return includeWholesale ? transformed : transformed.filter((p) => !isWholesaleProduct(p));
   };
 
   const rows = await getOrFetchEdgeCached(
@@ -756,7 +787,8 @@ export async function fetchCatalogFromSupabase(supabase, options = {}) {
   );
 
   if (!Array.isArray(rows) || rows.length === 0) return null;
-  return includeCost ? rows : stripCostFromCatalog(rows);
+  const filtered = includeWholesale ? rows : rows.filter((p) => !isWholesaleProduct(p));
+  return includeCost ? filtered : stripCostFromCatalog(filtered);
 }
 
 /**
@@ -764,7 +796,7 @@ export async function fetchCatalogFromSupabase(supabase, options = {}) {
  *
  * @param {any} supabase
  * @param {string} identifier
- * @param {{ includeArchived?: boolean, includeCost?: boolean }} [options]
+ * @param {{ includeArchived?: boolean, includeCost?: boolean, includeWholesale?: boolean }} [options]
  * @returns {Promise<{ product: Object|null, redirectedFromSlug: string|null }>}
  */
 export async function fetchProductByIdentifier(supabase, identifier, options = {}) {
@@ -773,7 +805,7 @@ export async function fetchProductByIdentifier(supabase, identifier, options = {
     return { product: null, redirectedFromSlug: null };
   }
 
-  const { includeArchived = false, includeCost = false } = options;
+  const { includeArchived = false, includeCost = false, includeWholesale = false } = options;
 
   const findProduct = async (field, value) => {
     let query = supabase
@@ -823,6 +855,9 @@ export async function fetchProductByIdentifier(supabase, identifier, options = {
   if (!row) {
     return { product: null, redirectedFromSlug: null };
   }
+  if (!includeWholesale && isWholesaleProduct(row)) {
+    return { product: null, redirectedFromSlug: null };
+  }
 
   const { data: variants } = await supabase
     .from('product_variants')
@@ -842,13 +877,14 @@ export async function fetchProductByIdentifier(supabase, identifier, options = {
  * Loads the unified catalog from Supabase (`public.products` + `public.product_variants`).
  *
  * @param {any} supabase
- * @param {{ includeArchived?: boolean, includeCost?: boolean, bypassCache?: boolean }} [options]
+ * @param {{ includeArchived?: boolean, includeCost?: boolean, includeWholesale?: boolean, bypassCache?: boolean }} [options]
  * @returns {Promise<{ source: 'supabase', products: Array<Object> }>}
  */
 export async function getUnifiedCatalog(supabase, options = {}) {
   const {
     includeArchived = false,
     includeCost = false,
+    includeWholesale = false,
     bypassCache = false,
   } = options;
 
@@ -859,10 +895,14 @@ export async function getUnifiedCatalog(supabase, options = {}) {
   const supaProducts = await fetchCatalogFromSupabase(supabase, {
     includeArchived,
     includeCost,
+    includeWholesale,
     bypassCache,
   });
 
-  const products = Array.isArray(supaProducts) ? supaProducts : [];
+  let products = Array.isArray(supaProducts) ? supaProducts : [];
+  if (!includeWholesale) {
+    products = products.filter((p) => !isWholesaleProduct(p));
+  }
   return {
     source: 'supabase',
     products: includeCost ? products : stripCostFromCatalog(products),

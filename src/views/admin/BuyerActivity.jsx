@@ -72,7 +72,8 @@ function formatPageTitle(path) {
   }
 
   if (clean === '/catalogue') return 'Product Catalogue';
-  if (clean === '/wholesale-catalogue') return 'Wholesale Catalogue';
+  if (clean === '/wholesale') return 'Wholesale Hub';
+  if (clean === '/wholesale/products' || clean === '/wholesale-catalogue') return 'Wholesale Catalogue';
   if (clean === '/cart') return 'Shopping Cart';
   if (clean === '/checkout') return 'Checkout Page';
   if (clean === '/favorites' || clean === '/favourites') return 'Wishlist';

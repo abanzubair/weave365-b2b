@@ -136,7 +136,7 @@ export function CartDrawer(props) {
 
   const handleBrowseCatalog = () => {
     if (onClose) onClose();
-    if (navigate) navigate('wholesale-catalogue');
+    if (navigate) navigate('catalogue');
   };
 
   // Prevent background scrolling and avoid layout shift when drawer is open

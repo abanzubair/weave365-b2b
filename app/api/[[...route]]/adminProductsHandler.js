@@ -847,7 +847,11 @@ async function handleBulkAction(request, supabase, authUser, corsHeaders) {
     if (!cat) {
       return Response.json({ error: 'Category is required.' }, { status: 400, headers: corsHeaders });
     }
-    await supabase.from('products').update({ category: cat }).in('id', targetIds);
+    const nextCategorySlug = getProductCategorySlug('0', cat);
+    await supabase
+      .from('products')
+      .update({ category: cat, category_slug: nextCategorySlug })
+      .in('id', targetIds);
   } else if (action === 'update_tags') {
     const mode = payload.mode || 'replace'; // 'add' | 'remove' | 'replace'
     const tags = Array.isArray(payload.tags) ? payload.tags : [];

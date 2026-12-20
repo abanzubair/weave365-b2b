@@ -2,6 +2,8 @@ import { fetchProducts, fetchSupabaseBlogPosts, fetchSupabaseLandingPages, fetch
 import { getProductCategorySlug } from '../../../src/config.js';
 import { blogPosts } from '../../../src/data/blogPosts.js';
 import { getCatalogEpoch, registerCatalogMemoryInvalidator } from '../../../src/utils/edgeDataCache.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
+import { getWholesaleSitemapInfo } from '../../../src/services/wholesaleRepository.js';
 
 let cachedSitemapXml = null;
 let cachedSitemapEpoch = null;
@@ -96,7 +98,7 @@ async function getSupabase() {
   return supabaseInstance;
 }
 
-export async function buildSitemapXmlString(siteUrl) {
+export async function buildSitemapXmlString(siteUrl, env = undefined) {
   const staticLastMod = new Date('2026-12-16T00:00:00.000Z');
   const staticPages = [
     { url: siteUrl, lastModified: staticLastMod, changeFrequency: 'daily', priority: 1.0 },
@@ -170,12 +172,40 @@ export async function buildSitemapXmlString(siteUrl) {
     });
   }
 
+  let wholesalePages = [];
+  try {
+    const wholesaleInfo = await getWholesaleSitemapInfo(env);
+    const wholesaleLastMod = parseValidDate(wholesaleInfo?.lastmod) || null;
+    wholesalePages.push({
+      url: `${siteUrl}/wholesale`,
+      lastModified: wholesaleLastMod,
+      changeFrequency: 'weekly',
+      priority: 0.95,
+    });
+    if (wholesaleInfo?.isIndexable === true) {
+      wholesalePages.push({
+        url: `${siteUrl}/wholesale/products`,
+        lastModified: wholesaleLastMod,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+      });
+    }
+  } catch (err) {
+    console.warn('Sitemap: Failed to fetch wholesale sitemap info:', err.message || err);
+    wholesalePages.push({
+      url: `${siteUrl}/wholesale`,
+      lastModified: null,
+      changeFrequency: 'weekly',
+      priority: 0.95,
+    });
+  }
+
   let productPages = [];
   let partnerPages = [];
   try {
     const products = await fetchProducts();
     if (products && Array.isArray(products)) {
-      const activeProducts = products.filter((p) => !p.isArchived);
+      const activeProducts = products.filter((p) => !p.isArchived && !isWholesaleProduct(p));
       productPages = activeProducts.map((product) => ({
         url: `${siteUrl}/${getProductCategorySlug(product.id, product.category)}/${encodeURIComponent(product.id)}`,
         lastModified: parseValidDate(product.updatedAt || product.updated_at || product.stockInDate),
@@ -184,7 +214,7 @@ export async function buildSitemapXmlString(siteUrl) {
       }));
       const partnerLatestDates = new Map();
       activeProducts.forEach((product) => {
-        if (!product.partner) return;
+        if (!product.partner || isWholesaleProduct(product)) return;
         const pDate = parseValidDate(product.updatedAt || product.updated_at || product.stockInDate);
         const existing = partnerLatestDates.get(product.partner) || null;
         if (!partnerLatestDates.has(product.partner) || (pDate && (!existing || pDate > existing))) {
@@ -263,6 +293,7 @@ export async function buildSitemapXmlString(siteUrl) {
 
   const rawEntries = [
     ...staticPages,
+    ...wholesalePages,
     ...seoLandingSitemaps,
     ...productPages,
     ...partnerPages,

@@ -1,5 +1,7 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
+
+export const runtime = 'edge';
 
 export default function WholesaleCataloguePage() {
-  redirect('/catalogue');
+  permanentRedirect('/wholesale/products');
 }

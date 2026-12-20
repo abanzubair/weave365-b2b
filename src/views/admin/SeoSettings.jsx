@@ -179,8 +179,14 @@ const staticSeoDefaults = [
     metaDescription: 'Join the Weave 365 partner network for wholesale saree sourcing, catalog sharing tools, custom pricing rules, and white-label dropshipping.',
   },
   {
-    path: '/wholesale-catalogue',
-    label: 'Wholesale Catalogue (Alias)',
+    path: '/wholesale',
+    label: 'Wholesale Hub',
+    metaTitle: 'Wholesale Banarasi Sarees & Suits Direct from Varanasi | Weave 365',
+    metaDescription: 'Browse live wholesale Banarasi saree and suit lots direct from Varanasi weavers with transparent INR pricing and flexible MOQ.',
+  },
+  {
+    path: '/wholesale/products',
+    label: 'Wholesale Catalogue',
     metaTitle: 'Wholesale Banarasi Saree & Suit Catalogue | Weave 365',
     metaDescription: 'Explore the complete wholesale catalog of authentic Banarasi sarees and suits direct from Varanasi weavers.',
   },

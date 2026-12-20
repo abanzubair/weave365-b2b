@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   AlertCircle,
   Inbox,
+  Info,
   Plus,
   X,
   Trash2,
@@ -40,6 +41,7 @@ const CATEGORY_OPTIONS = [
   'Under 999',
   'Fabric',
   'Stole',
+  'Wholesale',
 ];
 
 function buildInitialForm(product) {
@@ -99,6 +101,7 @@ function buildInitialForm(product) {
     seo_title: raw?.seo_title || product?.seo_title || '',
     seo_description: raw?.seo_description || product?.seo_description || '',
     specs: {
+      ...specs,
       fabric: specs.fabric || '',
       fabric_top: specs.fabric_top || specs.fabricTop || '',
       fabric_bottom: specs.fabric_bottom || specs.fabricBottom || '',
@@ -115,6 +118,10 @@ function buildInitialForm(product) {
       dispatch_time: specs.dispatch_time || specs.dispatchTime || '',
       gi_tag: Boolean(specs.gi_tag ?? specs.giTag),
       handloom_mark: Boolean(specs.handloom_mark ?? specs.handloomMark),
+      moq: specs.moq ?? '',
+      set_size: specs.set_size ?? '',
+      wholesale_unit: specs.wholesale_unit ?? '',
+      wholesale_note: specs.wholesale_note ?? '',
     },
   };
 }
@@ -234,8 +241,37 @@ export default function ProductEditorView({
     setError('');
     try {
       const nextStatus = overrideStatus || form.status;
+      const prevSpecs = (() => {
+        try {
+          return JSON.parse(initialSnapshot)?.specs || {};
+        } catch {
+          return {};
+        }
+      })();
+      const nextSpecs = {
+        ...form.specs,
+        set_size: toNullableNumber(form.specs.set_size),
+      };
+      const hadValue = (key) =>
+        prevSpecs[key] !== undefined && prevSpecs[key] !== null && String(prevSpecs[key]).trim() !== '';
+      if (nextSpecs.set_size === null) {
+        if (hadValue('set_size')) nextSpecs.set_size = null;
+        else delete nextSpecs.set_size;
+      }
+      for (const wKey of ['moq', 'wholesale_unit', 'wholesale_note']) {
+        const trimmed = String(nextSpecs[wKey] ?? '').trim();
+        if (trimmed) {
+          nextSpecs[wKey] = trimmed;
+        } else if (hadValue(wKey)) {
+          nextSpecs[wKey] = null;
+        } else {
+          delete nextSpecs[wKey];
+        }
+      }
+
       const payload = {
         ...form,
+        specs: nextSpecs,
         status: nextStatus,
         supplier_id: UUID_RE.test(String(form.supplier_id || '').trim())
           ? String(form.supplier_id).trim()
@@ -804,6 +840,63 @@ export default function ProductEditorView({
             </div>
           </div>
 
+          {/* Wholesale Settings (optional specs stored in specs JSONB) */}
+          {form.category === 'Wholesale' && (
+            <div className="ap-card ap-card-padded">
+              <div className="ap-card-header" style={{ padding: '0 0 var(--admin-space-3)', marginBottom: 'var(--admin-space-3)' }}>
+                <h3 className="ap-card-title">Wholesale Details</h3>
+              </div>
+
+              <div className="ap-form-grid-3">
+                <div className="ap-field">
+                  <label className="ap-label">MOQ (Minimum Order Qty)</label>
+                  <input
+                    type="text"
+                    className="ap-input"
+                    placeholder="e.g. 1 Set (4 pcs) or 4 pcs"
+                    value={form.specs.moq}
+                    onChange={(e) => updateSpec('moq', e.target.value)}
+                  />
+                </div>
+
+                <div className="ap-field">
+                  <label className="ap-label">Set Size (Optional)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    className="ap-input"
+                    placeholder="e.g. 4"
+                    value={form.specs.set_size}
+                    onChange={(e) => updateSpec('set_size', e.target.value)}
+                  />
+                </div>
+
+                <div className="ap-field">
+                  <label className="ap-label">Wholesale Unit</label>
+                  <input
+                    type="text"
+                    className="ap-input"
+                    placeholder="e.g. per piece or per set"
+                    value={form.specs.wholesale_unit}
+                    onChange={(e) => updateSpec('wholesale_unit', e.target.value)}
+                  />
+                </div>
+
+                <div className="ap-field ap-field-full">
+                  <label className="ap-label">Wholesale Note</label>
+                  <input
+                    type="text"
+                    className="ap-input"
+                    placeholder="Short 1-line note shown inside fullscreen viewer"
+                    value={form.specs.wholesale_note}
+                    onChange={(e) => updateSpec('wholesale_note', e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Variants Editor */}
           <ProductVariantsEditor
             variants={form.variants}
@@ -932,6 +1025,29 @@ export default function ProductEditorView({
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
+                {form.category === 'Wholesale' && (
+                  <div
+                    role="note"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 'var(--admin-space-2)',
+                      marginTop: 'var(--admin-space-2)',
+                      padding: 'var(--admin-space-3)',
+                      borderRadius: 'var(--admin-radius-md)',
+                      background: 'var(--admin-info-bg)',
+                      border: '1px solid var(--admin-info-border)',
+                      color: 'var(--admin-info-text)',
+                      fontSize: 'var(--admin-text-xs)',
+                      fontWeight: 'var(--admin-font-semibold)',
+                    }}
+                  >
+                    <Info size={16} style={{ flexShrink: 0, marginTop: '1px' }} />
+                    <span>
+                      Hidden from Developer API, public /api/catalog &amp; direct Supabase anon reads — displayed on /wholesale only.
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="ap-field">

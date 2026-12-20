@@ -64,6 +64,7 @@ export const DEFAULT_DIRECTORY_CONFIG = {
       icon: 'ShoppingBag',
       links: [
         { label: 'Pure Handloom Banarasi Silk Sarees', type: 'route', target: 'pure-handloom-banarasi-silk-sarees', path: '/pure-handloom-banarasi-silk-sarees' },
+        { label: 'Katan Silk Sarees', type: 'route', target: 'katan-silk-sarees', path: '/katan-silk-sarees' },
         { label: 'Pure Katan Silk Sarees for Wedding', type: 'route', target: 'banarasi-katan-silk-saree-for-wedding', path: '/banarasi-katan-silk-saree-for-wedding' },
         { label: 'Handloom Kora Organza Sarees', type: 'route', target: 'organza-banarasi-sarees', path: '/organza-banarasi-sarees' },
         { label: 'Bridal Banarasi Sarees Online India', type: 'route', target: 'bridal-banarasi-sarees-online-india', path: '/bridal-banarasi-sarees-online-india' },

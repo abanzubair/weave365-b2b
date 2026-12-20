@@ -19,6 +19,7 @@ import {
   registerCatalogMemoryInvalidator,
 } from './utils/edgeDataCache.js';
 import { getUnifiedCatalog } from './services/catalogRepository.js';
+import { isWholesaleProduct } from './utils/categoryHelpers.js';
 import { seoLandingPages } from './data/seoLandingPages.js';
 import { blogPosts as defaultBlogPosts } from './data/blogPosts.js';
 
@@ -342,9 +343,12 @@ export const fetchProducts = safeCache(async function fetchProducts() {
       const { products: unified } = await getUnifiedCatalog(supabase, {
         includeArchived: true,
         includeCost: false,
+        includeWholesale: false,
       });
       if (Array.isArray(unified) && unified.length > 0) {
-        const normalizedProducts = unified.map((p, idx) => normalizeLoadedProduct(p, idx));
+        const normalizedProducts = unified
+          .filter((p) => !isWholesaleProduct(p))
+          .map((p, idx) => normalizeLoadedProduct(p, idx));
         normalizedProductsCache = normalizedProducts;
         normalizedProductsEpoch = serverEpoch;
         normalizedProductsTimestamp = Date.now();
@@ -360,7 +364,9 @@ export const fetchProducts = safeCache(async function fetchProducts() {
   if (typeof window !== 'undefined') {
     const cachedBrowser = getBrowserStorageCache('catalog_all');
     if (Array.isArray(cachedBrowser) && cachedBrowser.length > 0) {
-      const normalizedProducts = cachedBrowser.map((p, idx) => normalizeLoadedProduct(p, idx));
+      const normalizedProducts = cachedBrowser
+        .filter((p) => !isWholesaleProduct(p))
+        .map((p, idx) => normalizeLoadedProduct(p, idx));
       normalizedProductsCache = normalizedProducts;
       normalizedProductsTimestamp = Date.now();
       return normalizedProducts;
@@ -371,7 +377,9 @@ export const fetchProducts = safeCache(async function fetchProducts() {
       if (res.ok) {
         const payload = await res.json();
         const items = Array.isArray(payload) ? payload : (Array.isArray(payload?.products) ? payload.products : []);
-        const normalizedProducts = items.map((p, idx) => normalizeLoadedProduct(p, idx));
+        const normalizedProducts = items
+          .filter((p) => !isWholesaleProduct(p))
+          .map((p, idx) => normalizeLoadedProduct(p, idx));
         normalizedProductsCache = normalizedProducts;
         normalizedProductsTimestamp = Date.now();
         setBrowserStorageCache('catalog_all', normalizedProducts);

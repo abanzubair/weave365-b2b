@@ -29,6 +29,7 @@ import {
 } from './internationalShippingService.js';
 import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } from '../utils/edgeDataCache.js';
 import { fetchProductsByIdentifiers, getUnifiedCatalog } from './catalogRepository.js';
+import { isWholesaleProduct } from '../utils/categoryHelpers.js';
 
 const OPTIONAL_ORDER_COLUMNS = [
   'shipping_partner',
@@ -211,8 +212,9 @@ export async function loadVerifiedCatalog(supabase) {
     const { products } = await getUnifiedCatalog(supabase, {
       includeArchived: true,
       includeCost: false,
+      includeWholesale: false,
     });
-    return Array.isArray(products) ? products : [];
+    return Array.isArray(products) ? products.filter((p) => !isWholesaleProduct(p)) : [];
   } catch (err) {
     console.error('[orderPricingVerifier] Failed to load verified catalog:', err?.message || err);
     return [];
@@ -604,6 +606,7 @@ export async function verifyOrderPricing({
       catalogList = await fetchProductsByIdentifiers(supabase, Array.from(itemIdSet), {
         includeArchived: true,
         includeCost: false,
+        includeWholesale: false,
       });
     } catch (err) {
       console.error('[orderPricingVerifier] Targeted catalog lookup failed:', err?.message || err);
@@ -651,6 +654,15 @@ export async function verifyOrderPricing({
         status: 400,
         code: 'INVALID_PRODUCT_SKU',
         error: `Unknown product SKU: ${skuRaw || 'unknown'}`,
+      };
+    }
+
+    if (isWholesaleProduct(matchedProduct)) {
+      return {
+        ok: false,
+        status: 403,
+        code: 'WHOLESALE_PRODUCT_NOT_ALLOWED',
+        error: `Wholesale lot "${skuRaw || matchedProduct.id}" cannot be ordered through retail checkout. Please enquire on WhatsApp.`,
       };
     }
 

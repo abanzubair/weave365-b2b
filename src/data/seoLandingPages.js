@@ -7,6 +7,47 @@
  */
 
 export const seoLandingPages = {
+  "pure-handloom-banarasi-silk-sarees": {
+      "slug": "pure-handloom-banarasi-silk-sarees",
+      "metaTitle": "Pure Handloom Banarasi Silk Sarees (From ₹3,822) | Weave 365",
+      "metaDescription": "Shop verified handloom & semi-handloom Banarasi silk sarees from Varanasi. Mashru blends from ₹3,822, pure Katan silk from ₹12,600. Silk Mark authenticity checks.",
+      "h1": "Pure Handloom & Semi-Handloom Banarasi Silk Sarees from Varanasi",
+      "introTitle": "Timeless silk, verified at the loom — starting ₹3,822 wholesale base",
+      "introText": "A genuine Banarasi silk saree reflects days or weeks of artisan craftsmanship in Varanasi. At Weave 365, we distinguish weave construction and fiber purity honestly so retail buyers and boutiques always know what they are sourcing: semi-handloom Mashru Silk blends (1,200g) start at ₹3,822 wholesale base (₹3,000/pc in full wholesale lots), while 100% pure mulberry semi-handloom Katan Silk (900g, eligible for Silk Mark verification) starts at ₹12,600 wholesale base. Every piece is inspected at the source for reverse-side weave integrity, consistent 6.3m length (including 85cm blouse), and zari finish before dispatch.",
+      "buyerGuideTitle": "How We Source Genuine Handloom Banarasi Silk Sarees",
+      "buyerGuideSections": [
+          {
+              "title": "Visit the Weaver's Loom in Banaras",
+              "content": "Our team visits the actual weaving units in and around Banaras to see the sarees being woven on real looms."
+          },
+          {
+              "title": "Check the Silk and Zari Quality",
+              "content": "We verify silk yarn purity (pure mulberry vs blend) and zari grade before listing any piece, supporting Silk Mark checks on pure silk tiers."
+          },
+          {
+              "title": "Examine the Reverse Weave by Hand",
+              "content": "We inspect reverse-side floats, locks, and texture so buyers receive honest handloom/semi-handloom disclosures."
+          },
+          {
+              "title": "Confirm Details with the Weaver",
+              "content": "Before any saree is listed, we confirm weaving method, fabric composition, weight, and 6.3m length directly with the weaver."
+          }
+      ],
+      "faqs": [
+          {
+              "q": "What is the starting price of pure or semi-handloom Banarasi sarees at Weave 365?",
+              "a": "Semi-handloom Mashru Silk blends (1,200g) start at ₹3,822 wholesale base (₹3,000/pc in full wholesale lots). Pure 100% mulberry semi-handloom Katan Silk (900g) starts at ₹12,600 wholesale base."
+          },
+          {
+              "q": "How can I verify pure Banarasi silk authenticity?",
+              "a": "Inspect the reverse-side weave for clean motifs/locks, check Silk Mark QR certification on pure silk claims, and verify realistic pricing—pure Katan does not sell for ₹1,500."
+          }
+      ],
+      "filter": {
+          "search": "pure"
+      }
+  },
+
   "katan-silk-sarees": {
     slug: "katan-silk-sarees",
     metaTitle: "Pure Katan Silk Banarasi Sarees Wholesale | Weave 365",

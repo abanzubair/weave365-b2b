@@ -1,0 +1,199 @@
+'use client';
+
+/**
+ * @file WholesaleProductCard.jsx
+ * @description Image-first portrait wholesale catalog card (~88–90% image area).
+ * Shows real wholesale INR price + MOQ pill and an ultra-minimal 2-line caption.
+ * Fires GA4 `select_item` and invokes `onSelect(product)` when clicked.
+ */
+
+import { useCallback, useMemo, useState } from 'react';
+import {
+  getImageSrcSet,
+  getOptimizedImageUrl,
+  getOriginalImageUrl,
+} from '../../utils/imageOptimizer.js';
+import { trackEvent } from '../../utils/analytics.js';
+import {
+  getWholesaleProductCode,
+  getWholesaleProductPrice,
+  formatWholesaleInr,
+  getWholesaleMoqLabel,
+  buildWholesaleAltText,
+} from '../../utils/wholesaleHelpers.js';
+
+export {
+  getWholesaleProductCode,
+  getWholesaleProductPrice,
+  formatWholesaleInr,
+  getWholesaleMoqLabel,
+  buildWholesaleAltText,
+};
+
+export function WholesaleProductCard({
+  product,
+  onSelect,
+  priority = false,
+  eager = false,
+  itemListName = 'wholesale_catalog',
+}) {
+  const images = useMemo(() => {
+    if (!product) return [];
+    if (Array.isArray(product.images) && product.images.length > 0) {
+      return product.images.filter(Boolean);
+    }
+    if (product.image) return [product.image];
+    return [];
+  }, [product]);
+
+  const primaryRaw = images[0] || '';
+  const optimizedSrc = useMemo(
+    () => (primaryRaw ? getOptimizedImageUrl(primaryRaw, 'listing') : ''),
+    [primaryRaw]
+  );
+  const srcSet = useMemo(
+    () => (primaryRaw ? getImageSrcSet(primaryRaw, ['card', 'listing']) : undefined),
+    [primaryRaw]
+  );
+  const fallbackSrc = useMemo(
+    () => (primaryRaw ? getOriginalImageUrl(primaryRaw) : ''),
+    [primaryRaw]
+  );
+
+  const [imgSrc, setImgSrc] = useState('');
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const resolvedSrc = imgSrc || optimizedSrc || fallbackSrc;
+  const code = getWholesaleProductCode(product);
+  const title = String(product?.title || product?.name || code || 'Wholesale Lot').trim();
+  const price = getWholesaleProductPrice(product);
+  const moqLabel = getWholesaleMoqLabel(product);
+  const altText = buildWholesaleAltText(product);
+  const shouldLoadEager = Boolean(priority || eager);
+
+  const handleClick = useCallback(() => {
+    if (code) {
+      trackEvent('select_item', {
+        item_list_name: itemListName,
+        item_id: code,
+      });
+    }
+    if (typeof onSelect === 'function') {
+      onSelect(product);
+    }
+  }, [code, itemListName, onSelect, product]);
+
+  const handleImageError = useCallback(() => {
+    if (fallbackSrc && resolvedSrc !== fallbackSrc) {
+      setImgSrc(fallbackSrc);
+    } else {
+      setImgFailed(true);
+    }
+  }, [fallbackSrc, resolvedSrc]);
+
+  if (!product) return null;
+
+  const compareAt = Number(product?.compareAtPrice) > price ? Number(product.compareAtPrice) : null;
+  const tags = Array.isArray(product?.tags) ? product.tags : [];
+  const isBestSeller = tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t));
+  const badge = compareAt
+    ? { label: 'Sale', tone: 'sale' }
+    : isBestSeller
+      ? { label: 'Best Seller', tone: 'best' }
+      : product?.isNew
+        ? { label: 'New Arrival', tone: 'best' }
+        : null;
+  const subtitle = String(product?.fabric || product?.subcategory || 'Wholesale').trim();
+
+  return (
+    <article
+      className="ws-ref-card"
+      onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`View ${title}${code ? ` (${code})` : ''}${price > 0 ? `, ${formatWholesaleInr(price)}` : ''}${moqLabel ? `, ${moqLabel}` : ''}`}
+      data-sku={code || undefined}
+    >
+      {badge && (
+        <span className={`ws-ref-card__badge ws-ref-card__badge--${badge.tone}`}>
+          {badge.label}
+        </span>
+      )}
+
+      <div className="ws-ref-card__media">
+        {moqLabel && (
+          <span className="ws-card__moq-pill">{moqLabel}</span>
+        )}
+        {!imgFailed && resolvedSrc ? (
+          <img
+            src={resolvedSrc}
+            srcSet={!imgSrc ? srcSet : undefined}
+            sizes="(max-width: 767px) 48vw, (max-width: 1199px) 46vw, 31vw"
+            alt={altText}
+            className="ws-ref-card__img"
+            loading={shouldLoadEager ? 'eager' : 'lazy'}
+            decoding={shouldLoadEager ? 'sync' : 'async'}
+            fetchPriority={priority ? 'high' : undefined}
+            onError={handleImageError}
+          />
+        ) : (
+          <div className="ws-card__placeholder" aria-hidden="true">
+            {title}
+          </div>
+        )}
+      </div>
+
+      <div className="ws-ref-card__footer">
+        <div className="ws-ref-card__info">
+          <span className="ws-ref-card__eyebrow">
+            {code ? `${subtitle} · ${code}` : subtitle}
+          </span>
+          <h3 className="ws-ref-card__title" title={title}>
+            {title}
+          </h3>
+          {price > 0 && (
+            <p className="ws-ref-card__price">
+              <span>{formatWholesaleInr(price)}</span>
+              {compareAt && (
+                <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
+              )}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          className="ws-ref-card__action"
+          aria-label={`View ${title} details and inquire on WhatsApp`}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleClick();
+          }}
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export default WholesaleProductCard;

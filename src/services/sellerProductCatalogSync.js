@@ -60,6 +60,55 @@ export function buildNormalizedSpecs(input = {}) {
   if (length) specs.length = String(length).trim();
   const dispatchTime = src.dispatchTime ?? src.dispatch_time ?? input.dispatchTime;
   if (dispatchTime) specs.dispatchTime = String(dispatchTime).trim();
+
+  // Wholesale-only optional specs (canonical snake_case keys).
+  // Preserve non-empty values, and pass explicit null when cleared so PATCH
+  // `{ ...(existing.specs || {}), ...buildNormalizedSpecs(body) }` clears DB values.
+  const wholesaleTextFields = [
+    ['moq', ['moq']],
+    ['wholesale_unit', ['wholesale_unit', 'wholesaleUnit']],
+    ['wholesale_note', ['wholesale_note', 'wholesaleNote']],
+  ];
+  for (const [outKey, aliases] of wholesaleTextFields) {
+    let found = false;
+    let rawVal;
+    for (const key of aliases) {
+      if (src[key] !== undefined) {
+        found = true;
+        rawVal = src[key];
+        break;
+      }
+      if (input[key] !== undefined) {
+        found = true;
+        rawVal = input[key];
+        break;
+      }
+    }
+    if (!found) continue;
+    if (rawVal === null || String(rawVal).trim() === '') {
+      specs[outKey] = null;
+    } else {
+      specs[outKey] = String(rawVal).trim();
+    }
+  }
+
+  const rawSetSize =
+    src.set_size !== undefined
+      ? src.set_size
+      : src.setSize !== undefined
+        ? src.setSize
+        : input.set_size !== undefined
+          ? input.set_size
+          : input.setSize;
+  if (rawSetSize !== undefined) {
+    if (rawSetSize === null || String(rawSetSize).trim() === '') {
+      specs.set_size = null;
+    } else {
+      const num = Number(rawSetSize);
+      specs.set_size = Number.isFinite(num) && num > 0 ? num : null;
+    }
+  }
+
   return specs;
 }
 

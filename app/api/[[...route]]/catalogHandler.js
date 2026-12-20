@@ -19,6 +19,7 @@ import {
   queryCatalogProducts,
 } from '../../../src/services/catalogRepository.js';
 import { stripCostFromCatalog } from '../../../src/utils/catalogSanitizer.js';
+import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
 let supabaseInstance = null;
 async function getSupabase() {
@@ -115,7 +116,8 @@ export async function GET(request) {
         .filter(Boolean)
         .slice(0, 100);
       const products = ids.length > 0
-        ? await fetchProductsByIdentifiers(supabase, ids, { includeArchived, includeCost: false })
+        ? (await fetchProductsByIdentifiers(supabase, ids, { includeArchived, includeCost: false, includeWholesale: false }))
+            .filter((p) => !isWholesaleProduct(p))
         : [];
       return respondAndCache(JSON.stringify({ products: stripCostFromCatalog(products) }));
     }
@@ -140,6 +142,7 @@ export async function GET(request) {
       : Math.max(1, parseInt(pageParam || '1', 10) || 1);
 
     const category = searchParams.get('category') || '';
+    const isWholesaleCategory = category.trim().toLowerCase() === 'wholesale';
     const stockStatus = searchParams.get('stock_status') || '';
     const search = searchParams.get('search') || searchParams.get('q') || '';
     const sort = searchParams.get('sort') || 'default';
@@ -148,25 +151,29 @@ export async function GET(request) {
 
     if (type === 'all') {
       const [catalogRes, data] = await Promise.all([
-        allFlag
-          ? getUnifiedCatalog(supabase, { includeArchived, includeCost: false })
-          : queryCatalogProducts(supabase, {
-              page,
-              limit,
-              category,
-              stockStatus,
-              search,
-              sort,
-              partner,
-              tag,
-              includeArchived,
-              includeCost: false,
-            }),
+        isWholesaleCategory
+          ? Promise.resolve({ products: [], total: 0 })
+          : allFlag
+            ? getUnifiedCatalog(supabase, { includeArchived, includeCost: false, includeWholesale: false })
+            : queryCatalogProducts(supabase, {
+                page,
+                limit,
+                category,
+                stockStatus,
+                search,
+                sort,
+                partner,
+                tag,
+                includeArchived,
+                includeCost: false,
+                includeWholesale: false,
+              }),
         getCachedSheetDataBatch(supabase, ['config_json', 'hero_json']),
       ]);
 
+      const filteredAllProducts = (catalogRes.products || []).filter((p) => !isWholesaleProduct(p));
       const result = {
-        products: stripCostFromCatalog(catalogRes.products || []),
+        products: stripCostFromCatalog(filteredAllProducts),
         config: { priceRanges: [], categories: [], fabrics: [], weaves: [], occasions: [] },
         hero: [],
       };
@@ -206,9 +213,32 @@ export async function GET(request) {
     }
 
     // Default: type === 'products'
+    if (isWholesaleCategory) {
+      if (allFlag) {
+        return respondAndCache(JSON.stringify([]));
+      }
+      return respondAndCache(
+        JSON.stringify({
+          products: [],
+          pagination: {
+            total: 0,
+            page,
+            limit,
+            totalPages: 0,
+            hasMore: false,
+            nextOffset: null,
+            prevOffset: null,
+            nextPage: null,
+            prevPage: null,
+          },
+        })
+      );
+    }
+
     if (allFlag) {
-      const { products } = await getUnifiedCatalog(supabase, { includeArchived, includeCost: false });
-      return respondAndCache(JSON.stringify(stripCostFromCatalog(products || [])));
+      const { products } = await getUnifiedCatalog(supabase, { includeArchived, includeCost: false, includeWholesale: false });
+      const filteredProducts = (products || []).filter((p) => !isWholesaleProduct(p));
+      return respondAndCache(JSON.stringify(stripCostFromCatalog(filteredProducts)));
     }
 
     const { products, total, totalPages } = await queryCatalogProducts(supabase, {
@@ -222,13 +252,15 @@ export async function GET(request) {
       tag,
       includeArchived,
       includeCost: false,
+      includeWholesale: false,
     });
 
+    const filteredProducts = (products || []).filter((p) => !isWholesaleProduct(p));
     const offset = (page - 1) * limit;
     const hasMore = offset + limit < total;
     return respondAndCache(
       JSON.stringify({
-        products: stripCostFromCatalog(products),
+        products: stripCostFromCatalog(filteredProducts),
         pagination: {
           total,
           page,

@@ -69,8 +69,8 @@ const SKIP_PRODUCT_FETCH_PAGES = [
 ];
 
 function isCatalogOrProductOrCheckoutRoute(pathname) {
-  const isCategoryOrCatalogue = pathname === '/catalogue' || pathname === '/wholesale-catalogue' || pathname === '/new-arrivals';
-  const isProductPage = /^\/[^/]+\/[^/]+/.test(pathname) && !pathname.startsWith('/hi/');
+  const isCategoryOrCatalogue = pathname === '/catalogue' || pathname === '/new-arrivals';
+  const isProductPage = /^\/[^/]+\/[^/]+/.test(pathname) && !pathname.startsWith('/hi/') && !pathname.startsWith('/wholesale/');
   const isCheckoutPage = pathname.startsWith('/checkout');
   return { isCategoryOrCatalogue, isProductPage, isCheckoutPage };
 }

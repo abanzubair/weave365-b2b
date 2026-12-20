@@ -174,7 +174,7 @@ export default async function StorefrontHostPage({ params }) {
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <Link
-              href="/wholesale-catalogue"
+              href="/wholesale/products"
               style={{
                 display: 'inline-block',
                 background: 'var(--slate-900)',

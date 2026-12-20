@@ -983,3 +983,73 @@
   }
 }
 
+/* -------------------------------------------------------------
+   Jute Banarasi Saree Wholesale — Full-Width Gradient Band
+   (Matches .rf-arch-col.is-active .rf-arch-block from /resell-sarees-online)
+------------------------------------------------------------- */
+.ws-jute-band {
+  width: 100%;
+  background-color: var(--ws-accent);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 50%, transparent 48%, color-mix(in oklab, var(--slate-900) 32%, transparent) 100%),
+    radial-gradient(circle at 112% -12%, color-mix(in oklab, var(--emerald-600) 85%, var(--neutral-0)) 0%, color-mix(in oklab, var(--emerald-600) 58%, transparent) 26%, color-mix(in oklab, var(--teal-600) 24%, transparent) 52%, transparent 74%),
+    radial-gradient(circle at 36.89% 64.3%, color-mix(in oklab, var(--teal-600) 72%, var(--slate-900)) 0%, color-mix(in oklab, var(--ws-accent) 38%, transparent) 36%, transparent 68%),
+    radial-gradient(circle at 48.6% 23.14%, color-mix(in oklab, var(--emerald-600) 68%, var(--slate-900)) 0%, color-mix(in oklab, var(--emerald-600) 30%, transparent) 24%, transparent 46%),
+    radial-gradient(circle at 77.47% 83.94%, color-mix(in oklab, var(--green-700) 80%, var(--slate-900)) 0%, color-mix(in oklab, var(--green-700) 35%, transparent) 30%, transparent 58%),
+    radial-gradient(circle at 8.82% 38.74%, color-mix(in oklab, var(--ws-accent) 62%, var(--slate-900)) 0%, color-mix(in oklab, var(--ws-accent) 26%, transparent) 28%, transparent 54%);
+  background-size: 160px 160px, auto, auto, auto, auto, auto, auto;
+  background-blend-mode: overlay, normal, normal, normal, normal, normal, normal;
+  color: var(--color-text-inverse);
+  padding: clamp(3.5rem, 5vw, 5rem) var(--site-padding);
+}
+
+.ws-jute-band__inner {
+  max-width: var(--container-max, 1280px);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.ws-jute-band .ws-section-title {
+  color: var(--color-text-inverse);
+  text-align: left;
+  margin-bottom: 0.75rem;
+}
+
+.ws-jute-band .ws-section-desc {
+  color: color-mix(in oklab, var(--neutral-0) 90%, transparent);
+  text-align: left;
+  margin: 0;
+  max-width: 68ch;
+}
+
+.ws-jute-band .ws-section-desc strong {
+  color: var(--color-text-inverse);
+}
+
+.ws-jute-band .ws-btn-primary {
+  background: color-mix(in oklab, var(--neutral-0) 82%, var(--ws-mist));
+  color: var(--ws-accent);
+  border: 1px solid color-mix(in oklab, var(--neutral-0) 55%, transparent);
+}
+
+.ws-jute-band .ws-btn-primary:hover {
+  background: color-mix(in oklab, var(--neutral-0) 92%, var(--ws-mist));
+  border-color: var(--neutral-0);
+}
+
+.ws-jute-band .ws-btn-secondary {
+  background: transparent;
+  color: var(--color-text-inverse);
+  border-color: color-mix(in oklab, var(--neutral-0) 65%, transparent);
+}
+
+.ws-jute-band .ws-btn-secondary:hover {
+  background: color-mix(in oklab, var(--neutral-0) 14%, transparent);
+  border-color: var(--color-text-inverse);
+}
+

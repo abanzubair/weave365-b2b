@@ -75,11 +75,32 @@ export function SiteHeader(props) {
       }
     };
 
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        const refMap = {
+          wholesale: wholesaleRef,
+          resell: resellRef,
+          'custom-woven': customWovenRef,
+          categories: categoriesRef,
+          company: companyRef,
+          account: profileRef,
+        };
+        const activeRef = refMap[dropdownOpen];
+        setDropdownOpen(null);
+        const trigger = activeRef?.current?.querySelector('button');
+        if (trigger && typeof trigger.focus === 'function') {
+          trigger.focus();
+        }
+      }
+    };
+
     document.addEventListener('click', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('click', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [dropdownOpen, setDropdownOpen]);
 
@@ -182,10 +203,10 @@ export function SiteHeader(props) {
   const resellWaLink = `https://wa.me/${fullPhone}?text=${encodeURIComponent('Hi Weave 365, I would like to talk to Reseller Support regarding selling without inventory.')}`;
   const customWovenWaLink = `https://wa.me/${fullPhone}?text=${encodeURIComponent('Hi Weave 365, I would like to discuss a custom woven / private label saree requirement.')}`;
 
-  const isWholesaleActive = ['catalogue', 'wholesale-catalogue', 'sarees', 'suits', 'bulk-inquiry', 'sourcing-partners', 'wholesale-banarasi-sarees'].includes(route);
+  const isWholesaleActive = ['wholesale', 'wholesale/products', 'catalogue', 'sarees', 'suits', 'bulk-inquiry', 'sourcing-partners', 'wholesale-banarasi-sarees'].includes(route);
   const isResellActive = ['resell-sarees-online', 'dropshipping', 'white-label', 'reseller-faqs', 'reseller-dashboard'].includes(route);
   const isCustomWovenActive = ['custom-weaving', 'custom-woven', 'handloom-vs-powerloom-guide'].includes(route);
-  const isCollectionsActive = ['new-arrivals', 'lehengas', 'dupattas', 'under-999'].includes(route);
+  const isCollectionsActive = ['new-arrivals', 'lehengas', 'dupattas', 'under-999', 'katan-silk-sarees', 'organza-banarasi-sarees', 'pure-handloom-banarasi-silk-sarees'].includes(route);
   const isCompanyActive = ['about', 'contact', 'affiliate-program', 'collaboration', 'sell-banarasi-sarees', 'become-a-supplier', 'shipping-delivery', 'returns-cancellation', 'payment-policy'].includes(route);
 
   return (
@@ -235,6 +256,8 @@ export function SiteHeader(props) {
         <div className="nav-item-dropdown" ref={wholesaleRef}>
           <button
             type="button"
+            aria-expanded={dropdownOpen === 'wholesale'}
+            aria-haspopup="true"
             className={dropdownOpen === 'wholesale' || isWholesaleActive ? 'active' : ''}
             onClick={(e) => {
               e.stopPropagation();
@@ -244,17 +267,20 @@ export function SiteHeader(props) {
             WHOLESALE <ChevronDown size={14} className={dropdownOpen === 'wholesale' ? 'rotate' : ''} />
           </button>
           <DropdownPortal anchorRef={wholesaleRef} isOpen={dropdownOpen === 'wholesale'} className="dropdown-menu nav-standard-dropdown">
+            <AppLink to="wholesale" href="/wholesale" navigate={navigate} onClick={() => setDropdownOpen(null)}>
+              Wholesale
+            </AppLink>
+            <AppLink to="wholesale/products" href="/wholesale/products" navigate={navigate} onClick={() => setDropdownOpen(null)}>
+              Wholesale Catalog
+            </AppLink>
             <AppLink to="wholesale-banarasi-sarees" href="/wholesale-banarasi-sarees" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Wholesale Sarees
+              Manufacturer &amp; Export
             </AppLink>
             <AppLink to="sourcing-partners" href="/sourcing-partners" navigate={navigate} onClick={() => setDropdownOpen(null)}>
               Wholesale Sourcing
             </AppLink>
             <AppLink to="bulk-inquiry" href="/bulk-inquiry" navigate={navigate} onClick={() => setDropdownOpen(null)}>
               Bulk &amp; Export Enquiry
-            </AppLink>
-            <AppLink to="catalogue" href="/catalogue" navigate={navigate} onClick={() => setDropdownOpen(null)}>
-              Wholesale Catalog
             </AppLink>
             <AppLink to="sarees" href="/sarees" navigate={navigate} onClick={() => setDropdownOpen(null)}>
               Banarasi Sarees
@@ -373,6 +399,8 @@ export function SiteHeader(props) {
         <div className="nav-item-dropdown" ref={categoriesRef}>
           <button
             type="button"
+            aria-expanded={dropdownOpen === 'categories'}
+            aria-haspopup="true"
             className={dropdownOpen === 'categories' || isCollectionsActive ? 'active' : ''}
             onClick={(e) => {
               e.stopPropagation();
@@ -405,6 +433,30 @@ export function SiteHeader(props) {
               onClick={() => setDropdownOpen(null)}
             >
               Sarees
+            </AppLink>
+            <AppLink
+              to="katan-silk-sarees"
+              href="/katan-silk-sarees"
+              navigate={navigate}
+              onClick={() => setDropdownOpen(null)}
+            >
+              Katan Silk Sarees
+            </AppLink>
+            <AppLink
+              to="organza-banarasi-sarees"
+              href="/organza-banarasi-sarees"
+              navigate={navigate}
+              onClick={() => setDropdownOpen(null)}
+            >
+              Organza Banarasi Sarees
+            </AppLink>
+            <AppLink
+              to="pure-handloom-banarasi-silk-sarees"
+              href="/pure-handloom-banarasi-silk-sarees"
+              navigate={navigate}
+              onClick={() => setDropdownOpen(null)}
+            >
+              Pure Handloom Silk Sarees
             </AppLink>
             <AppLink
               to="suits"

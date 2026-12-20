@@ -153,6 +153,31 @@ export default async function HomePage() {
         initialBlogs={trimmedBlogs}
         initialReviews={reviews}
       />
+      <nav
+        aria-label="Featured Banarasi Silk Collections"
+        style={{
+          maxWidth: '1280px',
+          margin: '0 auto',
+          padding: '14px 20px',
+          borderTop: '1px solid var(--border, var(--ink-soft))',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '10px 18px',
+          fontSize: 'var(--text-sm)',
+          color: 'var(--muted)',
+        }}
+      >
+        <span style={{ fontWeight: 600, color: 'var(--ink)' }}>Explore Collections:</span>
+        <a href="/katan-silk-sarees" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Katan Silk Sarees</a>
+        <a href="/organza-banarasi-sarees" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Organza Banarasi Sarees</a>
+        <a href="/pure-handloom-banarasi-silk-sarees" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Pure Handloom Silk Sarees</a>
+        <a href="/sarees" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>All Banarasi Sarees</a>
+        <a href="/suits" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Banarasi Suits</a>
+        <a href="/wholesale" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Wholesale Hub</a>
+        <a href="/wholesale-banarasi-sarees" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Manufacturer &amp; Export</a>
+      </nav>
     </>
   );
 }
