@@ -235,9 +235,16 @@ export default function AdminProductsManager() {
       <ProductCsvModal
         open={csvModalOpen}
         onClose={() => setCsvModalOpen(false)}
-        onImported={() => {
+        onImported={(res) => {
           void fetchCatalog();
-          notify('success', 'CSV import completed.');
+          const count = res?.imported ?? 0;
+          const vars = res?.variantsUpserted ?? 0;
+          notify(
+            'success',
+            vars > 0
+              ? `Imported ${count} product(s) and ${vars} variant(s).`
+              : `Imported ${count} product(s).`
+          );
         }}
       />
 

@@ -12,6 +12,7 @@ export const runtime = 'edge';
 import { getProductCategorySlug } from '../../../src/config.js';
 import { normalizeSpecValue } from '../../../src/utils/catalogSanitizer.js';
 import { invalidateCatalogCaches } from '../../../src/utils/edgeDataCache.js';
+import { parseBulkProductInput } from '../../../src/utils/sheetRowParser.js';
 import { transformSupabaseRowToCatalog } from '../../../src/services/catalogRepository.js';
 import {
   buildNormalizedSpecs,
@@ -996,76 +997,74 @@ async function handleExportCsv(supabase, corsHeaders) {
 
 /**
  * POST /api/admin/products/import-csv
+ * Supports both direct copy-paste from the Google Sheet (headerless TSV/CSV, 42+ cols)
+ * and standard header-based CSV (matching `/api/admin/products/export-csv`).
  */
 async function handleImportCsv(request, supabase, corsHeaders) {
   const body = await request.json();
   const csvText = String(body?.csv || '').trim();
   if (!csvText) {
-    return Response.json({ error: 'CSV content is required.' }, { status: 400, headers: corsHeaders });
+    return Response.json({ error: 'Paste Google Sheet rows or upload a CSV file first.' }, { status: 400, headers: corsHeaders });
   }
 
-  const Papa = (await import('papaparse')).default;
-  const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
-  const rows = Array.isArray(parsed.data) ? parsed.data : [];
+  const defaultStatus = ['active', 'draft', 'archived'].includes(String(body?.defaultStatus || '').toLowerCase())
+    ? String(body.defaultStatus).toLowerCase()
+    : 'active';
+
+  const parsed = parseBulkProductInput(csvText, { defaultStatus });
+  const items = Array.isArray(parsed.items) ? parsed.items : [];
+  const errors = Array.isArray(parsed.errors) ? [...parsed.errors] : [];
 
   let imported = 0;
-  const errors = [];
+  let variantsUpserted = 0;
 
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
-    const sku = String(row.SKU || row.sku || row.Code || '').trim();
-    const title = String(row.Title || row.title || row.Name || '').trim();
-    if (!sku || !title) {
-      errors.push({ row: i + 1, error: 'Missing SKU or Title' });
+  for (const item of items) {
+    const productRow = item.product;
+    const sku = productRow.sku;
+
+    const { data: upserted, error: upErr } = await supabase
+      .from('products')
+      .upsert(productRow, { onConflict: 'sku' })
+      .select('id, sku')
+      .single();
+
+    if (upErr || !upserted?.id) {
+      errors.push({ row: item.rowNumber, sku, error: upErr?.message || 'Product upsert failed.' });
       continue;
     }
 
-    const category = normalizeSpecValue(row.Category || row.category || 'Saree') || 'Saree';
-    const slug = slugifyText(row.Slug || row.slug || `${title}-${sku}`);
-    const basePrice = Number(row['Base Price INR'] || row.base_price_inr || row.B2B || 0) || 0;
-    const resellerPrice = Number(row['Reseller Price INR'] || row.reseller_price_inr || row.B2C || basePrice) || 0;
-    const coverImg = String(row['Cover Image'] || row.cover_image || '').trim();
+    if (Array.isArray(item.variants) && item.variants.length > 0) {
+      const variantRows = item.variants.map((v) => ({
+        ...v,
+        product_id: upserted.id,
+      }));
+      const { error: varErr } = await supabase
+        .from('product_variants')
+        .upsert(variantRows, { onConflict: 'variant_sku' });
 
-    const upsertRow = {
-      legacy_id: String(row['Legacy ID'] || row.legacy_id || sku).trim(),
-      sku,
-      slug,
-      category_slug: getProductCategorySlug(sku, category),
-      title,
-      category,
-      status: ['active', 'draft', 'archived'].includes(String(row.Status || row.status || '').toLowerCase())
-        ? String(row.Status || row.status).toLowerCase()
-        : 'active',
-      stock_status: ['in_stock', 'low_stock', 'out_of_stock', 'made_to_order'].includes(row['Stock Status'] || row.stock_status)
-        ? (row['Stock Status'] || row.stock_status)
-        : 'in_stock',
-      base_price_inr: basePrice,
-      reseller_price_inr: resellerPrice,
-      weight_grams: Math.max(1, parseInt(row['Weight Grams'] || row.weight_grams || '1200', 10) || 1200),
-      vendor_code: String(row['Vendor Code'] || row.vendor_code || '').trim() || null,
-      partner_name: String(row['Partner Name'] || row.partner_name || '').trim() || null,
-      specs: buildNormalizedSpecs({
-        fabric: row.Fabric || row.fabric,
-        weave: row.Weave || row.weave,
-        work: row.Work || row.work,
-      }),
-      tags: row.Tags || row.tags ? String(row.Tags || row.tags).split('|').map((t) => t.trim()).filter(Boolean) : [],
-      ...(coverImg ? { images: [{ url: coverImg, alt: title, is_cover: true, sort_order: 0 }] } : {}),
-    };
-
-    const { error: upErr } = await supabase
-      .from('products')
-      .upsert(upsertRow, { onConflict: 'sku' });
-
-    if (upErr) {
-      errors.push({ row: i + 1, sku, error: upErr.message });
-    } else {
-      imported++;
+      if (varErr) {
+        errors.push({ row: item.rowNumber, sku, error: `Product saved, but variants failed: ${varErr.message}` });
+      } else {
+        variantsUpserted += variantRows.length;
+      }
     }
+
+    imported++;
   }
 
-  await invalidateCatalogCaches(supabase);
-  return Response.json({ imported, errors }, { status: 200, headers: corsHeaders });
+  if (imported > 0) {
+    await invalidateCatalogCaches(supabase);
+  }
+
+  return Response.json(
+    {
+      format: parsed.format,
+      imported,
+      variantsUpserted,
+      errors,
+    },
+    { status: 200, headers: corsHeaders }
+  );
 }
 
 /**
