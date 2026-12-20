@@ -914,11 +914,6 @@
   flex-shrink: 0;
 }
 
-/* Mobile Sticky Bottom CTA Bar (Hidden on Desktop) */
-.affiliate-mobile-sticky-bar {
-  display: none;
-}
-
 /* Container Query Responsive Tables (< 640px inside table wrapper) */
 @container (inline-size < 640px) {
   .aff-table-wrapper {
@@ -1099,59 +1094,6 @@
 
   .affiliate-bottom-cta {
     padding: 2.5rem 0;
-  }
-
-  /* Mobile Sticky Bottom CTA Bar */
-  .affiliate-mobile-sticky-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 9985;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid color-mix(in srgb, var(--slate-500) 40%, transparent);
-    box-shadow: 0 -6px 24px rgba(26, 22, 19, 0.08);
-    padding: 0.65rem max(1rem, env(safe-area-inset-right, 0px)) max(0.65rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
-    box-sizing: border-box;
-  }
-
-  .mobile-sticky-summary {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .mobile-sticky-summary strong {
-    font-size: var(--text-sm);
-    color: var(--neutral-880);
-    line-height: 1.2;
-  }
-
-  .mobile-sticky-summary span {
-    font-size: var(--text-sm);
-    font-weight: var(--fw-small);
-    color: var(--neutral-600);
-    line-height: 1.25;
-  }
-
-  .affiliate-mobile-sticky-bar .mobile-sticky-btn {
-    width: auto;
-    flex-shrink: 0;
-    min-block-size: 44px;
-    padding: 0.55rem 1rem;
-    font-size: var(--text-sm);
-    font-weight: var(--fw-small);
-  }
-
-  /* Keep floating WhatsApp concierge clear of the sticky bottom bar */
-  body:has(.affiliate-mobile-sticky-bar) .wa-float-container {
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
   }
 }
 

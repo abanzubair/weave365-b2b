@@ -37,7 +37,12 @@ function PinterestIcon({ size = 20, className = "" }) {
   );
 }
 
-export function ContactSection({ navigate }) {
+export function ContactSection({
+  navigate,
+  headingAs = 'h1',
+  headingText = 'Get in touch',
+  subtitle = null,
+}) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -97,9 +102,14 @@ export function ContactSection({ navigate }) {
     }
   };
 
+  const HeadingTag = headingAs === 'h2' ? 'h2' : 'h1';
+
   return (
     <div className="contact-main">
-      <h1 className="contact-h1">Get in touch</h1>
+      <HeadingTag className={headingAs === 'h2' ? 'contact-h2' : 'contact-h1'}>
+        {headingText}
+      </HeadingTag>
+      {subtitle && <p className="contact-subtitle">{subtitle}</p>}
       
       <div className="contact-split-layout">
         

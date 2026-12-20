@@ -752,22 +752,6 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
           </div>
         </div>
       </section>
-
-      {/* Mobile Sticky Bottom CTA Bar */}
-      <div className="affiliate-mobile-sticky-bar" role="region" aria-label="Affiliate partner application">
-        <div className="mobile-sticky-summary">
-          <strong>2%–10% B2B Tiers</strong>
-          <span>30-day tracking · ₹0 fee</span>
-        </div>
-        <button
-          type="button"
-          className="affiliate-btn-primary mobile-sticky-btn"
-          onClick={handleApplyClick}
-        >
-          <span>Apply as an Affiliate</span>
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
-      </div>
     </div>
   );
 }
