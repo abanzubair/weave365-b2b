@@ -493,12 +493,12 @@
 }
 
 /* --------------------------------------------------------------------------
-   6. Product Grid — 2 cols mobile, 3 cols tablet, 4 cols desktop/laptop
+   6. Product Grid — 1 col mobile, 3 cols tablet, 4 cols desktop/laptop
    -------------------------------------------------------------------------- */
 .wholesale-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 @media (min-width: 768px) {
@@ -2259,6 +2259,12 @@
   background: var(--olive-600);
 }
 
+.ws-ref-card__badge--new {
+  background: var(--emerald-100);
+  color: var(--green-700);
+  border: 1px solid var(--green-200);
+}
+
 .ws-ref-card__media {
   position: relative;
   width: 100%;
@@ -2268,24 +2274,6 @@
   justify-content: center;
   padding: var(--space-8) var(--space-4) var(--space-2);
   overflow: hidden;
-}
-
-/* Keep MOQ pill in the opposite top-right corner so it never overlaps .ws-ref-card__badge */
-.ws-ref-card .ws-card__moq-pill {
-  top: var(--space-3);
-  right: var(--space-3);
-  left: auto;
-  padding: var(--space-1) var(--space-3);
-  white-space: nowrap;
-}
-
-@media (max-width: 767px) {
-  .ws-ref-card .ws-card__moq-pill {
-    top: auto;
-    right: auto;
-    bottom: var(--space-2);
-    left: var(--space-2);
-  }
 }
 
 .ws-ref-card__img {
@@ -2348,6 +2336,14 @@
   font-weight: var(--fw-medium);
   color: var(--neutral-600);
   text-decoration: line-through;
+}
+
+.ws-ref-card__moq {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  line-height: var(--leading-tight);
+  color: var(--neutral-600);
 }
 
 .ws-ref-card__action {

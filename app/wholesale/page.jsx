@@ -56,7 +56,7 @@ export async function generateMetadata() {
 
   const title = hasMinPrice
     ? `Wholesale Banarasi Sarees ${priceTag} | Weave 365`
-    : 'Wholesale Banarasi Sarees & Ready Lots | Weave 365';
+    : 'Wholesale Banarasi Sarees & Ready Stock | Weave 365';
   const description = hasMinPrice
     ? `Varanasi wholesale Banarasi sarees with real INR rates (${priceTag}). Mix ${BUSINESS_FACTS.moq.starterTrialPack} trial pack, ${BUSINESS_FACTS.qualityControl.label}, GST invoice & ${BUSINESS_FACTS.fulfillment.handlingLabel.toLowerCase()} dispatch.`
     : `Varanasi wholesale Banarasi sarees with transparent INR rates, ${BUSINESS_FACTS.moq.starterTrialPack} starter trial pack, ${BUSINESS_FACTS.qualityControl.label}, GST invoice & ${BUSINESS_FACTS.fulfillment.handlingLabel.toLowerCase()} dispatch.`;
@@ -152,7 +152,7 @@ export default async function WholesaleLandingPage() {
   const itemListSchema = imageObjects.length > 0
     ? {
         '@type': 'ItemList',
-        name: 'Latest Wholesale Banarasi Saree Lots',
+        name: 'Latest Wholesale Banarasi Saree Designs',
         numberOfItems: imageObjects.length,
         itemListElement: imageObjects.map((imgObj, idx) => ({
           '@type': 'ListItem',
@@ -167,7 +167,7 @@ export default async function WholesaleLandingPage() {
     '@type': 'CollectionPage',
     '@id': `${siteUrl}/wholesale#webpage`,
     url: `${siteUrl}/wholesale`,
-    name: 'Wholesale Banarasi Sarees & Ready Lots',
+    name: 'Wholesale Banarasi Sarees & Ready Stock',
     isPartOf: {
       '@id': `${siteUrl}/#website`,
     },

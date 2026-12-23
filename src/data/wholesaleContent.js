@@ -94,9 +94,9 @@ export const WHOLESALE_CONTENT = {
     steps: [
       {
         step: '01',
-        title: 'Browse Live Lots & Real Rates',
+        title: 'Browse Live Sets & Real Rates',
         description:
-          'View wholesale catalog sets with transparent INR pricing, short SKU codes, and fabric details. Open any lot to inspect full specs and MOQ.',
+          'View wholesale catalog sets with transparent INR pricing, short SKU codes, and fabric details. Open any design to inspect full specs and MOQ.',
       },
       {
         step: '02',
@@ -108,7 +108,7 @@ export const WHOLESALE_CONTENT = {
         step: '03',
         title: 'Confirm Stock, GST & Dispatch',
         description:
-          `We confirm lot availability, share a formal proforma with GST (${BUSINESS_FACTS.gstin}), and accept ${BUSINESS_FACTS.payments.paymentAccepted}.`,
+          `We confirm stock availability, share a formal proforma with GST (${BUSINESS_FACTS.gstin}), and accept ${BUSINESS_FACTS.payments.paymentAccepted}.`,
       },
       {
         step: '04',
@@ -134,7 +134,7 @@ export const WHOLESALE_CONTENT = {
         id: 'qc',
         title: 'Quality & Purity',
         value: `${BUSINESS_FACTS.qualityControl.checkpoints}-Point QC`,
-        description: `Every lot undergoes our ${BUSINESS_FACTS.qualityControl.label} for zari finish, weave tension, selvedge integrity, stain checks, and folding.`,
+        description: `Every piece undergoes our ${BUSINESS_FACTS.qualityControl.label} for zari finish, weave tension, selvedge integrity, stain checks, and folding.`,
       },
       {
         id: 'shipping',
@@ -153,23 +153,23 @@ export const WHOLESALE_CONTENT = {
 
   catalog: {
     eyebrow: 'Wholesale Catalog',
-    title: 'Wholesale Sarees & Ready Lots',
+    title: 'Wholesale Sarees & Ready Stock',
     subtitle:
       'Transparent INR wholesale rates direct from Varanasi. Click any design for zoomable full-screen inspection, MOQ details, and 1-tap WhatsApp inquiry.',
-    emptyTitle: 'Fresh wholesale lots are being updated',
+    emptyTitle: 'Fresh wholesale designs are being updated',
     emptyDescription:
-      'No lots match the current filter right now. Clear filters to view available inventory, or message our wholesale desk on WhatsApp for the latest loom arrivals.',
+      'No products match the current filter right now. Clear filters to view available inventory, or message our wholesale desk on WhatsApp for the latest loom arrivals.',
     emptyCta: 'Message Wholesale Desk',
     resetFiltersLabel: 'Clear all filters',
     searchPlaceholder: 'Search by title, fabric, or SKU code…',
     allFabricsLabel: 'All Fabrics',
     sortOptions: [
-      { value: 'newest', label: 'Newest Lots' },
+      { value: 'newest', label: 'Newest Arrivals' },
       { value: 'price_asc', label: 'Price: Low to High' },
       { value: 'price_desc', label: 'Price: High to Low' },
     ],
     summaryLabels: {
-      totalLots: 'Active Lots',
+      totalLots: 'Active Designs',
       priceRange: 'Wholesale Range',
       fabrics: 'Distinct Fabrics',
       moq: 'MOQ',
@@ -205,17 +205,17 @@ export const WHOLESALE_CONTENT = {
     subtitle: 'Practical answers about MOQs, fabric guarantees, GST billing, and shipping timelines.',
     items: [
       {
-        question: 'What is the minimum order quantity (MOQ) for wholesale lots?',
-        answer: `For first-time B2B buyers, our Starter Trial Pack is ${BUSINESS_FACTS.moq.starterTrialPack} — you can mix and match across eligible fabrics at wholesale rates. Open any lot card to see its exact MOQ and set size. Private loom custom weaving and custom dyeing start at ${BUSINESS_FACTS.moq.customWeaving} pieces per design.`,
+        question: 'What is the minimum order quantity (MOQ) for wholesale orders?',
+        answer: `For first-time B2B buyers, our Starter Trial Pack is ${BUSINESS_FACTS.moq.starterTrialPack} — you can mix and match across eligible fabrics at wholesale rates. Open any product card to see its exact MOQ and set size. Private loom custom weaving and custom dyeing start at ${BUSINESS_FACTS.moq.customWeaving} pieces per design.`,
       },
       {
-        question: 'Do you guarantee color accuracy and consistent dye lots?',
+        question: 'Do you guarantee color accuracy and consistent dye batches?',
         answer:
-          'We photograph every wholesale lot under neutral studio lighting so colors stay true to the loom finish. Minor 5–8% shade variation can occur across screens or hand-dyed batches, and matching dye lots are grouped together when packed. Before dispatch on bulk orders, you can request a quick video check on WhatsApp.',
+          'We photograph every wholesale design under neutral studio lighting so colors stay true to the loom finish. Minor 5–8% shade variation can occur across screens or hand-dyed batches, and matching dye batches are grouped together when packed. Before dispatch on bulk orders, you can request a quick video check on WhatsApp.',
       },
       {
         question: 'How do you verify fabric purity and weaving quality?',
-        answer: `Each wholesale saree lot is inspected directly at our ${BUSINESS_FACTS.address.addressLocality} facility using a ${BUSINESS_FACTS.qualityControl.label} covering weave consistency, zari finish, border alignment, blouse piece cut, and fabric integrity. Fabric composition (pure silk, silk blend, katan, organza, tissue, georgette, etc.) is stated transparently on every catalog card.`,
+        answer: `Each wholesale saree set is inspected directly at our ${BUSINESS_FACTS.address.addressLocality} facility using a ${BUSINESS_FACTS.qualityControl.label} covering weave consistency, zari finish, border alignment, blouse piece cut, and fabric integrity. Fabric composition (pure silk, silk blend, katan, organza, tissue, georgette, etc.) is stated transparently on every catalog card.`,
       },
       {
         question: 'Will I receive a proper GST invoice for my business?',
@@ -227,7 +227,7 @@ export const WHOLESALE_CONTENT = {
       },
       {
         question: 'What are the usual dispatch and lead times?',
-        answer: `Ready-stock wholesale lots typically dispatch within ${BUSINESS_FACTS.fulfillment.handlingLabel} after payment confirmation and QC check. Custom-woven or custom-dyed orders (${BUSINESS_FACTS.moq.customWeaving}+ pcs per design) require loom scheduling — our desk confirms exact lead times on WhatsApp before you finalize.`,
+        answer: `Ready-stock wholesale orders typically dispatch within ${BUSINESS_FACTS.fulfillment.handlingLabel} after payment confirmation and QC check. Custom-woven or custom-dyed orders (${BUSINESS_FACTS.moq.customWeaving}+ pcs per design) require loom scheduling — our desk confirms exact lead times on WhatsApp before you finalize.`,
       },
     ],
   },

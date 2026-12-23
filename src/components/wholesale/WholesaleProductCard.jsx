@@ -3,7 +3,7 @@
 /**
  * @file WholesaleProductCard.jsx
  * @description Image-first portrait wholesale catalog card (~88–90% image area).
- * Shows real wholesale INR price + MOQ pill and an ultra-minimal 2-line caption.
+ * Shows real wholesale INR price with MOQ below the price and an ultra-minimal caption.
  * Fires GA4 `select_item` and invokes `onSelect(product)` when clicked.
  */
 
@@ -101,7 +101,7 @@ export function WholesaleProductCard({
     : isBestSeller
       ? { label: 'Best Seller', tone: 'best' }
       : product?.isNew
-        ? { label: 'New Arrival', tone: 'best' }
+        ? { label: 'New Arrival', tone: 'new' }
         : null;
   const subtitle = String(product?.fabric || product?.subcategory || 'Wholesale').trim();
 
@@ -127,9 +127,6 @@ export function WholesaleProductCard({
       )}
 
       <div className="ws-ref-card__media">
-        {moqLabel && (
-          <span className="ws-card__moq-pill">{moqLabel}</span>
-        )}
         {!imgFailed && resolvedSrc ? (
           <img
             src={resolvedSrc}
@@ -164,6 +161,9 @@ export function WholesaleProductCard({
                 <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
               )}
             </p>
+          )}
+          {moqLabel && (
+            <span className="ws-ref-card__moq">{moqLabel}</span>
           )}
         </div>
         <button

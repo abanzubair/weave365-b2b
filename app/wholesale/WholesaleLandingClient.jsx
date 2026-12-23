@@ -142,7 +142,7 @@ export default function WholesaleLandingClient({
     : heroRawImg;
   const heroImgAlt = heroProduct
     ? `${buildWholesaleAltText(heroProduct)} – Hero view`
-    : 'Weave 365 Varanasi Banarasi wholesale saree lots';
+    : 'Weave 365 Varanasi Banarasi wholesale saree collection';
 
   // Live product details strictly when a real DB lot exists (zero fabricated numbers)
   const liveCode = heroProduct ? getWholesaleProductCode(heroProduct) : '';
@@ -283,7 +283,7 @@ export default function WholesaleLandingClient({
             <Link
               href="/wholesale/products"
               className="ws-edge-hero__media"
-              aria-label="Browse all live wholesale Banarasi saree lots"
+              aria-label="Browse all live wholesale Banarasi sarees"
             >
               <img
                 src={heroImgUrl}
@@ -356,7 +356,7 @@ export default function WholesaleLandingClient({
                       <div className="ws-edge-preview-photo-wrap">
                         <img
                           src={liveImgUrl}
-                          alt={`${buildWholesaleAltText(heroProduct)} – Lot preview`}
+                          alt={`${buildWholesaleAltText(heroProduct)} – Design preview`}
                           width={800}
                           height={800}
                           loading="lazy"
@@ -418,7 +418,7 @@ export default function WholesaleLandingClient({
                     </div>
                     {liveCode && (
                       <div className="ws-edge-fact-row">
-                        <dt>Direct Lot Link</dt>
+                        <dt>Direct Product Link</dt>
                         <dd>?item={liveCode}</dd>
                       </div>
                     )}
@@ -484,9 +484,9 @@ export default function WholesaleLandingClient({
         <div className="ws-edge-container">
           <div className="ws-ref-rail-header">
             <h2 id="ws-edge-carousel-title" className="ws-ref-rail-title">
-              Latest wholesale lots
+              Latest wholesale designs
             </h2>
-            <div className="ws-ref-rail-tabs" role="tablist" aria-label="Filter wholesale lots">
+            <div className="ws-ref-rail-tabs" role="tablist" aria-label="Filter wholesale designs">
               <button
                 type="button"
                 role="tab"
@@ -494,7 +494,7 @@ export default function WholesaleLandingClient({
                 className={`ws-ref-rail-tab${railTab === 'all' ? ' ws-ref-rail-tab--active' : ''}`}
                 onClick={() => setRailTab('all')}
               >
-                All Lots
+                All Designs
               </button>
               {hasBestSellers && (
                 <button
@@ -535,7 +535,7 @@ export default function WholesaleLandingClient({
                     : isBestSeller
                       ? { label: 'Best Seller', tone: 'best' }
                       : product?.isNew
-                        ? { label: 'New Arrival', tone: 'best' }
+                        ? { label: 'New Arrival', tone: 'new' }
                         : null;
                   const baseSubtitle = product?.fabric || product?.subcategory || 'Wholesale';
                   const subtitle = code ? `${baseSubtitle} · ${code}` : baseSubtitle;
@@ -566,9 +566,6 @@ export default function WholesaleLandingClient({
                       )}
 
                       <div className="ws-ref-card__media">
-                        {moqLabel && (
-                          <span className="ws-card__moq-pill">{moqLabel}</span>
-                        )}
                         {imgSrc ? (
                           <img
                             src={imgSrc}
@@ -594,6 +591,9 @@ export default function WholesaleLandingClient({
                                 <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
                               )}
                             </p>
+                          )}
+                          {moqLabel && (
+                            <span className="ws-ref-card__moq">{moqLabel}</span>
                           )}
                         </div>
                         <button
@@ -629,7 +629,7 @@ export default function WholesaleLandingClient({
                     className="ws-ref-arrow-btn"
                     onClick={() => scrollCarousel(-1)}
                     disabled={!canPrev}
-                    aria-label="Scroll previous wholesale lots"
+                    aria-label="Scroll previous wholesale designs"
                   >
                     <ChevronLeft size={16} />
                   </button>
@@ -638,7 +638,7 @@ export default function WholesaleLandingClient({
                     className="ws-ref-arrow-btn"
                     onClick={() => scrollCarousel(1)}
                     disabled={!canNext}
-                    aria-label="Scroll next wholesale lots"
+                    aria-label="Scroll next wholesale designs"
                   >
                     <ChevronRight size={16} />
                   </button>
@@ -649,7 +649,7 @@ export default function WholesaleLandingClient({
             <div className="ws-empty-state">
               <h3 className="ws-empty-state__title">{WHOLESALE_CONTENT.catalog.emptyTitle}</h3>
               <p className="ws-empty-state__desc">
-                New wholesale lots from our {BUSINESS_FACTS.address.addressLocality} weaving clusters are being cataloged now. Message our desk on WhatsApp for today&apos;s stock sheet.
+                New wholesale designs from our {BUSINESS_FACTS.address.addressLocality} weaving clusters are being cataloged now. Message our desk on WhatsApp for today&apos;s stock sheet.
               </p>
               <a
                 href={landingWaUrl}
@@ -684,7 +684,7 @@ export default function WholesaleLandingClient({
               <div className="ws-edge-split__text">
                 <h3 className="ws-edge-h3">Transparent rates &amp; clear MOQs</h3>
                 <p className="ws-edge-body">
-                  Every lot displays real INR wholesale pricing upfront—open any card to check its exact set size and MOQ. Start with a {BUSINESS_FACTS.moq.starterTrialPack} trial pack or place {BUSINESS_FACTS.moq.customWeaving}-piece custom loom orders.
+                  Every design displays real INR wholesale pricing upfront—open any card to check its exact set size and MOQ. Start with a {BUSINESS_FACTS.moq.starterTrialPack} trial pack or place {BUSINESS_FACTS.moq.customWeaving}-piece custom loom orders.
                 </p>
               </div>
               <div className="ws-edge-split__visual">
@@ -696,7 +696,7 @@ export default function WholesaleLandingClient({
                   <dl className="ws-edge-fact-list">
                     {liveLotCount > 0 && (
                       <div className="ws-edge-fact-row">
-                        <dt>Active Ready Lots</dt>
+                        <dt>Active Ready Designs</dt>
                         <dd>{liveLotCount}</dd>
                       </div>
                     )}
@@ -730,7 +730,7 @@ export default function WholesaleLandingClient({
               <div className="ws-edge-split__text">
                 <h3 className="ws-edge-h3">{`${BUSINESS_FACTS.qualityControl.checkpoints}-point quality inspection`}</h3>
                 <p className="ws-edge-body">
-                  Every lot undergoes our {BUSINESS_FACTS.qualityControl.label} at our {BUSINESS_FACTS.address.addressLocality} facility before packing and dispatch.
+                  Every piece undergoes our {BUSINESS_FACTS.qualityControl.label} at our {BUSINESS_FACTS.address.addressLocality} facility before packing and dispatch.
                 </p>
               </div>
               <div className="ws-edge-split__visual">
@@ -818,7 +818,7 @@ export default function WholesaleLandingClient({
                 </h2>
                 <p className="ws-edge-subtitle">
                   {livePriceBand
-                    ? `Active ${BUSINESS_FACTS.address.addressLocality} wholesale lots currently price at ${livePriceBand} across ${liveLotCount} ready ${liveLotCount === 1 ? 'lot' : 'lots'}${liveDistinctFabrics ? ` and ${liveDistinctFabrics} ${liveDistinctFabrics === 1 ? 'fabric' : 'fabrics'}` : ''}, billed with formal GST invoices under HSN ${BUSINESS_FACTS.fulfillment.hsCodes.join(' / ')}.`
+                    ? `Active ${BUSINESS_FACTS.address.addressLocality} wholesale designs currently price at ${livePriceBand} across ${liveLotCount} ready ${liveLotCount === 1 ? 'design' : 'designs'}${liveDistinctFabrics ? ` and ${liveDistinctFabrics} ${liveDistinctFabrics === 1 ? 'fabric' : 'fabrics'}` : ''}, billed with formal GST invoices under HSN ${BUSINESS_FACTS.fulfillment.hsCodes.join(' / ')}.`
                     : `Live wholesale rates, weights, and set MOQs pulled directly from our active ${BUSINESS_FACTS.address.addressLocality} inventory.`}
                 </p>
               </div>
@@ -829,7 +829,7 @@ export default function WholesaleLandingClient({
                     <tr>
                       <th scope="col">Fabric</th>
                       <th scope="col">Weave / Grade</th>
-                      <th scope="col">Ready Lots</th>
+                      <th scope="col">Ready Sets</th>
                       <th scope="col">Wholesale Rate (INR)</th>
                       <th scope="col">Set Weight</th>
                       {showLengthCol && <th scope="col">Length</th>}
@@ -937,7 +937,7 @@ export default function WholesaleLandingClient({
                 Varanasi Wholesale Desk
               </h2>
               <p className="ws-edge-body">
-                Visit our Chowk hub for in-person sample reviews or message our wholesale team directly on WhatsApp for today&apos;s ready-stock lots, video checks, and export quotes.
+                Visit our Chowk hub for in-person sample reviews or message our wholesale team directly on WhatsApp for today&apos;s ready stock, video checks, and export quotes.
               </p>
               <div className="ws-desk-card__actions">
                 <a
