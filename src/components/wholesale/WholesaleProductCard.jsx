@@ -13,7 +13,9 @@ import {
   getOptimizedImageUrl,
   getOriginalImageUrl,
 } from '../../utils/imageOptimizer.js';
-import { trackEvent } from '../../utils/analytics.js';
+import { trackEvent, trackWhatsAppClick } from '../../utils/analytics.js';
+import { getProductWhatsAppUrl } from '../../data/wholesaleContent.js';
+import { WhatsappIcon } from '../WhatsappIcon.jsx';
 import {
   getWholesaleProductCode,
   getWholesaleProductPrice,
@@ -70,6 +72,10 @@ export function WholesaleProductCard({
   const moqLabel = getWholesaleMoqLabel(product);
   const altText = buildWholesaleAltText(product);
   const shouldLoadEager = Boolean(priority || eager);
+  const whatsappUrl = useMemo(
+    () => getProductWhatsAppUrl({ title, code, moq: moqLabel }),
+    [title, code, moqLabel]
+  );
 
   const handleClick = useCallback(() => {
     if (code) {
@@ -169,31 +175,24 @@ export function WholesaleProductCard({
             <span className="ws-ref-card__moq">{moqLabel}</span>
           )}
         </div>
-        <button
-          type="button"
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
           className="ws-ref-card__action"
-          aria-label={`View ${title} details and inquire on WhatsApp`}
+          aria-label={`Enquire about ${title} on WhatsApp`}
+          title="Enquire on WhatsApp"
           onClick={(e) => {
             e.stopPropagation();
-            handleClick();
+            trackWhatsAppClick('wholesale_card_enquiry', {
+              product_code: code || undefined,
+              product_title: title || undefined,
+            });
           }}
+          onKeyDown={(e) => e.stopPropagation()}
         >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-            <path d="M3 6h18" />
-            <path d="M16 10a4 4 0 0 1-8 0" />
-          </svg>
-        </button>
+          <WhatsappIcon size={17} aria-hidden="true" />
+        </a>
       </div>
     </article>
   );

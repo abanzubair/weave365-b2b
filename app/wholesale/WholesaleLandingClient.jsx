@@ -10,7 +10,8 @@ import {
   getWholesaleMoqLabel,
   buildWholesaleAltText,
 } from '../../src/components/wholesale/index.js';
-import { WHOLESALE_CONTENT, getLandingWhatsAppUrl } from '../../src/data/wholesaleContent.js';
+import { WHOLESALE_CONTENT, getLandingWhatsAppUrl, getProductWhatsAppUrl } from '../../src/data/wholesaleContent.js';
+import { WhatsappIcon } from '../../src/components/WhatsappIcon.jsx';
 import { BUSINESS_FACTS } from '../../src/data/businessFacts.js';
 import { getOptimizedImageUrl } from '../../src/utils/imageOptimizer.js';
 import { trackEvent, trackWhatsAppClick } from '../../src/utils/analytics.js';
@@ -95,6 +96,281 @@ const QC_CHECKS = [
   'Folding',
 ];
 
+const WHOLESALE_CATEGORY_RAILS = [
+  { id: 'saree', title: 'Wholesale Sarees' },
+  { id: 'suit', title: 'Wholesale Suits' },
+  { id: 'dupatta', title: 'Wholesale Dupattas' },
+  { id: 'lehenga', title: 'Wholesale Lehengas' },
+  { id: 'other', title: 'More Wholesale Designs' },
+];
+
+function getWholesaleCategoryBucket(product) {
+  const primary = String(product?.subcategory || product?.categoryLabel || '').trim().toLowerCase();
+  if (primary) {
+    if (/\b(saree|sarees|sari|saris)\b/.test(primary)) return 'saree';
+    if (/\b(suit|suits|salwar|kurti|kurta|dress\s*material|unstitched)\b/.test(primary)) return 'suit';
+    if (/\b(dupatta|dupattas|stole|shawl|odhani)\b/.test(primary)) return 'dupatta';
+    if (/\b(lehenga|lehengas|ghagra|chaniya)\b/.test(primary)) return 'lehenga';
+  }
+
+  const fallback = String(product?.title || '').trim().toLowerCase();
+  if (/\b(suit|suits|salwar|kurti|kurta|dress\s*material|unstitched)\b/.test(fallback)) return 'suit';
+  if (/\b(lehenga|lehengas|ghagra|chaniya)\b/.test(fallback)) return 'lehenga';
+  if (/\b(dupatta|dupattas|stole|shawl|odhani)\b/.test(fallback)) return 'dupatta';
+  if (/\b(saree|sarees|sari|saris)\b/.test(fallback)) return 'saree';
+
+  return 'other';
+}
+
+function WholesaleCategoryRail({ id, title, items, onSelectLot }) {
+  const [railTab, setRailTab] = useState('all');
+  const trackRef = useRef(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+  const [progressBar, setProgressBar] = useState({ widthPct: 35, leftPct: 0 });
+
+  const hasBestSellers = useMemo(
+    () => items.some((p) => Array.isArray(p?.tags) && p.tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t))),
+    [items]
+  );
+  const hasNewArrivals = useMemo(
+    () => items.some((p) => Boolean(p?.isNew)),
+    [items]
+  );
+
+  const displayedLots = useMemo(() => {
+    if (railTab === 'best' && hasBestSellers) {
+      return items.filter((p) => Array.isArray(p?.tags) && p.tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t)));
+    }
+    if (railTab === 'new' && hasNewArrivals) {
+      return items.filter((p) => Boolean(p?.isNew));
+    }
+    return items;
+  }, [items, railTab, hasBestSellers, hasNewArrivals]);
+
+  const updateScrollState = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    if (maxScroll <= 0 || el.scrollWidth <= 0) {
+      setProgressBar({ widthPct: 100, leftPct: 0 });
+      return;
+    }
+    const widthPct = Math.max(18, Math.min(100, (el.clientWidth / el.scrollWidth) * 100));
+    const maxLeft = 100 - widthPct;
+    const leftPct = (el.scrollLeft / maxScroll) * maxLeft;
+    setProgressBar({ widthPct, leftPct });
+  }, []);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (el) el.scrollTo({ left: 0, behavior: 'auto' });
+    updateScrollState();
+    if (!el) return undefined;
+    el.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState);
+    return () => {
+      el.removeEventListener('scroll', updateScrollState);
+      window.removeEventListener('resize', updateScrollState);
+    };
+  }, [displayedLots.length, railTab, updateScrollState]);
+
+  const scrollCarousel = useCallback((dir) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.max(300, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }, []);
+
+  if (!items.length) return null;
+
+  const headingId = `ws-edge-carousel-${id}`;
+
+  return (
+    <div className="ws-ref-rail-block" aria-labelledby={headingId}>
+      <div className="ws-ref-rail-header">
+        <h2 id={headingId} className="ws-ref-rail-title">
+          {title}
+        </h2>
+        {(hasBestSellers || hasNewArrivals) && (
+          <div className="ws-ref-rail-tabs" role="tablist" aria-label={`Filter ${title}`}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={railTab === 'all'}
+              className={`ws-ref-rail-tab${railTab === 'all' ? ' ws-ref-rail-tab--active' : ''}`}
+              onClick={() => setRailTab('all')}
+            >
+              All Designs
+            </button>
+            {hasBestSellers && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={railTab === 'best'}
+                className={`ws-ref-rail-tab${railTab === 'best' ? ' ws-ref-rail-tab--active' : ''}`}
+                onClick={() => setRailTab('best')}
+              >
+                Best Sellers
+              </button>
+            )}
+            {hasNewArrivals && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={railTab === 'new'}
+                className={`ws-ref-rail-tab${railTab === 'new' ? ' ws-ref-rail-tab--active' : ''}`}
+                onClick={() => setRailTab('new')}
+              >
+                New Arrivals
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div ref={trackRef} className="ws-ref-rail-track" role="list">
+        {displayedLots.map((product, idx) => {
+          const code = getWholesaleProductCode(product);
+          const price = getWholesaleProductPrice(product);
+          const compareAt = Number(product?.compareAtPrice) > price ? Number(product.compareAtPrice) : null;
+          const tags = Array.isArray(product?.tags) ? product.tags : [];
+          const isBestSeller = tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t));
+          const badge = compareAt
+            ? { label: 'Sale', tone: 'sale' }
+            : isBestSeller
+              ? { label: 'Best Seller', tone: 'best' }
+              : product?.isNew
+                ? { label: 'New Arrival', tone: 'new' }
+                : null;
+          const baseSubtitle = product?.fabric || product?.subcategory || 'Wholesale';
+          const subtitle = code ? `${code} · ${baseSubtitle}` : baseSubtitle;
+          const moqLabel = getWholesaleMoqLabel(product);
+          const whatsappUrl = getProductWhatsAppUrl({
+            title: product?.title || code || 'Wholesale Lot',
+            code,
+            moq: moqLabel,
+          });
+          const rawImg = product?.cover || product?.images?.[0] || '';
+          const imgSrc = rawImg && rawImg.startsWith('http')
+            ? getOptimizedImageUrl(rawImg, 720)
+            : rawImg;
+          const alt = buildWholesaleAltText(product);
+          return (
+            <article
+              key={code || idx}
+              role="listitem"
+              className="ws-ref-card"
+              onClick={() => onSelectLot(product, displayedLots, idx, id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectLot(product, displayedLots, idx, id);
+                }
+              }}
+              tabIndex={0}
+            >
+              {badge && (
+                <span className={`ws-ref-card__badge ws-ref-card__badge--${badge.tone}`}>
+                  {badge.label}
+                </span>
+              )}
+
+              <div className="ws-ref-card__media">
+                {imgSrc ? (
+                  <img
+                    src={imgSrc}
+                    alt={alt}
+                    width={420}
+                    height={520}
+                    loading={id === 'saree' && idx < 4 ? 'eager' : 'lazy'}
+                    className="ws-ref-card__img"
+                  />
+                ) : (
+                  <span className="ws-edge-preview-small">Image unavailable</span>
+                )}
+              </div>
+
+              <div className="ws-ref-card__footer">
+                <div className="ws-ref-card__info">
+                  <span className="ws-ref-card__eyebrow">{subtitle}</span>
+                  <h3 className="ws-ref-card__title">{product.title}</h3>
+                  {price > 0 && (
+                    <>
+                      <p className="ws-ref-card__price">
+                        <span>{formatWholesaleInr(price)}</span>
+                        {compareAt && (
+                          <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
+                        )}
+                      </p>
+                      <span className="ws-ref-card__tax-note">Excluding GST &amp; shipping</span>
+                    </>
+                  )}
+                  {moqLabel && (
+                    <span className="ws-ref-card__moq">{moqLabel}</span>
+                  )}
+                </div>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ws-ref-card__action"
+                  aria-label={`Enquire about ${product.title} on WhatsApp`}
+                  title="Enquire on WhatsApp"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trackWhatsAppClick('wholesale_card_enquiry', {
+                      product_code: code || undefined,
+                      product_title: product?.title || undefined,
+                    });
+                  }}
+                  onKeyDown={(e) => e.stopPropagation()}
+                >
+                  <WhatsappIcon size={17} aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="ws-ref-rail-bottom">
+        <div className="ws-ref-progress" aria-hidden="true">
+          <div
+            className="ws-ref-progress__bar"
+            style={{
+              width: `${progressBar.widthPct}%`,
+              left: `${progressBar.leftPct}%`,
+            }}
+          />
+        </div>
+        <div className="ws-ref-rail-arrows">
+          <button
+            type="button"
+            className="ws-ref-arrow-btn"
+            onClick={() => scrollCarousel(-1)}
+            disabled={!canPrev}
+            aria-label={`Scroll previous ${title.toLowerCase()}`}
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <button
+            type="button"
+            className="ws-ref-arrow-btn"
+            onClick={() => scrollCarousel(1)}
+            disabled={!canNext}
+            aria-label={`Scroll next ${title.toLowerCase()}`}
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function WholesaleLandingClient({
   latestLots = [],
   featuredLots = [],
@@ -105,12 +381,7 @@ export default function WholesaleLandingClient({
   reviews = [],
 }) {
   const [activeStep, setActiveStep] = useState(0);
-  const [railTab, setRailTab] = useState('all');
   const [lightboxState, setLightboxState] = useState({ products: [], index: -1 });
-  const trackRef = useRef(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
-  const [progressBar, setProgressBar] = useState({ widthPct: 35, leftPct: 0 });
 
   const landingWaUrl = useMemo(() => getLandingWhatsAppUrl(), []);
 
@@ -172,61 +443,17 @@ export default function WholesaleLandingClient({
     ? Number(summary.distinctFabrics)
     : null;
 
-  const hasBestSellers = useMemo(
-    () => carouselLots.some((p) => Array.isArray(p?.tags) && p.tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t))),
-    [carouselLots]
-  );
-
-  const hasNewArrivals = useMemo(
-    () => carouselLots.some((p) => Boolean(p?.isNew)),
-    [carouselLots]
-  );
-
-  const displayedCarouselLots = useMemo(() => {
-    if (railTab === 'best' && hasBestSellers) {
-      return carouselLots.filter((p) => Array.isArray(p?.tags) && p.tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t)));
+  const categoryRails = useMemo(() => {
+    const buckets = new Map(WHOLESALE_CATEGORY_RAILS.map((cfg) => [cfg.id, []]));
+    for (const product of carouselLots) {
+      const bucketId = getWholesaleCategoryBucket(product);
+      const list = buckets.get(bucketId) || buckets.get('other');
+      list.push(product);
     }
-    if (railTab === 'new' && hasNewArrivals) {
-      return carouselLots.filter((p) => Boolean(p?.isNew));
-    }
-    return carouselLots;
-  }, [carouselLots, railTab, hasBestSellers, hasNewArrivals]);
-
-  const updateScrollState = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    if (maxScroll <= 0 || el.scrollWidth <= 0) {
-      setProgressBar({ widthPct: 100, leftPct: 0 });
-      return;
-    }
-    const widthPct = Math.max(18, Math.min(100, (el.clientWidth / el.scrollWidth) * 100));
-    const maxLeft = 100 - widthPct;
-    const leftPct = (el.scrollLeft / maxScroll) * maxLeft;
-    setProgressBar({ widthPct, leftPct });
-  }, []);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (el) el.scrollTo({ left: 0, behavior: 'auto' });
-    updateScrollState();
-    if (!el) return undefined;
-    el.addEventListener('scroll', updateScrollState, { passive: true });
-    window.addEventListener('resize', updateScrollState);
-    return () => {
-      el.removeEventListener('scroll', updateScrollState);
-      window.removeEventListener('resize', updateScrollState);
-    };
-  }, [displayedCarouselLots.length, railTab, updateScrollState]);
-
-  const scrollCarousel = useCallback((dir) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const step = Math.max(300, Math.round(el.clientWidth * 0.72));
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
-  }, []);
+    return WHOLESALE_CATEGORY_RAILS
+      .map((cfg) => ({ ...cfg, items: buckets.get(cfg.id) || [] }))
+      .filter((rail) => rail.items.length > 0);
+  }, [carouselLots]);
 
   const handleLandingWhatsAppClick = useCallback((label) => {
     trackWhatsAppClick({
@@ -236,17 +463,17 @@ export default function WholesaleLandingClient({
     });
   }, []);
 
-  const handleSelectLot = useCallback((product, idx) => {
+  const handleSelectLot = useCallback((product, productsList, idx, categoryId) => {
     const sku = getWholesaleProductCode(product);
     trackEvent('select_item', {
-      item_list_name: 'wholesale_landing_carousel',
+      item_list_name: `wholesale_landing_${categoryId || 'carousel'}`,
       item_id: sku,
     });
-    setLightboxState({ products: displayedCarouselLots, index: idx });
-  }, [displayedCarouselLots]);
+    setLightboxState({ products: productsList, index: idx });
+  }, []);
 
   const steps = WHOLESALE_CONTENT.howItWorks.steps || [];
-  const hasLiveLots = liveLotCount > 0 && carouselLots.length > 0;
+  const hasLiveLots = liveLotCount > 0 && categoryRails.length > 0;
 
   return (
     <div className="wholesale-page ws-edge">
@@ -475,179 +702,25 @@ export default function WholesaleLandingClient({
         </div>
       </section>
 
-      {/* Band 3 — Horizontal Peeking Carousel (flat image-first cards, no box-inside-box) */}
+      {/* Band 3 — Category Product Rails (Sarees first, then Suits, etc.; empty categories hidden) */}
       <section
         id="wholesale-live-lots"
         className="ws-edge-band"
-        aria-labelledby="ws-edge-carousel-title"
+        aria-label="Wholesale product categories"
       >
         <div className="ws-edge-container">
-          <div className="ws-ref-rail-header">
-            <h2 id="ws-edge-carousel-title" className="ws-ref-rail-title">
-              Latest wholesale designs
-            </h2>
-            <div className="ws-ref-rail-tabs" role="tablist" aria-label="Filter wholesale designs">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={railTab === 'all'}
-                className={`ws-ref-rail-tab${railTab === 'all' ? ' ws-ref-rail-tab--active' : ''}`}
-                onClick={() => setRailTab('all')}
-              >
-                All Designs
-              </button>
-              {hasBestSellers && (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={railTab === 'best'}
-                  className={`ws-ref-rail-tab${railTab === 'best' ? ' ws-ref-rail-tab--active' : ''}`}
-                  onClick={() => setRailTab('best')}
-                >
-                  Best Sellers
-                </button>
-              )}
-              {hasNewArrivals && (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={railTab === 'new'}
-                  className={`ws-ref-rail-tab${railTab === 'new' ? ' ws-ref-rail-tab--active' : ''}`}
-                  onClick={() => setRailTab('new')}
-                >
-                  New Arrivals
-                </button>
-              )}
-            </div>
-          </div>
-
           {hasLiveLots ? (
-            <>
-              <div ref={trackRef} className="ws-ref-rail-track" role="list">
-                {displayedCarouselLots.map((product, idx) => {
-                  const code = getWholesaleProductCode(product);
-                  const price = getWholesaleProductPrice(product);
-                  const compareAt = Number(product?.compareAtPrice) > price ? Number(product.compareAtPrice) : null;
-                  const tags = Array.isArray(product?.tags) ? product.tags : [];
-                  const isBestSeller = tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t));
-                  const badge = compareAt
-                    ? { label: 'Sale', tone: 'sale' }
-                    : isBestSeller
-                      ? { label: 'Best Seller', tone: 'best' }
-                      : product?.isNew
-                        ? { label: 'New Arrival', tone: 'new' }
-                        : null;
-                  const baseSubtitle = product?.fabric || product?.subcategory || 'Wholesale';
-                  const subtitle = code ? `${code} · ${baseSubtitle}` : baseSubtitle;
-                  const moqLabel = getWholesaleMoqLabel(product);
-                  const rawImg = product?.cover || product?.images?.[0] || '';
-                  const imgSrc = rawImg && rawImg.startsWith('http')
-                    ? getOptimizedImageUrl(rawImg, 720)
-                    : rawImg;
-                  const alt = buildWholesaleAltText(product);
-                  return (
-                    <article
-                      key={code || idx}
-                      role="listitem"
-                      className="ws-ref-card"
-                      onClick={() => handleSelectLot(product, idx)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleSelectLot(product, idx);
-                        }
-                      }}
-                      tabIndex={0}
-                    >
-                      {badge && (
-                        <span className={`ws-ref-card__badge ws-ref-card__badge--${badge.tone}`}>
-                          {badge.label}
-                        </span>
-                      )}
-
-                      <div className="ws-ref-card__media">
-                        {imgSrc ? (
-                          <img
-                            src={imgSrc}
-                            alt={alt}
-                            width={420}
-                            height={520}
-                            loading={idx < 4 ? 'eager' : 'lazy'}
-                            className="ws-ref-card__img"
-                          />
-                        ) : (
-                          <span className="ws-edge-preview-small">Image unavailable</span>
-                        )}
-                      </div>
-
-                      <div className="ws-ref-card__footer">
-                        <div className="ws-ref-card__info">
-                          <span className="ws-ref-card__eyebrow">{subtitle}</span>
-                          <h3 className="ws-ref-card__title">{product.title}</h3>
-                          {price > 0 && (
-                            <>
-                              <p className="ws-ref-card__price">
-                                <span>{formatWholesaleInr(price)}</span>
-                                {compareAt && (
-                                  <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
-                                )}
-                              </p>
-                              <span className="ws-ref-card__tax-note">Excluding GST &amp; shipping</span>
-                            </>
-                          )}
-                          {moqLabel && (
-                            <span className="ws-ref-card__moq">{moqLabel}</span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          className="ws-ref-card__action"
-                          aria-label={`View ${product.title} details and inquire on WhatsApp`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSelectLot(product, idx);
-                          }}
-                        >
-                          <ShoppingBag size={15} />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
-              <div className="ws-ref-rail-bottom">
-                <div className="ws-ref-progress" aria-hidden="true">
-                  <div
-                    className="ws-ref-progress__bar"
-                    style={{
-                      width: `${progressBar.widthPct}%`,
-                      left: `${progressBar.leftPct}%`,
-                    }}
-                  />
-                </div>
-                <div className="ws-ref-rail-arrows">
-                  <button
-                    type="button"
-                    className="ws-ref-arrow-btn"
-                    onClick={() => scrollCarousel(-1)}
-                    disabled={!canPrev}
-                    aria-label="Scroll previous wholesale designs"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="ws-ref-arrow-btn"
-                    onClick={() => scrollCarousel(1)}
-                    disabled={!canNext}
-                    aria-label="Scroll next wholesale designs"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
-            </>
+            <div className="ws-ref-rails-stack">
+              {categoryRails.map((rail) => (
+                <WholesaleCategoryRail
+                  key={rail.id}
+                  id={rail.id}
+                  title={rail.title}
+                  items={rail.items}
+                  onSelectLot={handleSelectLot}
+                />
+              ))}
+            </div>
           ) : (
             <div className="ws-empty-state">
               <h3 className="ws-empty-state__title">{WHOLESALE_CONTENT.catalog.emptyTitle}</h3>

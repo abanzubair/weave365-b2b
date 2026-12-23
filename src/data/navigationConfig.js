@@ -70,7 +70,7 @@ export const NAV_MENUS = [
         heading: 'Bulk & Ready Lots',
         links: [
           { label: 'Wholesale Hub', to: 'wholesale', href: '/wholesale' },
-          { label: 'Ready Wholesale Catalog', to: 'wholesale/products', href: '/wholesale/products' },
+          { label: 'Wholesale Catalog', to: 'wholesale/products', href: '/wholesale/products' },
           { label: 'Banarasi Wholesale & Export', to: 'wholesale-banarasi-sarees', href: '/wholesale-banarasi-sarees' },
           { label: 'Sourcing Partners', to: 'sourcing-partners', href: '/sourcing-partners' },
           { label: 'Bulk & Export Quote', to: 'bulk-inquiry', href: '/bulk-inquiry' },

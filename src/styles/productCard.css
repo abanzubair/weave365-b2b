@@ -15,7 +15,7 @@
   position: relative;
   background: var(--white);
   border: 1px solid transparent;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-lg) var(--radius-lg) 36px 36px;
   overflow: visible;
   transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.3s ease;
   display: flex;
@@ -42,8 +42,7 @@
 }
 
 .product-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--slate-900) 7%, transparent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--slate-900) 3.5%, transparent);
   border-color: transparent;
 }
 
@@ -339,33 +338,92 @@
 
 .buy-card-btn.sell-circle-btn,
 .sell-circle-btn {
+  position: relative;
   width: 56px !important;
   min-width: 56px !important;
   height: 40px !important;
   min-height: 40px !important;
   padding: 0 !important;
   border-radius: var(--radius-full) !important;
-  background: color-mix(in srgb, var(--slate-900) 64%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-  border: 1px solid color-mix(in srgb, var(--neutral-0) 24%, transparent) !important;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 22%, transparent), 0 6px 16px rgba(15, 23, 42, 0.14) !important;
-  color: var(--neutral-0) !important;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease !important;
+  border: none !important;
+  --color-1: var(--neutral-0);
+  --color-2: var(--slate-50);
+  --color-3: var(--blue-50);
+  --color-4: var(--pink-100);
+  --color-5: var(--indigo-50);
+  --border-angle: 20deg;
+  --border-color-1: rgba(99, 102, 241, 0.18);
+  --border-color-2: rgba(217, 70, 239, 0.32);
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--color-1) var(--stop-1),
+    var(--color-2) var(--stop-2),
+    var(--color-3) var(--stop-3),
+    var(--color-4) var(--stop-4),
+    var(--color-5) var(--stop-5)
+  ) !important;
+  box-shadow: none !important;
+  color: var(--blue-600) !important;
+  transition: transform 150ms ease;
+}
+
+.buy-card-btn.sell-circle-btn::before,
+.sell-circle-btn::before,
+.buy-trigger-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    var(--border-angle),
+    var(--border-color-1),
+    var(--border-color-2)
+  );
+  -webkit-mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--neutral-0) 0 0) content-box, linear-gradient(var(--neutral-0) 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .buy-card-btn.sell-circle-btn:hover,
 .buy-card-btn.sell-circle-btn.is-open,
 .sell-circle-btn:hover,
 .sell-circle-btn.is-open {
-  background: color-mix(in srgb, var(--slate-900) 78%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--neutral-0) 32%, transparent) !important;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 28%, transparent), 0 8px 20px rgba(15, 23, 42, 0.2) !important;
-  color: var(--neutral-0) !important;
+  --pos-x: 0%;
+  --pos-y: 91.51%;
+  --spread-x: 120.24%;
+  --spread-y: 103.18%;
+  --color-1: var(--pink-100);
+  --color-2: var(--orange-100);
+  --color-3: var(--amber-200);
+  --color-4: var(--indigo-100);
+  --color-5: var(--slate-50);
+  --border-angle: 190deg;
+  --border-color-1: rgba(244, 114, 182, 0.18);
+  --border-color-2: rgba(245, 158, 11, 0.45);
+  --stop-1: 0%;
+  --stop-2: 8.8%;
+  --stop-3: 21.44%;
+  --stop-4: 71.34%;
+  --stop-5: 85.76%;
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--color-1) var(--stop-1),
+    var(--color-2) var(--stop-2),
+    var(--color-3) var(--stop-3),
+    var(--color-4) var(--stop-4),
+    var(--color-5) var(--stop-5)
+  ) !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--blue-600) !important;
+  transform: none !important;
 }
 
 .sell-circle-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.99);
 }
 
 .sell-circle-btn:focus-visible,
@@ -375,10 +433,12 @@
 }
 
 .buy-card-btn.sell-circle-btn svg {
-  color: var(--neutral-0) !important;
+  color: var(--blue-600) !important;
 }
 
 .sell-circle-btn svg {
+  position: relative;
+  z-index: 2;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -442,8 +502,6 @@
 }
 
 @supports not (backdrop-filter: blur(1px)) {
-  .buy-card-btn.sell-circle-btn,
-  .sell-circle-btn,
   .plus-menu-stack .sheet-item,
   .plus-menu-stack .sheet-item.reseller-primary,
   .plus-menu-stack .sheet-item.reseller-secondary {
@@ -962,20 +1020,91 @@
 }
 
 .buy-trigger-btn {
-  background: #ffffff !important;
-  color: #18181b !important;
-  border: 1.5px solid #a1a1aa !important;
+  position: relative;
+  --color-1: var(--neutral-0);
+  --color-2: var(--slate-50);
+  --color-3: var(--blue-50);
+  --color-4: var(--pink-100);
+  --color-5: var(--indigo-50);
+  --border-angle: 20deg;
+  --border-color-1: rgba(99, 102, 241, 0.18);
+  --border-color-2: rgba(217, 70, 239, 0.32);
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--color-1) var(--stop-1),
+    var(--color-2) var(--stop-2),
+    var(--color-3) var(--stop-3),
+    var(--color-4) var(--stop-4),
+    var(--color-5) var(--stop-5)
+  ) !important;
+  color: var(--slate-900) !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: transform 150ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .buy-card-btn.sell-circle-btn,
+  .sell-circle-btn,
+  .buy-trigger-btn {
+    transition:
+      --pos-x 0.5s,
+      --pos-y 0.5s,
+      --spread-x 0.5s,
+      --spread-y 0.5s,
+      --color-1 0.5s,
+      --color-2 0.5s,
+      --color-3 0.5s,
+      --color-4 0.5s,
+      --color-5 0.5s,
+      --border-angle 0.5s,
+      --border-color-1 0.5s,
+      --border-color-2 0.5s,
+      --stop-1 0.5s,
+      --stop-2 0.5s,
+      --stop-3 0.5s,
+      --stop-4 0.5s,
+      --stop-5 0.5s,
+      transform 150ms ease !important;
+  }
+}
+
+.buy-trigger-btn:hover,
+.buy-trigger-btn:active {
+  --pos-x: 0%;
+  --pos-y: 91.51%;
+  --spread-x: 120.24%;
+  --spread-y: 103.18%;
+  --color-1: var(--pink-100);
+  --color-2: var(--orange-100);
+  --color-3: var(--amber-200);
+  --color-4: var(--indigo-100);
+  --color-5: var(--slate-50);
+  --border-angle: 190deg;
+  --border-color-1: rgba(244, 114, 182, 0.18);
+  --border-color-2: rgba(245, 158, 11, 0.45);
+  --stop-1: 0%;
+  --stop-2: 8.8%;
+  --stop-3: 21.44%;
+  --stop-4: 71.34%;
+  --stop-5: 85.76%;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--slate-900) !important;
 }
 
 .buy-trigger-btn:hover {
-  background: #f4f4f5 !important;
-  border-color: #71717a !important;
-  color: #18181b !important;
-  transform: translateY(-1px) !important;
+  transform: none !important;
+}
+
+.buy-trigger-btn:active {
+  transform: scale(0.99) !important;
 }
 
 .buy-trigger-btn svg {
-  color: var(--slate-900) !important;
+  position: relative;
+  z-index: 2;
+  color: var(--blue-600) !important;
 }
 
 
@@ -1188,7 +1317,7 @@
 
   /* --- Product Card: compact mobile layout --- */
   .product-card {
-    border-radius: 10px;
+    border-radius: 10px 10px 24px 24px;
     display: flex;
     flex-direction: column;
     height: 100%;

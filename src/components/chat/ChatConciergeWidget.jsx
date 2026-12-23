@@ -306,14 +306,15 @@ const CHAT_WIDGET_STYLES = `
   isolation: isolate;
   overflow: hidden;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  width: min(268px, calc(100vw - 32px));
+  width: fit-content;
+  max-width: calc(100vw - 32px);
   background: var(--color-bg-surface);
   border: none;
   border-radius: 16px;
-  padding: 12px 12px 12px 14px;
+  padding: 6px 6px 6px 14px;
   box-shadow:
     0 14px 32px -6px rgba(15, 23, 42, 0.16),
     0 4px 12px rgba(15, 23, 42, 0.06),
@@ -479,10 +480,8 @@ const CHAT_WIDGET_STYLES = `
 }
 
 .wc-teaser-open-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  display: inline-flex;
+  align-items: center;
   flex: 1 1 auto;
   min-width: 0;
   padding: 0;
@@ -508,15 +507,9 @@ const CHAT_WIDGET_STYLES = `
   color: var(--slate-900);
 }
 
-.wc-teaser-subcopy {
-  font-size: var(--text-sm);
-  font-weight: var(--fw-small);
-  line-height: 1.45;
-  color: var(--slate-700);
-}
-
 .wc-teaser-open-btn .wc-ai-icon {
   color: var(--blue-600);
+  flex-shrink: 0;
 }
 
 .wc-teaser-open-btn:hover .wc-teaser-title {
@@ -529,7 +522,7 @@ const CHAT_WIDGET_STYLES = `
   justify-content: center;
   min-width: 24px;
   min-height: 24px;
-  margin: -2px -2px 0 0;
+  margin: 0;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -547,8 +540,7 @@ const CHAT_WIDGET_STYLES = `
 
 @media (min-width: 769px) {
   .wc-teaser {
-    width: 280px;
-    padding: 13px 13px 13px 15px;
+    padding: 10px 10px 10px 14px;
     gap: 10px;
   }
 }
@@ -2256,11 +2248,6 @@ export function ChatConciergeWidget() {
                   ? 'Bulk rates or fabric check?'
                   : 'Need help sourcing?'}
               </span>
-            </span>
-            <span className="wc-teaser-subcopy">
-              {isProductPage
-                ? 'Wholesale MOQ, factory rates, or a fabric video.'
-                : 'Wholesale MOQ, zero-inventory reselling, or saree photo match.'}
             </span>
           </button>
           <button

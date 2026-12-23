@@ -94,6 +94,7 @@ function normalizeWholesaleRow(row) {
     slug: 'wholesale',
     category: 'Wholesale',
     categorySlug: 'wholesale',
+    subcategory: normalizeSpecValue(row.subcategory || specs.type || specs.productType || ''),
     title: String(row.title || '').trim(),
     subtitle: String(row.subtitle || '').trim(),
     summary: String(row.summary || '').trim(),
