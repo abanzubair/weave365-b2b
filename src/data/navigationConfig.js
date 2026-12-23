@@ -63,7 +63,6 @@ export const NAV_MENUS = [
       'bulk-inquiry',
       'custom-weaving',
       'custom-woven',
-      'white-label',
     ],
     columns: [
       {
@@ -80,7 +79,6 @@ export const NAV_MENUS = [
         heading: 'Custom & Private Label',
         links: [
           { label: 'Custom Loom Weaving', to: 'custom-weaving', href: '/custom-weaving' },
-          { label: 'White Label Manufacturing', to: 'white-label', href: '/white-label' },
         ],
       },
     ],
@@ -95,6 +93,7 @@ export const NAV_MENUS = [
       'resell-sarees-online',
       'resell',
       'dropshipping',
+      'white-label',
       'reseller-faqs',
       'reseller-dashboard',
       'developer-api',
@@ -105,6 +104,7 @@ export const NAV_MENUS = [
         links: [
           { label: 'Resell Sarees Online', to: 'resell-sarees-online', href: '/resell-sarees-online' },
           { label: 'Saree Dropshipping', to: 'dropshipping', href: '/dropshipping' },
+          { label: 'White Label Manufacturing', to: 'white-label', href: '/white-label' },
           { label: 'Reseller FAQs', to: 'reseller-faqs', href: '/reseller-faqs' },
         ],
       },

@@ -650,6 +650,44 @@ export default function BuyerPipeline({
       .join(' ');
   };
 
+  const getBuyerTypeParts = (profile) => {
+    if (!profile) return { type: 'Customer', subType: '' };
+    if (isIncomplete(profile)) return { type: 'Drop Off', subType: '' };
+    const roleKey = getProfileRoleKey(profile);
+    if (roleKey === 'affiliate') {
+      return { type: 'Affiliate', subType: '' };
+    }
+    if (roleKey === 'customer') {
+      return { type: 'Customer', subType: '' };
+    }
+    if (roleKey === 'supplier') {
+      const supplierSub = normalizeSupplierSubtype(
+        profile.qualification?.business_type || profile.buyer_subtype
+      );
+      return { type: 'Supplier', subType: supplierSub || '' };
+    }
+    const qualTypeId = String(profile.qualification?.business_type || '').trim();
+    const matchedBiz = qualTypeId
+      ? BUSINESS_TYPES.find((b) => b.id === qualTypeId)
+      : null;
+    const rawSub = String(
+      matchedBiz?.subtype ||
+      profile.qualification?.business_type_label ||
+      profile.buyer_subtype ||
+      ''
+    ).trim();
+    let subType = '';
+    if (rawSub) {
+      let clean = rawSub.split('(')[0].split('/')[0].trim();
+      if (clean.toLowerCase() === 'wholeseller') clean = 'Wholesaler';
+      if (clean.toLowerCase() === 'buyer') clean = 'Business';
+      if (clean && !['customer', 'user'].includes(clean.toLowerCase())) {
+        subType = toTitleCase(clean);
+      }
+    }
+    return { type: 'Business', subType };
+  };
+
   const getBuyerTypeLabel = (profile) => {
     if (!profile) return 'Customer';
     if (isIncomplete(profile)) return 'Drop Off';
@@ -697,29 +735,49 @@ export default function BuyerPipeline({
     return behavior.charAt(0).toUpperCase() + behavior.slice(1);
   };
 
-  const handleCopyUserDetails = (profile) => {
+  const getSerialNumber = (globalIndex) => {
+    if (globalIndex < 0) return '';
+    return userSortOrder === 'asc'
+      ? globalIndex + 1
+      : sortedProfiles.length - globalIndex;
+  };
+
+  const formatCopyDate = (dateValue) => {
+    if (!dateValue) return '';
+    const d = new Date(dateValue);
+    if (Number.isNaN(d.getTime())) return '';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yy = String(d.getFullYear()).slice(-2);
+    return `${dd}-${mm}-${yy}`;
+  };
+
+  const buildCopyRow = (profile, serialNumber) => {
     const categoriesStr = Array.isArray(profile.interested_categories)
       ? profile.interested_categories.join(', ')
       : '';
-    const attr = acquisitionMap.get(profile.id);
-    const presence = presenceMap.get(profile.id);
-    const lastSeenStr = presence?.isOnline ? 'Online (Active now)' : (presence?.fullFormatted || 'Never');
+    const joinedStr = formatCopyDate(profile.created_at);
+    const { type: buyerType, subType: buyerSubType } = getBuyerTypeParts(profile);
 
-    const row = [
+    return [
+      serialNumber ?? '',
+      joinedStr,
       toTitleCase(profile.full_name),
       toTitleCase(profile.business_name),
       `${toTitleCase(profile.city)}${profile.city && profile.pincode ? ', ' : ''}${profile.pincode || ''}`,
       profile.email || '',
       profile.whatsapp ? profile.whatsapp.replace('+', '') : '',
-      lastSeenStr,
-      formatIntentSummaryText(profileIntentMap.get(profile.id)) || '—',
-      attr ? `${attr.cleanName} (↳ ${attr.landingPath})` : 'Direct',
+      buyerType,
+      buyerSubType,
       profile.social_handle || profile.socialHandle || '',
       profile.website || profile.client_website || '',
-      categoriesStr,
-      getBuyerTypeLabel(profile),
-      getBuyingBehaviorLabel(profile.buying_behavior)
+      categoriesStr
     ].join('\t');
+  };
+
+  const handleCopyUserDetails = (profile, serialNumber) => {
+    const resolvedSno = serialNumber ?? getSerialNumber(sortedProfiles.findIndex(p => p.id === profile.id));
+    const row = buildCopyRow(profile, resolvedSno);
 
     navigator.clipboard.writeText(row);
 
@@ -735,30 +793,7 @@ export default function BuyerPipeline({
       return;
     }
 
-    const rows = sortedProfiles.map(profile => {
-      const categoriesStr = Array.isArray(profile.interested_categories)
-        ? profile.interested_categories.join(', ')
-        : '';
-      const attr = acquisitionMap.get(profile.id);
-      const presence = presenceMap.get(profile.id);
-      const lastSeenStr = presence?.isOnline ? 'Online (Active now)' : (presence?.fullFormatted || 'Never');
-
-      return [
-        toTitleCase(profile.full_name),
-        toTitleCase(profile.business_name),
-        `${toTitleCase(profile.city)}${profile.city && profile.pincode ? ', ' : ''}${profile.pincode || ''}`,
-        profile.email || '',
-        profile.whatsapp ? profile.whatsapp.replace('+', '') : '',
-        lastSeenStr,
-        formatIntentSummaryText(profileIntentMap.get(profile.id)) || '—',
-        attr ? `${attr.cleanName} (↳ ${attr.landingPath})` : 'Direct',
-        profile.social_handle || profile.socialHandle || '',
-        profile.website || profile.client_website || '',
-        categoriesStr,
-        getBuyerTypeLabel(profile),
-        getBuyingBehaviorLabel(profile.buying_behavior)
-      ].join('\t');
-    });
+    const rows = sortedProfiles.map((profile, idx) => buildCopyRow(profile, getSerialNumber(idx)));
 
     navigator.clipboard.writeText(rows.join('\n'));
 
@@ -1076,14 +1111,14 @@ export default function BuyerPipeline({
                   : (storeSlug ? `/s/${storeSlug}` : null);
                 const storeDisplayName = storefront?.store_name || (storeSlug ? `/s/${storeSlug}` : 'View Store');
 
+                const serialNumber = getSerialNumber((safeCurrentPage - 1) * pageSize + index);
+
                 return (
                   <Fragment key={profile.id}>
                   <tr className={isExpanded ? 'pipeline-row-expanded' : ''}>
                     <td className="pipeline-col-sno">
                       <span className="pipeline-sno-num">
-                        {userSortOrder === 'asc'
-                          ? (safeCurrentPage - 1) * pageSize + index + 1
-                          : sortedProfiles.length - ((safeCurrentPage - 1) * pageSize + index)}
+                        {serialNumber}
                       </span>
                     </td>
                     <td className="pipeline-col-activity">
@@ -1173,25 +1208,33 @@ export default function BuyerPipeline({
                       </div>
                     </td>
                     <td className="pipeline-col-type">
-                      <span
-                        className={`pipeline-type-badge ${getBuyerRoleClass(profile)}`}
-                        onClick={() => openInspectModal(profile)}
-                        title={(() => {
-                          const roleKey = getProfileRoleKey(profile);
-                          if (roleKey === 'supplier') {
-                            const sub = normalizeSupplierSubtype(profile.qualification?.business_type || profile.buyer_subtype);
-                            return `Type: Supplier${sub ? ` — ${sub}` : ''} (Click to view details or switch role)`;
-                          }
-                          return `Type: ${profile.buyer_subtype || getBuyerTypeLabel(profile)} (Click to view details or switch role)`;
-                        })()}
-                      >
-                        {getBuyerTypeLabel(profile)}
-                      </span>
-                      {isAccountLocked(profile) && (
-                        <span className="pipeline-locked-tag" title="Account locked" style={{ marginLeft: 'var(--admin-space-1)' }}>
-                          <Lock size={10} />
-                        </span>
-                      )}
+                      {(() => {
+                        const { type, subType } = getBuyerTypeParts(profile);
+                        const titleText = subType
+                          ? `Type: ${type} — ${subType} (Click to view details or switch role)`
+                          : `Type: ${type} (Click to view details or switch role)`;
+                        return (
+                          <div
+                            className="pipeline-type-cell"
+                            onClick={() => openInspectModal(profile)}
+                            title={titleText}
+                          >
+                            <div className="pipeline-type-main">
+                              <span className={`pipeline-type-badge ${getBuyerRoleClass(profile)}`}>
+                                {type}
+                              </span>
+                              {isAccountLocked(profile) && (
+                                <span className="pipeline-locked-tag" title="Account locked">
+                                  <Lock size={10} />
+                                </span>
+                              )}
+                            </div>
+                            {subType && (
+                              <span className="pipeline-subtype-badge">{subType}</span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="pipeline-col-intent">
                       {(() => {
@@ -1336,7 +1379,7 @@ export default function BuyerPipeline({
                           )}
                           <button
                             type="button"
-                            onClick={() => handleCopyUserDetails(profile)}
+                            onClick={() => handleCopyUserDetails(profile, serialNumber)}
                             className={`pipeline-action-icon-btn ${copyFeedback[profile.id] ? 'copied' : ''}`}
                             title={copyFeedback[profile.id] ? 'Copied!' : 'Copy details'}
                           >

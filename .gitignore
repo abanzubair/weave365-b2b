@@ -73,3 +73,6 @@ email-campaigns/
 # Generated local export CSVs & scripts
 *.csv
 scripts/generate_shopify_csv.js
+
+
+weave365_whatsapp_meta_ai_knowledge_base.md

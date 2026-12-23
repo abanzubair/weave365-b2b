@@ -2515,8 +2515,8 @@ button.card-gradient-purple:hover,
   min-width: 280px;
 }
 .pipeline-table .pipeline-col-type {
-  width: 8.5%;
-  min-width: 88px;
+  width: 10%;
+  min-width: 104px;
   white-space: nowrap;
 }
 .pipeline-table .pipeline-col-items,
@@ -2692,6 +2692,36 @@ button.card-gradient-purple:hover,
 }
 
 /* Type Pills */
+.pipeline-type-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  cursor: pointer;
+}
+.pipeline-type-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--admin-space-1);
+}
+.pipeline-subtype-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7.5px;
+  border-radius: var(--admin-radius-sm);
+  font-size: var(--admin-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--admin-text-secondary);
+  background: var(--admin-surface-muted);
+  border: 1px solid var(--admin-border);
+  white-space: nowrap;
+  max-width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
 .pipeline-type-badge {
   display: inline-flex;
   align-items: center;
