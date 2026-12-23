@@ -12,6 +12,7 @@ import {
   INITIAL_PROFILE_DRAFT,
   INITIAL_SUPPLIER_FORM,
   SIGNUP_FLOW_STORAGE_KEY,
+  normalizeSupplierSubtype,
 } from './signupConstants.js';
 
 export function toTitleCaseName(value) {
@@ -173,7 +174,7 @@ export function buildBuyerProfilePayload({
     const matched = BUSINESS_TYPES.find((b) => b.id === businessForm.business_type);
     buyerSubtype = isQuickRegister ? 'Wholesaler' : matched?.subtype || profile.buyerSubtype || 'Wholesaler';
   } else if (isVendor) {
-    buyerSubtype = isQuickRegister ? 'Supplier' : supplierForm.business_type || 'Supplier';
+    buyerSubtype = isQuickRegister ? 'Supplier' : normalizeSupplierSubtype(supplierForm.business_type) || 'Supplier';
   } else if (isAffiliate) {
     buyerSubtype = 'Affiliate';
   }
@@ -198,6 +199,7 @@ export function buildBuyerProfilePayload({
       : isVendor
         ? {
             ...supplierForm,
+            business_type: normalizeSupplierSubtype(supplierForm.business_type) || '',
             user_type: 'supplier',
           }
         : isAffiliate
@@ -276,7 +278,6 @@ export function buildResolvedPendingProfile(pending, user) {
 
   const isVendor =
     pending.buyerType === 'vendor' ||
-    pending.buyerSubtype === 'Vendor' ||
     pending.user_type === 'supplier';
   const isAffiliate =
     !isVendor &&
@@ -295,8 +296,9 @@ export function buildResolvedPendingProfile(pending, user) {
   const userType = isVendor ? 'supplier' : isBusiness ? 'business' : isAffiliate ? 'affiliate' : 'customer';
   const buyerType = isVendor ? 'vendor' : isBusiness ? 'business' : 'customer';
   const role = isVendor ? 'vendor' : isBusiness ? 'reseller' : 'customer';
-  const buyerSubtype =
-    pending.buyerSubtype || (isVendor ? 'Supplier' : isBusiness ? 'Wholesaler' : isAffiliate ? 'Affiliate' : 'Customer');
+  const buyerSubtype = isVendor
+    ? (normalizeSupplierSubtype(pending.buyerSubtype || pending.qualification?.business_type) || 'Supplier')
+    : (pending.buyerSubtype || (isBusiness ? 'Wholesaler' : isAffiliate ? 'Affiliate' : 'Customer'));
   const countryCode = pending.countryCode || '+91';
 
   const newProfile = applyAutoApprovalToBuyerProfile({

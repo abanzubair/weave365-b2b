@@ -4,7 +4,7 @@
  * Manages access for Customers (Hybrid Wholesale/Reseller pricing) and Artisan/Weaver Vendor Partners.
  */
 export const PRICE_GROUPS = {
-  vendor: 'Vendor Partner',
+  vendor: 'Supplier',
   customer: 'Hybrid Wholesale & Reseller',
   wholesale: 'Wholesale Price',
   reseller: 'Reseller Price',
@@ -63,17 +63,19 @@ export function isVendorProfile(profile) {
     return false;
   }
 
-  // Explicit vendor / supplier / weaver / artisan / cluster subtypes
+  // Explicit supplier subtypes
   const isVendorSubtype =
+    subtype === 'supplier' ||
     subtype === 'vendor' ||
     subtype === 'weaver' ||
+    subtype === 'master weaver' ||
     subtype === 'cluster' ||
-    subtype === 'supplier' ||
+    subtype === 'co-operative society' ||
+    subtype === 'cooperative society' ||
     subtype.includes('weaver') ||
-    subtype.includes('artisan') ||
     subtype.includes('cluster') ||
-    subtype.includes('partner / weaver') ||
-    subtype === 'vendor partner';
+    subtype.includes('co-operative') ||
+    subtype.includes('cooperative');
 
   if (isVendorSubtype) {
     return true;

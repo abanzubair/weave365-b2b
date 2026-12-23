@@ -1024,7 +1024,7 @@ export function Account({
               {(isAdmin || isVendor) && (
                 <div className="account-chips-row">
                   <span className="account-chip role">
-                    {isAdmin ? 'Administrator' : 'Vendor Partner'}
+                    {isAdmin ? 'Administrator' : 'Supplier'}
                   </span>
                 </div>
               )}

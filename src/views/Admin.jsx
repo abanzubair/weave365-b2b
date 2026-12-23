@@ -1321,6 +1321,7 @@ export function Admin({
               {activeTab === 'pipeline' && (
                 <BuyerPipeline
                   adminData={adminData}
+                  products={products}
                   status={status}
                   syncStatus={syncStatus}
                   loadAdminData={loadAdminData}

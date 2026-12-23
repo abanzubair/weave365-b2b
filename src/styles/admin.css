@@ -2397,7 +2397,7 @@ button.card-gradient-purple:hover,
   padding: 3px 8px;
   background: var(--admin-surface-muted);
   border: 1px solid var(--admin-border-subtle);
-  border-radius: var(--admin-radius-14);
+  border-radius: var(--admin-radius-sm);
   font-size: var(--admin-text-xs);
   color: var(--admin-text-secondary);
   font-weight: 500;
@@ -2494,38 +2494,45 @@ button.card-gradient-purple:hover,
   min-height: 0;
 }
 .pipeline-table {
-  min-width: 1020px;
+  table-layout: auto;
+  width: 100%;
+  min-width: 1080px;
 }
 
 .pipeline-table .pipeline-col-sno {
-  width: 44px;
-  min-width: 40px;
+  width: 56px;
+  min-width: 48px;
+  white-space: nowrap;
   text-align: center;
 }
 .pipeline-table .pipeline-col-activity {
-  width: 150px;
-  min-width: 140px;
+  width: 14%;
+  min-width: 145px;
+  white-space: nowrap;
 }
 .pipeline-table .pipeline-col-buyer {
-  width: 400px;
-  min-width: 340px;
-}
-.pipeline-table .pipeline-col-acquisition {
-  width: 135px;
-  min-width: 120px;
+  width: 25%;
+  min-width: 280px;
 }
 .pipeline-table .pipeline-col-type {
-  width: 96px;
-  min-width: 85px;
-  max-width: 105px;
+  width: 8.5%;
+  min-width: 88px;
+  white-space: nowrap;
 }
-.pipeline-table .pipeline-col-items {
-  width: 80px;
-  min-width: 70px;
+.pipeline-table .pipeline-col-items,
+.pipeline-table .pipeline-col-intent {
+  width: 18.5%;
+  min-width: 155px;
+}
+.pipeline-table .pipeline-col-acquisition {
+  width: 14%;
+  min-width: 148px;
+  white-space: nowrap;
 }
 .pipeline-table .pipeline-col-action {
-  width: 96px;
-  min-width: 88px;
+  width: 15%;
+  min-width: 152px;
+  white-space: nowrap;
   text-align: left;
 }
 
@@ -2578,7 +2585,7 @@ button.card-gradient-purple:hover,
   align-items: center;
   gap: 5px;
   padding: 2px 7px;
-  border-radius: var(--admin-radius-full);
+  border-radius: var(--admin-radius-sm);
   background: var(--admin-success-bg);
   color: var(--admin-success);
   border: 1px solid var(--admin-success-border);
@@ -2620,51 +2627,44 @@ button.card-gradient-purple:hover,
 }
 .pipeline-buyer-top-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pipeline-buyer-name {
   font-size: var(--admin-text-sm);
   font-weight: 600;
   color: var(--admin-text-heading);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex-shrink: 0;
-  max-width: 260px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 .pipeline-buyer-biz-tag {
   font-size: var(--admin-text-xs);
   font-weight: 500;
   color: var(--admin-warning-hover);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex-shrink: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .pipeline-buyer-sub-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  column-gap: 4px;
+  row-gap: 2px;
   font-size: var(--admin-text-xs);
   font-weight: var(--admin-font-medium);
   color: var(--admin-text-muted);
-  line-height: 1.3;
-  overflow: hidden;
-  white-space: nowrap;
+  line-height: 1.35;
   width: 100%;
 }
 .pipeline-buyer-sub-link {
   color: var(--admin-text-muted);
   text-decoration: none;
   transition: color 0.12s ease;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .pipeline-buyer-sub-link.pipeline-buyer-email {
   flex-shrink: 1;
@@ -2696,7 +2696,7 @@ button.card-gradient-purple:hover,
   display: inline-flex;
   align-items: center;
   padding: 2px 7.5px;
-  border-radius: var(--admin-radius-full);
+  border-radius: var(--admin-radius-sm);
   font-size: var(--admin-text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -2967,31 +2967,37 @@ button.card-gradient-purple:hover,
 .pipeline-action-stack {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
   align-items: stretch;
-  width: 100%;
-  max-width: 90px;
+  width: max-content;
+  min-width: 126px;
 }
 
 .pipeline-action-stack .pipeline-action-details-btn {
-  width: 100% !important;
-  height: 23px !important;
-  max-height: 23px !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  height: 26px !important;
+  max-height: 26px !important;
   box-sizing: border-box !important;
-  border-radius: var(--radius-btn) !important;
+  border-radius: var(--admin-radius-sm) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 4px !important;
-  padding: 0 6px !important;
+  gap: 5px !important;
+  padding: 0 9px !important;
   background: var(--admin-surface) !important;
   border: 1px solid var(--admin-border) !important;
   color: var(--admin-text-secondary) !important;
   font-size: var(--admin-text-xs) !important;
   font-weight: 600 !important;
+  white-space: nowrap !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+.pipeline-action-stack .pipeline-action-details-btn svg {
+  flex-shrink: 0 !important;
 }
 
 .pipeline-action-stack .pipeline-action-details-btn:hover {
@@ -3004,26 +3010,27 @@ button.card-gradient-purple:hover,
 .pipeline-action-sub-row {
   display: flex;
   align-items: center;
-  gap: 3.5px;
+  gap: 5px;
   width: 100%;
+  flex-wrap: nowrap;
 }
 
 .pipeline-action-sub-row .pipeline-action-icon-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 23px !important;
-  height: 23px !important;
-  max-height: 23px !important;
+  width: 24px !important;
+  height: 24px !important;
+  max-height: 24px !important;
   padding: 0 !important;
   background: var(--admin-surface) !important;
   border: 1px solid var(--admin-border) !important;
-  border-radius: var(--radius-btn) !important;
+  border-radius: var(--admin-radius-sm) !important;
   color: var(--admin-text-muted) !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-  flex-shrink: 0 !important;
+  flex: 0 0 24px !important;
 }
 
 .pipeline-action-sub-row .pipeline-action-icon-btn:hover {
@@ -3054,11 +3061,11 @@ button.card-gradient-purple:hover,
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 3.5px !important;
-  height: 23px !important;
-  max-height: 23px !important;
+  gap: 4px !important;
+  height: 24px !important;
+  max-height: 24px !important;
   box-sizing: border-box !important;
-  padding: 0 5px !important;
+  padding: 0 6px !important;
   cursor: pointer !important;
   user-select: none !important;
   margin: 0 !important;
@@ -3067,8 +3074,9 @@ button.card-gradient-purple:hover,
   border-radius: var(--admin-radius-sm) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
   transition: all 0.15s ease !important;
-  flex: 1 !important;
-  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  min-width: fit-content !important;
+  white-space: nowrap !important;
 }
 
 .pipeline-action-sub-row .pipeline-switch-toggle:hover {
@@ -11425,7 +11433,7 @@ dialog.admin-modal-dialog::backdrop {
   font-size: var(--admin-text-xs);
   font-weight: 500;
   padding: 2px 6px;
-  border-radius: var(--admin-radius-xs);
+  border-radius: var(--admin-radius-sm);
   white-space: nowrap;
   line-height: 1.3;
 }
@@ -11801,9 +11809,9 @@ dialog.admin-modal-dialog::backdrop {
 
 .timeline-item {
   display: grid;
-  grid-template-columns: 200px 1fr 36px;
+  grid-template-columns: minmax(265px, max-content) minmax(0, 1fr) 36px;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-sm);
@@ -11816,6 +11824,7 @@ dialog.admin-modal-dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
 }
 
 .timeline-date {
@@ -15131,7 +15140,7 @@ dialog.admin-modal-dialog::backdrop {
   background: var(--admin-danger-bg);
   border: 1px solid var(--admin-danger-border);
   color: var(--admin-danger);
-  border-radius: var(--admin-radius-full);
+  border-radius: var(--admin-radius-sm);
   font-size: var(--admin-text-xs);
   font-weight: 700;
 }
@@ -15195,7 +15204,7 @@ dialog.admin-modal-dialog::backdrop {
   font-size: var(--admin-text-xs);
   font-weight: 600;
   padding: 2.5px 8.5px;
-  border-radius: var(--admin-radius-full);
+  border-radius: var(--admin-radius-sm);
   letter-spacing: 0.01em;
 }
 
@@ -15229,7 +15238,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-success-hover);
   background: var(--admin-success-bg);
   padding: 2.5px 8.5px;
-  border-radius: var(--admin-radius-full);
+  border-radius: var(--admin-radius-sm);
   border: 1px solid var(--admin-success-border);
   display: inline-flex;
   align-items: center;
@@ -15242,7 +15251,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-danger-hover);
   background: var(--admin-danger-bg);
   padding: 2.5px 8.5px;
-  border-radius: var(--admin-radius-full);
+  border-radius: var(--admin-radius-sm);
   border: 1px solid var(--admin-danger-border);
   display: inline-flex;
   align-items: center;
@@ -15611,7 +15620,7 @@ dialog.admin-modal-dialog::backdrop {
   color: var(--admin-warning-hover);
   background: var(--admin-warning-bg);
   padding: 2px 7px;
-  border-radius: var(--admin-radius-full);
+  border-radius: var(--admin-radius-sm);
 }
 
 .pipeline-switch-actions {
@@ -15687,4 +15696,206 @@ dialog.admin-modal-dialog::backdrop {
 .pipeline-save-role-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* ============================================================================
+   Accounts (BuyerPipeline) — Minimal Intent Badges, WA Button & Expandable Drawer
+   ============================================================================ */
+.pipeline-intent-row {
+  gap: 4px;
+  max-width: 100%;
+}
+
+.pipeline-intent-btn {
+  cursor: pointer;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.pipeline-intent-btn:hover {
+  opacity: 0.85;
+}
+
+.pipeline-action-top-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+.pipeline-action-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: var(--admin-radius-sm);
+  border: 1px solid var(--admin-success-border);
+  background: var(--admin-success-bg);
+  color: var(--admin-success-text);
+  font-size: var(--admin-text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.pipeline-action-wa-btn svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+
+.pipeline-action-wa-btn:hover {
+  background: var(--admin-success);
+  border-color: var(--admin-success);
+  color: var(--admin-text-inverse);
+}
+
+.pipeline-logs-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: var(--admin-radius-sm);
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.pipeline-logs-toggle-btn:hover,
+.pipeline-logs-toggle-btn.is-open {
+  background: var(--admin-surface-muted);
+  border-color: var(--admin-border-strong);
+  color: var(--admin-text-heading);
+}
+
+.pipeline-row-expanded td {
+  background: var(--admin-surface-subtle);
+  border-bottom-color: transparent;
+}
+
+.pipeline-drawer-row td {
+  background: var(--admin-surface-subtle);
+  padding: 0 !important;
+  border-bottom: 1px solid var(--admin-border-subtle);
+}
+
+.pipeline-intent-drawer {
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px dashed var(--admin-border-subtle);
+}
+
+.pipeline-drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pipeline-drawer-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--admin-text-muted);
+}
+
+.pipeline-drawer-meta {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--admin-text-secondary);
+}
+
+.pipeline-drawer-products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pipeline-drawer-prod-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--admin-radius-sm);
+  border: 1px solid var(--admin-border-subtle);
+  background: var(--admin-surface);
+  color: var(--admin-text-heading);
+  text-decoration: none;
+  font-size: var(--admin-text-xs);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.pipeline-drawer-prod-chip:hover {
+  border-color: var(--admin-border-strong);
+  background: var(--admin-surface-muted);
+}
+
+.pipeline-drawer-prod-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pipeline-drawer-prod-thumb-fallback {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--admin-surface-muted);
+  color: var(--admin-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pipeline-drawer-prod-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.pipeline-drawer-prod-qty {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  flex-shrink: 0;
+}
+
+.pipeline-intent-drawer .timeline-item {
+  grid-template-columns: minmax(265px, max-content) minmax(0, 1fr);
+}
+
+.pipeline-modal-timeline {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.pipeline-modal-timeline .timeline-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }

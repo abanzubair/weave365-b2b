@@ -194,7 +194,7 @@ export default function VendorApplications({
     }
 
     const shouldHide = !info.allHidden;
-    const vendorName = vendor.business_name || vendor.full_name || 'Vendor';
+    const vendorName = vendor.business_name || vendor.full_name || 'Supplier';
 
     const confirmMsg = shouldHide
       ? `Are you sure you want to HIDE all ${info.total} products for "${vendorName}"?\n\nThey will be archived and completely hidden from the website. Individual Out of Stock and Pre-Order statuses will be preserved.`
@@ -1257,7 +1257,7 @@ export default function VendorApplications({
 
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: 'var(--admin-text-muted)' }}>Business / Firm:</span>
-                      <strong style={{ color: 'var(--admin-text-heading)' }}>{inspectVendor.business_name || 'Individual Weaver'}</strong>
+                      <strong style={{ color: 'var(--admin-text-heading)' }}>{inspectVendor.business_name || '—'}</strong>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>

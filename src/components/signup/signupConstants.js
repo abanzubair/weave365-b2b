@@ -185,15 +185,31 @@ export const SUPPLIER_PRICE_RANGES = [
 ];
 
 export const SUPPLIER_BUSINESS_TYPES = [
-  'Individual Weaver / Bunkar',
-  'Master Weaver / Karkhanedar',
-  'Handloom Co-operative Society / Producer Company',
-  'Cluster',
   'Weaver',
+  'Master Weaver',
+  'Cluster',
+  'Co-operative Society',
   'Distributor',
   'Wholesaler',
   'Retailer',
 ];
+
+/**
+ * Normalizes any legacy or free-text supplier subtype into one of the
+ * 7 canonical SUPPLIER_BUSINESS_TYPES values, or '' if unrecognized/generic.
+ */
+export function normalizeSupplierSubtype(raw) {
+  const clean = String(raw || '').toLowerCase().trim();
+  if (!clean) return '';
+  if (clean.includes('master weaver') || clean.includes('karkhanedar')) return 'Master Weaver';
+  if (clean.includes('co-operative') || clean.includes('cooperative') || clean.includes('producer company')) return 'Co-operative Society';
+  if (clean.includes('weaver') || clean.includes('bunkar')) return 'Weaver';
+  if (clean.includes('cluster')) return 'Cluster';
+  if (clean.includes('distribut')) return 'Distributor';
+  if (clean.includes('wholesal') || clean.includes('wholesell')) return 'Wholesaler';
+  if (clean.includes('retail')) return 'Retailer';
+  return '';
+}
 
 export const SUPPLIER_PRODUCTS = [
   'Sarees',

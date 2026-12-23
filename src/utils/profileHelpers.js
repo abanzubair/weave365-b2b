@@ -14,6 +14,7 @@ async function getSupabase() {
 }
 import { applyAutoApprovalToBuyerProfile, isVendorProfile, isProfileComplete } from './buyerAccess.js';
 export { isProfileComplete };
+import { normalizeSupplierSubtype } from '../components/signup/signupConstants.js';
 import { getStoredAttribution } from './trafficTracker.js';
 
 export function profileRowFromUser(user) {
@@ -66,7 +67,9 @@ export function profileRowFromUser(user) {
   const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
   const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
   const role = isVendor ? 'vendor' : (isBusiness ? (buyerProfile.role === 'admin' ? 'admin' : (buyerProfile.role || 'reseller')) : (buyerProfile.role === 'admin' ? 'admin' : 'customer'));
-  const buyerSubtype = buyerProfile.buyer_subtype || (isVendor ? 'Vendor' : (isBusiness ? 'Reseller' : (isAffiliate ? 'Affiliate' : 'Customer')));
+  const buyerSubtype = isVendor
+    ? (normalizeSupplierSubtype(buyerProfile.buyer_subtype || buyerProfile.qualification?.business_type) || 'Supplier')
+    : (buyerProfile.buyer_subtype || (isBusiness ? 'Reseller' : (isAffiliate ? 'Affiliate' : 'Customer')));
 
   return applyAutoApprovalToBuyerProfile({
     id: user.id,

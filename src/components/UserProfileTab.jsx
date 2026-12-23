@@ -25,6 +25,7 @@ import {
   SUPPLIER_EXPERIENCE_OPTIONS,
   SUPPLIER_PRICE_RANGES,
   SUPPLIER_BUSINESS_TYPES,
+  normalizeSupplierSubtype,
   SUPPLIER_PRODUCTS,
   SUPPLIER_WEAVING_TYPES,
   SUPPLIER_CATALOGUE_SOURCES,
@@ -314,7 +315,7 @@ export function UserProfileTab({
       phone: q.phone || cleanWhatsapp,
       hasGst: q.has_gst || (q.gstin ? 'Yes' : ''),
       gstin: q.gstin || '',
-      supplierBusinessType: q.business_type || '',
+      supplierBusinessType: normalizeSupplierSubtype(q.business_type || (p.user_type === 'supplier' ? p.buyer_subtype : '')),
       supplierExperience: q.business_experience || q.experience || '',
       wholesalePriceRange: q.wholesale_price_range || '',
       instagram: q.instagram || p.social_handle || '',
@@ -440,7 +441,8 @@ export function UserProfileTab({
           purchase_intent: data.purchaseIntent,
         };
       } else if (selectedCategory === 'supplier') {
-        buyerSubtype = data.supplierBusinessType || buyerProfile?.buyer_subtype || 'Supplier';
+        const canonicalSupplierType = normalizeSupplierSubtype(data.supplierBusinessType);
+        buyerSubtype = canonicalSupplierType || 'Supplier';
         qualificationData = {
           ...existingQual,
           user_type: 'supplier',
@@ -455,7 +457,7 @@ export function UserProfileTab({
           ecommerce_website: (data.ecommerceWebsite || data.website || '').trim(),
           business_experience: data.supplierExperience,
           wholesale_price_range: data.wholesalePriceRange,
-          business_type: data.supplierBusinessType,
+          business_type: canonicalSupplierType,
           supplied_products: data.suppliedProducts,
           weaving_specialisation: data.weavingSpecialisation,
           manufacturing_location: data.manufacturingLocation,

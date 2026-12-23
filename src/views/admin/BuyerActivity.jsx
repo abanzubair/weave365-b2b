@@ -27,9 +27,19 @@ import {
   ExternalLink,
   Zap
 } from '../../components/icons.jsx';
-import { getProductCategorySlug } from '../../config.js';
 import { isSupabaseConfigured, supabase } from '../../supabaseClient.js';
 import { resolveBuyerAcquisition } from '../../utils/acquisitionResolver.js';
+import {
+  buildProfileLookupMap,
+  buildProductLookupMap,
+  buildAllActivities,
+  buildGroupedBuyers,
+  getBuyerKey,
+  formatActivityTimeClean as formatTimeClean,
+  getWhatsAppUrl,
+  getGroupedWhatsAppUrl,
+  getActivityBadgeClass,
+} from '../../utils/buyerActivityUtils.js';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 
 /**
@@ -251,277 +261,22 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
   }, [viewMode]);
 
   // 1. Build map of profiles by ID
-  const profileMap = useMemo(() => {
-    const map = new Map();
-    const profileList = adminData.profiles || adminData.optional?.profiles || [];
-    profileList.forEach((p) => {
-      if (p.id) map.set(p.id, p);
-      if (p.email) map.set(p.email.toLowerCase(), p);
-    });
-    return map;
-  }, [adminData.profiles, adminData.optional]);
+  const profileMap = useMemo(
+    () => buildProfileLookupMap(adminData.profiles || adminData.optional?.profiles || []),
+    [adminData.profiles, adminData.optional]
+  );
 
   // 2. Build product lookup map
-  const productMap = useMemo(() => {
-    const map = new Map();
-    (products || []).forEach((prod) => {
-      const pid = String(prod.id || '').trim();
-      if (pid) map.set(pid, prod);
-    });
-    return map;
-  }, [products]);
-
-  // Helper to resolve product details
-  const getProductDetails = (itemKey, variantCode) => {
-    const rawKey = String(itemKey || variantCode || '').trim();
-    const pidMatch = rawKey.match(/^[0-9]+/);
-    const pid = pidMatch ? pidMatch[0] : rawKey;
-    const prod = productMap.get(pid);
-
-    const title = prod ? prod.title : (itemKey ? `Product #${rawKey}` : 'Banarasi Craft Article');
-    const categorySlug = getProductCategorySlug(pid, prod?.category);
-    const matchedV = prod?.variants?.find(v => v.code === variantCode || v.code === rawKey);
-    const queryParams = [];
-    if (matchedV?.color) {
-      queryParams.push(`color=${encodeURIComponent(matchedV.color)}`);
-    }
-    if (matchedV?.code && matchedV.code !== pid) {
-      queryParams.push(`variant=${encodeURIComponent(matchedV.code)}`);
-    }
-    const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
-    const url = pid ? `/${categorySlug}/${encodeURIComponent(pid)}${queryString}` : '/catalogue';
-    const image = matchedV?.image || prod?.image || null;
-
-    return { title, url, image, pid };
-  };
-
-  // Helper to normalize buyer info
-  const resolveBuyer = (userId, email, phone, name, business, city, pincode, type) => {
-    const profile = userId ? profileMap.get(userId) : (email ? profileMap.get(email.toLowerCase()) : null);
-
-    const buyerName = profile?.full_name || name || profile?.email?.split('@')[0] || 'Buyer / Customer';
-    const bName = profile?.business_name || business || 'B2B Client';
-    const bCity = profile?.city || city || '';
-    const bPincode = profile?.pincode || pincode || '';
-    const bEmail = profile?.email || email || '';
-    const bPhone = profile?.whatsapp || profile?.whatsapp_number || profile?.phone || phone || '';
-
-    let rawType = profile?.buyer_type || profile?.price_group || type || 'wholesale';
-    let formattedType = 'Wholesaler';
-    const lowerType = String(rawType).toLowerCase();
-    if (lowerType.includes('reseller') || lowerType.includes('b2r')) {
-      formattedType = 'Reseller';
-    } else if (lowerType.includes('user') || lowerType.includes('guest') || lowerType.includes('single') || lowerType.includes('d2c')) {
-      formattedType = 'User';
-    } else {
-      formattedType = 'Wholesaler';
-    }
-
-    return {
-      name: buyerName,
-      businessName: bName,
-      city: bCity,
-      pincode: bPincode,
-      location: bCity ? (bPincode ? `${bCity} (${bPincode})` : bCity) : (bPincode ? `Pincode ${bPincode}` : 'Varanasi, UP'),
-      email: bEmail,
-      phone: bPhone,
-      type: formattedType,
-      profile: profile || null,
-    };
-  };
+  const productMap = useMemo(() => buildProductLookupMap(products), [products]);
 
   // Combine interaction activities
-  const allActivities = useMemo(() => {
-    const list = [];
-    const nowMs = Date.now();
-    const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
-
-    const favList = adminData.favorites || adminData.favourites || adminData.optional?.favorites || [];
-    const cartList = adminData.cartItems || adminData.carts || adminData.optional?.cartItems || [];
-    const inqList = adminData.inquiries || adminData.optional?.inquiries || [];
-    const dlList = adminData.download_logs || adminData.optional?.download_logs || [];
-
-    favList.forEach((fav) => {
-      const b = resolveBuyer(fav.user_id, fav.user_email, fav.phone, fav.full_name, fav.business_name, fav.city, fav.pincode);
-      const prodInfo = getProductDetails(fav.item_key || fav.product_id, fav.variant_code);
-      list.push({
-        id: `fav_${fav.id}`,
-        type: 'favourites',
-        activityType: 'Favourites',
-        date: fav.created_at || new Date().toISOString(),
-        buyer: b,
-        products: [{ ...prodInfo, qty: 1 }],
-      });
-    });
-
-    cartList.forEach((cart) => {
-      const b = resolveBuyer(cart.user_id, cart.email, cart.phone, cart.full_name, cart.business_name, cart.city, cart.pincode);
-      const cartDateMs = cart.updated_at ? new Date(cart.updated_at).getTime() : (cart.created_at ? new Date(cart.created_at).getTime() : nowMs);
-      const isAbandoned = (nowMs - cartDateMs) > TWENTY_FOUR_HOURS;
-      const activityType = isAbandoned ? 'Abandoned Carts' : 'Shopping Carts';
-
-      let items = [];
-      if (Array.isArray(cart.items) && cart.items.length > 0) {
-        items = cart.items.map((it) => {
-          const info = getProductDetails(it.product_group_key || it.item_key || it.product_id, it.variant_code);
-          return { ...info, qty: it.quantity || it.qty || 1 };
-        });
-      } else {
-        const info = getProductDetails(cart.product_group_key || cart.item_key || cart.product_id, cart.variant_code);
-        items = [{ ...info, qty: cart.quantity || cart.qty || 1 }];
-      }
-
-      list.push({
-        id: `cart_${cart.id}`,
-        type: isAbandoned ? 'abandoned' : 'cart',
-        activityType,
-        date: cart.updated_at || cart.created_at || new Date().toISOString(),
-        buyer: b,
-        products: items,
-      });
-    });
-
-    inqList.forEach((inq) => {
-      const b = resolveBuyer(inq.user_id, inq.email, inq.phone, inq.buyer_name || inq.full_name, inq.business_name, inq.city, inq.pincode);
-      let items = [];
-      if (Array.isArray(inq.items) && inq.items.length > 0) {
-        items = inq.items.map((it) => {
-          const info = getProductDetails(it.item_key || it.product_id, it.variant_code);
-          return { ...info, qty: it.quantity || it.qty || 1 };
-        });
-      } else {
-        const info = getProductDetails(inq.item_key || inq.product_id, inq.variant_code);
-        items = [{ ...info, qty: inq.quantity || inq.qty || 1 }];
-      }
-
-      list.push({
-        id: `inq_${inq.id}`,
-        type: 'enquiry',
-        activityType: 'Enquiry',
-        date: inq.created_at || new Date().toISOString(),
-        buyer: b,
-        products: items,
-        message: inq.message || '',
-      });
-    });
-
-    dlList.forEach((dl) => {
-      const b = resolveBuyer(dl.user_id, dl.user_email, dl.phone, dl.full_name, dl.business_name, dl.city, dl.pincode);
-      const prodInfo = getProductDetails(dl.product_id || dl.item_key, dl.variant_code);
-      list.push({
-        id: `dl_${dl.id}`,
-        type: 'download',
-        activityType: 'Catalogue Downloads',
-        date: dl.downloaded_at || dl.created_at || new Date().toISOString(),
-        buyer: b,
-        products: [{ ...prodInfo, qty: 1 }],
-      });
-    });
-
-    return list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [adminData, products, profileMap, productMap]);
-
-  // Unique key extractor to group interactions by customer
-  const getBuyerKey = (b) => {
-    const phoneDigits = String(b?.phone || '').replace(/\D/g, '');
-    if (phoneDigits && phoneDigits.length >= 10) {
-      return `phone_${phoneDigits.slice(-10)}`;
-    }
-    if (b?.email && b.email.includes('@')) {
-      return `email_${b.email.toLowerCase().trim()}`;
-    }
-    const cleanName = String(b?.name || 'buyer').toLowerCase().replace(/\s+/g, '_').trim();
-    const cleanCity = String(b?.city || '').toLowerCase().trim();
-    return `name_${cleanName}_${cleanCity}`;
-  };
+  const allActivities = useMemo(
+    () => buildAllActivities(adminData, profileMap, productMap),
+    [adminData, profileMap, productMap]
+  );
 
   // Compile Grouped Buyer Dossiers
-  const groupedBuyers = useMemo(() => {
-    const map = new Map();
-
-    allActivities.forEach((act) => {
-      const key = getBuyerKey(act.buyer);
-      if (!map.has(key)) {
-        map.set(key, {
-          key,
-          buyer: { ...act.buyer },
-          lastActive: act.date,
-          firstSeen: act.date,
-          counts: {
-            abandoned: 0,
-            cart: 0,
-            download: 0,
-            favourites: 0,
-            enquiry: 0,
-            total: 0,
-          },
-          productsMap: new Map(),
-          activities: [],
-        });
-      }
-
-      const group = map.get(key);
-      group.activities.push(act);
-      group.counts.total++;
-
-      const actTime = new Date(act.date).getTime();
-      if (actTime > new Date(group.lastActive).getTime()) {
-        group.lastActive = act.date;
-        if (act.buyer.phone && !group.buyer.phone) group.buyer.phone = act.buyer.phone;
-        if (act.buyer.email && !group.buyer.email) group.buyer.email = act.buyer.email;
-        if (act.buyer.businessName && act.buyer.businessName !== 'B2B Client') {
-          group.buyer.businessName = act.buyer.businessName;
-        }
-      }
-      if (actTime < new Date(group.firstSeen).getTime()) {
-        group.firstSeen = act.date;
-      }
-
-      if (act.activityType === 'Abandoned Carts') group.counts.abandoned++;
-      else if (act.activityType === 'Shopping Carts') group.counts.cart++;
-      else if (act.activityType === 'Catalogue Downloads') group.counts.download++;
-      else if (act.activityType === 'Favourites') group.counts.favourites++;
-      else if (act.activityType === 'Enquiry') group.counts.enquiry++;
-
-      act.products.forEach((p) => {
-        const pKey = p.pid || p.title;
-        if (!group.productsMap.has(pKey)) {
-          group.productsMap.set(pKey, { ...p });
-        } else {
-          const ex = group.productsMap.get(pKey);
-          ex.qty = (ex.qty || 1) + (p.qty || 1);
-        }
-      });
-    });
-
-    return Array.from(map.values()).map((g) => {
-      g.products = Array.from(g.productsMap.values());
-      g.activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-      // Total cart item quantity (shopping carts + abandoned carts)
-      const cartQty = g.activities.reduce((sum, act) => {
-        if (act.activityType === 'Shopping Carts' || act.activityType === 'Abandoned Carts' || act.type === 'cart' || act.type === 'abandoned') {
-          return sum + act.products.reduce((pSum, p) => pSum + (Number(p.qty) || 1), 0);
-        }
-        return sum;
-      }, 0);
-
-      // Total quantity of products across all interactions
-      const totalProdQty = g.products.reduce((sum, p) => sum + (Number(p.qty) || 1), 0);
-
-      g.totalCartQty = cartQty > 0 ? cartQty : (g.counts.cart > 0 || g.counts.abandoned > 0 ? totalProdQty : 0);
-      g.totalQty = totalProdQty;
-      g.totalActivities = g.counts.total;
-
-      // Intent score
-      g.intentScore = (g.counts.abandoned * 100) + (g.counts.enquiry * 80) + (g.counts.cart * 50) + (g.counts.download * 20) + (g.counts.favourites * 5);
-
-      // High activity flag (bulk cart volume e.g. 5+ items, 90+ items, or 4+ activities)
-      g.isHighActivity = g.totalCartQty >= 5 || g.totalActivities >= 4 || g.totalQty >= 5;
-
-      return g;
-    });
-  }, [allActivities]);
+  const groupedBuyers = useMemo(() => buildGroupedBuyers(allActivities), [allActivities]);
 
   const activityCounts = useMemo(() => {
     const counts = {
@@ -779,48 +534,6 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
     });
   }, [cleanSiteAnalytics, categoryFilter, searchQuery]);
 
-  const formatTimeClean = (dateStr) => {
-    if (!dateStr) return '—';
-    const d = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - d.getTime();
-    const diffMin = Math.round(diffMs / (60 * 1000));
-    const diffHours = Math.round(diffMs / (60 * 60 * 1000));
-
-    if (diffMin < 1) return 'Just now';
-    if (diffMin < 60) return `${diffMin}m ago`;
-    if (diffHours < 24 && d.getDate() === now.getDate()) {
-      return `Today, ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
-    }
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  };
-
-  const getWhatsAppUrl = (phone, text) => {
-    if (!phone) return null;
-    const clean = String(phone).replace(/\D/g, '');
-    const full = clean.length === 10 ? `91${clean}` : clean;
-    return `https://wa.me/${full}?text=${encodeURIComponent(text)}`;
-  };
-
-  const getGroupedWhatsAppUrl = (group) => {
-    const b = group.buyer;
-    if (!b?.phone) return null;
-    const topProd = group.products[0]?.title || 'our collection';
-    let msg = '';
-    const cartQtyText = group.totalCartQty > 1 ? ` (${group.totalCartQty} items)` : '';
-
-    if (group.counts.abandoned > 0 || group.totalCartQty >= 5) {
-      msg = `Hello ${b.name}, this is Weave 365 Varanasi Weaver Facility. We noticed your wholesale cart${cartQtyText} including ${topProd}. We provide direct weaver bulk pricing and express parcel dispatch. Would you like assistance confirming your parcel?`;
-    } else if (group.counts.download > 0) {
-      msg = `Hello ${b.name}, this is Weave 365 Varanasi Handloom. We noticed you downloaded our latest wholesale catalogues. Are you looking for sarees, suits, or custom weave collections for your store?`;
-    } else if (group.counts.enquiry > 0) {
-      msg = `Hello ${b.name}, this is Weave 365. Regarding your wholesale enquiry on our store, our sourcing desk is available to assist you.`;
-    } else {
-      msg = `Hello ${b.name}, this is Weave 365 Varanasi Handloom. We noticed your interest in ${topProd} on our B2B wholesale platform. How can we assist your business today?`;
-    }
-    return getWhatsAppUrl(b.phone, msg);
-  };
-
   const getFeedWhatsAppUrl = (act) => {
     const b = act.buyer;
     if (!b?.phone) return null;
@@ -871,17 +584,6 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
     setTimeout(() => {
       setCopyFeedback((prev) => ({ ...prev, [group.key]: false }));
     }, 2000);
-  };
-
-  const getActivityBadgeClass = (type) => {
-    switch (type) {
-      case 'Favourites': return 'badge-activity-favourites';
-      case 'Enquiry': return 'badge-activity-enquiry';
-      case 'Abandoned Carts': return 'badge-activity-abandoned';
-      case 'Shopping Carts': return 'badge-activity-shopping';
-      case 'Catalogue Downloads': return 'badge-activity-download';
-      default: return 'badge-activity-default';
-    }
   };
 
   return (
