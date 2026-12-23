@@ -538,7 +538,7 @@ export default function WholesaleLandingClient({
                         ? { label: 'New Arrival', tone: 'new' }
                         : null;
                   const baseSubtitle = product?.fabric || product?.subcategory || 'Wholesale';
-                  const subtitle = code ? `${baseSubtitle} · ${code}` : baseSubtitle;
+                  const subtitle = code ? `${code} · ${baseSubtitle}` : baseSubtitle;
                   const moqLabel = getWholesaleMoqLabel(product);
                   const rawImg = product?.cover || product?.images?.[0] || '';
                   const imgSrc = rawImg && rawImg.startsWith('http')
@@ -585,12 +585,15 @@ export default function WholesaleLandingClient({
                           <span className="ws-ref-card__eyebrow">{subtitle}</span>
                           <h3 className="ws-ref-card__title">{product.title}</h3>
                           {price > 0 && (
-                            <p className="ws-ref-card__price">
-                              <span>{formatWholesaleInr(price)}</span>
-                              {compareAt && (
-                                <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
-                              )}
-                            </p>
+                            <>
+                              <p className="ws-ref-card__price">
+                                <span>{formatWholesaleInr(price)}</span>
+                                {compareAt && (
+                                  <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
+                                )}
+                              </p>
+                              <span className="ws-ref-card__tax-note">Excluding GST &amp; shipping</span>
+                            </>
                           )}
                           {moqLabel && (
                             <span className="ws-ref-card__moq">{moqLabel}</span>

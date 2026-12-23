@@ -153,7 +153,7 @@ export const WHOLESALE_CONTENT = {
 
   catalog: {
     eyebrow: 'Wholesale Catalog',
-    title: 'Wholesale Sarees & Ready Stock',
+    title: 'Wholesale Banarasi Saree',
     subtitle:
       'Transparent INR wholesale rates direct from Varanasi. Click any design for zoomable full-screen inspection, MOQ details, and 1-tap WhatsApp inquiry.',
     emptyTitle: 'Fresh wholesale designs are being updated',

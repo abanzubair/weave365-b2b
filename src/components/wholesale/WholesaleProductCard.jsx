@@ -149,18 +149,21 @@ export function WholesaleProductCard({
       <div className="ws-ref-card__footer">
         <div className="ws-ref-card__info">
           <span className="ws-ref-card__eyebrow">
-            {code ? `${subtitle} · ${code}` : subtitle}
+            {code ? `${code} · ${subtitle}` : subtitle}
           </span>
           <h3 className="ws-ref-card__title" title={title}>
             {title}
           </h3>
           {price > 0 && (
-            <p className="ws-ref-card__price">
-              <span>{formatWholesaleInr(price)}</span>
-              {compareAt && (
-                <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
-              )}
-            </p>
+            <>
+              <p className="ws-ref-card__price">
+                <span>{formatWholesaleInr(price)}</span>
+                {compareAt && (
+                  <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
+                )}
+              </p>
+              <span className="ws-ref-card__tax-note">Excluding GST &amp; shipping</span>
+            </>
           )}
           {moqLabel && (
             <span className="ws-ref-card__moq">{moqLabel}</span>
