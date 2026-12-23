@@ -62,7 +62,6 @@ import {
   resolveInternationalTransitEstimate,
 } from './services/internationalShippingService.js';
 import { Newsletter } from './components/Newsletter.jsx';
-import { ProductTrustStrip } from './components/ProductTrustStrip.jsx';
 import { ProductCard } from './components/ProductCard.jsx';
 import { ResellerWhatsappShare } from './components/ResellerWhatsappShare.jsx';
 import { SectionTitle } from './components/SectionTitle.jsx';
@@ -2177,10 +2176,10 @@ export function ProductDetail({
                             )}
                           </div>
                           <div className="price-card-main">
-                            {localizedSetPrice.formatted} <span className="unit">/set</span>
+                            {localizedWholesale.formatted} <span className="unit">/pc</span>
                           </div>
                           <div className="price-card-sub">
-                            MOQ: {totalColors} pcs · {localizedWholesale.formatted}/pc
+                            MOQ: {totalColors} pcs · {localizedSetPrice.formatted}/set
                           </div>
                         </div>
                       </>
@@ -2288,7 +2287,7 @@ export function ProductDetail({
                   disabled={product.isOutOfStock}
                 >
                   <Cube size={18} strokeWidth={2} />
-                  <span>BUY NOW</span>
+                  <span>Buy Now</span>
                 </button>
 
                 <button
@@ -2548,8 +2547,6 @@ export function ProductDetail({
           </aside>
         </div>
 
-
-        <ProductTrustStrip />
 
         {/* Dynamic Long Description Accordions Grid */}
         <section className="product-long-details-section">

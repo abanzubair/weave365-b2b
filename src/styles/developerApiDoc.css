@@ -919,9 +919,10 @@
 }
 
 .api-tier-item {
+  --tier-card-pad: 1rem;
   border: 1px solid var(--slate-300);
-  border-radius: 8px;
-  padding: 1.5rem;
+  border-radius: calc(var(--radius-btn) + var(--tier-card-pad));
+  padding: var(--tier-card-pad);
   background: var(--neutral-0);
 }
 

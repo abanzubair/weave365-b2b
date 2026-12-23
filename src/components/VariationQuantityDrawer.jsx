@@ -204,7 +204,12 @@ export function VariationQuantityDrawer({
                 </div>
 
                 <div className="quantity-stepper" aria-label="Set quantity">
-                  <button type="button" onClick={() => handleSetQuantityChange(setQuantityVal - 1)} aria-label="Decrease sets">
+                  <button
+                    type="button"
+                    disabled={setQuantityVal <= 0}
+                    onClick={() => handleSetQuantityChange(setQuantityVal - 1)}
+                    aria-label="Decrease sets"
+                  >
                     <Minus size={14} />
                   </button>
                   <output>{setQuantityVal}</output>
@@ -250,7 +255,12 @@ export function VariationQuantityDrawer({
                     </span>
 
                     <div className="quantity-stepper" aria-label={`${row.name} quantity`}>
-                      <button type="button" onClick={() => setQuantity(row.key, quantity - 1)} aria-label={`Decrease ${row.name}`}>
+                      <button
+                        type="button"
+                        disabled={quantity <= 0}
+                        onClick={() => setQuantity(row.key, quantity - 1)}
+                        aria-label={`Decrease ${row.name}`}
+                      >
                         <Minus size={14} />
                       </button>
                       <output>{quantity}</output>
