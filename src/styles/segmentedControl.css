@@ -27,17 +27,17 @@
 
 .w365-seg--sm {
   --seg-legend-size: var(--text-xs);
-  --seg-legend-color: var(--admin-text-secondary);
+  --seg-legend-color: var(--admin-text-secondary, var(--slate-600));
   --seg-legend-gap: 0.375rem;
   --seg-item-min-h: 32px;
   --seg-item-px: 0.75rem;
   --seg-item-py: 0.25rem;
-  --seg-item-color: var(--admin-text-secondary);
-  --seg-track-bg: var(--admin-surface-subtle);
-  --seg-track-border: var(--admin-border);
-  --seg-pill-border: var(--admin-border-strong);
-  --seg-radius: var(--admin-radius-md);
-  --seg-pill-radius: calc(var(--admin-radius-md) - 2px);
+  --seg-item-color: var(--admin-text-secondary, var(--slate-600));
+  --seg-track-bg: var(--admin-surface-subtle, var(--slate-50));
+  --seg-track-border: var(--admin-border, var(--slate-200));
+  --seg-pill-border: var(--admin-border-strong, var(--slate-300));
+  --seg-radius: var(--admin-radius-md, var(--radius-md));
+  --seg-pill-radius: calc(var(--admin-radius-md, var(--radius-md)) - 2px);
 }
 
 .w365-seg-legend {
@@ -81,7 +81,7 @@
   width: var(--seg-w, 0px);
   height: var(--seg-h, 0px);
   transform: translate3d(var(--seg-x, 0px), var(--seg-y, 0px), 0);
-  background: var(--admin-surface);
+  background: var(--admin-surface, var(--neutral-0));
   border: 1px solid var(--seg-pill-border);
   border-radius: var(--seg-pill-radius);
   box-shadow: var(--shadow-xs);
@@ -153,7 +153,7 @@
 }
 
 .w365-seg-label:hover {
-  color: var(--admin-text-heading);
+  color: var(--admin-text-heading, var(--slate-900));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -164,8 +164,8 @@
 }
 
 .w365-seg-input:checked + .w365-seg-label {
-  background: var(--admin-surface);
-  color: var(--admin-text-heading);
+  background: var(--admin-surface, var(--neutral-0));
+  color: var(--admin-text-heading, var(--slate-900));
   font-weight: var(--fw-semibold);
   border-color: var(--seg-pill-border);
   box-shadow: var(--shadow-xs);
@@ -173,7 +173,7 @@
 
 .w365-seg-input:focus-visible + .w365-seg-label,
 .w365-seg-btn:focus-visible {
-  outline: 2px solid var(--admin-primary);
+  outline: 2px solid var(--admin-primary, var(--slate-900));
   outline-offset: -2px;
 }
 
@@ -193,7 +193,7 @@
 .w365-seg-track--pill {
   --seg-radius: var(--radius-full);
   --seg-pill-radius: var(--radius-full);
-  background: var(--admin-surface-muted);
+  background: var(--admin-surface-muted, var(--slate-100));
   gap: 4px;
 }
 
@@ -210,7 +210,7 @@
   padding: 0.45rem 1.125rem;
   font-size: var(--text-sm);
   font-weight: var(--fw-semibold);
-  color: var(--admin-text-secondary);
+  color: var(--admin-text-secondary, var(--slate-600));
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-full);
@@ -225,12 +225,12 @@
 }
 
 .w365-seg-btn:hover {
-  color: var(--admin-text-heading);
+  color: var(--admin-text-heading, var(--slate-900));
 }
 
 .w365-seg-btn.active {
-  background: var(--admin-surface);
-  color: var(--admin-text-heading);
+  background: var(--admin-surface, var(--neutral-0));
+  color: var(--admin-text-heading, var(--slate-900));
   border-color: var(--seg-pill-border);
   box-shadow: var(--shadow-sm);
 }
@@ -258,7 +258,7 @@
 
 .w365-seg-btn--tab.active,
 .w365-seg-btn--tab[aria-selected="true"] {
-  color: var(--admin-text-heading);
+  color: var(--admin-text-heading, var(--slate-900));
   font-weight: var(--fw-semibold);
 }
 

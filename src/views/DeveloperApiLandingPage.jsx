@@ -14,9 +14,10 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronDown } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
+import { BillingCycleToggle } from '../components/developer/SegmentedControl.jsx';
 import '../styles/developerApiLanding.css';
 
 const PLATFORMS = [
@@ -66,6 +67,9 @@ const CORE_ENDPOINTS = [
 ];
 
 export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
+  const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'quarterly'
+  const isQuarterly = billingCycle === 'quarterly';
+
   return (
     <div className="api-min-root">
       {/* --------------------------------------------------------------------
@@ -220,6 +224,8 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
             <p>Select the plan matched to your store&apos;s monthly sync and dropship order volume.</p>
           </div>
 
+          <BillingCycleToggle value={billingCycle} onChange={setBillingCycle} align="start" />
+
           <div className="api-min-pricing-wrap">
             <div className="api-min-pricing-card">
               <div className="api-min-pricing-head">
@@ -228,19 +234,39 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
                   <p>For stores syncing live stock &amp; catalog feeds.</p>
                 </div>
                 <div className="api-min-price">
-                  <span className="amount">₹299</span>
-                  <span className="period">/mo</span>
+                  {isQuarterly ? (
+                    <>
+                      <div className="api-min-price-row">
+                        <span className="api-min-original-price">₹897</span>
+                        <span className="amount">₹852</span>
+                        <span className="period">/ 3 months</span>
+                      </div>
+                      <span className="api-min-savings-line">₹284 / month · Save 5%</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="amount">₹299</span>
+                      <span className="period">/mo</span>
+                    </>
+                  )}
                 </div>
               </div>
               <ul className="api-min-pricing-list">
-                <li>10,000 API requests / month (3 req/sec)</li>
+                <li>
+                  {isQuarterly
+                    ? '10,000 API requests / month (3 req/sec · 90-day access)'
+                    : '10,000 API requests / month (3 req/sec)'}
+                </li>
                 <li>Full B2R catalog feed access (<code>/catalog</code>)</li>
                 <li>Real-time stock status sync (<code>/stock-status</code>)</li>
                 <li>WooCommerce Plugin (.zip) &amp; Shopify feed compatibility</li>
                 <li>Standard B2R wholesale pricing</li>
               </ul>
-              <a href="/account?tab=developer" className="api-btn-outline">
-                Activate Growth Plan
+              <a
+                href={`/account?tab=developer&plan=growth&cycle=${billingCycle}`}
+                className="api-btn-outline"
+              >
+                {isQuarterly ? 'Activate Growth Plan (3 Months)' : 'Activate Growth Plan'}
               </a>
             </div>
 
@@ -251,19 +277,39 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
                   <p>Full automation: Catalog Sync + Dropship Orders API.</p>
                 </div>
                 <div className="api-min-price">
-                  <span className="amount">₹499</span>
-                  <span className="period">/mo</span>
+                  {isQuarterly ? (
+                    <>
+                      <div className="api-min-price-row">
+                        <span className="api-min-original-price">₹1,497</span>
+                        <span className="amount">₹1,422</span>
+                        <span className="period">/ 3 months</span>
+                      </div>
+                      <span className="api-min-savings-line">₹474 / month · Save 5%</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="amount">₹499</span>
+                      <span className="period">/mo</span>
+                    </>
+                  )}
                 </div>
               </div>
               <ul className="api-min-pricing-list">
-                <li>25,000 API requests / month (5 req/sec)</li>
+                <li>
+                  {isQuarterly
+                    ? '25,000 API requests / month (5 req/sec · 90-day access)'
+                    : '25,000 API requests / month (5 req/sec)'}
+                </li>
                 <li>Automated dropship Orders API (<code>/orders</code>)</li>
                 <li>Everything included in Growth Partner</li>
                 <li>Priority Varanasi loom dispatch queue</li>
                 <li>Dedicated technical account manager</li>
               </ul>
-              <a href="/account?tab=developer" className="api-btn-dark">
-                Activate Pro Scale
+              <a
+                href={`/account?tab=developer&plan=pro&cycle=${billingCycle}`}
+                className="api-btn-dark"
+              >
+                {isQuarterly ? 'Activate Pro Scale (3 Months)' : 'Activate Pro Scale'}
               </a>
             </div>
           </div>
