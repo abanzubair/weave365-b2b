@@ -84,6 +84,15 @@ export function isVendorProfile(profile) {
   return false;
 }
 
+export function isAffiliateProfile(profile, user) {
+  const p = profile || user?.user_metadata?.buyer_profile || user?.buyer_profile || {};
+  if (isVendorProfile(p)) return false;
+  const userType = String(p.user_type || user?.user_metadata?.user_type || '').toLowerCase().trim();
+  const buyerSubtype = String(p.buyer_subtype || '').toLowerCase().trim();
+  const qualUserType = String(p.qualification?.user_type || user?.user_metadata?.qualification?.user_type || '').toLowerCase().trim();
+  return userType === 'affiliate' || buyerSubtype === 'affiliate' || qualUserType === 'affiliate';
+}
+
 export function normalizeBuyerType(value, subtype) {
   const val = String(value || '').toLowerCase().trim();
   const sub = String(subtype || '').toLowerCase().trim();
@@ -262,6 +271,7 @@ export function getBuyerAccess(user, buyerProfile) {
       blockedByVaranasiPincode: false,
       isVendor: false,
       isAdmin: false,
+      isAffiliate: false,
       accountCategory: 'guest',
       isCustomer: false,
       accountLocked: false,
@@ -279,14 +289,15 @@ export function getBuyerAccess(user, buyerProfile) {
   const blockedByPincode = Boolean(isVaranasiPincode(profile.pincode));
   const category = detectAccountCategory(user, profile);
   const isAdmin = user?.role === 'admin' || user?.user_metadata?.role === 'admin' || profile?.role === 'admin';
+  const isAffiliate = !isVendor && !isAdmin && isAffiliateProfile(profile, user);
   const profileDone = isAdmin || isProfileComplete(user, profile);
   const isDropOff = !isAdmin && isDropOffAccount(profile, user);
   const isCustomer = !isVendor && !isAdmin && category === 'customer';
   const isProfileIncomplete = !isAdmin && (!profileDone || isDropOff);
   const accountLocked = !isAdmin && Boolean(isAccountLocked(profile, user));
 
-  const canDownloadCatalogue = !isAdmin ? (!isProfileIncomplete && !accountLocked && !isCustomer) : true;
-  const canShareCatalogue = !isAdmin ? (!isProfileIncomplete && !accountLocked && !isCustomer) : true;
+  const canDownloadCatalogue = !isAdmin ? (!isProfileIncomplete && !accountLocked && (!isCustomer || isAffiliate)) : true;
+  const canShareCatalogue = !isAdmin ? (!isProfileIncomplete && !accountLocked && (!isCustomer || isAffiliate)) : true;
 
   return {
     isLoggedIn: true,
@@ -296,6 +307,7 @@ export function getBuyerAccess(user, buyerProfile) {
     buyerType,
     isVendor,
     isAdmin,
+    isAffiliate,
     priceGroup: 'approved',
     priceLabel: 'Wholesale & Reseller',
     approvalStatus: 'approved',

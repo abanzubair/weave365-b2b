@@ -108,7 +108,7 @@ export const ProductCard = memo(function ProductCard({
   const whatsappUrl = buildSingleProductWhatsappUrl(product, selectedVariant, 1, undefined, undefined, priceAccess, currentCountry, exchangeRates);
   const { user: storeUser, buyerProfile: storeBuyerProfile } = useStorefront();
   const canResellerShare = priceAccess?.canViewPrices !== false;
-  const isCustomer = Boolean(priceAccess?.isCustomer);
+  const isCustomer = Boolean(priceAccess?.isCustomer && !priceAccess?.isAffiliate);
   const isAdmin = Boolean(priceAccess?.isAdmin);
   const isProfileIncomplete = useMemo(() => {
     if (!priceAccess?.isLoggedIn || isAdmin) return false;

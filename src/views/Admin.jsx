@@ -1417,7 +1417,7 @@ export function Admin({
               )}
 
               {activeTab === 'influencers' && (
-                <InfluencerManager loading={isDataLoading} />
+                <InfluencerManager loading={isDataLoading} loadAdminData={loadAdminData} />
               )}
 
               {activeTab === 'buyer-activity' && (

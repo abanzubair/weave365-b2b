@@ -137,25 +137,38 @@ export async function syncProfileFromUser(user) {
       profileRow.role = existingProfile.role;
     }
 
-    // Never allow background sync to downgrade an existing business/reseller profile to supplier (unless DB was changed to supplier)
-    if (
-      existingProfile.user_type !== 'supplier' &&
-      existingProfile.role !== 'vendor' &&
-      (existingProfile.user_type === 'business' || existingProfile.buyer_type === 'business' || existingProfile.role === 'reseller') &&
-      profileRow.user_type === 'supplier'
-    ) {
-      profileRow.user_type = 'business';
-      profileRow.buyer_type = 'business';
-      profileRow.role = existingProfile.role === 'admin' ? 'admin' : 'reseller';
-    } else if (existingProfile.user_type && profileRow.user_type === 'customer' && existingProfile.user_type !== 'customer') {
-      profileRow.user_type = existingProfile.user_type;
-    }
+    const isDbAffiliate =
+      existingProfile.user_type === 'affiliate' ||
+      String(existingProfile.buyer_subtype || '').toLowerCase().trim() === 'affiliate' ||
+      existingProfile.qualification?.user_type === 'affiliate';
 
-    if (existingProfile.buyer_type && profileRow.buyer_type === 'customer' && existingProfile.buyer_type !== 'customer') {
-      profileRow.buyer_type = existingProfile.buyer_type;
-    }
-    if (existingProfile.buyer_subtype && (!profileRow.buyer_subtype || profileRow.buyer_subtype === 'Customer')) {
-      profileRow.buyer_subtype = existingProfile.buyer_subtype;
+    if (isDbAffiliate) {
+      // Once switched/approved as Affiliate in DB, keep it Affiliate everywhere
+      profileRow.user_type = 'affiliate';
+      profileRow.buyer_type = 'customer';
+      profileRow.buyer_subtype = 'Affiliate';
+      profileRow.role = existingProfile.role === 'admin' ? 'admin' : 'customer';
+    } else {
+      // Never allow background sync to downgrade an existing business/reseller profile to supplier (unless DB was changed to supplier)
+      if (
+        existingProfile.user_type !== 'supplier' &&
+        existingProfile.role !== 'vendor' &&
+        (existingProfile.user_type === 'business' || existingProfile.buyer_type === 'business' || existingProfile.role === 'reseller') &&
+        profileRow.user_type === 'supplier'
+      ) {
+        profileRow.user_type = 'business';
+        profileRow.buyer_type = 'business';
+        profileRow.role = existingProfile.role === 'admin' ? 'admin' : 'reseller';
+      } else if (existingProfile.user_type && profileRow.user_type === 'customer' && existingProfile.user_type !== 'customer') {
+        profileRow.user_type = existingProfile.user_type;
+      }
+
+      if (existingProfile.buyer_type && profileRow.buyer_type === 'customer' && existingProfile.buyer_type !== 'customer') {
+        profileRow.buyer_type = existingProfile.buyer_type;
+      }
+      if (existingProfile.buyer_subtype && (!profileRow.buyer_subtype || profileRow.buyer_subtype === 'Customer')) {
+        profileRow.buyer_subtype = existingProfile.buyer_subtype;
+      }
     }
     if (existingProfile.vendor_code) profileRow.vendor_code = existingProfile.vendor_code;
     if (existingProfile.partner_name) profileRow.partner_name = existingProfile.partner_name;
@@ -168,6 +181,9 @@ export async function syncProfileFromUser(user) {
     profileRow.qualification = {
       ...existingQual,
       ...incomingQual,
+      ...(isDbAffiliate
+        ? { user_type: 'affiliate', business_type: null, business_type_label: null }
+        : {}),
     };
   }
 

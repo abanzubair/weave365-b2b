@@ -66,7 +66,7 @@ import { ProductCard } from './components/ProductCard.jsx';
 import { ResellerWhatsappShare } from './components/ResellerWhatsappShare.jsx';
 import { SectionTitle } from './components/SectionTitle.jsx';
 import { WhatsappIcon } from './components/WhatsappIcon.jsx';
-import { priceNoticeForAccess, detectAccountCategory, isAccountLocked } from './utils/buyerAccess.js';
+import { priceNoticeForAccess, detectAccountCategory, isAccountLocked, isAffiliateProfile } from './utils/buyerAccess.js';
 import { calculateProfileCompletion } from './utils/profileCompletion.js';
 import {
   getOptimizedImageUrl,
@@ -169,9 +169,15 @@ export function ProductDetail({
   initialVariantCode = null,
   initialReviews = [],
 }) {
+  const isAffiliate = Boolean(
+    !priceAccess?.isVendor &&
+    (priceAccess?.isAffiliate || (user && isAffiliateProfile(buyerProfile, user)))
+  );
   const isCustomer = Boolean(
-    priceAccess?.isCustomer ||
-    (user && !priceAccess?.isVendor && detectAccountCategory(user, buyerProfile) === 'customer')
+    !isAffiliate && (
+      priceAccess?.isCustomer ||
+      (user && !priceAccess?.isVendor && detectAccountCategory(user, buyerProfile) === 'customer')
+    )
   );
   const activeUser = user || (priceAccess?.userId ? { id: priceAccess.userId, phone: priceAccess.buyerPhone, city: priceAccess.buyerCity, user_metadata: { full_name: priceAccess.buyerName || '' } } : null);
   const activeProfile = buyerProfile || user?.user_metadata?.buyer_profile || user?.buyer_profile || null;

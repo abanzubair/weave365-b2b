@@ -57,7 +57,7 @@ import { customerPrice, fallbackProductImage, formatMoney, calculateLocalizedHyb
 import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
-import { priceNoticeForAccess, isAccountLocked, detectAccountCategory, isVendorProfile } from '../utils/buyerAccess.js';
+import { priceNoticeForAccess, isAccountLocked, detectAccountCategory, isVendorProfile, isAffiliateProfile } from '../utils/buyerAccess.js';
 import { ResellerTools } from '../components/ResellerTools.jsx';
 import { ResellerUpgradeCard } from '../components/ResellerUpgradeCard.jsx';
 import { UserProfileTab } from '../components/UserProfileTab.jsx';
@@ -270,6 +270,7 @@ export function Account({
 
   const accountLocked = isAccountLocked(buyerProfile, user);
 
+  const isAffiliate = !isAdmin && !isVendor && Boolean(priceAccess?.isAffiliate ?? isAffiliateProfile(buyerProfile, user));
   const isCustomer = !isAdmin && !isVendor && (priceAccess?.isCustomer ?? (detectAccountCategory(user, buyerProfile) === 'customer'));
   const profileCompletion = useMemo(() => calculateProfileCompletion(user, buyerProfile), [user, buyerProfile]);
 
@@ -2526,7 +2527,7 @@ export function Account({
         {/* DEVELOPER API TAB */}
         {!isVendor && activeTab === 'developer' && (
           <div className="account-panel-minimal panel-transparent">
-            {isCustomer ? (
+            {isCustomer && !isAffiliate ? (
               <div className="account-empty-state" style={{ padding: '56px 20px', maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
                 <div style={{
                   width: '48px',

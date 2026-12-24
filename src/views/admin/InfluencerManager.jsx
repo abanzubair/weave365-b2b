@@ -16,6 +16,7 @@ import {
 } from '../../components/icons.jsx';
 import { isSupabaseConfigured, supabase } from '../../supabaseClient.js';
 import { formatMoney } from '../../storefrontShared.jsx';
+import { isVendorProfile } from '../../utils/buyerAccess.js';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 
 /**
@@ -114,7 +115,7 @@ export function parseClickMetadata(referrer, userAgent) {
   return { source, sourceIcon, sourceBadgeBg, sourceBadgeColor, device, os, deviceType };
 }
 
-export default function InfluencerManager({ loading: propsLoading = false } = {}) {
+export default function InfluencerManager({ loading: propsLoading = false, loadAdminData } = {}) {
   const [activeSubTab, setActiveSubTab] = useState('applications'); // 'applications' | 'influencers' | 'referrals' | 'clicks'
   const [loading, setLoading] = useState(false);
   const isOverallLoading = loading || propsLoading;
@@ -217,6 +218,48 @@ export default function InfluencerManager({ loading: propsLoading = false } = {}
           .eq('id', influencerId);
 
         if (updateErr) throw updateErr;
+
+        // Promote the account's primary profile to Affiliate everywhere (except suppliers)
+        const { data: existingProfile, error: profFetchErr } = await supabase
+          .from('profiles')
+          .select('user_type, role, buyer_type, buyer_subtype, vendor_code, qualification')
+          .eq('id', influencerId)
+          .maybeSingle();
+
+        if (profFetchErr) throw profFetchErr;
+
+        const isSupplierAccount =
+          existingProfile &&
+          (isVendorProfile(existingProfile) ||
+            existingProfile.user_type === 'supplier' ||
+            existingProfile.role === 'vendor' ||
+            existingProfile.buyer_type === 'vendor');
+
+        if (existingProfile && !isSupplierAccount) {
+          const existingQual =
+            typeof existingProfile.qualification === 'object' && existingProfile.qualification
+              ? existingProfile.qualification
+              : {};
+          const { error: profUpdateErr } = await supabase
+            .from('profiles')
+            .update({
+              user_type: 'affiliate',
+              role: existingProfile.role === 'admin' ? 'admin' : 'customer',
+              buyer_type: 'customer',
+              buyer_subtype: 'Affiliate',
+              qualification: {
+                ...existingQual,
+                user_type: 'affiliate',
+                business_type: null,
+                business_type_label: null,
+              },
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', influencerId);
+
+          if (profUpdateErr) throw profUpdateErr;
+        }
+        if (loadAdminData) await loadAdminData();
       } else {
         // Reject / delete profile
         const { error: deleteErr } = await supabase
