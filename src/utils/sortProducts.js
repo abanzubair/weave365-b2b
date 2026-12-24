@@ -38,6 +38,62 @@ export function sortByStockDateDesc(products) {
   });
 }
 
+/**
+ * Fast 32-bit string hash (FNV-1a mixed with Murmur3 finalizer) for
+ * deterministic, uniform per-product pseudo-random ranking.
+ */
+function hashToUint32(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/**
+ * Returns a new array of products in pseudo-random order (never mutates input).
+ *
+ * When `seed` is provided (string or number), each product receives a stable
+ * hash rank derived from `(seed, product.id || product.sku || product.code)`.
+ * That keeps relative order stable while filtering, searching, or paginating,
+ * while producing a fresh arrangement for each different seed.
+ * When `seed` is omitted, uses a standard Fisher-Yates shuffle.
+ *
+ * @param {Array} products
+ * @param {string|number} [seed]
+ * @returns {Array}
+ */
+export function shuffleProducts(products, seed) {
+  if (!Array.isArray(products) || products.length <= 1) return Array.isArray(products) ? products.slice() : [];
+
+  if (seed !== undefined && seed !== null && seed !== '') {
+    const seedStr = String(seed);
+    return products
+      .map((product, idx) => {
+        const key = product?.id ?? product?.sku ?? product?.code ?? idx;
+        return {
+          product,
+          rank: hashToUint32(`${seedStr}::${key}`),
+        };
+      })
+      .sort((a, b) => a.rank - b.rank)
+      .map((entry) => entry.product);
+  }
+
+  const copy = products.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 import { isProductMatchingCategory } from './categoryHelpers.js';
 
 /**

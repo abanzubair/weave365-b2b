@@ -17,6 +17,7 @@ const EmptyCategorySourcing = dynamic(
 );
 import { usePageSeo } from './hooks/usePageSeo.js';
 import { seoCategoryMap, getCategorySlug } from './config.js';
+import { shuffleProducts } from './utils/sortProducts.js';
 import './styles/catalogPage.css';
 
 export function Catalog({
@@ -49,6 +50,7 @@ export function Catalog({
   openAuth,
   isTransitioning = false,
   pageSeoSettings = [],
+  initialShuffleSeed = null,
 }) {
   const getPageSize = () => {
     if (typeof window !== 'undefined' && window.innerWidth <= 820) {
@@ -60,6 +62,11 @@ export function Catalog({
   const [visibleCount, setVisibleCount] = useState(12);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [isClosing, setIsClosing] = useState(false);
+
+  const displayProducts = useMemo(() => {
+    if (initialShuffleSeed === null || initialShuffleSeed === undefined) return products;
+    return shuffleProducts(products, initialShuffleSeed);
+  }, [products, initialShuffleSeed]);
 
   useEffect(() => {
     setVisibleCount(getPageSize());
@@ -430,7 +437,7 @@ export function Catalog({
         {status === 'loading' || isTransitioning ? (
           <CatalogPageSkeleton count={12} wrap={false} />
         ) : (
-          products.slice(0, visibleCount).map((product, idx) => (
+          displayProducts.slice(0, visibleCount).map((product, idx) => (
             <ProductCard
               key={product.id}
               product={product}
@@ -448,12 +455,12 @@ export function Catalog({
         )}
       </div>
       
-      {products.length > 0 && status === 'ready' && (
+      {displayProducts.length > 0 && status === 'ready' && (
         <div className="load-more-row" style={{ flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
-            Showing {Math.min(visibleCount, products.length)} of {products.length} products
+            Showing {Math.min(visibleCount, displayProducts.length)} of {displayProducts.length} products
           </span>
-          {products.length > visibleCount && (
+          {displayProducts.length > visibleCount && (
             <button type="button" className="secondary-button" onClick={() => setVisibleCount(prev => prev + getPageSize())}>
               Show more products
             </button>
@@ -461,7 +468,7 @@ export function Catalog({
         </div>
       )}
 
-      {status === 'ready' && products.length === 0 && (
+      {status === 'ready' && displayProducts.length === 0 && (
         category && category !== 'All' ? (
           <EmptyCategorySourcing categoryName={category} navigate={navigate} />
         ) : (

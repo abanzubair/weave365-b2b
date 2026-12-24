@@ -17,6 +17,7 @@ export default function CatalogueClient({
   initialConfigOptions = null,
   initialCategory = null,
   categorySlug = null,
+  initialShuffleSeed = null,
 }) {
   const searchParams = useSearchParams();
   const navigate = useAppNavigate();
@@ -338,6 +339,7 @@ export default function CatalogueClient({
       priceAccess={priceAccess}
       openAuth={() => navigate('signup')}
       isTransitioning={isLoading}
+      initialShuffleSeed={initialShuffleSeed}
     />
   );
 }

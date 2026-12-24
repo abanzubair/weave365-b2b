@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { fetchProducts, fetchConfigOptions } from '../../src/productData.js';
 import { getSeoMetadata } from '../../src/utils/seoHelper.js';
-import { getTopProductForCategory, getTopProductForCatalogue, sortByStockDateDesc } from '../../src/utils/sortProducts.js';
+import { getTopProductForCategory, getTopProductForCatalogue, sortByStockDateDesc, shuffleProducts } from '../../src/utils/sortProducts.js';
 import { siteUrl, getCategorySlug } from '../../src/config.js';
 import { getOptimizedImageUrl, getImageSrcSet } from '../../src/utils/imageOptimizer.js';
 import { sanitizeCatalogProducts } from '../../src/utils/catalogSanitizer.js';
@@ -90,9 +90,8 @@ export default async function CataloguePage({ searchParams }) {
   ]);
 
   const cleanProducts = sanitizeCatalogProducts(products);
-  const firstProduct = sortByStockDateDesc(
-    cleanProducts.map((p, idx) => ({ ...p, _originalIndex: idx }))
-  )[0] || cleanProducts[0] || null;
+  const initialShuffleSeed = Math.floor(Math.random() * 0xffffffff);
+  const firstProduct = shuffleProducts(cleanProducts, initialShuffleSeed)[0] || cleanProducts[0] || null;
   const firstImage = firstProduct?.images?.[0] || null;
 
   return (
@@ -111,6 +110,7 @@ export default async function CataloguePage({ searchParams }) {
       <CatalogueClient
         initialProducts={cleanProducts}
         initialConfigOptions={configOptions}
+        initialShuffleSeed={initialShuffleSeed}
       />
     </>
   );
