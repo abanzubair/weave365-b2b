@@ -261,7 +261,9 @@ export function Account({
                    buyerProfile?.role === 'vendor' ||
                    user?.user_metadata?.role === 'vendor' ||
                    user?.role === 'vendor' ||
+                   buyerProfile?.user_type === 'vendor' ||
                    buyerProfile?.user_type === 'supplier' ||
+                   user?.user_metadata?.user_type === 'vendor' ||
                    user?.user_metadata?.user_type === 'supplier' ||
                    priceAccess?.buyerType === 'vendor' ||
                    Boolean(buyerProfile?.vendor_code) ||
@@ -1025,7 +1027,7 @@ export function Account({
               {(isAdmin || isVendor) && (
                 <div className="account-chips-row">
                   <span className="account-chip role">
-                    {isAdmin ? 'Administrator' : 'Supplier'}
+                    {isAdmin ? 'Administrator' : 'Vendor'}
                   </span>
                 </div>
               )}
@@ -1176,7 +1178,7 @@ export function Account({
             style={{ marginLeft: 'auto', textDecoration: 'none' }}
           >
             <FileText size={16} />
-            <span>Terms &amp; Conditions</span>
+            <span>Vendor Terms &amp; Conditions</span>
             <ExternalLink size={13} />
           </a>
         )}

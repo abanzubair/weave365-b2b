@@ -49,7 +49,7 @@ export function resolveInitialUserType(initialType) {
   if (!initialType) return null;
   const lower = String(initialType).toLowerCase().trim();
   if (lower === 'partner' || lower === 'vendor' || lower === 'seller' || lower === 'supplier') {
-    return 'supplier';
+    return 'vendor';
   }
   if (lower === 'affiliate' || lower === 'influencer' || lower === 'promoter') {
     return 'affiliate';
@@ -113,7 +113,10 @@ export function buildInitialDraftState(initialType) {
   const resolvedType = resolveInitialUserType(initialType);
   const matchedBiz = matchBusinessType(initialType);
 
-  const selectedUserType = saved?.selectedUserType || resolvedType || null;
+  const selectedUserType =
+    saved?.selectedUserType === 'supplier'
+      ? 'vendor'
+      : saved?.selectedUserType || resolvedType || null;
   const signupStep =
     saved?.signupStep === 'account-form' || saved?.signupStep === 'select-type'
       ? saved.signupStep
@@ -145,7 +148,7 @@ export function buildBuyerProfilePayload({
   supplierForm,
   isQuickRegister = false,
 }) {
-  const isVendor = selectedUserType === 'supplier';
+  const isVendor = selectedUserType === 'vendor' || selectedUserType === 'supplier';
   const isAffiliate = selectedUserType === 'affiliate';
   const isBusiness = selectedUserType === 'business';
   const useSupplierForm = isVendor && !isQuickRegister;
@@ -174,7 +177,7 @@ export function buildBuyerProfilePayload({
     const matched = BUSINESS_TYPES.find((b) => b.id === businessForm.business_type);
     buyerSubtype = isQuickRegister ? 'Wholesaler' : matched?.subtype || profile.buyerSubtype || 'Wholesaler';
   } else if (isVendor) {
-    buyerSubtype = isQuickRegister ? 'Supplier' : normalizeSupplierSubtype(supplierForm.business_type) || 'Supplier';
+    buyerSubtype = isQuickRegister ? 'Vendor' : normalizeSupplierSubtype(supplierForm.business_type) || 'Vendor';
   } else if (isAffiliate) {
     buyerSubtype = 'Affiliate';
   }
@@ -183,7 +186,7 @@ export function buildBuyerProfilePayload({
     ? isBusiness
       ? { user_type: 'business' }
       : isVendor
-        ? { user_type: 'supplier' }
+        ? { user_type: 'vendor' }
         : isAffiliate
           ? { user_type: 'affiliate' }
           : null
@@ -200,13 +203,13 @@ export function buildBuyerProfilePayload({
         ? {
             ...supplierForm,
             business_type: normalizeSupplierSubtype(supplierForm.business_type) || '',
-            user_type: 'supplier',
+            user_type: 'vendor',
           }
         : isAffiliate
           ? { user_type: 'affiliate' }
           : null;
 
-  const userType = isVendor ? 'supplier' : isBusiness ? 'business' : isAffiliate ? 'affiliate' : 'customer';
+  const userType = isVendor ? 'vendor' : isBusiness ? 'business' : isAffiliate ? 'affiliate' : 'customer';
   const buyerType = isVendor ? 'vendor' : isBusiness ? 'business' : 'customer';
   const role = isVendor ? 'vendor' : isBusiness ? 'reseller' : 'customer';
   const resolvedCountryCode = useSupplierForm
@@ -246,7 +249,7 @@ export function buildPendingGoogleProfile({ selectedUserType, profile }) {
   const cleanName = toTitleCaseName(profile.fullName);
   const cleanWhatsapp = cleanPhoneDigits(profile.whatsapp);
   const cleanBusinessName = (profile.businessName || '').trim();
-  const isVendor = selectedUserType === 'supplier';
+  const isVendor = selectedUserType === 'vendor' || selectedUserType === 'supplier';
   const isBusiness = selectedUserType === 'business';
   const isAffiliate = selectedUserType === 'affiliate';
 
@@ -256,16 +259,16 @@ export function buildPendingGoogleProfile({ selectedUserType, profile }) {
     countryCode: profile.countryCode || '+91',
     country: profile.country || 'India',
     businessName: cleanBusinessName,
-    user_type: isVendor ? 'supplier' : isBusiness ? 'business' : isAffiliate ? 'affiliate' : 'customer',
+    user_type: isVendor ? 'vendor' : isBusiness ? 'business' : isAffiliate ? 'affiliate' : 'customer',
     qualification: isBusiness
       ? { user_type: 'business' }
       : isVendor
-        ? { user_type: 'supplier' }
+        ? { user_type: 'vendor' }
         : isAffiliate
           ? { user_type: 'affiliate' }
           : null,
     buyerType: isVendor ? 'vendor' : isBusiness ? 'business' : 'customer',
-    buyerSubtype: isVendor ? 'Supplier' : isBusiness ? 'Wholesaler' : isAffiliate ? 'Affiliate' : 'Customer',
+    buyerSubtype: isVendor ? 'Vendor' : isBusiness ? 'Wholesaler' : isAffiliate ? 'Affiliate' : 'Customer',
     role: isVendor ? 'vendor' : isBusiness ? 'reseller' : 'customer',
   };
 }
@@ -278,6 +281,7 @@ export function buildResolvedPendingProfile(pending, user) {
 
   const isVendor =
     pending.buyerType === 'vendor' ||
+    pending.user_type === 'vendor' ||
     pending.user_type === 'supplier';
   const isAffiliate =
     !isVendor &&
@@ -293,11 +297,11 @@ export function buildResolvedPendingProfile(pending, user) {
       (pending.buyerSubtype && pending.buyerSubtype !== 'Customer') ||
       Boolean(pending.businessName));
 
-  const userType = isVendor ? 'supplier' : isBusiness ? 'business' : isAffiliate ? 'affiliate' : 'customer';
+  const userType = isVendor ? 'vendor' : isBusiness ? 'business' : isAffiliate ? 'affiliate' : 'customer';
   const buyerType = isVendor ? 'vendor' : isBusiness ? 'business' : 'customer';
   const role = isVendor ? 'vendor' : isBusiness ? 'reseller' : 'customer';
   const buyerSubtype = isVendor
-    ? (normalizeSupplierSubtype(pending.buyerSubtype || pending.qualification?.business_type) || 'Supplier')
+    ? (normalizeSupplierSubtype(pending.buyerSubtype || pending.qualification?.business_type) || 'Vendor')
     : (pending.buyerSubtype || (isBusiness ? 'Wholesaler' : isAffiliate ? 'Affiliate' : 'Customer'));
   const countryCode = pending.countryCode || '+91';
 
@@ -317,7 +321,7 @@ export function buildResolvedPendingProfile(pending, user) {
       (isBusiness
         ? { user_type: 'business' }
         : isVendor
-          ? { user_type: 'supplier' }
+          ? { user_type: 'vendor' }
           : isAffiliate
             ? { user_type: 'affiliate' }
             : null),

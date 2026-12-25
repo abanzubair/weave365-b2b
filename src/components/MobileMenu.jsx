@@ -49,30 +49,30 @@ export function MobileMenu(props) {
   );
   const isProfileIncomplete = Boolean(props.isProfileIncomplete);
 
-  const isSupplier = Boolean(
+  const accountCategory = user ? detectAccountCategory(user, buyerProfile) : 'guest';
+  const isVendor = Boolean(
     !isAdmin && (
       priceAccess?.isVendor ||
       isVendorProfile(buyerProfile) ||
       isVendorProfile(user?.user_metadata?.buyer_profile) ||
       isVendorProfile(user?.buyer_profile) ||
-      (user && detectAccountCategory(user, buyerProfile) === 'supplier') ||
+      accountCategory === 'vendor' ||
       vendorOnboarding?.status === 'approved' ||
       buyerProfile?.role === 'vendor' ||
       buyerProfile?.role === 'supplier' ||
-      buyerProfile?.user_type === 'supplier' ||
       buyerProfile?.user_type === 'vendor' ||
+      buyerProfile?.user_type === 'supplier' ||
       buyerProfile?.buyer_type === 'vendor' ||
       buyerProfile?.buyer_type === 'supplier' ||
-      user?.user_metadata?.user_type === 'supplier' ||
       user?.user_metadata?.user_type === 'vendor' ||
-      user?.user_metadata?.role === 'supplier' ||
-      user?.user_metadata?.role === 'vendor'
+      user?.user_metadata?.user_type === 'supplier' ||
+      user?.user_metadata?.role === 'vendor' ||
+      user?.user_metadata?.role === 'supplier'
     )
   );
 
-  const accountCategory = user ? detectAccountCategory(user, buyerProfile) : 'guest';
-  const isCustomer = !isAdmin && !isSupplier && (accountCategory === 'customer' || priceAccess?.isCustomer);
-  const isBusiness = !isAdmin && !isSupplier && (
+  const isCustomer = !isAdmin && !isVendor && (accountCategory === 'customer' || priceAccess?.isCustomer);
+  const isBusiness = !isAdmin && !isVendor && (
     accountCategory === 'reseller' ||
     buyerProfile?.user_type === 'business' ||
     user?.user_metadata?.user_type === 'business' ||
@@ -82,7 +82,7 @@ export function MobileMenu(props) {
     buyerProfile?.role === 'business'
   );
 
-  const showCartAndFavorites = !isAdmin && !isSupplier && (!user || isCustomer || isBusiness);
+  const showCartAndFavorites = !isAdmin && !isVendor && (!user || isCustomer || isBusiness);
 
   const [activeSubpanel, setActiveSubpanel] = useState(null);
 
@@ -310,7 +310,7 @@ export function MobileMenu(props) {
                     className="mobile-drawer-account-pill"
                     onClick={() => setActiveSubpanel('account')}
                   >
-                    <User size={16} strokeWidth={1.8} />
+                    <User size={16} strokeWidth={1.5} style={{ clipPath: 'inset(0 0 18.5% 0)' }} />
                     <span>My Account</span>
                     {favoritesCount + cartCount > 0 && (
                       <span className="mobile-drawer-pill-badge">{favoritesCount + cartCount}</span>

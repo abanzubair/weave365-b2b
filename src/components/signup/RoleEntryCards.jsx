@@ -1,6 +1,6 @@
 /**
  * @file RoleEntryCards.jsx
- * @description Entry selection screen for Business, Affiliate, Personal, and Supplier option cards.
+ * @description Entry selection screen for Business, Affiliate, Personal, and Vendor option cards.
  */
 import { ArrowRight, Factory, Share2, ShoppingBag, Store } from '../icons.jsx';
 import { AuthButton } from '../ui/AuthPrimitives.jsx';
@@ -13,6 +13,7 @@ function getRoleIcon(id) {
       return <Store size={20} aria-hidden="true" />;
     case 'customer':
       return <ShoppingBag size={20} aria-hidden="true" />;
+    case 'vendor':
     case 'supplier':
       return <Factory size={20} aria-hidden="true" />;
     case 'affiliate':

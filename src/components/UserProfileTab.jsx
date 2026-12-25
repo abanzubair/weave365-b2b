@@ -56,7 +56,8 @@ function valuesEqual(a, b) {
 
 function validateFormFormats(data, category) {
   const errors = {};
-  const cleanPhoneField = category === 'supplier' ? 'phone' : 'whatsappNumber';
+  const isVendorCategory = category === 'vendor';
+  const cleanPhoneField = isVendorCategory ? 'phone' : 'whatsappNumber';
   const rawDigits = String(data[cleanPhoneField] || '').replace(/\D/g, '').slice(0, 15);
   if (rawDigits.length > 0 && (rawDigits.length < 6 || rawDigits.length > 15)) {
     errors[cleanPhoneField] = 'Enter a valid 6–15 digit number.';
@@ -67,7 +68,7 @@ function validateFormFormats(data, category) {
     errors.pincode = 'Pincode must be at least 3 characters.';
   }
 
-  if (category === 'supplier') {
+  if (isVendorCategory) {
     const emailVal = String(data.businessEmail || '').trim();
     if (emailVal.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
       errors.businessEmail = 'Enter a valid email address.';
@@ -130,15 +131,15 @@ export function UserProfileTab({
     purchaseIntent: '',
     buyingBehavior: '',
 
-    // Supplier
+    // Vendor
     contactPerson: '',
-    supplierBusinessName: '',
+    vendorBusinessName: '',
     businessEmail: '',
     phone: '',
     hasGst: '',
     gstin: '',
-    supplierBusinessType: '',
-    supplierExperience: '',
+    vendorBusinessType: '',
+    vendorExperience: '',
     wholesalePriceRange: '',
     instagram: '',
     ecommerceWebsite: '',
@@ -159,7 +160,7 @@ export function UserProfileTab({
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [showSupplierConfirm, setShowSupplierConfirm] = useState(false);
+  const [showVendorConfirm, setShowVendorConfirm] = useState(false);
   const isSavingRef = useRef(false);
   const hydratedUserIdRef = useRef(undefined);
   const lastLocalSaveAtRef = useRef(0);
@@ -201,8 +202,8 @@ export function UserProfileTab({
   const businessWaMsg = `Hi Weave365, I would like to switch my account to a Business & Reseller account.\nName: ${activeName || 'N/A'}\nEmail: ${activeEmail || 'N/A'}\nPhone: ${activePhone || 'N/A'}`;
   const businessWaUrl = `https://wa.me/${fullWaPhone}?text=${encodeURIComponent(businessWaMsg)}`;
 
-  const supplierWaMsg = `Hi Weave365, I would like to sell my products on Weave 365 as a Supplier.\nName: ${activeName || 'N/A'}\nEmail: ${activeEmail || 'N/A'}\nPhone: ${activePhone || 'N/A'}`;
-  const supplierWaUrl = `https://wa.me/${fullWaPhone}?text=${encodeURIComponent(supplierWaMsg)}`;
+  const vendorWaMsg = `Hi Weave365, I would like to sell my products on Weave 365 as a Vendor.\nName: ${activeName || 'N/A'}\nEmail: ${activeEmail || 'N/A'}\nPhone: ${activePhone || 'N/A'}`;
+  const vendorWaUrl = `https://wa.me/${fullWaPhone}?text=${encodeURIComponent(vendorWaMsg)}`;
 
   const supportWaMsg = `Hi Weave365, I have an inquiry regarding my account.\nName: ${activeName || 'N/A'}\nEmail: ${activeEmail || 'N/A'}\nPhone: ${activePhone || 'N/A'}`;
   const supportWaUrl = `https://wa.me/${fullWaPhone}?text=${encodeURIComponent(supportWaMsg)}`;
@@ -308,15 +309,15 @@ export function UserProfileTab({
       purchaseIntent: q.purchase_intent || '',
       buyingBehavior: p.buying_behavior || '',
 
-      // Supplier
+      // Vendor
       contactPerson: q.contact_person || (hasDbFullName ? buyerProfile.full_name : (p.full_name || user?.user_metadata?.full_name || '')),
-      supplierBusinessName: q.business_name || p.business_name || '',
+      vendorBusinessName: q.business_name || p.business_name || '',
       businessEmail: q.business_email || user?.email || '',
       phone: q.phone || cleanWhatsapp,
       hasGst: q.has_gst || (q.gstin ? 'Yes' : ''),
       gstin: q.gstin || '',
-      supplierBusinessType: normalizeSupplierSubtype(q.business_type || (p.user_type === 'supplier' ? p.buyer_subtype : '')),
-      supplierExperience: q.business_experience || q.experience || '',
+      vendorBusinessType: normalizeSupplierSubtype(q.business_type || ((p.user_type === 'vendor' || p.user_type === 'supplier') ? p.buyer_subtype : '')),
+      vendorExperience: q.business_experience || q.experience || '',
       wholesalePriceRange: q.wholesale_price_range || '',
       instagram: q.instagram || p.social_handle || '',
       ecommerceWebsite: q.ecommerce_website || p.website || '',
@@ -338,7 +339,7 @@ export function UserProfileTab({
   const focusFirstInvalidField = useCallback((errors) => {
     if (typeof document === 'undefined' || !errors) return;
     const idMap =
-      selectedCategory === 'supplier'
+      selectedCategory === 'vendor'
         ? {
             businessEmail: 'supp-email',
             phone: 'supp-phone',
@@ -398,7 +399,7 @@ export function UserProfileTab({
       : (typeof user?.user_metadata?.qualification === 'object' && user?.user_metadata?.qualification ? user.user_metadata.qualification : {});
 
     const cleanWhatsapp = String(
-      selectedCategory === 'supplier'
+      selectedCategory === 'vendor'
         ? (data.phone || data.whatsappNumber)
         : data.whatsappNumber
     ).replace(/\D/g, '').slice(0, 15);
@@ -407,13 +408,13 @@ export function UserProfileTab({
     const cleanBusinessEmail = String(data.businessEmail || user?.email || '').trim();
 
     const cleanFullName = toTitleCase(
-      selectedCategory === 'supplier'
+      selectedCategory === 'vendor'
         ? (data.contactPerson || data.fullName)
         : data.fullName
     );
 
     try {
-      const isVendor = selectedCategory === 'supplier';
+      const isVendor = selectedCategory === 'vendor';
       let buyerSubtype = 'Customer';
       let qualificationData = null;
 
@@ -440,14 +441,14 @@ export function UserProfileTab({
           sales_channels: data.salesChannels,
           purchase_intent: data.purchaseIntent,
         };
-      } else if (selectedCategory === 'supplier') {
-        const canonicalSupplierType = normalizeSupplierSubtype(data.supplierBusinessType);
-        buyerSubtype = canonicalSupplierType || 'Supplier';
+      } else if (selectedCategory === 'vendor') {
+        const canonicalVendorType = normalizeSupplierSubtype(data.vendorBusinessType);
+        buyerSubtype = canonicalVendorType || 'Vendor';
         qualificationData = {
           ...existingQual,
-          user_type: 'supplier',
+          user_type: 'vendor',
           contact_person: cleanFullName,
-          business_name: data.supplierBusinessName.trim() || data.businessName.trim(),
+          business_name: data.vendorBusinessName.trim() || data.businessName.trim(),
           location_city: data.city.trim(),
           has_gst: data.hasGst,
           gstin: cleanGstin,
@@ -455,9 +456,9 @@ export function UserProfileTab({
           phone: cleanWhatsapp,
           instagram: data.instagram.trim(),
           ecommerce_website: (data.ecommerceWebsite || data.website || '').trim(),
-          business_experience: data.supplierExperience,
+          business_experience: data.vendorExperience,
           wholesale_price_range: data.wholesalePriceRange,
-          business_type: canonicalSupplierType,
+          business_type: canonicalVendorType,
           supplied_products: data.suppliedProducts,
           weaving_specialisation: data.weavingSpecialisation,
           manufacturing_location: data.manufacturingLocation,
@@ -469,24 +470,24 @@ export function UserProfileTab({
         };
       }
 
-      const cleanBusinessName = selectedCategory === 'supplier'
-        ? (data.supplierBusinessName.trim() || data.businessName.trim())
+      const cleanBusinessName = selectedCategory === 'vendor'
+        ? (data.vendorBusinessName.trim() || data.businessName.trim())
         : (selectedCategory === 'reseller' ? data.businessName.trim() : '');
 
-      const cleanWebsite = selectedCategory === 'supplier'
+      const cleanWebsite = selectedCategory === 'vendor'
         ? (data.ecommerceWebsite || data.website || '').trim()
         : (data.website || '').trim();
 
-      const cleanSocial = selectedCategory === 'supplier'
+      const cleanSocial = selectedCategory === 'vendor'
         ? data.instagram.trim()
         : (data.socialHandle || '').trim();
 
-      const resolvedCategories = selectedCategory === 'supplier'
+      const resolvedCategories = selectedCategory === 'vendor'
         ? data.suppliedProducts
         : data.interestedCategories;
 
       const isBusiness = selectedCategory === 'reseller';
-      const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliateAccount ? 'affiliate' : 'customer'));
+      const userType = isVendor ? 'vendor' : (isBusiness ? 'business' : (isAffiliateAccount ? 'affiliate' : 'customer'));
       const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
       const role = isVendor
         ? (buyerProfile?.role === 'admin' ? 'admin' : 'vendor')
@@ -749,7 +750,7 @@ export function UserProfileTab({
           <span className="account-role-value">
             {selectedCategory === 'customer' && (isAffiliateAccount ? 'Affiliate Partner' : 'Customer')}
             {selectedCategory === 'reseller' && 'Business & Reseller'}
-            {selectedCategory === 'supplier' && 'Supplier Partner'}
+            {selectedCategory === 'vendor' && 'Vendor Partner'}
           </span>
           {isLocked && (
             <span className="account-role-locked-tag">
@@ -766,14 +767,14 @@ export function UserProfileTab({
           <h2 className="account-profile-heading">
             {selectedCategory === 'customer' && 'Personal Profile'}
             {selectedCategory === 'reseller' && 'Business & Wholesale Profile'}
-            {selectedCategory === 'supplier' && 'Supplier Partner Profile'}
+            {selectedCategory === 'vendor' && 'Vendor Partner Profile'}
           </h2>
           <p className="account-profile-subheading">
             {selectedCategory === 'customer' &&
               'Contact information, delivery address, and shopping preferences.'}
             {selectedCategory === 'reseller' &&
               'Storefront details, sourcing requirements, and wholesale qualifications.'}
-            {selectedCategory === 'supplier' &&
+            {selectedCategory === 'vendor' &&
               'Loom information, weaving specialisations, and supply capabilities.'}
           </p>
         </div>
@@ -782,11 +783,11 @@ export function UserProfileTab({
           {selectedCategory === 'reseller' && (
             <button
               type="button"
-              onClick={() => setShowSupplierConfirm(true)}
+              onClick={() => setShowVendorConfirm(true)}
               className="account-role-support-btn"
             >
               <WhatsappIcon size={14} />
-              <span>Switch to Supplier</span>
+              <span>Switch to Vendor</span>
             </button>
           )}
           {selectedCategory === 'customer' && (
@@ -802,15 +803,15 @@ export function UserProfileTab({
               </a>
               <button
                 type="button"
-                onClick={() => setShowSupplierConfirm(true)}
+                onClick={() => setShowVendorConfirm(true)}
                 className="account-artisan-link"
                 style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
               >
-                Apply as Supplier →
+                Apply as Vendor →
               </button>
             </div>
           )}
-          {selectedCategory === 'supplier' && (
+          {selectedCategory === 'vendor' && (
             <a
               href={supportWaUrl}
               target="_blank"
@@ -824,36 +825,36 @@ export function UserProfileTab({
         </div>
       </div>
 
-      {/* Popover confirmation for selling on Weave 365 as Supplier */}
-      {showSupplierConfirm && (
+      {/* Popover confirmation for selling on Weave 365 as Vendor */}
+      {showVendorConfirm && (
         <div
-          className="supplier-popover-overlay"
-          onClick={() => setShowSupplierConfirm(false)}
+          className="vendor-popover-overlay"
+          onClick={() => setShowVendorConfirm(false)}
         >
           <div
-            className="supplier-popover-card"
+            className="vendor-popover-card"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
           >
-            <p className="supplier-popover-title">
+            <p className="vendor-popover-title">
               Do you want to sell your products on Weave 365?
             </p>
-            <div className="supplier-popover-actions">
+            <div className="vendor-popover-actions">
               <button
                 type="button"
-                onClick={() => setShowSupplierConfirm(false)}
-                className="supplier-popover-btn no"
+                onClick={() => setShowVendorConfirm(false)}
+                className="vendor-popover-btn no"
               >
                 No
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setShowSupplierConfirm(false);
-                  window.open(supplierWaUrl, '_blank', 'noopener,noreferrer');
+                  setShowVendorConfirm(false);
+                  window.open(vendorWaUrl, '_blank', 'noopener,noreferrer');
                 }}
-                className="supplier-popover-btn yes"
+                className="vendor-popover-btn yes"
               >
                 Yes
               </button>
@@ -868,17 +869,17 @@ export function UserProfileTab({
         completion={calculateProfileCompletion(user, {
           ...(buyerProfile || {}),
           user_type: selectedCategory === 'reseller' ? 'business' : selectedCategory,
-          buyer_type: selectedCategory === 'supplier' ? 'vendor' : selectedCategory === 'reseller' ? 'business' : 'customer',
-          full_name: selectedCategory === 'supplier' ? (formData.contactPerson || formData.fullName) : formData.fullName,
-          business_name: selectedCategory === 'supplier' ? formData.supplierBusinessName : formData.businessName,
+          buyer_type: selectedCategory === 'vendor' ? 'vendor' : selectedCategory === 'reseller' ? 'business' : 'customer',
+          full_name: selectedCategory === 'vendor' ? (formData.contactPerson || formData.fullName) : formData.fullName,
+          business_name: selectedCategory === 'vendor' ? formData.vendorBusinessName : formData.businessName,
           email: user?.email || formData.businessEmail || buyerProfile?.email || '',
-          whatsapp_number: selectedCategory === 'supplier' ? (formData.phone || formData.whatsappNumber) : formData.whatsappNumber,
+          whatsapp_number: selectedCategory === 'vendor' ? (formData.phone || formData.whatsappNumber) : formData.whatsappNumber,
           city: formData.city,
           state: formData.state,
           pincode: formData.pincode,
           country: formData.country,
-          social_handle: selectedCategory === 'supplier' ? formData.instagram : formData.socialHandle,
-          website: selectedCategory === 'supplier' ? formData.ecommerceWebsite : formData.website,
+          social_handle: selectedCategory === 'vendor' ? formData.instagram : formData.socialHandle,
+          website: selectedCategory === 'vendor' ? formData.ecommerceWebsite : formData.website,
           interested_categories: formData.interestedCategories,
           qualification:
             selectedCategory === 'reseller'
@@ -890,11 +891,11 @@ export function UserProfileTab({
                   sales_channels: formData.salesChannels,
                   purchase_intent: formData.purchaseIntent,
                 }
-              : selectedCategory === 'supplier'
+              : selectedCategory === 'vendor'
                 ? {
                     ...(buyerProfile?.qualification || {}),
-                    business_type: formData.supplierBusinessType,
-                    business_experience: formData.supplierExperience,
+                    business_type: formData.vendorBusinessType,
+                    business_experience: formData.vendorExperience,
                     wholesale_price_range: formData.wholesalePriceRange,
                     supplied_products: formData.suppliedProducts,
                     weaving_specialisation: formData.weavingSpecialisation,
@@ -1573,9 +1574,9 @@ export function UserProfileTab({
       )}
 
       {/* =====================================================================
-          PATH 3: SUPPLIER VIEW (Loom / Artisan Partner)
+          PATH 3: VENDOR VIEW (Loom / Artisan Partner)
           ===================================================================== */}
-      {selectedCategory === 'supplier' && (
+      {selectedCategory === 'vendor' && (
         <form onSubmit={handleSave} className="account-profile-form">
           {/* SECTION: Name & Business */}
           <div className="account-profile-section">
@@ -1610,8 +1611,8 @@ export function UserProfileTab({
                     id="supp-firm"
                     type="text"
                     className="account-form-input"
-                    value={formData.supplierBusinessName}
-                    onChange={(e) => handleChange('supplierBusinessName', e.target.value)}
+                    value={formData.vendorBusinessName}
+                    onChange={(e) => handleChange('vendorBusinessName', e.target.value)}
                     placeholder="e.g. Heritage Silk Mills"
                   />
                 </div>
@@ -1725,14 +1726,14 @@ export function UserProfileTab({
 
                 <div className="account-form-field">
                   <label className="account-form-label" htmlFor="supp-type">
-                    <span>Supplier Role</span>
+                    <span>Vendor Role</span>
                   </label>
                   <div className="account-select-wrap">
                     <select
                       id="supp-type"
                       className="account-form-select"
-                      value={formData.supplierBusinessType}
-                      onChange={(e) => handleChange('supplierBusinessType', e.target.value)}
+                      value={formData.vendorBusinessType}
+                      onChange={(e) => handleChange('vendorBusinessType', e.target.value)}
                     >
                       <option value="">Select...</option>
                       {SUPPLIER_BUSINESS_TYPES.map((type) => (
@@ -1753,8 +1754,8 @@ export function UserProfileTab({
                     <select
                       id="supp-exp"
                       className="account-form-select"
-                      value={formData.supplierExperience}
-                      onChange={(e) => handleChange('supplierExperience', e.target.value)}
+                      value={formData.vendorExperience}
+                      onChange={(e) => handleChange('vendorExperience', e.target.value)}
                     >
                       <option value="">Select...</option>
                       {SUPPLIER_EXPERIENCE_OPTIONS.map((exp) => (

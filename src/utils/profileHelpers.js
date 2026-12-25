@@ -24,13 +24,16 @@ export function profileRowFromUser(user) {
   const isVendor = (
     isVendorProfile(buyerProfile) ||
     isVendorProfile(user?.user_metadata) ||
-    buyerProfile.user_type === 'supplier' ||
     buyerProfile.user_type === 'vendor' ||
+    buyerProfile.user_type === 'supplier' ||
     buyerProfile.role === 'vendor' ||
+    buyerProfile.role === 'supplier' ||
     buyerProfile.buyer_type === 'vendor' ||
-    user?.user_metadata?.user_type === 'supplier' ||
+    buyerProfile.buyer_type === 'supplier' ||
     user?.user_metadata?.user_type === 'vendor' ||
-    user?.user_metadata?.role === 'vendor'
+    user?.user_metadata?.user_type === 'supplier' ||
+    user?.user_metadata?.role === 'vendor' ||
+    user?.user_metadata?.role === 'supplier'
   );
 
   const isAffiliate =
@@ -64,12 +67,17 @@ export function profileRowFromUser(user) {
   const storedAttr = getStoredAttribution();
   const acquisition = buyerProfile.acquisition || user?.user_metadata?.acquisition || storedAttr || null;
 
-  const userType = isVendor ? 'supplier' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
+  const userType = isVendor ? 'vendor' : (isBusiness ? 'business' : (isAffiliate ? 'affiliate' : 'customer'));
   const buyerType = isVendor ? 'vendor' : (isBusiness ? 'business' : 'customer');
   const role = isVendor ? 'vendor' : (isBusiness ? (buyerProfile.role === 'admin' ? 'admin' : (buyerProfile.role || 'reseller')) : (buyerProfile.role === 'admin' ? 'admin' : 'customer'));
   const buyerSubtype = isVendor
-    ? (normalizeSupplierSubtype(buyerProfile.buyer_subtype || buyerProfile.qualification?.business_type) || 'Supplier')
+    ? (normalizeSupplierSubtype(buyerProfile.buyer_subtype || buyerProfile.qualification?.business_type) || 'Vendor')
     : (buyerProfile.buyer_subtype || (isBusiness ? 'Reseller' : (isAffiliate ? 'Affiliate' : 'Customer')));
+
+  const rawQual = buyerProfile.qualification || user?.user_metadata?.qualification || null;
+  const qualification = (isVendor && rawQual && typeof rawQual === 'object' && rawQual.user_type === 'supplier')
+    ? { ...rawQual, user_type: 'vendor' }
+    : rawQual;
 
   return applyAutoApprovalToBuyerProfile({
     id: user.id,
@@ -82,7 +90,7 @@ export function profileRowFromUser(user) {
     website: buyerProfile.website || '',
     social_handle: buyerProfile.social_handle || buyerProfile.socialHandle || '',
     user_type: userType,
-    qualification: buyerProfile.qualification || user?.user_metadata?.qualification || null,
+    qualification,
     buyer_type: buyerType,
     buyer_subtype: buyerSubtype,
     role: role,
@@ -94,7 +102,7 @@ export function profileRowFromUser(user) {
     pincode: buyerProfile.pincode || '',
     country: buyerProfile.country || 'India',
     interested_categories: buyerProfile.interested_categories || [],
-    price_group: buyerProfile.price_group || 'approved',
+    price_group: buyerProfile.price_group || (isVendor ? 'vendor' : 'approved'),
     approval_status: buyerProfile.approval_status || 'approved',
     updated_at: new Date().toISOString(),
   });
@@ -149,12 +157,14 @@ export async function syncProfileFromUser(user) {
       profileRow.buyer_subtype = 'Affiliate';
       profileRow.role = existingProfile.role === 'admin' ? 'admin' : 'customer';
     } else {
-      // Never allow background sync to downgrade an existing business/reseller profile to supplier (unless DB was changed to supplier)
+      // Never allow background sync to downgrade an existing business/reseller profile to vendor (unless DB was changed to vendor)
       if (
+        existingProfile.user_type !== 'vendor' &&
         existingProfile.user_type !== 'supplier' &&
         existingProfile.role !== 'vendor' &&
+        existingProfile.role !== 'supplier' &&
         (existingProfile.user_type === 'business' || existingProfile.buyer_type === 'business' || existingProfile.role === 'reseller') &&
-        profileRow.user_type === 'supplier'
+        (profileRow.user_type === 'vendor' || profileRow.user_type === 'supplier')
       ) {
         profileRow.user_type = 'business';
         profileRow.buyer_type = 'business';
@@ -178,13 +188,21 @@ export async function syncProfileFromUser(user) {
     // Merge qualification: combine existing DB fields with incoming qualification without wiping questionnaire data
     const existingQual = (typeof existingProfile.qualification === 'object' && existingProfile.qualification) ? existingProfile.qualification : {};
     const incomingQual = (typeof profileRow.qualification === 'object' && profileRow.qualification) ? profileRow.qualification : {};
-    profileRow.qualification = {
+    const mergedQual = {
       ...existingQual,
       ...incomingQual,
       ...(isDbAffiliate
         ? { user_type: 'affiliate', business_type: null, business_type_label: null }
         : {}),
     };
+    if (
+      !isDbAffiliate &&
+      (profileRow.user_type === 'vendor' || profileRow.buyer_type === 'vendor' || profileRow.role === 'vendor') &&
+      mergedQual.user_type === 'supplier'
+    ) {
+      mergedQual.user_type = 'vendor';
+    }
+    profileRow.qualification = mergedQual;
   }
 
   let { error } = await supabase

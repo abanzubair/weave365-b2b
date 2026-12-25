@@ -224,7 +224,7 @@ begin
     new.approval_status := old.approval_status;
     new.price_group := old.price_group;
 
-    -- Ensure existing business/reseller accounts are never overwritten with supplier roles
+    -- Ensure existing business/reseller accounts are never overwritten with vendor roles
     if old.user_type = 'business' or old.buyer_type in ('business', 'reseller', 'wholesale') or old.role in ('reseller', 'business') then
       new.user_type := 'business';
       new.buyer_type := 'business';
@@ -269,9 +269,12 @@ begin
 
   if is_vendor then
     new.buyer_type := 'vendor';
-    new.user_type := 'supplier';
+    new.user_type := 'vendor';
     if tg_op = 'INSERT' or public.is_admin() then
       new.role := case when new.role = 'admin' then 'admin' else 'vendor' end;
+    end if;
+    if new.buyer_subtype is null or trim(new.buyer_subtype) in ('', 'Supplier', 'supplier', 'Vendor', 'vendor', 'Vendor Partner', 'vendor partner') then
+      new.buyer_subtype := 'Vendor';
     end if;
   elsif is_business then
     new.buyer_type := 'business';

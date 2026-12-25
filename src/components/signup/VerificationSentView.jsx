@@ -2,7 +2,7 @@
 
 /**
  * @file VerificationSentView.jsx
- * @description Email verification confirmation state for both Supplier registrations
+ * @description Email verification confirmation state for both Vendor registrations
  * and standard Business/Customer/Affiliate registrations.
  */
 import { ArrowRight, Mail } from '../icons.jsx';
@@ -37,7 +37,7 @@ export function VerificationSentView({
             <ProfileCompletionCard
               completion={completion}
               compact
-              subtitleOverride="Verify your email, then complete the remaining supplier details in your account."
+              subtitleOverride="Verify your email, then complete the remaining vendor details in your account."
             />
           </div>
 

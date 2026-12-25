@@ -219,7 +219,7 @@ export default function InfluencerManager({ loading: propsLoading = false, loadA
 
         if (updateErr) throw updateErr;
 
-        // Promote the account's primary profile to Affiliate everywhere (except suppliers)
+        // Promote the account's primary profile to Affiliate everywhere (except vendors)
         const { data: existingProfile, error: profFetchErr } = await supabase
           .from('profiles')
           .select('user_type, role, buyer_type, buyer_subtype, vendor_code, qualification')
@@ -228,14 +228,17 @@ export default function InfluencerManager({ loading: propsLoading = false, loadA
 
         if (profFetchErr) throw profFetchErr;
 
-        const isSupplierAccount =
+        const isVendorAccount =
           existingProfile &&
           (isVendorProfile(existingProfile) ||
+            existingProfile.user_type === 'vendor' ||
             existingProfile.user_type === 'supplier' ||
             existingProfile.role === 'vendor' ||
-            existingProfile.buyer_type === 'vendor');
+            existingProfile.role === 'supplier' ||
+            existingProfile.buyer_type === 'vendor' ||
+            existingProfile.buyer_type === 'supplier');
 
-        if (existingProfile && !isSupplierAccount) {
+        if (existingProfile && !isVendorAccount) {
           const existingQual =
             typeof existingProfile.qualification === 'object' && existingProfile.qualification
               ? existingProfile.qualification

@@ -1,7 +1,7 @@
 /**
  * @file profileCompletion.js
  * @description Calculates progressive profile completion percentage and step-by-step
- * milestones for Customer, Business, and Supplier accounts.
+ * milestones for Customer, Business, and Vendor accounts.
  */
 
 import { detectAccountCategory } from './buyerAccess.js';
@@ -30,7 +30,7 @@ function extractFields(user, buyerProfile) {
   const fullName = p.full_name || meta.full_name || meta.name || q.contact_person || '';
   const email = user?.email || p.email || meta.email || q.business_email || '';
   const phone = cleanDigits(p.whatsapp_number || p.whatsapp || p.phone || user?.phone || q.phone || '');
-  const businessName = p.business_name || q.business_name || q.supplierBusinessName || '';
+  const businessName = p.business_name || q.business_name || q.vendorBusinessName || q.supplierBusinessName || '';
   const city = p.city || p.location_city || q.location_city || '';
   const state = p.state || '';
   const pincode = String(p.pincode || p.postal_code || '').replace(/[^a-zA-Z0-9\s-]/g, '').trim();
@@ -61,7 +61,7 @@ function extractFields(user, buyerProfile) {
  * @param {object|null} user
  * @param {object|null} buyerProfile
  * @returns {{
- *   category: 'customer'|'business'|'supplier',
+ *   category: 'customer'|'business'|'vendor',
  *   percentage: number,
  *   remainingPercentage: number,
  *   isComplete: boolean,
@@ -74,8 +74,8 @@ function extractFields(user, buyerProfile) {
 export function calculateProfileCompletion(user, buyerProfile) {
   const detected = detectAccountCategory(user, buyerProfile);
   const category =
-    detected === 'supplier' || detected === 'vendor'
-      ? 'supplier'
+    detected === 'vendor' || detected === 'supplier'
+      ? 'vendor'
       : detected === 'reseller'
         ? 'business'
         : 'customer';
@@ -130,7 +130,7 @@ export function calculateProfileCompletion(user, buyerProfile) {
         sectionKey: 'qualification',
       },
     ];
-  } else if (category === 'supplier') {
+  } else if (category === 'vendor' || category === 'supplier') {
     const basicsDone = hasText(f.fullName) && hasText(f.businessName) && hasText(f.email) && f.phone.length >= 6;
     const locationDone = hasText(f.city) && hasText(f.state) && f.pincode.length >= 3 && hasText(f.country);
     const detailsDone =
@@ -161,20 +161,20 @@ export function calculateProfileCompletion(user, buyerProfile) {
         sectionKey: 'location',
       },
       {
-        id: 'supplier_details',
+        id: 'vendor_details',
         label: 'Business & Pricing Details',
         description: 'Business role, years in industry & wholesale price range',
         points: 25,
         completed: detailsDone,
-        sectionKey: 'supplier_details',
+        sectionKey: 'vendor_details',
       },
       {
-        id: 'supplier_capabilities',
+        id: 'vendor_capabilities',
         label: 'Products & Supply Capabilities',
         description: 'Supplied products, weaving specialisation & catalogue info',
         points: 25,
         completed: capabilitiesDone,
-        sectionKey: 'supplier_capabilities',
+        sectionKey: 'vendor_capabilities',
       },
     ];
   } else {

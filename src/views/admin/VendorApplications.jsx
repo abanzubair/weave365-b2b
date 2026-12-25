@@ -194,7 +194,7 @@ export default function VendorApplications({
     }
 
     const shouldHide = !info.allHidden;
-    const vendorName = vendor.business_name || vendor.full_name || 'Supplier';
+    const vendorName = vendor.business_name || vendor.full_name || 'Vendor';
 
     const confirmMsg = shouldHide
       ? `Are you sure you want to HIDE all ${info.total} products for "${vendorName}"?\n\nThey will be archived and completely hidden from the website. Individual Out of Stock and Pre-Order statuses will be preserved.`
@@ -551,7 +551,7 @@ export default function VendorApplications({
         <div className="admin-sync-content">
           <h2 className="admin-partners-banner-title">Vendor & Artisan Management</h2>
           <p className="admin-partners-banner-desc">
-            Manage registered artisan suppliers, assign Vendor Codes (V01, V02...), and toggle website product availability.
+            Manage registered artisan vendors, assign Vendor Codes (V01, V02...), and toggle website product availability.
           </p>
         </div>
 
@@ -1523,12 +1523,12 @@ export default function VendorApplications({
                 </div>
               </div>
 
-              {/* Supplier Qualification / Onboarding Details Card (if submitted via onboarding flow) */}
+              {/* Vendor Qualification / Onboarding Details Card (if submitted via onboarding flow) */}
               {inspectVendor.qualification && (
                 <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-lg)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <h4 style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', color: 'var(--admin-text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Store size={16} style={{ color: 'var(--admin-metric-purple)' }} />
-                    Supplier Onboarding & Capability Profile
+                    Vendor Onboarding & Capability Profile
                   </h4>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>

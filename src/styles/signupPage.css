@@ -1292,7 +1292,7 @@
 }
 
 /* ==========================================================================
-   Qualification Form Views (Business & Supplier Onboarding)
+   Qualification Form Views (Business & Vendor Onboarding)
    ========================================================================== */
 
 .signup-qual-form-view {
@@ -1366,29 +1366,6 @@
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
-}
-
-.signup-supplier-section {
-  background: color-mix(in srgb, var(--neutral-0) 65%, var(--slate-50));
-  border: 1px solid var(--slate-200);
-  border-radius: var(--radius-xl);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  box-sizing: border-box;
-}
-
-.signup-supplier-section-title {
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  font-weight: var(--fw-bold);
-  color: var(--slate-700);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin: 0;
-  padding-bottom: var(--space-2);
-  border-bottom: 1.5px solid var(--slate-200);
 }
 
 .signup-qual-question-card {
@@ -1571,8 +1548,8 @@
   margin-top: var(--space-5);
 }
 
-/* Verified Supplier Summary Card */
-.signup-supplier-verified-card {
+/* Verified Vendor Summary Card */
+.signup-vendor-verified-card {
   background: var(--neutral-0);
   border: 1.5px solid var(--slate-200);
   border-radius: var(--radius-xl);
@@ -1582,14 +1559,14 @@
   box-sizing: border-box;
 }
 
-.signup-supplier-verified-header {
+.signup-vendor-verified-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-3);
 }
 
-.signup-supplier-badge {
+.signup-vendor-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3125rem;
@@ -1603,28 +1580,28 @@
   margin-bottom: 0.375rem;
 }
 
-.signup-supplier-firm-name {
+.signup-vendor-firm-name {
   font-size: var(--text-base);
   font-weight: var(--fw-bold);
   color: var(--slate-900);
   margin: 0 0 0.25rem;
 }
 
-.signup-supplier-contact-line {
+.signup-vendor-contact-line {
   font-size: var(--text-sm);
   font-weight: var(--fw-small);
   color: var(--slate-600);
   margin: 0 0 0.1875rem;
 }
 
-.signup-supplier-loc-line {
+.signup-vendor-loc-line {
   font-size: var(--text-xs);
   font-weight: var(--fw-small);
   color: var(--slate-500);
   margin: 0;
 }
 
-.signup-supplier-edit-btn {
+.signup-vendor-edit-btn {
   background: var(--color-bg-surface);
   border: 1px solid var(--slate-300);
   color: var(--indigo-600);

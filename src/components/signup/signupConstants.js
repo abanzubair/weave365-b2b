@@ -115,8 +115,8 @@ export const USER_TYPES = [
     badge: 'Personal Shopping',
   },
   {
-    id: 'supplier',
-    title: 'Supplier',
+    id: 'vendor',
+    title: 'Vendor',
     description: 'Supplying products to Weave 365',
     badge: 'Artisan & Manufacturer',
   },
@@ -195,7 +195,7 @@ export const SUPPLIER_BUSINESS_TYPES = [
 ];
 
 /**
- * Normalizes any legacy or free-text supplier subtype into one of the
+ * Normalizes any legacy or free-text vendor/supplier subtype into one of the
  * 7 canonical SUPPLIER_BUSINESS_TYPES values, or '' if unrecognized/generic.
  */
 export function normalizeSupplierSubtype(raw) {
@@ -311,7 +311,7 @@ export function validateBusinessQualification(form) {
 }
 
 /**
- * Validates the complete Supplier Onboarding Form.
+ * Validates the complete Vendor Onboarding Form.
  * @param {typeof INITIAL_SUPPLIER_FORM} form
  * @returns {{ isValid: boolean, error?: string, field?: string }}
  */

@@ -2,7 +2,7 @@
  * @file SignupPage.jsx
  * @description Modular Signup, Login, Password Recovery & Multi-Role Onboarding Orchestrator.
  * Renders a centered minimalist authentication experience while supporting Business, Affiliate,
- * Personal, and Artisan Supplier accounts.
+ * Personal, and Artisan Vendor accounts.
  */
 'use client';
 
@@ -177,8 +177,8 @@ export function SignupPage({
     const resolved = resolveInitialUserType(initialType);
     setSelectedUserType(resolved);
 
-    if (resolved === 'supplier') {
-      setProfile((prev) => ({ ...prev, buyerType: 'vendor', buyerSubtype: 'Supplier' }));
+    if (resolved === 'vendor') {
+      setProfile((prev) => ({ ...prev, buyerType: 'vendor', buyerSubtype: 'Vendor' }));
     } else if (resolved === 'affiliate') {
       setProfile((prev) => ({ ...prev, buyerType: 'customer', buyerSubtype: 'Affiliate' }));
     } else if (resolved === 'customer') {
@@ -349,8 +349,8 @@ export function SignupPage({
           setMode('complete-profile');
           if (resolvedRole === 'business' && !validateBusinessQualification(businessForm).isValid) {
             setSignupStep('business-qualification');
-          } else if (resolvedRole === 'supplier' && !validateSupplierQualification(supplierForm).isValid) {
-            setSignupStep('supplier-qualification');
+          } else if (resolvedRole === 'vendor' && !validateSupplierQualification(supplierForm).isValid) {
+            setSignupStep('vendor-qualification');
           } else {
             setSignupStep('account-form');
           }
@@ -423,8 +423,8 @@ export function SignupPage({
         setSelectedUserType(inferredRole);
         if (inferredRole === 'business' && !validateBusinessQualification(businessForm).isValid) {
           setSignupStep('business-qualification');
-        } else if (inferredRole === 'supplier' && !validateSupplierQualification(supplierForm).isValid) {
-          setSignupStep('supplier-qualification');
+        } else if (inferredRole === 'vendor' && !validateSupplierQualification(supplierForm).isValid) {
+          setSignupStep('vendor-qualification');
         } else {
           setSignupStep('account-form');
         }
@@ -539,9 +539,9 @@ export function SignupPage({
         buyerSubtype: prev.buyerSubtype || 'Wholesaler',
       }));
       setSignupStep(isOnboarding || mode === 'complete-profile' ? 'business-qualification' : 'account-form');
-    } else if (typeId === 'supplier') {
-      setProfile((prev) => ({ ...prev, buyerType: 'vendor', buyerSubtype: 'Supplier' }));
-      setSignupStep(isOnboarding || mode === 'complete-profile' ? 'supplier-qualification' : 'account-form');
+    } else if (typeId === 'vendor' || typeId === 'supplier') {
+      setProfile((prev) => ({ ...prev, buyerType: 'vendor', buyerSubtype: 'Vendor' }));
+      setSignupStep(isOnboarding || mode === 'complete-profile' ? 'vendor-qualification' : 'account-form');
     } else if (typeId === 'affiliate') {
       setProfile((prev) => ({ ...prev, buyerType: 'customer', buyerSubtype: 'Affiliate' }));
       setSignupStep('account-form');
@@ -590,7 +590,7 @@ export function SignupPage({
       website: (supplierForm.ecommerce_website || '').trim() || prev.website,
       socialHandle: (supplierForm.instagram || '').trim() || prev.socialHandle,
       buyerType: 'vendor',
-      buyerSubtype: supplierForm.business_type || 'Supplier',
+      buyerSubtype: supplierForm.business_type || 'Vendor',
     }));
     if (supplierForm.business_email) {
       setEmail(supplierForm.business_email);
@@ -611,8 +611,8 @@ export function SignupPage({
     if (isOnboarding || mode === 'complete-profile') {
       if (selectedUserType === 'business') {
         setSignupStep('business-qualification');
-      } else if (selectedUserType === 'supplier') {
-        setSignupStep('supplier-qualification');
+      } else if (selectedUserType === 'vendor' || selectedUserType === 'supplier') {
+        setSignupStep('vendor-qualification');
       } else {
         setSignupStep('select-type');
       }
@@ -853,12 +853,12 @@ export function SignupPage({
             setLoading(false);
             throw new Error(bVal.error);
           }
-        } else if (selectedUserType === 'supplier') {
+        } else if (selectedUserType === 'vendor' || selectedUserType === 'supplier') {
           const sVal = validateSupplierQualification(supplierForm);
           if (!sVal.isValid) {
             setQualValidationError(sVal.error);
             setQualErrorField(sVal.field);
-            setSignupStep('supplier-qualification');
+            setSignupStep('vendor-qualification');
             setLoading(false);
             throw new Error(sVal.error);
           }
@@ -974,7 +974,7 @@ export function SignupPage({
           failWith('Password must be at least 6 characters.');
         }
 
-        if (selectedUserType === 'supplier') {
+        if (selectedUserType === 'vendor' || selectedUserType === 'supplier') {
           setSupplierForm((prev) => ({
             ...prev,
             contact_person: cleanName,
@@ -1005,6 +1005,7 @@ export function SignupPage({
             })
           : {};
       const isVendorRegister =
+        selectedUserType === 'vendor' ||
         selectedUserType === 'supplier' ||
         registeredProfile.buyer_type === 'vendor' ||
         registeredProfile.role === 'vendor';
@@ -1297,7 +1298,7 @@ export function SignupPage({
                   validationError={qualValidationError}
                   errorField={qualErrorField}
                 />
-              ) : signupStep === 'supplier-qualification' ? (
+              ) : signupStep === 'vendor-qualification' || signupStep === 'supplier-qualification' ? (
                 <SupplierOnboardingForm
                   formData={supplierForm}
                   onChange={(field, val) =>
@@ -1334,7 +1335,7 @@ export function SignupPage({
               )}
 
               <div className="signup-canvas-footer">
-                <LegalDisclaimer isSupplier={selectedUserType === 'supplier'} />
+                <LegalDisclaimer isVendor={selectedUserType === 'vendor' || selectedUserType === 'supplier'} />
 
                 {signupStep !== 'select-type' &&
                   ((isOnboarding || mode === 'complete-profile') && user?.email ? (

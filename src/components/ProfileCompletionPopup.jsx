@@ -99,7 +99,7 @@ function getPopupCopy(completion) {
     };
   }
 
-  if (category === 'supplier') {
+  if (category === 'vendor' || category === 'supplier') {
     return {
       title: isLastStep ? '1 step to verified badge' : 'Verify your weaver profile',
       subcopy: `Add ${nextLabel} to receive direct bulk buyer inquiries.`,

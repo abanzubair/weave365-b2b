@@ -2900,8 +2900,8 @@
   text-decoration: underline;
 }
 
-/* Minimal Popover for Supplier Confirmation */
-.supplier-popover-overlay {
+/* Minimal Popover for Vendor Confirmation */
+.vendor-popover-overlay {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.4);
@@ -2914,7 +2914,7 @@
   animation: popoverFadeIn 0.15s ease-out;
 }
 
-.supplier-popover-card {
+.vendor-popover-card {
   background: var(--color-bg-surface);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
@@ -2929,7 +2929,7 @@
   animation: popoverScaleIn 0.15s ease-out;
 }
 
-.supplier-popover-title {
+.vendor-popover-title {
   margin: 0;
   font-size: var(--text-base);
   font-weight: 600;
@@ -2937,14 +2937,14 @@
   line-height: 1.45;
 }
 
-.supplier-popover-actions {
+.vendor-popover-actions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
 }
 
-.supplier-popover-btn {
+.vendor-popover-btn {
   flex: 1;
   height: 38px;
   padding: 0 16px;
@@ -2959,25 +2959,25 @@
   user-select: none;
 }
 
-.supplier-popover-btn.no {
+.vendor-popover-btn.no {
   background: var(--slate-50);
   border: 1.5px solid var(--color-border-strong);
   color: var(--color-text-secondary);
 }
 
-.supplier-popover-btn.no:hover {
+.vendor-popover-btn.no:hover {
   background: var(--slate-100);
   color: var(--color-text-heading);
   border-color: var(--neutral-400);
 }
 
-.supplier-popover-btn.yes {
+.vendor-popover-btn.yes {
   background: var(--color-text-heading);
   border: 1.5px solid var(--color-text-heading);
   color: var(--color-bg-surface);
 }
 
-.supplier-popover-btn.yes:hover {
+.vendor-popover-btn.yes:hover {
   background: var(--slate-800);
   border-color: var(--slate-800);
 }

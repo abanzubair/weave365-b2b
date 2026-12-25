@@ -76,7 +76,7 @@ async function uploadBase64ToStorage(base64Str, path) {
 
 /**
  * Sends a beautifully styled email notification to weave365@gmail.com
- * when a new supplier completes Step 1 of the trusted partner registration.
+ * when a new vendor completes Step 1 of the trusted partner registration.
  * Edge-compatible fetch POST payload directly to Resend API endpoint.
  */
 async function sendNotificationEmail(reviewData) {
@@ -93,13 +93,13 @@ async function sendNotificationEmail(reviewData) {
   const emailBody = {
     from: `Weave365 Onboarding <${fromEmail}>`,
     to: targetEmail,
-    subject: `🔔 New Supplier Partner Application: ${reviewData.full_name}`,
+    subject: `🔔 New Vendor Partner Application: ${reviewData.full_name}`,
     html: `
       <!DOCTYPE html>
       <html>
       <head>
         <meta charset="utf-8">
-        <title>New Supplier Partner Application</title>
+        <title>New Vendor Partner Application</title>
         <style>
           body {
             font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -223,15 +223,15 @@ async function sendNotificationEmail(reviewData) {
         <div class="email-container">
           <div class="email-header">
             <h1>Weave 365</h1>
-            <p>New Supplier Review Application (Step 1)</p>
+            <p>New Vendor Review Application (Step 1)</p>
           </div>
           <div class="email-body">
             <div class="welcome-text">
               <p>Hello Admin,</p>
-              <p>A new supplier has completed the <strong>Partner Registration</strong> onboarding form on <strong>/signup?type=partner</strong>. Please find the application details below:</p>
+              <p>A new vendor has completed the <strong>Partner Registration</strong> onboarding form on <strong>/signup?type=partner</strong>. Please find the application details below:</p>
             </div>
             
-            <div class="section-title">Supplier Information</div>
+            <div class="section-title">Vendor Information</div>
             
             <div class="field-group">
               <div class="field-label">Full Name</div>

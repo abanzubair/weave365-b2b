@@ -72,15 +72,18 @@ export function resolveBuyerInfo(
   const bEmail = profile?.email || email || '';
   const bPhone = profile?.whatsapp || profile?.whatsapp_number || profile?.phone || phone || '';
 
-  const isSupplier =
+  const isVendor =
     isVendorProfile(profile) ||
+    profile?.user_type === 'vendor' ||
     profile?.user_type === 'supplier' ||
     profile?.role === 'vendor' ||
-    profile?.buyer_type === 'vendor';
+    profile?.role === 'supplier' ||
+    profile?.buyer_type === 'vendor' ||
+    profile?.buyer_type === 'supplier';
 
   let formattedType = 'Wholesaler';
-  if (isSupplier) {
-    formattedType = 'Supplier';
+  if (isVendor) {
+    formattedType = 'Vendor';
   } else {
     const rawType = profile?.buyer_type || profile?.price_group || type || 'wholesale';
     const lowerType = String(rawType).toLowerCase();

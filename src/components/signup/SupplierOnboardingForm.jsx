@@ -2,7 +2,7 @@
 
 /**
  * @file SupplierOnboardingForm.jsx
- * @description Progressive 6-step Supplier / Vendor Onboarding flow matching Weave 365's
+ * @description Progressive 6-step Vendor Onboarding flow matching Weave 365's
  * centered Personal / Affiliate / Business auth aesthetic.
  */
 import { useEffect, useState } from 'react';
@@ -20,10 +20,10 @@ import {
   COUNTRY_DIAL_CODES,
 } from './signupConstants.js';
 
-const SUPPLIER_STEPS = [
+const VENDOR_STEPS = [
   {
     id: 'contact',
-    title: 'Your supplier details',
+    title: 'Your vendor details',
     subtitle: 'Tell us who you are and how we can reach you.',
     fields: ['contact_person', 'business_name', 'location_city', 'phone'],
   },
@@ -59,7 +59,7 @@ const SUPPLIER_STEPS = [
   },
 ];
 
-function validateSupplierStep(stepId, form) {
+function validateVendorStep(stepId, form) {
   if (stepId === 'contact') {
     if (!form?.contact_person?.trim()) {
       return { error: 'Please enter Full Name.', field: 'contact_person' };
@@ -202,14 +202,14 @@ export function SupplierOnboardingForm({
 
   useEffect(() => {
     if (!errorField) return;
-    const idx = SUPPLIER_STEPS.findIndex((s) => s.fields.includes(errorField));
+    const idx = VENDOR_STEPS.findIndex((s) => s.fields.includes(errorField));
     if (idx !== -1) {
       setStepIndex(idx);
     }
   }, [errorField]);
 
-  const currentStep = SUPPLIER_STEPS[stepIndex];
-  const isLastStep = stepIndex === SUPPLIER_STEPS.length - 1;
+  const currentStep = VENDOR_STEPS[stepIndex];
+  const isLastStep = stepIndex === VENDOR_STEPS.length - 1;
   const activeError =
     stepError || (currentStep.fields.includes(errorField) ? validationError : '');
   const activeErrorField = stepErrorField || errorField;
@@ -234,7 +234,7 @@ export function SupplierOnboardingForm({
   };
 
   const handleNextStep = () => {
-    const err = validateSupplierStep(currentStep.id, formData);
+    const err = validateVendorStep(currentStep.id, formData);
     if (err) {
       setStepError(err.error);
       setStepErrorField(err.field);
@@ -269,11 +269,11 @@ export function SupplierOnboardingForm({
   return (
     <div className="signup-canvas-stage is-roles">
       <div className="signup-stage-chip-row">
-        <SignupRoleChipBanner userType="supplier" onBack={onBack} />
+        <SignupRoleChipBanner userType="vendor" onBack={onBack} />
       </div>
 
       <span className="signup-qual-step-pill">
-        Step {stepIndex + 1} of {SUPPLIER_STEPS.length}
+        Step {stepIndex + 1} of {VENDOR_STEPS.length}
       </span>
 
       <BlurFade key={currentStep.id} className="signup-canvas-header">
@@ -285,7 +285,7 @@ export function SupplierOnboardingForm({
         {currentStep.id === 'contact' && (
           <>
             <AuthInput
-              id="supplier-contact-person"
+              id="vendor-contact-person"
               name="contact_person"
               type="text"
               label="Full Name"
@@ -298,7 +298,7 @@ export function SupplierOnboardingForm({
             />
 
             <AuthInput
-              id="supplier-business-name"
+              id="vendor-business-name"
               name="business_name"
               type="text"
               label="Business Name"
@@ -311,7 +311,7 @@ export function SupplierOnboardingForm({
             />
 
             <AuthInput
-              id="supplier-location-city"
+              id="vendor-location-city"
               name="location_city"
               type="text"
               label="Location / City"
@@ -325,7 +325,7 @@ export function SupplierOnboardingForm({
 
             <div className="w365-field">
               <div className="w365-field-label-row">
-                <label htmlFor="supplier-phone" className="w365-field-label">
+                <label htmlFor="vendor-phone" className="w365-field-label">
                   <span>WhatsApp Number</span>
                   <span className="w365-field-required" aria-hidden="true">
                     *
@@ -334,7 +334,7 @@ export function SupplierOnboardingForm({
               </div>
               <div className="signup-input-phone-group">
                 <AuthSelect
-                  id="supplier-dial-code"
+                  id="vendor-dial-code"
                   name="phone_country_code"
                   label="Country Code"
                   hideLabelVisually
@@ -349,7 +349,7 @@ export function SupplierOnboardingForm({
                 </AuthSelect>
 
                 <AuthInput
-                  id="supplier-phone"
+                  id="vendor-phone"
                   name="phone"
                   type="tel"
                   inputMode="tel"
@@ -371,7 +371,7 @@ export function SupplierOnboardingForm({
         {currentStep.id === 'presence' && (
           <>
             <AuthInput
-              id="supplier-business-email"
+              id="vendor-business-email"
               name="business_email"
               type="email"
               label="Business Email"
@@ -388,7 +388,7 @@ export function SupplierOnboardingForm({
             />
 
             <AuthInput
-              id="supplier-instagram"
+              id="vendor-instagram"
               name="instagram"
               type="text"
               label="Instagram Account"
@@ -403,7 +403,7 @@ export function SupplierOnboardingForm({
             />
 
             <AuthInput
-              id="supplier-website"
+              id="vendor-website"
               name="ecommerce_website"
               type="url"
               label="eCommerce Website"
@@ -434,7 +434,7 @@ export function SupplierOnboardingForm({
 
             {formData.has_gst === 'Yes' && (
               <AuthInput
-                id="supplier-gstin"
+                id="vendor-gstin"
                 name="gstin"
                 type="text"
                 label="GSTIN"
@@ -462,8 +462,8 @@ export function SupplierOnboardingForm({
                 </span>
               </div>
               <RadioPillList
-                name="supplier_business_type"
-                ariaLabel="Supplier Business Role"
+                name="vendor_business_type"
+                ariaLabel="Vendor Business Role"
                 options={SUPPLIER_BUSINESS_TYPES}
                 value={formData.business_type}
                 onSelect={(val) => handleInputChange('business_type', val)}
@@ -480,8 +480,8 @@ export function SupplierOnboardingForm({
                 </span>
               </div>
               <RadioPillList
-                name="supplier_experience"
-                ariaLabel="Supplier Business Experience"
+                name="vendor_experience"
+                ariaLabel="Vendor Business Experience"
                 options={SUPPLIER_EXPERIENCE_OPTIONS}
                 value={formData.business_experience}
                 onSelect={(val) => handleInputChange('business_experience', val)}
@@ -541,7 +541,7 @@ export function SupplierOnboardingForm({
               </div>
               <RadioPillList
                 name="wholesale_price_range"
-                ariaLabel="Supplier Wholesale Price Range"
+                ariaLabel="Vendor Wholesale Price Range"
                 options={SUPPLIER_PRICE_RANGES}
                 value={formData.wholesale_price_range}
                 onSelect={(val) => handleInputChange('wholesale_price_range', val)}
@@ -568,7 +568,7 @@ export function SupplierOnboardingForm({
 
             {formData.manufacturing_location === 'Other City' && (
               <AuthInput
-                id="supplier-other-city"
+                id="vendor-other-city"
                 name="other_city_name"
                 type="text"
                 label="Please specify the city"

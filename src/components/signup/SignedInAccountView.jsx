@@ -29,7 +29,7 @@ export function SignedInAccountView({
               </div>
               <h1 className="signup-form-title is-danger">Action Required: Account Locked</h1>
               <p className="signup-form-subtitle is-centered">
-                Your account has been switched to {isVendor ? 'a Supplier Partner' : 'a Business & Reseller'} account. Access to orders, addresses, and wholesale features is locked until you complete your required profile details.
+                Your account has been switched to {isVendor ? 'a Vendor Partner' : 'a Business & Reseller'} account. Access to orders, addresses, and wholesale features is locked until you complete your required profile details.
               </p>
             </div>
 
@@ -55,7 +55,7 @@ export function SignedInAccountView({
         </div>
 
         <div className="signup-form-bottom-footer">
-          <LegalDisclaimer isSupplier={isVendor} />
+          <LegalDisclaimer isVendor={isVendor} />
         </div>
       </div>
     );
@@ -102,7 +102,7 @@ export function SignedInAccountView({
       </div>
 
       <div className="signup-form-bottom-footer">
-        <LegalDisclaimer isSupplier={isVendor} />
+        <LegalDisclaimer isVendor={isVendor} />
       </div>
     </div>
   );

@@ -2756,7 +2756,7 @@ button.card-gradient-purple:hover,
   color: var(--admin-info);
   border: 1px solid var(--admin-info-bg);
 }
-.pipeline-type-badge.type-supplier {
+.pipeline-type-badge.type-vendor {
   background: var(--admin-warning-bg);
   color: var(--admin-warning-hover);
   border: 1px solid var(--admin-warning-bg);
@@ -15250,7 +15250,7 @@ dialog.admin-modal-dialog::backdrop {
   border: 1px solid var(--admin-info-border);
 }
 
-.pipeline-role-tag.supplier {
+.pipeline-role-tag.vendor {
   background: var(--admin-metric-purple-bg);
   color: var(--admin-metric-purple);
   border: 1px solid var(--admin-metric-purple-bg);

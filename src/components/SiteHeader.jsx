@@ -177,30 +177,30 @@ export function SiteHeader(props) {
   const setCartOpen = props.setCartOpen ?? store.setCartOpen;
   const cartProducts = props.cartProducts || [];
 
-  const isSupplier = Boolean(
+  const accountCategory = detectAccountCategory(activeUser, activeBuyerProfile);
+  const isVendor = Boolean(
     !isAdmin && (
       props.priceAccess?.isVendor ||
       isVendorProfile(activeBuyerProfile) ||
       isVendorProfile(activeUser?.user_metadata?.buyer_profile) ||
       isVendorProfile(activeUser?.buyer_profile) ||
-      detectAccountCategory(activeUser, activeBuyerProfile) === 'supplier' ||
+      accountCategory === 'vendor' ||
       vendorOnboarding?.status === 'approved' ||
       activeBuyerProfile?.role === 'vendor' ||
       activeBuyerProfile?.role === 'supplier' ||
-      activeBuyerProfile?.user_type === 'supplier' ||
       activeBuyerProfile?.user_type === 'vendor' ||
+      activeBuyerProfile?.user_type === 'supplier' ||
       activeBuyerProfile?.buyer_type === 'vendor' ||
       activeBuyerProfile?.buyer_type === 'supplier' ||
-      activeUser?.user_metadata?.user_type === 'supplier' ||
       activeUser?.user_metadata?.user_type === 'vendor' ||
-      activeUser?.user_metadata?.role === 'supplier' ||
-      activeUser?.user_metadata?.role === 'vendor'
+      activeUser?.user_metadata?.user_type === 'supplier' ||
+      activeUser?.user_metadata?.role === 'vendor' ||
+      activeUser?.user_metadata?.role === 'supplier'
     )
   );
 
-  const accountCategory = detectAccountCategory(activeUser, activeBuyerProfile);
-  const isCustomer = !isAdmin && !isSupplier && (accountCategory === 'customer' || props.priceAccess?.isCustomer);
-  const isBusiness = !isAdmin && !isSupplier && (
+  const isCustomer = !isAdmin && !isVendor && (accountCategory === 'customer' || props.priceAccess?.isCustomer);
+  const isBusiness = !isAdmin && !isVendor && (
     accountCategory === 'reseller' ||
     activeBuyerProfile?.user_type === 'business' ||
     activeUser?.user_metadata?.user_type === 'business' ||
@@ -210,7 +210,7 @@ export function SiteHeader(props) {
     activeBuyerProfile?.role === 'business'
   );
 
-  const showCartAndFavorites = !isAdmin && !isSupplier && (isCustomer || isBusiness);
+  const showCartAndFavorites = !isAdmin && !isVendor && (isCustomer || isBusiness);
 
   return (
     <header className={`site-header ${route === 'home' ? 'home-header' : ''} ${scrolled ? 'scrolled' : ''} ${pastHero ? 'past-hero' : ''} ${menuOpen ? 'menu-open' : ''}`}>

@@ -253,8 +253,16 @@ export default function BuyerPipeline({
 
   const getProfileRoleKey = (p) => {
     if (!p) return 'customer';
-    if (isVendorProfile(p) || p.user_type === 'supplier' || p.role === 'vendor' || p.buyer_type === 'vendor') {
-      return 'supplier';
+    if (
+      isVendorProfile(p) ||
+      p.user_type === 'vendor' ||
+      p.user_type === 'supplier' ||
+      p.role === 'vendor' ||
+      p.role === 'supplier' ||
+      p.buyer_type === 'vendor' ||
+      p.buyer_type === 'supplier'
+    ) {
+      return 'vendor';
     }
     const userType = String(p.user_type || '').toLowerCase().trim();
     const subtype = String(p.buyer_subtype || '').toLowerCase().trim();
@@ -266,12 +274,15 @@ export default function BuyerPipeline({
     if (
       (p.user_type === 'customer' || p.role === 'customer' || p.buyer_type === 'customer' || subtype === 'customer') &&
       p.user_type !== 'business' &&
+      p.user_type !== 'vendor' &&
       p.user_type !== 'supplier' &&
       p.role !== 'reseller' &&
       p.role !== 'vendor' &&
+      p.role !== 'supplier' &&
       p.buyer_type !== 'business' &&
       p.buyer_type !== 'reseller' &&
-      p.buyer_type !== 'vendor'
+      p.buyer_type !== 'vendor' &&
+      p.buyer_type !== 'supplier'
     ) {
       return 'customer';
     }
@@ -293,7 +304,7 @@ export default function BuyerPipeline({
 
   const handleRoleSelectionChange = (newRole) => {
     setSelectedRoleToSet(newRole);
-    if (newRole === 'reseller' || newRole === 'supplier') {
+    if (newRole === 'reseller' || newRole === 'vendor') {
       const isComplete = isCategoryDetailsComplete(inspectProfile, newRole);
       setLockStatusToSet(!isComplete || isDropOffAccount(inspectProfile));
     } else {
@@ -327,14 +338,14 @@ export default function BuyerPipeline({
         newRole = 'customer';
         newBuyerType = 'customer';
         newBuyerSubtype = 'Affiliate';
-      } else if (selectedRoleToSet === 'supplier') {
-        newUserType = 'supplier';
+      } else if (selectedRoleToSet === 'vendor') {
+        newUserType = 'vendor';
         newRole = 'vendor';
         newBuyerType = 'vendor';
         const canonicalSub = normalizeSupplierSubtype(
           inspectProfile.qualification?.business_type || inspectProfile.buyer_subtype
         );
-        newBuyerSubtype = canonicalSub || 'Supplier';
+        newBuyerSubtype = canonicalSub || 'Vendor';
       }
 
       // Respect the admin's manual lock status selection (allow admin override)
@@ -382,7 +393,7 @@ export default function BuyerPipeline({
           reseller: 'Business & Reseller',
           affiliate: 'Affiliate',
           customer: 'Customer',
-          supplier: 'Supplier',
+          vendor: 'Vendor',
         };
         setRoleSwitchSuccess(
           `Account type updated to ${roleLabelMap[selectedRoleToSet] || 'Customer'}! ${finalLockStatus ? 'Account is locked pending required profile details.' : 'Account is unlocked.'}`
@@ -421,8 +432,8 @@ export default function BuyerPipeline({
         if (roleFilter === 'customer') {
           return roleKey === 'customer';
         }
-        if (roleFilter === 'supplier' || roleFilter === 'vendor') {
-          return roleKey === 'supplier';
+        if (roleFilter === 'vendor' || roleFilter === 'supplier') {
+          return roleKey === 'vendor';
         }
         return true;
       });
@@ -555,8 +566,8 @@ export default function BuyerPipeline({
         business: 'Role: Business',
         affiliate: 'Role: Affiliate',
         customer: 'Role: Customer',
-        supplier: 'Role: Seller',
-        vendor: 'Role: Seller',
+        vendor: 'Role: Vendor',
+        supplier: 'Role: Vendor',
       };
       filters.push({
         id: 'role',
@@ -660,11 +671,11 @@ export default function BuyerPipeline({
     if (roleKey === 'customer') {
       return { type: 'Customer', subType: '' };
     }
-    if (roleKey === 'supplier') {
-      const supplierSub = normalizeSupplierSubtype(
+    if (roleKey === 'vendor') {
+      const vendorSub = normalizeSupplierSubtype(
         profile.qualification?.business_type || profile.buyer_subtype
       );
-      return { type: 'Supplier', subType: supplierSub || '' };
+      return { type: 'Vendor', subType: vendorSub || '' };
     }
     const qualTypeId = String(profile.qualification?.business_type || '').trim();
     const matchedBiz = qualTypeId
@@ -698,8 +709,8 @@ export default function BuyerPipeline({
     if (roleKey === 'customer') {
       return 'Customer';
     }
-    if (roleKey === 'supplier') {
-      return 'Supplier';
+    if (roleKey === 'vendor') {
+      return 'Vendor';
     }
     const rawSub = String(profile.buyer_subtype || '').trim();
     if (rawSub) {
@@ -722,7 +733,7 @@ export default function BuyerPipeline({
     if (label.includes('affiliate')) return 'type-affiliate';
     if (label.includes('store') || label.includes('boutique')) return 'type-store';
     if (label.includes('reseller') || label.includes('business') || label.includes('wholesale')) return 'type-reseller';
-    if (label === 'supplier') return 'type-supplier';
+    if (label === 'vendor') return 'type-vendor';
     return 'type-customer';
   };
 
@@ -920,7 +931,7 @@ export default function BuyerPipeline({
               <option value="business">Business (Reseller)</option>
               <option value="affiliate">Affiliate (Partner)</option>
               <option value="customer">Customer (Retail)</option>
-              <option value="supplier">Supplier</option>
+              <option value="vendor">Vendor</option>
             </select>
           </div>
 
@@ -1841,11 +1852,11 @@ export default function BuyerPipeline({
 
                   <button
                     type="button"
-                    aria-pressed={selectedRoleToSet === 'supplier'}
-                    className={`pipeline-role-chip ${selectedRoleToSet === 'supplier' ? 'active' : ''}`}
-                    onClick={() => handleRoleSelectionChange('supplier')}
+                    aria-pressed={selectedRoleToSet === 'vendor'}
+                    className={`pipeline-role-chip ${selectedRoleToSet === 'vendor' ? 'active' : ''}`}
+                    onClick={() => handleRoleSelectionChange('vendor')}
                   >
-                    <span className="role-chip-name">Supplier</span>
+                    <span className="role-chip-name">Vendor</span>
                     <span className="role-chip-sub">Artisan / Weaver</span>
                   </button>
                 </div>
@@ -2018,12 +2029,12 @@ export default function BuyerPipeline({
                 </div>
               </div>
 
-              {/* CARD 4: Supplier Details (if available or relevant) */}
+              {/* CARD 4: Vendor Details (if available or relevant) */}
               {(isVendorProfile(inspectProfile) || inspectProfile.qualification?.has_gst || inspectProfile.qualification?.weaving_specialisation) && (
                 <div className="pipeline-detail-card">
                   <div className="pipeline-detail-card-head">
                     <h4 className="pipeline-detail-card-title">
-                      <Layers size={16} /> Supplier &amp; Manufacturing Details
+                      <Layers size={16} /> Vendor &amp; Manufacturing Details
                     </h4>
                   </div>
                   <div className="pipeline-detail-grid">
@@ -2035,7 +2046,7 @@ export default function BuyerPipeline({
                       </span>
                     </div>
                     <div className="pipeline-detail-item">
-                      <span className="pipeline-detail-label">Supplier Type</span>
+                      <span className="pipeline-detail-label">Vendor Type</span>
                       <span className="pipeline-detail-val">
                         {normalizeSupplierSubtype(
                           inspectProfile.qualification?.business_type || inspectProfile.buyer_subtype
@@ -2086,7 +2097,7 @@ export default function BuyerPipeline({
                     />
                     <span>Lock account until user completes profile</span>
                   </label>
-                  {(selectedRoleToSet === 'reseller' || selectedRoleToSet === 'supplier') && !isCategoryDetailsComplete(inspectProfile, selectedRoleToSet) && (
+                  {(selectedRoleToSet === 'reseller' || selectedRoleToSet === 'vendor') && !isCategoryDetailsComplete(inspectProfile, selectedRoleToSet) && (
                     <span className="pipeline-lock-auto-badge" title="Required profile details have not been submitted">
                       <Lock size={11} /> Required details missing
                     </span>

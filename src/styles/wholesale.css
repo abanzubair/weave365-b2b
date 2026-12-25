@@ -2260,15 +2260,9 @@
 }
 
 .ws-ref-card__badge--new {
-  border: 1px solid rgba(99, 102, 241, 0.22);
-  background: radial-gradient(
-    115% 130% at 12% 18%,
-    var(--neutral-0) 0%,
-    var(--slate-50) 32%,
-    var(--blue-50) 60%,
-    var(--pink-100) 82%,
-    var(--indigo-50) 100%
-  );
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--slate-200);
+  background: var(--slate-50);
   color: var(--slate-900);
 }
 
@@ -2356,26 +2350,29 @@
 
 .ws-ref-card__action {
   flex: 0 0 auto;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-full);
-  border: none;
-  background: var(--green-700);
-  color: var(--neutral-0);
+  width: 56px;
+  min-width: 56px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--slate-200);
+  background: var(--slate-50);
+  color: var(--slate-900);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .ws-ref-card__action:hover {
-  background: var(--green-650);
+  background: var(--slate-100);
+  border-color: var(--slate-300);
 }
 
 .ws-ref-card__action:focus-visible {
-  outline: 2px solid var(--green-700);
+  outline: 2px solid var(--slate-900);
   outline-offset: 2px;
 }
 

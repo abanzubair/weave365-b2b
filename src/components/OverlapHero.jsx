@@ -112,7 +112,7 @@ const OVERLAP_HERO_CSS = `
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
-  gap: 1rem;
+  gap: var(--space-6);
   padding-top: clamp(0.85rem, 2svh, 1.75rem);
 }
 
@@ -174,7 +174,7 @@ const OVERLAP_HERO_CSS = `
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: var(--space-5);
 }
 
 .overlap-hero-actions {

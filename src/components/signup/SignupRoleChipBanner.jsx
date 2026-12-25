@@ -1,6 +1,6 @@
 /**
  * @file SignupRoleChipBanner.jsx
- * @description Compact frosted-glass role indicator chip for Customer, Business, Affiliate, and Supplier flows.
+ * @description Compact frosted-glass role indicator chip for Customer, Business, Affiliate, and Vendor flows.
  */
 import { ArrowLeft } from '../icons.jsx';
 
@@ -19,11 +19,11 @@ export const SIGNUP_ROLE_CONFIG = {
     submitLabel: 'Create Wholesale Account',
     onboardingBackLabel: 'Edit Qualification',
   },
-  supplier: {
-    pill: 'Supplier',
-    createTitle: 'Create Supplier Account',
-    onboardingSubtitle: 'Set your dispatch state, pincode, and location to finalize your supplier profile.',
-    submitLabel: 'Create Supplier Account',
+  vendor: {
+    pill: 'Vendor',
+    createTitle: 'Create Vendor Account',
+    onboardingSubtitle: 'Set your dispatch state, pincode, and location to finalize your vendor profile.',
+    submitLabel: 'Create Vendor Account',
     onboardingBackLabel: 'Edit Onboarding',
   },
   affiliate: {
@@ -36,7 +36,8 @@ export const SIGNUP_ROLE_CONFIG = {
 };
 
 export function getSignupRoleConfig(userType) {
-  return SIGNUP_ROLE_CONFIG[userType] || SIGNUP_ROLE_CONFIG.customer;
+  const normalized = userType === 'supplier' ? 'vendor' : userType;
+  return SIGNUP_ROLE_CONFIG[normalized] || SIGNUP_ROLE_CONFIG.customer;
 }
 
 export function SignupRoleChipBanner({

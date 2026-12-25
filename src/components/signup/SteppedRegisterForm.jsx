@@ -65,7 +65,8 @@ export function SteppedRegisterForm({
   const countryRef = useRef(null);
 
   const roleConfig = getSignupRoleConfig(selectedUserType);
-  const isSupplierOnboarding = isOnboarding && selectedUserType === 'supplier';
+  const isVendorOnboarding =
+    isOnboarding && (selectedUserType === 'vendor' || selectedUserType === 'supplier');
 
   const affiliateCountryOptions = useMemo(
     () => [
@@ -228,7 +229,7 @@ export function SteppedRegisterForm({
 
   const validateDetailsBeforeSubmit = () => {
     const nextErrors = {};
-    if (!isSupplierOnboarding) {
+    if (!isVendorOnboarding) {
       const nameErr = validateSingleField('fullName', profile.fullName);
       if (nameErr) nextErrors.fullName = nameErr;
 
@@ -245,7 +246,7 @@ export function SteppedRegisterForm({
     }
 
     if (isOnboarding) {
-      if (!isSupplierOnboarding) {
+      if (!isVendorOnboarding) {
         const cityErr = validateSingleField('city', profile.city);
         if (cityErr) nextErrors.city = cityErr;
       }
@@ -362,18 +363,18 @@ export function SteppedRegisterForm({
         </BlurFade>
       )}
 
-      {/* Verified Supplier Info Summary (Complete Profile / Onboarding only) */}
-      {isSupplierOnboarding && (
-        <BlurFade className="signup-supplier-verified-card">
-          <div className="signup-supplier-verified-header">
+      {/* Verified Vendor Info Summary (Complete Profile / Onboarding only) */}
+      {isVendorOnboarding && (
+        <BlurFade className="signup-vendor-verified-card">
+          <div className="signup-vendor-verified-header">
             <div>
-              <span className="signup-supplier-badge">
+              <span className="signup-vendor-badge">
                 <Check size={11} aria-hidden="true" /> Onboarding Details Verified
               </span>
-              <h3 className="signup-supplier-firm-name">
-                {supplierForm.business_name || profile.businessName || 'Supplier Firm'}
+              <h3 className="signup-vendor-firm-name">
+                {supplierForm.business_name || profile.businessName || 'Vendor Firm'}
               </h3>
-              <p className="signup-supplier-contact-line">
+              <p className="signup-vendor-contact-line">
                 Contact: <strong>{supplierForm.contact_person || profile.fullName}</strong>
                 {supplierForm.business_email || email ? (
                   <>
@@ -387,7 +388,7 @@ export function SteppedRegisterForm({
                   {supplierForm.phone || profile.whatsapp}
                 </strong>
               </p>
-              <p className="signup-supplier-loc-line">
+              <p className="signup-vendor-loc-line">
                 Location: <strong>{supplierForm.location_city || profile.city}</strong>
                 {supplierForm.gstin ? ` • GSTIN: ${supplierForm.gstin}` : ''}
                 {supplierForm.business_type ? ` • Role: ${supplierForm.business_type}` : ''}
@@ -396,7 +397,7 @@ export function SteppedRegisterForm({
             <button
               type="button"
               onClick={onBackFromAccountForm}
-              className="signup-supplier-edit-btn"
+              className="signup-vendor-edit-btn"
               title="Click to edit contact or business info"
             >
               Edit Info
@@ -518,7 +519,7 @@ export function SteppedRegisterForm({
         {(isOnboarding || authStep === 'details') && (
           <BlurFade className="signup-step-stack">
             <div className={isOnboarding ? 'signup-form-grid' : 'signup-step-stack'}>
-              {!isSupplierOnboarding && (
+              {!isVendorOnboarding && (
                 <>
                   <AuthInput
                     ref={fullNameRef}
@@ -546,14 +547,14 @@ export function SteppedRegisterForm({
                     error={fieldErrors.fullName}
                   />
 
-                  {(selectedUserType === 'business' || selectedUserType === 'supplier') && (
+                  {(selectedUserType === 'business' || selectedUserType === 'vendor' || selectedUserType === 'supplier') && (
                     <AuthInput
                       ref={businessNameRef}
                       id="signup-business-name"
                       name="businessName"
                       type="text"
-                      label={selectedUserType === 'supplier' ? 'Business Name' : 'Business / Brand Name'}
-                      labelSubtext={selectedUserType === 'supplier' ? '(Optional)' : ''}
+                      label={selectedUserType === 'vendor' || selectedUserType === 'supplier' ? 'Business Name' : 'Business / Brand Name'}
+                      labelSubtext={selectedUserType === 'vendor' || selectedUserType === 'supplier' ? '(Optional)' : ''}
                       required={selectedUserType === 'business'}
                       fullWidth={isOnboarding}
                       clearable
@@ -564,7 +565,7 @@ export function SteppedRegisterForm({
                       }}
                       onBlur={(e) => handleFieldBlur('businessName', e.target.value)}
                       placeholder={
-                        selectedUserType === 'supplier'
+                        selectedUserType === 'vendor' || selectedUserType === 'supplier'
                           ? 'Loom / Business Name (Optional)'
                           : 'Business / Brand Name'
                       }
@@ -802,7 +803,7 @@ export function SteppedRegisterForm({
                     type="text"
                     label="Country"
                     required
-                    fullWidth={selectedUserType === 'supplier'}
+                    fullWidth={selectedUserType === 'vendor' || selectedUserType === 'supplier'}
                     clearable
                     value={profile.country ?? ''}
                     onValueChange={(val) => {
@@ -818,7 +819,7 @@ export function SteppedRegisterForm({
                 </>
               )}
 
-              {isOnboarding && !isSupplierOnboarding && (
+              {isOnboarding && !isVendorOnboarding && (
                 <AuthInput
                   id="signup-email-verified"
                   name="email"
