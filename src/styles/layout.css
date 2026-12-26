@@ -614,7 +614,13 @@
 }
 
 .header-cart-trigger {
+  min-width: 32px;
+  min-height: 32px;
   margin-right: 4px;
+}
+
+.header-cart-trigger > svg {
+  transform: translateY(-1px);
 }
 
 .premium-badge {

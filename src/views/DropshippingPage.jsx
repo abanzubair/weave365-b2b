@@ -491,7 +491,7 @@ export function DropshippingPage({ navigate, openAuth }) {
       <FreeVsPaidComparison id="dropshipping-free-vs-paid" />
 
       {/* 6. Start Dropshipping in 5 Steps — Calm underline tabs */}
-      <section className="ds-section ds-section--subtle">
+      <section className="ds-section ds-section--subtle ds-section--steps">
         <div className="ds-container">
           <div className="ds-section-head">
             <h2 className="ds-h2">Start Dropshipping in 5 Steps</h2>
@@ -510,7 +510,6 @@ export function DropshippingPage({ navigate, openAuth }) {
                 className={`ds-tab-btn${activeStep === idx ? ' active' : ''}`}
                 onClick={() => goToStep(idx)}
               >
-                <span className="ds-tab-num">0{step.num}</span>
                 <span>{step.title.split(' ')[0]}</span>
               </button>
             ))}
@@ -534,8 +533,10 @@ export function DropshippingPage({ navigate, openAuth }) {
                 <button
                   type="button"
                   className="ds-btn-secondary ds-step-prev"
-                  onClick={() => goToStep(activeStep - 1)}
-                  disabled={activeStep === 0}
+                  onClick={() => {
+                    if (activeStep > 0) goToStep(activeStep - 1);
+                  }}
+                  aria-disabled={activeStep === 0}
                 >
                   Previous
                 </button>

@@ -348,7 +348,7 @@ export function SiteHeader(props) {
             }
             title="Shopping Cart"
           >
-            <ShoppingBag size={20} strokeWidth={1.6} />
+            <ShoppingBag size={18} strokeWidth={1.7} />
             {displayCartCount > 0 && (
               <span className="premium-badge">{displayCartCount}</span>
             )}
