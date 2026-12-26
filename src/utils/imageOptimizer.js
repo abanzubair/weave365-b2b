@@ -81,6 +81,66 @@ export function isTransformableImage(url) {
   return true;
 }
 
+function getSiteBaseUrl() {
+  const configuredSiteUrl =
+    (typeof process !== 'undefined' && process.env && (
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      process.env.SITE_URL
+    )) || 'https://www.weave365.com';
+  return configuredSiteUrl.trim().replace(/\/+$/, '');
+}
+
+const LOCAL_STATIC_PATH_RE = /^\/(assets|images|downloads|fonts)\//i;
+const LOCAL_ROOT_ASSET_RE = /^\/[^/]+\.(png|jpe?g|webp|gif|ico|svg)$/i;
+
+function isLocalSiteAsset(trimmed, cleanSiteUrl) {
+  if (!trimmed) return false;
+  if (
+    trimmed.includes('assets.weave365.com') ||
+    trimmed.includes('images.weave365.in') ||
+    trimmed.includes('r2.cloudflarestorage.com')
+  ) {
+    return false;
+  }
+  if (trimmed.includes('www.weave365.com') || trimmed.startsWith(cleanSiteUrl)) {
+    return true;
+  }
+  return LOCAL_STATIC_PATH_RE.test(trimmed) || LOCAL_ROOT_ASSET_RE.test(trimmed);
+}
+
+function stripCdnCgiPrefixes(raw) {
+  let val = String(raw || '').trim();
+  let passes = 0;
+  while (passes < 5) {
+    const match = val.match(/(?:^|\/)cdn-cgi\/image\//);
+    if (!match) break;
+    const afterCdnCgi = val.slice(match.index + match[0].length);
+    const slashIdx = afterCdnCgi.indexOf('/');
+    if (slashIdx === -1) break;
+    val = afterCdnCgi.slice(slashIdx + 1).trim();
+    passes += 1;
+  }
+  return val;
+}
+
+function encodePathPreservingEscapes(path) {
+  if (!path) return '';
+  const qIdx = path.indexOf('?');
+  const rawPathname = qIdx === -1 ? path : path.slice(0, qIdx);
+  const search = qIdx === -1 ? '' : path.slice(qIdx);
+  const normalized = rawPathname
+    .replace(/\/{2,}/g, '/')
+    .replace(/^\/+/, '')
+    .split('/')
+    .map((segment) => {
+      if (!segment) return '';
+      // Avoid double-encoding existing %XX escapes while encoding raw spaces/special chars
+      return segment.replace(/[\s<>"{}|\\^`]/g, (ch) => encodeURIComponent(ch));
+    })
+    .join('/');
+  return normalized + search;
+}
+
 /**
  * Parses the raw image path/key from any URL (relative, absolute CDN, S3 R2 endpoint,
  * or an existing /cdn-cgi/image/ transformed URL).
@@ -90,17 +150,7 @@ export function isTransformableImage(url) {
  */
 export function extractImagePath(sourceUrl) {
   if (!sourceUrl || typeof sourceUrl !== 'string') return '';
-  let val = sourceUrl.trim();
-
-  // If it is already a transformed URL, extract the underlying source path
-  if (val.includes('/cdn-cgi/image/')) {
-    const afterCdnCgi = val.split('/cdn-cgi/image/')[1] || '';
-    // Format is <options>/<path-or-url>
-    const slashIdx = afterCdnCgi.indexOf('/');
-    if (slashIdx !== -1) {
-      val = afterCdnCgi.slice(slashIdx + 1);
-    }
-  }
+  let val = stripCdnCgiPrefixes(sourceUrl);
 
   // Handle direct Cloudflare R2 S3 storage endpoints
   if (val.includes('.r2.cloudflarestorage.com/')) {
@@ -112,7 +162,7 @@ export function extractImagePath(sourceUrl) {
       if (pathParts[0] === bucket) {
         pathParts.shift();
       }
-      return pathParts.join('/');
+      return encodePathPreservingEscapes(pathParts.join('/'));
     }
   }
 
@@ -126,7 +176,7 @@ export function extractImagePath(sourceUrl) {
   for (const domain of domainMatches) {
     if (val.includes(domain)) {
       const parts = val.split(domain);
-      return parts[1] || '';
+      return encodePathPreservingEscapes(parts[1] || '');
     }
   }
 
@@ -138,7 +188,7 @@ export function extractImagePath(sourceUrl) {
       if (configuredBase) {
         const configuredHost = new URL(configuredBase).host;
         if (parsed.host === configuredHost) {
-          return parsed.pathname.replace(/^\/+/, '') + parsed.search;
+          return encodePathPreservingEscapes(parsed.pathname.replace(/^\/+/, '') + parsed.search);
         }
       }
       // External origin - return as-is
@@ -148,8 +198,8 @@ export function extractImagePath(sourceUrl) {
     }
   }
 
-  // Relative path - strip leading slashes
-  return val.replace(/^\/+/, '');
+  // Relative path - strip leading slashes and safely encode spaces
+  return encodePathPreservingEscapes(val);
 }
 
 /**
@@ -170,7 +220,10 @@ export function getOriginalImageUrl(url) {
   // If path is still a full external URL, return it
   if (/^https?:\/\//i.test(path)) return path;
 
-  const baseUrl = getImageBaseUrl() || 'https://assets.weave365.com';
+  const cleanSiteUrl = getSiteBaseUrl();
+  const baseUrl = isLocalSiteAsset(stripCdnCgiPrefixes(trimmed), cleanSiteUrl)
+    ? cleanSiteUrl
+    : (getImageBaseUrl() || 'https://assets.weave365.com');
   return `${baseUrl}/${path.replace(/^\/+/, '')}`;
 }
 
@@ -247,27 +300,15 @@ export function getOptimizedImageUrl(sourceUrl, presetOrOptions = 'listing') {
   if (!rawPath) return trimmed;
 
   const defaultBaseUrl = getImageBaseUrl();
-  const configuredSiteUrl =
-    (typeof process !== 'undefined' && process.env && (
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      process.env.SITE_URL
-    )) || 'https://www.weave365.com';
-  const cleanSiteUrl = configuredSiteUrl.replace(/\/+$/, '');
+  const cleanSiteUrl = getSiteBaseUrl();
 
   // Determine base host domain:
-  // - If the original source was on the site origin (www.weave365.com) or starts with '/',
-  //   use siteUrl so Cloudflare fetches the local static asset from Next.js public directory, NOT R2.
-  // - Otherwise, default to R2 assets domain (https://assets.weave365.com).
-  let baseUrl = defaultBaseUrl;
-  if (
-    trimmed.startsWith('/') ||
-    trimmed.includes('www.weave365.com') ||
-    trimmed.startsWith(cleanSiteUrl)
-  ) {
-    if (!trimmed.includes('assets.weave365.com') && !trimmed.includes('images.weave365.in') && !trimmed.includes('r2.cloudflarestorage.com')) {
-      baseUrl = cleanSiteUrl;
-    }
-  }
+  // - Only genuine local static assets (www.weave365.com or /assets, /images, /og-image.png, etc.)
+  //   use siteUrl so Cloudflare fetches them from Next.js public directory.
+  // - All R2 keys (even with a leading slash like /03/103009/...) use R2 assets domain
+  //   (https://assets.weave365.com) to avoid 404 cf-resized err=9404 on www.weave365.com.
+  const unwrapped = stripCdnCgiPrefixes(trimmed);
+  const baseUrl = isLocalSiteAsset(unwrapped, cleanSiteUrl) ? cleanSiteUrl : defaultBaseUrl;
 
   const optionsString = formatCloudflareOptions(options);
 

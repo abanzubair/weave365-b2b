@@ -452,18 +452,22 @@ export async function fetchVerifiedWholesaleReviews(env, limit = 4) {
   if (!supabase) return [];
 
   const safeLimit = Math.min(12, Math.max(1, parseInt(limit, 10) || 4));
-  const cacheKey = `wholesale:service_reviews:approved:${safeLimit}`;
+  const cacheKey = `wholesale:service_reviews:v2:approved:${safeLimit}`;
   const useEdgeCache = isRealSupabaseClient(supabase);
 
   const loadReviews = async () => {
     const { data: rows, error } = await supabase
       .from('service_reviews')
-      .select('id, reviewer_name, business_name, city, state, rating, title, comment, highlight_tag, buyer_type, created_at')
+      .select('id, reviewer_name, business_name, rating, title, comment, created_at')
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
       .limit(safeLimit);
 
-    if (error || !Array.isArray(rows)) return [];
+    if (error) {
+      console.warn('[wholesaleRepository] service_reviews fetch error:', error.message);
+      return null;
+    }
+    if (!Array.isArray(rows)) return [];
 
     return rows
       .filter((r) => {
@@ -472,19 +476,25 @@ export async function fetchVerifiedWholesaleReviews(env, limit = 4) {
         if (idStr.startsWith('seed-')) return false;
         return true;
       })
-      .map((r) => ({
-        id: r.id,
-        reviewerName: String(r.reviewer_name || 'Verified Buyer').trim(),
-        businessName: String(r.business_name || '').trim(),
-        city: String(r.city || '').trim(),
-        state: String(r.state || '').trim(),
-        rating: Math.min(5, Math.max(1, Number(r.rating) || 5)),
-        title: String(r.title || '').trim(),
-        comment: String(r.comment || '').trim(),
-        highlightTag: String(r.highlight_tag || '').trim(),
-        buyerType: String(r.buyer_type || 'Verified Wholesale Buyer').trim(),
-        createdAt: toIsoDate(r.created_at),
-      }));
+      .map((r) => {
+        const rawBusiness = String(r.business_name || '').trim();
+        const parts = rawBusiness.split(',').map((p) => p.trim()).filter(Boolean);
+        const city = parts.length > 1 ? parts[parts.length - 1] : '';
+        const businessName = parts.length > 1 ? parts.slice(0, -1).join(', ') : (parts[0] || '');
+        return {
+          id: r.id,
+          reviewerName: String(r.reviewer_name || '').trim() || 'Verified Buyer',
+          businessName,
+          city,
+          state: '',
+          rating: Math.min(5, Math.max(1, Number(r.rating) || 5)),
+          title: String(r.title || '').trim(),
+          comment: String(r.comment || '').trim(),
+          highlightTag: '',
+          buyerType: 'Verified Wholesale Buyer',
+          createdAt: toIsoDate(r.created_at),
+        };
+      });
   };
 
   try {

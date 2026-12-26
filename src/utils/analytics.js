@@ -70,6 +70,23 @@ export function trackSignUp({
   });
 }
 
+export function trackViewItem({
+  items = [],
+  value,
+  currency = 'INR',
+  ...rest
+} = {}) {
+  const payload = {
+    currency,
+    items: Array.isArray(items) ? items : [],
+    ...rest,
+  };
+  if (Number.isFinite(Number(value)) && Number(value) >= 0) {
+    payload.value = Number(value);
+  }
+  trackEvent('view_item', payload);
+}
+
 export function trackAddToCart({
   items = [],
   value,
@@ -102,6 +119,48 @@ export function trackBeginCheckout({
     payload.value = Number(value);
   }
   trackEvent('begin_checkout', payload);
+}
+
+export function trackAddShippingInfo({
+  items = [],
+  value,
+  currency = 'INR',
+  shipping_tier,
+  coupon,
+  ...rest
+} = {}) {
+  const payload = {
+    currency,
+    items: Array.isArray(items) ? items : [],
+    ...(shipping_tier ? { shipping_tier: String(shipping_tier) } : {}),
+    ...(coupon ? { coupon: String(coupon) } : {}),
+    ...rest,
+  };
+  if (Number.isFinite(Number(value)) && Number(value) >= 0) {
+    payload.value = Number(value);
+  }
+  trackEvent('add_shipping_info', payload);
+}
+
+export function trackAddPaymentInfo({
+  items = [],
+  value,
+  currency = 'INR',
+  payment_type,
+  coupon,
+  ...rest
+} = {}) {
+  const payload = {
+    currency,
+    items: Array.isArray(items) ? items : [],
+    ...(payment_type ? { payment_type: String(payment_type) } : {}),
+    ...(coupon ? { coupon: String(coupon) } : {}),
+    ...rest,
+  };
+  if (Number.isFinite(Number(value)) && Number(value) >= 0) {
+    payload.value = Number(value);
+  }
+  trackEvent('add_payment_info', payload);
 }
 
 export function trackPurchase({

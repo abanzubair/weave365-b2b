@@ -7,7 +7,7 @@
  * Fires GA4 `select_item` and invokes `onSelect(product)` when clicked.
  */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getImageSrcSet,
   getOptimizedImageUrl,
@@ -62,6 +62,7 @@ export function WholesaleProductCard({
     [primaryRaw]
   );
 
+  const imgRef = useRef(null);
   const [imgSrc, setImgSrc] = useState('');
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -90,12 +91,24 @@ export function WholesaleProductCard({
   }, [code, itemListName, onSelect, product]);
 
   const handleImageError = useCallback(() => {
-    if (fallbackSrc && resolvedSrc !== fallbackSrc) {
+    const el = imgRef.current;
+    const currentSrc = el?.currentSrc || el?.src || resolvedSrc;
+    if (fallbackSrc && currentSrc !== fallbackSrc && imgSrc !== fallbackSrc) {
+      if (el) el.removeAttribute('srcset');
       setImgSrc(fallbackSrc);
     } else {
       setImgFailed(true);
     }
-  }, [fallbackSrc, resolvedSrc]);
+  }, [fallbackSrc, imgSrc, resolvedSrc]);
+
+  // Recover if SSR eager <img> failed before React attached onError
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el || imgFailed || !resolvedSrc) return;
+    if (el.complete && el.naturalWidth === 0) {
+      handleImageError();
+    }
+  }, [handleImageError, imgFailed, resolvedSrc]);
 
   if (!product) return null;
 
@@ -135,6 +148,7 @@ export function WholesaleProductCard({
       <div className="ws-ref-card__media">
         {!imgFailed && resolvedSrc ? (
           <img
+            ref={imgRef}
             src={resolvedSrc}
             srcSet={!imgSrc ? srcSet : undefined}
             sizes="(max-width: 767px) 48vw, (max-width: 1199px) 46vw, 31vw"

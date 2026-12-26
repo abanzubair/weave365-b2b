@@ -16,8 +16,10 @@ import {
   ArrowRight,
   Tag,
   X,
+  Lock,
 } from '../components/icons.jsx';
 import { storeConfig } from '../config.js';
+import { BUSINESS_FACTS } from '../data/businessFacts.js';
 import {
   calculateLocalizedHybridCartTotals,
   customerPrice,
@@ -28,7 +30,13 @@ import {
 } from '../storefrontShared.jsx';
 import { PAYPAL_SUPPORTED_CURRENCIES, PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { useCountryCurrency } from '../store/useCountryCurrency.js';
-import { trackBeginCheckout, trackPurchase, trackWhatsAppClick } from '../utils/analytics.js';
+import {
+  trackAddPaymentInfo,
+  trackAddShippingInfo,
+  trackBeginCheckout,
+  trackPurchase,
+  trackWhatsAppClick,
+} from '../utils/analytics.js';
 import { ALL_EXISTING_COUNTRIES } from '../constants/allCountries.js';
 import { DEFAULT_BASELINE_RATES } from '../constants/currencyRates.js';
 import {
@@ -141,6 +149,29 @@ function loadPayPalSdkV6Script(environment = 'SANDBOX') {
 const PHONEPE_ENABLED = process.env.NEXT_PUBLIC_PHONEPE_ENABLED === 'true';
 const PAYPAL_ENABLED = process.env.NEXT_PUBLIC_PAYPAL_ENABLED === 'true';
 const BANK_TRANSFER_ENABLED = process.env.NEXT_PUBLIC_BANK_TRANSFER_ENABLED === 'true';
+
+const FIRST_ORDER_COUPON_CODE = 'WELCOME10';
+const TERMINATED_ORDER_STATUSES = new Set([
+  'cancelled',
+  'canceled',
+  'refunded',
+  'expired',
+  'failed',
+]);
+const NON_QUALIFYING_ORDER_STATUSES = new Set([
+  ...TERMINATED_ORDER_STATUSES,
+  'pending_payment',
+  'payment_pending',
+  'awaiting_shipping_quote',
+  'new',
+]);
+const QUALIFYING_PAYMENT_STATUSES = new Set([
+  'PAID',
+  'COMPLETED',
+  'SUCCESS',
+  'CAPTURED',
+  'PAYMENT_RECEIVED',
+]);
 
 export function CheckoutPage({
   items = [],
@@ -458,6 +489,47 @@ export function CheckoutPage({
   const [isCouponValidating, setIsCouponValidating] = useState(false);
   const [couponError, setCouponError] = useState('');
   const [couponSuccessMessage, setCouponSuccessMessage] = useState('');
+  const [isEligibleForFirstOrderPromo, setIsEligibleForFirstOrderPromo] = useState(true);
+
+  // Clear any applied coupon if the user signs out, and hide promo pill for repeat buyers
+  useEffect(() => {
+    if (!user?.id) {
+      setAppliedCoupon(null);
+      setCouponDiscount(0);
+      setCouponSuccessMessage('');
+      setCouponError('');
+      setIsEligibleForFirstOrderPromo(true);
+      return undefined;
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      setIsEligibleForFirstOrderPromo(true);
+      return undefined;
+    }
+    let active = true;
+    supabase
+      .from('orders')
+      .select('id, status, payment_status')
+      .eq('user_id', user.id)
+      .limit(25)
+      .then(({ data, error }) => {
+        if (!active || error || !Array.isArray(data)) return;
+        const hasPriorOrder = data.some((order) => {
+          const status = String(order?.status || '').trim().toLowerCase();
+          if (status && TERMINATED_ORDER_STATUSES.has(status)) return false;
+          const paymentStatus = String(order?.payment_status || '').trim().toUpperCase();
+          if (QUALIFYING_PAYMENT_STATUSES.has(paymentStatus)) return true;
+          if (!status) return false;
+          return !NON_QUALIFYING_ORDER_STATUSES.has(status);
+        });
+        setIsEligibleForFirstOrderPromo(!hasPriorOrder);
+      })
+      .catch(() => {
+        // Fail open so server validation remains authoritative
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   const getAuthHeadersSync = () => {
     const headers = { 'Content-Type': 'application/json' };
@@ -1131,8 +1203,10 @@ export function CheckoutPage({
     return { baseAmount: base, gstAmount: gst };
   }, [baseTotal, discount, couponDiscount, currentCountry]);
 
-  // GA4 conversion tracking refs (fire begin_checkout and purchase once each)
+  // GA4 conversion tracking refs (fire begin_checkout, add_shipping_info, add_payment_info, purchase)
   const beginCheckoutTrackedRef = useRef(false);
+  const shippingInfoTrackedRef = useRef('');
+  const paymentInfoTrackedRef = useRef('');
   const purchaseTrackedRef = useRef(null);
   const lastCheckoutSnapshotRef = useRef({ inrValue: 0, items: [] });
 
@@ -1195,13 +1269,24 @@ export function CheckoutPage({
     });
   }, [orderSuccess, createdOrder, appliedCoupon, shippingAmountInr]);
 
-  // Handle Buyer Applying Private Coupon Code
-  const handleApplyCoupon = async (e) => {
+  // Handle Buyer Applying Private Coupon Code (requires signed-in session; supports inline hint override)
+  const handleApplyCoupon = async (e, overrideCode = null) => {
     e?.preventDefault();
-    const cleanCode = couponCodeInput.trim().toUpperCase();
+    if (!user?.id) {
+      setAppliedCoupon(null);
+      setCouponDiscount(0);
+      setCouponSuccessMessage('');
+      setCouponError('Please sign in to apply a coupon code.');
+      return;
+    }
+
+    const cleanCode = String(overrideCode ?? couponCodeInput).trim().toUpperCase();
     if (!cleanCode) {
       setCouponError('Please enter a coupon code.');
       return;
+    }
+    if (overrideCode !== null) {
+      setCouponCodeInput(cleanCode);
     }
 
     setIsCouponValidating(true);
@@ -1210,21 +1295,29 @@ export function CheckoutPage({
 
     try {
       const cartItemsAmount = Math.max(0, (baseTotal || 0) - (discount || 0));
+      const headers = await getAuthHeadersAsync();
       const res = await fetch('/api/coupons/validate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           code: cleanCode,
           cart_total: cartItemsAmount,
           phone: formPhone || user?.user_metadata?.phone || '',
-          email: email || user?.email || '',
-          user_id: user?.id || null,
           currency: (currentCountry?.currency || 'INR').toUpperCase(),
         }),
       });
 
       const data = await res.json();
       if (!res.ok || !data.valid) {
+        if (res.status === 401 || data?.code === 'LOGIN_REQUIRED') {
+          setAppliedCoupon(null);
+          setCouponDiscount(0);
+          setCouponError(data.error || 'Please sign in to apply a coupon code.');
+          return;
+        }
+        if (data?.code === 'FIRST_ORDER_ONLY' && cleanCode === FIRST_ORDER_COUPON_CODE) {
+          setIsEligibleForFirstOrderPromo(false);
+        }
         throw new Error(data.error || 'Invalid coupon code.');
       }
 
@@ -2240,16 +2333,49 @@ export function CheckoutPage({
     // Fire saved-address persistence non-blocking so popup user gestures stay intact
     void saveAddressIfRequested(deliveryDetails);
 
+    const gaSnap = lastCheckoutSnapshotRef.current;
+    const gaTier = isInternationalDestination
+      ? (intlShippingResult.awaitingQuote ? 'quote_request' : (activeIntlQuote?.partnerName || 'international'))
+      : (shippingSpeed === 'expedited' ? 'expedited' : 'standard');
+    const gaCoupon = appliedCoupon?.code || undefined;
+    const gaValue = Number(gaSnap.inrValue || markedUpInrTotal || 0);
+
+    if (shippingInfoTrackedRef.current !== gaTier) {
+      shippingInfoTrackedRef.current = gaTier;
+      trackAddShippingInfo({
+        currency: 'INR',
+        value: gaValue,
+        shipping_tier: gaTier,
+        coupon: gaCoupon,
+        items: gaSnap.items,
+      });
+    }
+
+    const emitPaymentInfo = (paymentType) => {
+      if (!paymentType || paymentInfoTrackedRef.current === paymentType) return;
+      paymentInfoTrackedRef.current = paymentType;
+      trackAddPaymentInfo({
+        currency: 'INR',
+        value: gaValue,
+        payment_type: paymentType,
+        coupon: gaCoupon,
+        items: gaSnap.items,
+      });
+    };
+
     // Unmapped international destination -> create awaiting_shipping_quote order without instant payment
     if (isInternationalDestination && intlShippingResult.awaitingQuote) {
+      emitPaymentInfo('quote_request');
       handleRequestShippingQuote(deliveryDetails);
       return;
     }
 
     if (!isIndiaPayer) {
       if (paymentGateway === 'paypal' && PAYPAL_ENABLED) {
+        emitPaymentInfo('paypal');
         handlePayPalCheckout(deliveryDetails);
       } else if (paymentGateway === 'bank_transfer' && BANK_TRANSFER_ENABLED) {
+        emitPaymentInfo('bank_transfer');
         handleBankTransferCheckout(deliveryDetails);
       } else {
         inFlightRef.current = false;
@@ -2260,8 +2386,10 @@ export function CheckoutPage({
     }
 
     if (paymentGateway === 'phonepe' && PHONEPE_ENABLED) {
+      emitPaymentInfo('phonepe');
       handlePhonePeCheckout(deliveryDetails);
     } else {
+      emitPaymentInfo('cashfree');
       handleCashfreeCheckout(deliveryDetails);
     }
   };
@@ -2772,17 +2900,31 @@ export function CheckoutPage({
             {/* Promo / Private Coupon Code Section */}
             <div className="checkout-coupon-box">
               {appliedCoupon ? (
-                <div className="checkout-coupon-applied-card">
+                <div
+                  className="checkout-coupon-applied-card"
+                  role="status"
+                  aria-live="polite"
+                >
                   <div className="checkout-coupon-applied-info">
-                    <div className="checkout-coupon-applied-icon-wrap">
-                      <Tag size={13} aria-hidden="true" />
-                    </div>
+                    <Check size={14} className="checkout-coupon-applied-icon" aria-hidden="true" />
                     <div className="checkout-coupon-applied-text">
-                      <span className="checkout-coupon-applied-badge">
+                      <span className="checkout-coupon-applied-code">
                         {appliedCoupon.code}
                       </span>
                       <span className="checkout-coupon-applied-savings">
-                        {appliedCoupon.discount_summary || formatMoney(couponDiscount, { currency: currentCountry?.currency }) + ' discount applied'}
+                        {(() => {
+                          const summaryLabel = appliedCoupon.discount_summary
+                            ? String(appliedCoupon.discount_summary)
+                                .replace(/\bFlat OFF\b/i, 'flat off')
+                                .replace(/\bOFF\b/g, 'off')
+                            : (appliedCoupon.discount_type === 'percentage' && appliedCoupon.discount_value
+                                ? `${appliedCoupon.discount_value}% off`
+                                : '');
+                          const savedText = couponDiscount > 0
+                            ? `Saved ${formatMoney(couponDiscount, { currency: activeCurrency, fractionDigits: activeFractionDigits })}`
+                            : 'Applied';
+                          return summaryLabel ? `${summaryLabel} \u00b7 ${savedText}` : savedText;
+                        })()}
                       </span>
                     </div>
                   </div>
@@ -2790,61 +2932,113 @@ export function CheckoutPage({
                     type="button"
                     className="checkout-coupon-remove-btn"
                     onClick={handleRemoveCoupon}
-                    title="Remove coupon"
                     aria-label={`Remove coupon code ${appliedCoupon.code}`}
                   >
-                    <X size={13} aria-hidden="true" /> Remove
+                    Remove
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleApplyCoupon} className="checkout-coupon-form">
-                  <div className="checkout-coupon-input-wrap">
-                    <Tag size={14} className="checkout-coupon-icon" aria-hidden="true" />
-                    <label htmlFor="checkout-coupon-input" className="sr-only">Coupon or Promo Code</label>
-                    <input
-                      id="checkout-coupon-input"
-                      name="couponCode"
-                      type="text"
-                      className="checkout-coupon-input"
-                      placeholder="Add coupon code"
-                      value={couponCodeInput}
-                      onChange={(e) => {
-                        setCouponCodeInput(e.target.value.toUpperCase());
-                        if (couponError) setCouponError('');
-                      }}
-                      maxLength={30}
-                      autoComplete="off"
-                      autoCorrect="off"
-                      autoCapitalize="characters"
-                      spellCheck="false"
-                      enterKeyHint="done"
-                      aria-invalid={!!couponError}
-                      aria-describedby={couponError ? "checkout-coupon-error" : couponSuccessMessage ? "checkout-coupon-success" : undefined}
-                    />
-                    {couponCodeInput && (
-                      <button
-                        type="button"
-                        className="checkout-coupon-clear-btn"
-                        onClick={() => {
-                          setCouponCodeInput('');
+                <div className={`checkout-coupon-card${(!user?.id || isEligibleForFirstOrderPromo) ? ' has-promo-bar' : ''}`}>
+                  <form onSubmit={handleApplyCoupon} className="checkout-coupon-form">
+                    <div className={`checkout-coupon-input-wrap${!user?.id ? ' is-locked' : ''}`}>
+                      <Tag size={14} className="checkout-coupon-icon" aria-hidden="true" />
+                      <label htmlFor="checkout-coupon-input" className="sr-only">Coupon or Promo Code</label>
+                      <input
+                        id="checkout-coupon-input"
+                        name="couponCode"
+                        type="text"
+                        className="checkout-coupon-input"
+                        placeholder={user?.id ? 'Add coupon code' : 'Sign in to use a coupon'}
+                        value={couponCodeInput}
+                        disabled={!user?.id}
+                        onChange={(e) => {
+                          setCouponCodeInput(e.target.value.toUpperCase());
                           if (couponError) setCouponError('');
                         }}
-                        title="Clear coupon input"
-                        aria-label="Clear coupon code"
+                        maxLength={30}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="characters"
+                        spellCheck="false"
+                        enterKeyHint="done"
+                        aria-invalid={!!couponError}
+                        aria-describedby={
+                          couponError
+                            ? 'checkout-coupon-error'
+                            : couponSuccessMessage
+                              ? 'checkout-coupon-success'
+                              : (!user?.id || isEligibleForFirstOrderPromo)
+                                ? 'checkout-coupon-promo-bar'
+                                : undefined
+                        }
+                      />
+                      {user?.id && couponCodeInput && (
+                        <button
+                          type="button"
+                          className="checkout-coupon-clear-btn"
+                          onClick={() => {
+                            setCouponCodeInput('');
+                            if (couponError) setCouponError('');
+                          }}
+                          title="Clear coupon input"
+                          aria-label="Clear coupon code"
+                        >
+                          <X size={13} aria-hidden="true" />
+                        </button>
+                      )}
+                      <button
+                        type="submit"
+                        className="checkout-coupon-apply-btn"
+                        disabled={!user?.id || isCouponValidating || !couponCodeInput.trim()}
+                        aria-busy={isCouponValidating}
                       >
-                        <X size={13} aria-hidden="true" />
+                        {isCouponValidating ? 'Checking...' : 'Apply'}
                       </button>
-                    )}
-                    <button
-                      type="submit"
-                      className="checkout-coupon-apply-btn"
-                      disabled={isCouponValidating || !couponCodeInput.trim()}
-                      aria-busy={isCouponValidating}
-                    >
-                      {isCouponValidating ? 'Checking...' : 'Apply'}
-                    </button>
-                  </div>
-                </form>
+                    </div>
+                  </form>
+
+                  {!user?.id ? (
+                    <div className="checkout-coupon-promo-bar" id="checkout-coupon-promo-bar">
+                      <div className="checkout-coupon-promo-bar-left">
+                        <Lock size={14} className="checkout-coupon-promo-icon" aria-hidden="true" />
+                        <span className="checkout-coupon-promo-badge">10% OFF</span>
+                        <span className="checkout-coupon-promo-copy">
+                          <strong>First order?</strong>{' '}
+                          <span className="checkout-coupon-promo-sub">Sign in to unlock {FIRST_ORDER_COUPON_CODE}</span>
+                        </span>
+                      </div>
+                      <a href="/signup?mode=login" className="checkout-coupon-promo-cta">
+                        Sign in <ArrowRight size={14} aria-hidden="true" />
+                      </a>
+                    </div>
+                  ) : isEligibleForFirstOrderPromo ? (
+                    <div className="checkout-coupon-promo-bar" id="checkout-coupon-promo-bar">
+                      <div className="checkout-coupon-promo-bar-left">
+                        <Tag size={14} className="checkout-coupon-promo-icon" aria-hidden="true" />
+                        <span className="checkout-coupon-promo-badge">10% OFF</span>
+                        <span className="checkout-coupon-promo-copy">
+                          <strong>First order?</strong>{' '}
+                          <span className="checkout-coupon-promo-sub">Use {FIRST_ORDER_COUPON_CODE}</span>
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="checkout-coupon-promo-cta"
+                        disabled={isCouponValidating}
+                        aria-busy={isCouponValidating && couponCodeInput === FIRST_ORDER_COUPON_CODE}
+                        onClick={() => handleApplyCoupon(null, FIRST_ORDER_COUPON_CODE)}
+                      >
+                        {isCouponValidating && couponCodeInput === FIRST_ORDER_COUPON_CODE ? (
+                          'Applying...'
+                        ) : (
+                          <>
+                            Use code <ArrowRight size={14} aria-hidden="true" />
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
               )}
 
               {couponError && (
@@ -2854,7 +3048,7 @@ export function CheckoutPage({
                 </div>
               )}
 
-              {couponSuccessMessage && !couponError && (
+              {!appliedCoupon && couponSuccessMessage && !couponError && (
                 <div className="checkout-coupon-alert-success" id="checkout-coupon-success" role="status">
                   <Check size={14} style={{ flexShrink: 0 }} aria-hidden="true" />
                   <span>{couponSuccessMessage}</span>
@@ -2968,9 +3162,10 @@ export function CheckoutPage({
               {/* Shipping Mode Segmented Control (Standard vs Dropshipping) */}
               <div className="shipping-mode-control">
                 <div className="shipping-mode-label">Select Shipping Method</div>
-                <div className="shipping-mode-toggle">
+                <div className="shipping-mode-toggle" data-mode={shippingMode}>
                   <button
                     type="button"
+                    aria-pressed={shippingMode === 'standard'}
                     className={`shipping-mode-btn ${shippingMode === 'standard' ? 'active' : ''}`}
                     onClick={() => setShippingMode('standard')}
                   >
@@ -2978,6 +3173,7 @@ export function CheckoutPage({
                   </button>
                   <button
                     type="button"
+                    aria-pressed={shippingMode === 'dropship'}
                     className={`shipping-mode-btn ${shippingMode === 'dropship' ? 'active' : ''}`}
                     onClick={() => setShippingMode('dropship')}
                   >
@@ -4046,6 +4242,86 @@ export function CheckoutPage({
                           <span>{orderError}</span>
                         </div>
                       )}
+
+                      {/* Prepaid-Only Buyer Protection & Dispatch Proof */}
+                      {(() => {
+                        const isExportTrustView = isInternationalDestination || !isIndiaPayer;
+                        return (
+                          <section
+                            className="checkout-prepaid-trust-card"
+                            aria-labelledby="checkout-prepaid-trust-heading"
+                          >
+                            <div className="checkout-prepaid-trust-header">
+                              <ShieldCheck size={16} className="checkout-prepaid-trust-icon" aria-hidden="true" />
+                              <h3 id="checkout-prepaid-trust-heading" className="checkout-prepaid-trust-title">
+                                {isExportTrustView ? 'Prepaid international dispatch' : 'Prepaid orders only'}
+                              </h3>
+                            </div>
+
+                            <p className="checkout-prepaid-trust-subtitle">
+                              {isExportTrustView
+                                ? 'Every international order includes:'
+                                : 'COD is currently unavailable. Every prepaid order includes:'}
+                            </p>
+
+                            <ul className="checkout-prepaid-trust-list">
+                              {isExportTrustView ? (
+                                <>
+                                  <li>
+                                    {!isIndiaPayer
+                                      ? 'Secure payment via PayPal (cards & wallet) or SBI International Wire (SWIFT).'
+                                      : 'Secure INR payment via PhonePe or Cashfree.'}
+                                  </li>
+                                  <li>
+                                    Export invoice by {BUSINESS_FACTS.legalName} (IEC {BUSINESS_FACTS.iec} &middot; GSTIN {BUSINESS_FACTS.gstin} &middot; HSN {BUSINESS_FACTS.fulfillment.hsCodes.join(' / ')}).
+                                  </li>
+                                  <li>
+                                    {BUSINESS_FACTS.qualityControl.checkpoints}-point {BUSINESS_FACTS.address.addressLocality} QC &amp; tracked dispatch in ~{BUSINESS_FACTS.fulfillment.handlingDays.min} business days via DHL Express, FedEx, UPS, Aramex, or India Post.
+                                  </li>
+                                </>
+                              ) : (
+                                <>
+                                  <li>
+                                    Encrypted checkout via PhonePe or Cashfree.
+                                  </li>
+                                  <li>
+                                    GST invoice by {BUSINESS_FACTS.legalName} (GSTIN {BUSINESS_FACTS.gstin}).
+                                  </li>
+                                  <li>
+                                    {BUSINESS_FACTS.qualityControl.checkpoints}-point QC &amp; dispatch in ~{BUSINESS_FACTS.fulfillment.handlingDays.min} business days via Delhivery, Blue Dart, or Xpressbees.
+                                  </li>
+                                </>
+                              )}
+                            </ul>
+
+                            <div className="checkout-prepaid-trust-footer">
+                              <a
+                                href={`https://wa.me/${BUSINESS_FACTS.contact.whatsapp}?text=${encodeURIComponent(
+                                  isExportTrustView
+                                    ? `Hello ${BUSINESS_FACTS.brandName}, I have a question about international prepaid checkout and export dispatch.`
+                                    : `Hello ${BUSINESS_FACTS.brandName}, I have a question about prepaid checkout and order protection.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="checkout-prepaid-trust-link"
+                                onClick={() =>
+                                  trackWhatsAppClick({
+                                    source: isExportTrustView ? 'checkout_export_trust' : 'checkout_prepaid_trust',
+                                    page_path: '/checkout',
+                                    label: isExportTrustView ? 'WhatsApp Export Support' : 'WhatsApp Prepaid Support',
+                                  })
+                                }
+                              >
+                                WhatsApp {BUSINESS_FACTS.contact.phone}
+                              </a>
+                              <span aria-hidden="true">&middot;</span>
+                              <a href="/payment-policy" target="_blank" rel="noreferrer">Payment Policy</a>
+                              <span aria-hidden="true">&middot;</span>
+                              <a href="/returns-cancellation" target="_blank" rel="noreferrer">Returns &amp; Cancellation</a>
+                            </div>
+                          </section>
+                        );
+                      })()}
 
                       {/* Main Submit Action Button */}
                       <button

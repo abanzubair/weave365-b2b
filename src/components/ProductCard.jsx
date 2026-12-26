@@ -169,7 +169,40 @@ export const ProductCard = memo(function ProductCard({
 
   const cardRef = useRef(null);
   const sheetRef = useRef(null);
+  const imgRef = useRef(null);
   const [isVisible, setIsVisible] = useState(priority || inInitialViewport);
+
+  const [imgFallback, setImgFallback] = useState({ url: '', stage: 0 });
+  const fallbackStage = imgFallback.url === rawImage ? imgFallback.stage : 0;
+  const originalImage = useMemo(() => getOriginalImageUrl(rawImage), [rawImage]);
+  const displaySrc =
+    fallbackStage === 2
+      ? fallbackProductImage
+      : fallbackStage === 1
+        ? (originalImage || fallbackProductImage)
+        : optimizedImage;
+  const displaySrcSet = fallbackStage === 0 ? cardSrcSet : undefined;
+
+  const applyCardImageFallback = (el) => {
+    if (!el) return;
+    if (fallbackStage === 0 && originalImage && el.currentSrc !== originalImage && el.src !== originalImage) {
+      el.removeAttribute('srcset');
+      el.src = originalImage;
+      setImgFallback({ url: rawImage, stage: 1 });
+    } else if (fallbackStage < 2) {
+      el.removeAttribute('srcset');
+      el.src = fallbackProductImage;
+      setImgFallback({ url: rawImage, stage: 2 });
+    }
+  };
+
+  useEffect(() => {
+    if (!isVisible) return;
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth === 0) {
+      applyCardImageFallback(el);
+    }
+  }, [isVisible, rawImage, fallbackStage]);
 
   useEffect(() => {
     if (priority || inInitialViewport || isVisible) return;
@@ -515,8 +548,9 @@ export const ProductCard = memo(function ProductCard({
         >
           {isVisible ? (
             <img
-              src={optimizedImage}
-              srcSet={cardSrcSet}
+              ref={imgRef}
+              src={displaySrc}
+              srcSet={displaySrcSet}
               sizes="(max-width: 640px) 130px, (max-width: 1024px) 280px, 320px"
               alt={descriptiveAlt}
               loading={priority ? 'eager' : 'lazy'}
@@ -527,15 +561,7 @@ export const ProductCard = memo(function ProductCard({
               draggable={false}
               data-protect-image="true"
               onContextMenu={(e) => e.preventDefault()}
-              onError={(e) => {
-                const fallback = getOriginalImageUrl(rawImage);
-                if (e.currentTarget.src !== fallback && fallback) {
-                  e.currentTarget.src = fallback;
-                  e.currentTarget.removeAttribute('srcset');
-                } else {
-                  e.currentTarget.src = fallbackProductImage;
-                }
-              }}
+              onError={(e) => applyCardImageFallback(e.currentTarget)}
             />
           ) : (
             <img

@@ -552,6 +552,13 @@ export function UserProfileTab({
 
         if (authError) throw authError;
 
+        const isAdminUser = Boolean(
+          user?.role === 'admin' ||
+          user?.app_metadata?.role === 'admin' ||
+          user?.user_metadata?.role === 'admin' ||
+          buyerProfile?.role === 'admin'
+        );
+
         const profileRow = {
           id: user.id,
           email: user.email || '',
@@ -578,27 +585,37 @@ export function UserProfileTab({
           updated_at: new Date().toISOString(),
         };
 
+        // Non-admin users must never send privileged columns (role, approval_status, price_group)
+        // because public.apply_profile_defaults() raises Unauthorized on UPDATE if they differ.
+        // Omitting them on INSERT safely lets column defaults and the trigger populate them.
+        const {
+          role: _privilegedRole,
+          approval_status: _privilegedApproval,
+          price_group: _privilegedPriceGroup,
+          ...unprivilegedRow
+        } = profileRow;
+        const profilePayload = isAdminUser ? profileRow : unprivilegedRow;
+
         let { error: dbError } = await supabase
           .from('profiles')
-          .update(profileRow)
+          .update(profilePayload)
           .eq('id', user.id);
 
         if (dbError) {
           // If update failed (e.g. profile row doesn't exist yet), fallback to upsert
           const upsertResult = await supabase
             .from('profiles')
-            .upsert(profileRow, { onConflict: 'id' });
+            .upsert(profilePayload, { onConflict: 'id' });
           dbError = upsertResult.error;
         }
 
-        if (dbError && (
+        if (isAdminUser && dbError && (
           dbError.message?.includes('cannot change account role') ||
           dbError.message?.includes('cannot alter approval status') ||
           dbError.message?.includes('cannot alter price group') ||
           dbError.message?.includes('Unauthorized') ||
           dbError.code === 'P0001'
         )) {
-          const { role: r, approval_status: a, price_group: p, ...unprivilegedRow } = profileRow;
           const retryResult = await supabase
             .from('profiles')
             .update(unprivilegedRow)
@@ -614,7 +631,7 @@ export function UserProfileTab({
           dbError.message?.includes('country') ||
           dbError.code === 'PGRST204'
         )) {
-          const { qualification, user_type, website, social_handle, country, ...fallbackRow } = profileRow;
+          const { qualification, user_type, website, social_handle, country, ...fallbackRow } = profilePayload;
           const retryResult = await supabase
             .from('profiles')
             .update(fallbackRow)

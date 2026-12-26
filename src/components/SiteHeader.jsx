@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useMemo } from 'react';
-import { ChevronDown, Search, User, X, Bars2Icon } from './icons.jsx';
+import { ChevronDown, Search, ShoppingBag, User, X, Bars2Icon } from './icons.jsx';
 import { DropdownPortal } from './DropdownPortal.jsx';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { AppLink } from './AppLink.jsx';
@@ -176,6 +176,13 @@ export function SiteHeader(props) {
   const handleSignOut = props.handleSignOut;
   const setCartOpen = props.setCartOpen ?? store.setCartOpen;
   const cartProducts = props.cartProducts || [];
+  const storeCartCount = Array.isArray(store.cart) ? store.cart.length : 0;
+  const resolvedCartCount =
+    props.cartCount ??
+    (cartProducts.length > 0
+      ? cartProducts.length
+      : (!store.isCatalogHydrated ? storeCartCount : 0));
+  const displayCartCount = isMounted ? resolvedCartCount : 0;
 
   const accountCategory = detectAccountCategory(activeUser, activeBuyerProfile);
   const isVendor = Boolean(
@@ -210,6 +217,7 @@ export function SiteHeader(props) {
     activeBuyerProfile?.role === 'business'
   );
 
+  const showCart = isMounted && !isAdmin && !isVendor && (displayCartCount > 0 || isCustomer || isBusiness);
   const showCartAndFavorites = !isAdmin && !isVendor && (isCustomer || isBusiness);
 
   return (
@@ -327,6 +335,26 @@ export function SiteHeader(props) {
           <Search size={19} strokeWidth={1.75} />
         </button>
 
+        {/* Cart Icon + Badge (visible to customer/business users or guests with items) */}
+        {showCart && (
+          <button
+            type="button"
+            className="premium-icon-btn header-cart-trigger"
+            onClick={() => setCartOpen(true)}
+            aria-label={
+              displayCartCount > 0
+                ? `Shopping cart (${displayCartCount} ${displayCartCount === 1 ? 'item' : 'items'})`
+                : 'Shopping cart'
+            }
+            title="Shopping Cart"
+          >
+            <ShoppingBag size={20} strokeWidth={1.6} />
+            {displayCartCount > 0 && (
+              <span className="premium-badge">{displayCartCount}</span>
+            )}
+          </button>
+        )}
+
         {/* Country Code & Dropdown of All Existing Countries (Desktop) */}
         <div className="desktop-only-action">
           <CountrySelector variant="desktop" />
@@ -393,9 +421,6 @@ export function SiteHeader(props) {
             aria-label="Account Menu"
           >
             <User size={20} strokeWidth={1.5} style={{ clipPath: 'inset(0 0 18.5% 0)' }} />
-            {cartProducts.length > 0 && (
-              <span className="premium-badge mobile-only-badge">{cartProducts.length}</span>
-            )}
           </button>
 
           {activeUser && (
@@ -435,28 +460,28 @@ export function SiteHeader(props) {
                   Complete Profile ({profileCompletion?.percentage ?? 0}%)
                 </button>
               )}
+              {showCart && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCartOpen(true);
+                    setDropdownOpen(null);
+                  }}
+                >
+                  My Cart{displayCartCount > 0 ? ` (${displayCartCount})` : ''}
+                </button>
+              )}
               {showCartAndFavorites && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCartOpen(true);
-                      setDropdownOpen(null);
-                    }}
-                  >
-                    My Cart
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (navigate) navigate('favorites');
-                      else window.location.href = '/favorites';
-                      setDropdownOpen(null);
-                    }}
-                  >
-                    Favorites
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (navigate) navigate('favorites');
+                    else window.location.href = '/favorites';
+                    setDropdownOpen(null);
+                  }}
+                >
+                  Favorites
+                </button>
               )}
               <button
                 type="button"

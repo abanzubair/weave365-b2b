@@ -103,7 +103,7 @@ export default function RootLayout({ children }) {
           {children}
         </AppShell>
         {/* Google tag (gtag.js) */}
-        <Script id="google-analytics" strategy="lazyOnload">
+        <Script id="google-analytics" strategy="afterInteractive">
           {`
             if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' && !window.location.pathname.startsWith('/admin')) {
               var s = document.createElement('script');

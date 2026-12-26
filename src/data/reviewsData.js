@@ -140,7 +140,7 @@ export async function fetchServiceReviews() {
       async () => {
         const { data: rows, error } = await supabase
           .from('service_reviews')
-          .select('*')
+          .select('id, reviewer_name, business_name, rating, title, comment, status, created_at')
           .eq('status', 'approved')
           .order('created_at', { ascending: false });
         if (error) return null;
@@ -154,18 +154,17 @@ export async function fetchServiceReviews() {
     }
 
     const normalizedData = data.map((r) => {
-      let city = r.city || '';
-      let state = r.state || '';
-      if (!city && r.business_name && r.business_name.includes(',')) {
-        const parts = r.business_name.split(',').map((p) => p.trim());
-        city = parts[parts.length - 1];
-      }
+      const rawBusiness = String(r.business_name || '').trim();
+      const parts = rawBusiness.split(',').map((p) => p.trim()).filter(Boolean);
+      const city = parts.length > 1 ? parts[parts.length - 1] : '';
       return {
         ...r,
-        city: city || r.city || '',
-        state: state || r.state || '',
-        buyer_type: r.buyer_type || 'Verified Boutique Partner',
-        highlight_tag: r.highlight_tag || (Number(r.rating) >= 5 ? 'Verified Wholesale Partner' : 'Wholesale Buyer'),
+        reviewer_name: String(r.reviewer_name || '').trim() || 'Verified Buyer',
+        business_name: parts.join(', '),
+        city,
+        state: '',
+        buyer_type: 'Verified Boutique Partner',
+        highlight_tag: Number(r.rating) >= 5 ? 'Verified Wholesale Partner' : 'Wholesale Buyer',
         verified: true,
       };
     });

@@ -24,6 +24,20 @@
 import { createClient } from '@supabase/supabase-js';
 import { getExchangeRates, DEFAULT_BASELINE_RATES } from '../../../src/services/exchangeRateService.js';
 import { roundCurrency, formatCurrency } from '../../../src/services/pricingService.js';
+import {
+  verifyRequestUser,
+  isFirstOrderCoupon,
+  isDisqualifyingPriorOrder,
+  buildBuyerLookupConditions,
+  checkHasPriorCompletedOrder,
+} from '../../../src/services/orderPricingVerifier.js';
+
+export {
+  isFirstOrderCoupon,
+  isDisqualifyingPriorOrder,
+  buildBuyerLookupConditions,
+  checkHasPriorCompletedOrder,
+};
 
 export const runtime = 'edge';
 
@@ -390,20 +404,31 @@ export async function handleAdminCouponsDelete(request) {
 
 /**
  * POST /api/coupons/validate
- * Public endpoint called by buyers at Checkout.
+ * Authenticated endpoint called by signed-in buyers at Checkout.
  * Validates a specific code and calculates savings.
  * NEVER lists or reveals any coupons.
  */
-export async function handleValidateCoupon(request) {
+export async function handleValidateCoupon(request, { supabaseOverride = null } = {}) {
   const corsHeaders = getCorsHeaders(request);
   try {
+    const supabase = supabaseOverride || getSupabaseAdmin();
+
+    // Require verified authenticated buyer (never trust client-supplied user_id or email)
+    const { userId: verifiedUserId, authEmail } = await verifyRequestUser(request, supabase);
+    if (!verifiedUserId) {
+      return Response.json({
+        success: false,
+        valid: false,
+        code: 'LOGIN_REQUIRED',
+        error: 'Please sign in to apply a coupon code.',
+      }, { status: 401, headers: corsHeaders });
+    }
+
     const body = await request.json();
     const {
       code,
       cart_total = 0,
       phone = '',
-      email = '',
-      user_id = null,
       currency = 'INR',
     } = body;
 
@@ -416,7 +441,6 @@ export async function handleValidateCoupon(request) {
     }
 
     const cartTotalNum = Math.max(0, Number(cart_total) || 0);
-    const supabase = getSupabaseAdmin();
 
     // 1. Query coupon by code
     const { data: coupon, error: fetchErr } = await supabase
@@ -469,35 +493,52 @@ export async function handleValidateCoupon(request) {
       }, { status: 400, headers: corsHeaders });
     }
 
-    // 5. Check per-buyer usage limit (anti-abuse)
+    // 5. Check per-buyer usage limit (anti-abuse using verified JWT identity)
     const perUserLimit = Number(coupon.per_user_limit) || 1;
     const cleanPhone = String(phone || '').trim().replace(/[^0-9]/g, '');
-    const cleanEmail = String(email || '').trim().toLowerCase();
+    const verifiedAuthEmail = authEmail ? String(authEmail).trim().toLowerCase() : '';
 
-    if (perUserLimit > 0 && (cleanPhone || cleanEmail || user_id)) {
+    if (perUserLimit > 0) {
       try {
-        let usageQuery = supabase
-          .from('coupon_usages')
-          .select('id', { count: 'exact' })
-          .eq('coupon_id', coupon.id);
-
-        const conditions = [];
-        if (user_id) conditions.push(`user_id.eq.${user_id}`);
-        if (cleanEmail) conditions.push(`buyer_email.eq.${cleanEmail}`);
-        if (cleanPhone && cleanPhone.length >= 10) conditions.push(`buyer_phone.ilike.%${cleanPhone.slice(-10)}%`);
+        const conditions = buildBuyerLookupConditions(
+          { userId: verifiedUserId, email: verifiedAuthEmail, phone: cleanPhone },
+          { emailCol: 'buyer_email', phoneCol: 'buyer_phone' }
+        );
 
         if (conditions.length > 0) {
-          usageQuery = usageQuery.or(conditions.join(','));
-          const { count, error: countErr } = await usageQuery;
+          const { count, error: countErr } = await supabase
+            .from('coupon_usages')
+            .select('id', { count: 'exact' })
+            .eq('coupon_id', coupon.id)
+            .or(conditions.join(','));
+
           if (!countErr && typeof count === 'number' && count >= perUserLimit) {
             return Response.json({
               valid: false,
+              code: 'COUPON_USER_LIMIT_REACHED',
               error: `You have already redeemed this coupon the maximum allowed number of times (${perUserLimit}).`,
             }, { status: 400, headers: corsHeaders });
           }
         }
       } catch (userCheckErr) {
         console.warn('[Coupon Validate] User limit check notice:', userCheckErr);
+      }
+    }
+
+    // 5b. Check first-order eligibility (blocks repeat buyers with prior paid/non-cancelled orders)
+    const isFirstOrder = isFirstOrderCoupon(coupon);
+    if (isFirstOrder) {
+      const { hasPriorOrder } = await checkHasPriorCompletedOrder(supabase, {
+        userId: verifiedUserId,
+        email: verifiedAuthEmail,
+        phone: cleanPhone,
+      });
+      if (hasPriorOrder) {
+        return Response.json({
+          valid: false,
+          code: 'FIRST_ORDER_ONLY',
+          error: 'This offer is valid for first-time buyers only. Your account or email already has a previous order with us.',
+        }, { status: 400, headers: corsHeaders });
       }
     }
 
@@ -574,6 +615,7 @@ export async function handleValidateCoupon(request) {
         usage_limit: coupon.usage_limit,
         times_used: coupon.times_used,
         remaining_uses: Math.max(0, usageLimit - timesUsed),
+        is_first_order: isFirstOrder,
       },
       currency: activeCurrency,
       exchange_rate: fxRate,

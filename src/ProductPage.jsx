@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { trackAddToCart, trackWhatsAppClick } from './utils/analytics.js';
+import { trackAddToCart, trackViewItem, trackWhatsAppClick } from './utils/analytics.js';
 import {
   Award,
   Bookmark,
@@ -57,6 +57,7 @@ import {
   isSareeProduct,
 } from './storefrontShared.jsx';
 import { useCountryCurrency } from './store/useCountryCurrency.js';
+import { useStorefront } from './store/useStorefront.js';
 import {
   formatDeliveryTimelineText,
   resolveInternationalTransitEstimate,
@@ -272,6 +273,13 @@ export function ProductDetail({
   const [enquiryState, setEnquiryState] = useState('idle');
   const [enquiryPopupOpen, setEnquiryPopupOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [cartToast, setCartToast] = useState(null);
+  const cartToastTimerRef = useRef(null);
+  useEffect(() => {
+    return () => {
+      if (cartToastTimerRef.current) clearTimeout(cartToastTimerRef.current);
+    };
+  }, []);
   const [mounted, setMounted] = useState(false);
   const [heroLoaded, setHeroLoaded] = useState(false);
   const [showRelated, setShowRelated] = useState(false);
@@ -1446,6 +1454,51 @@ export function ProductDetail({
     };
   }, [showSellPanel, handleClosePanel]);
 
+  const getUnitInrPrice = useCallback(
+    (targetVariant) =>
+      Number(
+        targetVariant?.prices?.wholesale ||
+          targetVariant?.prices?.b2b ||
+          targetVariant?.prices?.b2r ||
+          targetVariant?.prices?.single ||
+          targetVariant?.prices?.reseller ||
+          targetVariant?.prices?.mrp ||
+          targetVariant?.prices?.offer ||
+          product?.price ||
+          0
+      ),
+    [product?.price]
+  );
+
+  // Fire GA4 view_item once per product load (never re-fires on color swatch changes)
+  const viewItemTrackedRef = useRef('');
+  useEffect(() => {
+    const productKey = String(product?.sku || product?.id || '');
+    if (!productKey || viewItemTrackedRef.current === productKey) return;
+    viewItemTrackedRef.current = productKey;
+    const itemVariant = variant || product?.variants?.[0] || null;
+    const unitPrice = getUnitInrPrice(itemVariant);
+    const colorLabel =
+      selectedColorName ||
+      itemVariant?.color ||
+      product?.colorOptions?.[0]?.name ||
+      undefined;
+    trackViewItem({
+      currency: 'INR',
+      value: unitPrice,
+      items: [
+        {
+          item_id: String(itemVariant?.code || product?.sku || product?.id || ''),
+          item_name: product?.title || '',
+          item_category: product?.category || undefined,
+          item_variant: colorLabel || undefined,
+          price: unitPrice,
+          quantity: 1,
+        },
+      ],
+    });
+  }, [product, variant, selectedColorName, getUnitInrPrice]);
+
   function handleBuyNow() {
     if (product.isOutOfStock) return;
     const colorToUse = selectedColorName || variant?.color || product.colorOptions?.[0]?.name || product.variants?.[0]?.color || 'Standard';
@@ -1454,17 +1507,7 @@ export function ProductDetail({
     } else {
       addToCart(product, variant, 1);
     }
-    const unitPrice = Number(
-      variant?.prices?.wholesale ||
-        variant?.prices?.b2b ||
-        variant?.prices?.b2r ||
-        variant?.prices?.single ||
-        variant?.prices?.reseller ||
-        variant?.prices?.mrp ||
-        variant?.prices?.offer ||
-        product?.price ||
-        0
-    );
+    const unitPrice = getUnitInrPrice(variant);
     trackAddToCart({
       currency: 'INR',
       value: unitPrice,
@@ -1480,6 +1523,52 @@ export function ProductDetail({
       ],
     });
   }
+
+  const handleVariationAddToCart = useCallback(
+    (selections) => {
+      const selectedRows = (selections || []).filter(
+        (selection) => selection?.variant && Number(selection.quantity) > 0
+      );
+      if (!selectedRows.length) return;
+
+      addCartSelections(product, selectedRows);
+      setVariationDrawerOpen(false);
+
+      const gaItems = selectedRows.map((selection) => {
+        const itemPrice = getUnitInrPrice(selection.variant);
+        const qty = Number(selection.quantity) || 1;
+        const colorLabel =
+          selection.colorName ||
+          selection.variant?.color ||
+          selectedColorName ||
+          product.colorOptions?.[0]?.name ||
+          undefined;
+        return {
+          item_id: String(selection.variant?.code || product?.sku || product?.id || ''),
+          item_name: product?.title || '',
+          item_category: product?.category || undefined,
+          item_variant: colorLabel || undefined,
+          price: itemPrice,
+          quantity: qty,
+        };
+      });
+      const totalAddedQty = gaItems.reduce((sum, item) => sum + item.quantity, 0);
+      const totalValue = gaItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+      trackAddToCart({
+        currency: 'INR',
+        value: totalValue,
+        items: gaItems,
+      });
+
+      setCartToast({ count: totalAddedQty });
+      if (cartToastTimerRef.current) clearTimeout(cartToastTimerRef.current);
+      cartToastTimerRef.current = setTimeout(() => {
+        setCartToast(null);
+      }, 6000);
+    },
+    [addCartSelections, getUnitInrPrice, product, selectedColorName]
+  );
 
   const downloadImagesAsZip = useCallback(async () => {
     const userId = priceAccess?.userId;
@@ -1935,7 +2024,7 @@ export function ProductDetail({
                   <img
                     src={getOptimizedImageUrl(selectedImage || product.images[0], 'card') || fallbackProductImage}
                     srcSet={getImageSrcSet(selectedImage || product.images[0], ['card', 'listing', 'detail'])}
-                    sizes="(max-width: 640px) 120px, 600px"
+                    sizes="(max-width: 640px) 100vw, 600px"
                     alt={product.title}
                     loading="eager"
                     fetchPriority="high"
@@ -1948,8 +2037,8 @@ export function ProductDetail({
                     onError={(e) => {
                       const raw = getOriginalImageUrl(selectedImage || product.images[0]);
                       if (e.target.src !== raw && raw) {
-                        e.target.src = raw;
                         e.target.removeAttribute('srcset');
+                        e.target.src = raw;
                       } else {
                         e.target.style.opacity = '0';
                       }
@@ -3627,13 +3716,47 @@ export function ProductDetail({
         selectedImage={selectedImage}
         onClose={() => setVariationDrawerOpen(false)}
         onSelectColor={handleColorChange}
-        onAddToCart={(selections) => {
-          addCartSelections(product, selections);
-          setVariationDrawerOpen(false);
-        }}
+        onAddToCart={handleVariationAddToCart}
         priceAccess={priceAccess}
         isSoldAsPc={isSoldAsPc}
       />
+
+      {cartToast && (
+        <div className="cart-confirm-toast show" role="status" aria-live="polite">
+          <span className="cart-confirm-toast-text">
+            <CheckCircle2 size={16} />
+            <span>
+              Added {cartToast.count} {cartToast.count === 1 ? 'item' : 'items'} to cart
+            </span>
+          </span>
+          <div className="cart-confirm-toast-actions">
+            <button
+              type="button"
+              className="cart-confirm-toast-cta"
+              onClick={() => {
+                if (cartToastTimerRef.current) clearTimeout(cartToastTimerRef.current);
+                setCartToast(null);
+                useStorefront.getState().setCartOpen(false);
+                if (navigate) navigate('checkout');
+                else window.location.href = '/checkout';
+              }}
+            >
+              View Cart &amp; Checkout
+            </button>
+            <button
+              type="button"
+              className="cart-confirm-toast-close"
+              aria-label="Dismiss notification"
+              onClick={() => {
+                if (cartToastTimerRef.current) clearTimeout(cartToastTimerRef.current);
+                setCartToast(null);
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
       <div
         className={`elegant-toast ${toastMessage ? 'show' : ''}`}

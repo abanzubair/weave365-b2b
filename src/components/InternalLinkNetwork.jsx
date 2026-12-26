@@ -6,6 +6,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   Compass,
   Grid,
@@ -170,24 +171,29 @@ export function InternalLinkNetwork({ navigate, setCategory, initialConfig }) {
   }, [initialConfig]);
 
   const getHref = (link) => {
-    if (link.path) return link.path;
+    if (link.path) {
+      const rawPath = String(link.path).trim();
+      if (/^https?:\/\//i.test(rawPath) || rawPath.startsWith('#')) return rawPath;
+      return `/${rawPath.replace(/^\/+/, '')}`;
+    }
     if (link.type === 'category') {
       const slug = getCategorySlug(link.target || '');
       return slug ? `/${slug}` : `/catalogue?category=${encodeURIComponent(link.target || '')}`;
     }
-    if (link.type === 'blog-guide') return `/blog/${link.target || ''}`;
+    if (link.type === 'blog-guide') return `/blog/${String(link.target || '').replace(/^\/+/, '')}`;
     if (link.type === 'custom_url') return link.target || link.path || '#';
-    return link.target ? (link.target.startsWith('/') ? link.target : `/${link.target}`) : '#';
+    return link.target ? `/${String(link.target).replace(/^\/+/, '')}` : '#';
   };
 
-  const handleLinkClick = (e, link) => {
+  const handleLinkClick = (e, link, href) => {
     // Allow middle click, Cmd+Click, Ctrl+Click to open in new tab naturally for SEO & UX
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
 
     const targetRoute = link.type;
-    const param = link.target;
+    const param = String(link.target || '').trim().replace(/^\/+/, '');
 
     if (targetRoute === 'category') {
+      if (typeof navigate !== 'function' && !setCategory) return;
       e.preventDefault();
       const slug = getCategorySlug(param);
       if (slug) {
@@ -198,18 +204,24 @@ export function InternalLinkNetwork({ navigate, setCategory, initialConfig }) {
         navigate('catalogue');
       }
     } else if (targetRoute === 'blog-guide') {
+      if (typeof navigate !== 'function') return;
       e.preventDefault();
       navigate('blog', param);
     } else if (targetRoute === 'custom_url') {
-      if (link.path && link.path.startsWith('http')) {
+      if (href && /^https?:\/\//i.test(href)) {
         // Let normal browser link navigation handle external URLs
         return;
       }
       e.preventDefault();
-      if (link.path) window.location.href = link.path;
+      if (href && href !== '#') window.location.href = href;
     } else {
+      // Standard route links (e.g. /wholesale/products) navigate cleanly via Next.js <Link>
+      if (href && href.startsWith('/') && !href.startsWith('//')) {
+        return;
+      }
+      if (typeof navigate !== 'function') return;
       e.preventDefault();
-      navigate(param || link.path || 'home');
+      navigate(param || String(link.path || '').replace(/^\/+/, '') || 'home');
     }
   };
 
@@ -236,15 +248,26 @@ export function InternalLinkNetwork({ navigate, setCategory, initialConfig }) {
                 <ul>
                   {col.links && col.links.map((item, idx) => {
                     const href = getHref(item);
+                    const isInternalRoute = href.startsWith('/') && !href.startsWith('//') && item.type !== 'custom_url';
                     return (
                       <li key={idx}>
-                        <a
-                          href={href}
-                          onClick={(e) => handleLinkClick(e, item)}
-                          title={item.label}
-                        >
-                          {item.label}
-                        </a>
+                        {isInternalRoute ? (
+                          <Link
+                            href={href}
+                            onClick={(e) => handleLinkClick(e, item, href)}
+                            title={item.label}
+                          >
+                            {item.label}
+                          </Link>
+                        ) : (
+                          <a
+                            href={href}
+                            onClick={(e) => handleLinkClick(e, item, href)}
+                            title={item.label}
+                          >
+                            {item.label}
+                          </a>
+                        )}
                       </li>
                     );
                   })}

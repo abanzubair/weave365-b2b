@@ -1730,29 +1730,30 @@ export function ChatConciergeWidget() {
     }
   }, [messages, isLoading, mode, isOpen]);
 
-  // Suppress teaser if cart/search/menu overlays open
+  // Suppress teaser if cart/search/menu overlays open or when browsing a PDP
+  // (keeps the compact floating trigger clear of Add to Cart / Buy Now / WhatsApp CTAs)
   useEffect(() => {
-    if (isOverlayOpen && showTeaser) {
+    if ((isOverlayOpen || isProductPage) && showTeaser) {
       setShowTeaser(false);
     }
-  }, [isOverlayOpen, showTeaser]);
+  }, [isOverlayOpen, isProductPage, showTeaser]);
 
   // Reset 3-hour cooldown & session auto-shown state on page reload / hard refresh (Ctrl+Shift+R)
   useEffect(() => {
     resetPopupCooldownOnReload();
   }, []);
 
-  // Subtle proactive teaser trigger (Desktop & Mobile — never auto-opens the full list)
+  // Subtle proactive teaser trigger (Desktop & Mobile — suppressed on PDPs, never auto-opens the full list)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    if (isSuppressedRoute || isOverlayOpen) return undefined;
+    if (isSuppressedRoute || isOverlayOpen || isProductPage) return undefined;
     if (isHomePage && !pastHeroThreshold) return undefined;
     if (isOpenRef.current || showTeaserRef.current) return undefined;
-    if (!isProductPage && (hasSessionAutoShown() || isDismissedWithinCooldown())) return undefined;
+    if (hasSessionAutoShown() || isDismissedWithinCooldown()) return undefined;
 
     const isMobileViewport = window.matchMedia('(max-width: 768px)').matches;
-    const delayMs = isProductPage ? 16000 : (isMobileViewport ? 13000 : 9000);
-    const scrollThreshold = isProductPage || isMobileViewport ? 0.5 : 0.35;
+    const delayMs = isMobileViewport ? 13000 : 9000;
+    const scrollThreshold = isMobileViewport ? 0.5 : 0.35;
 
     let fired = false;
     let timerId = null;
@@ -1760,15 +1761,13 @@ export function ChatConciergeWidget() {
     const triggerProactive = () => {
       if (fired) return;
       if (isOpenRef.current || showTeaserRef.current || isOnFooterRef.current) return;
-      if (!isProductPage && (hasSessionAutoShown() || isDismissedWithinCooldown())) return;
+      if (hasSessionAutoShown() || isDismissedWithinCooldown()) return;
 
       const latestStore = useStorefront.getState();
       if (latestStore.cartOpen || latestStore.searchActive || latestStore.menuOpen) return;
 
       fired = true;
-      if (!isProductPage) {
-        markSessionAutoShown();
-      }
+      markSessionAutoShown();
       setShowTeaser(true);
     };
 
@@ -2234,7 +2233,7 @@ export function ChatConciergeWidget() {
         </div>
       )}
 
-      {!isOpen && showTeaser && (
+      {!isOpen && showTeaser && !isProductPage && (
         <div className="wc-teaser" role="region" aria-label="Quick help prompt">
           <button
             type="button"

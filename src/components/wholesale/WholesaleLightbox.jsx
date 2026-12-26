@@ -56,6 +56,10 @@ export function WholesaleLightbox({
   const [isDragging, setIsDragging] = useState(false);
   const [copied, setCopied] = useState(false);
   const [imgFallbackMap, setImgFallbackMap] = useState({});
+  const [imgErrorMap, setImgErrorMap] = useState({});
+  const [thumbFallbackMap, setThumbFallbackMap] = useState({});
+  const [thumbErrorMap, setThumbErrorMap] = useState({});
+  const mainImgRef = useRef(null);
 
   const dragStateRef = useRef({
     active: false,
@@ -71,11 +75,21 @@ export function WholesaleLightbox({
 
   const images = useMemo(() => {
     if (!product) return [];
-    if (Array.isArray(product.images) && product.images.length > 0) {
-      return product.images.filter(Boolean);
-    }
-    if (product.image) return [product.image];
-    return [];
+    const rawList =
+      Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : product.image
+          ? [product.image]
+          : [];
+    return rawList
+      .map((entry) => {
+        if (typeof entry === 'string') return entry.trim();
+        if (entry && typeof entry === 'object') {
+          return String(entry.url || entry.src || '').trim();
+        }
+        return '';
+      })
+      .filter(Boolean);
   }, [product]);
 
   const code = getWholesaleProductCode(product);
@@ -105,9 +119,28 @@ export function WholesaleLightbox({
     () => (activeRawImage ? getOriginalImageUrl(activeRawImage) : ''),
     [activeRawImage]
   );
+  const activeImageFailed = Boolean(activeRawImage && imgErrorMap[activeRawImage]);
   const activeImageSrc = imgFallbackMap[activeRawImage]
     ? activeOriginalImage
     : activeOptimizedImage || activeOriginalImage;
+
+  const handleMainImageError = useCallback(() => {
+    if (!activeRawImage) return;
+    if (!imgFallbackMap[activeRawImage] && activeOriginalImage && activeImageSrc !== activeOriginalImage) {
+      setImgFallbackMap((prev) => ({ ...prev, [activeRawImage]: true }));
+    } else {
+      setImgErrorMap((prev) => ({ ...prev, [activeRawImage]: true }));
+    }
+  }, [activeImageSrc, activeOriginalImage, activeRawImage, imgFallbackMap]);
+
+  // Recover if the browser marked the image failed before React attached onError
+  useEffect(() => {
+    const el = mainImgRef.current;
+    if (!el || !activeImageSrc || activeImageFailed) return;
+    if (el.complete && el.naturalWidth === 0) {
+      handleMainImageError();
+    }
+  }, [activeImageFailed, activeImageSrc, handleMainImageError]);
 
   const canPrevProduct = products.length > 1;
   const canNextProduct = products.length > 1;
@@ -416,8 +449,9 @@ export function WholesaleLightbox({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
         >
-          {activeImageSrc ? (
+          {activeImageSrc && !activeImageFailed ? (
             <img
+              ref={mainImgRef}
               src={activeImageSrc}
               alt={buildWholesaleAltText(product)}
               className={`ws-lightbox__img${isDragging ? ' ws-lightbox__img--dragging' : ''}`}
@@ -427,11 +461,7 @@ export function WholesaleLightbox({
                   : 'translate3d(0, 0, 0) scale(1)',
               }}
               draggable={false}
-              onError={() => {
-                if (activeRawImage && !imgFallbackMap[activeRawImage]) {
-                  setImgFallbackMap((prev) => ({ ...prev, [activeRawImage]: true }));
-                }
-              }}
+              onError={handleMainImageError}
             />
           ) : (
             <div className="ws-card__placeholder">{title}</div>
@@ -460,7 +490,11 @@ export function WholesaleLightbox({
               <ChevronLeft size={16} />
             </button>
             {images.map((rawUrl, idx) => {
-              const thumbSrc = getOptimizedImageUrl(rawUrl, 'thumbnail') || rawUrl;
+              const originalThumb = getOriginalImageUrl(rawUrl) || rawUrl;
+              const thumbSrc = thumbFallbackMap[rawUrl]
+                ? originalThumb
+                : getOptimizedImageUrl(rawUrl, 'thumbnail') || originalThumb;
+              const thumbFailed = Boolean(thumbErrorMap[rawUrl]);
               return (
                 <button
                   key={`${rawUrl}-${idx}`}
@@ -474,7 +508,20 @@ export function WholesaleLightbox({
                   aria-label={`Show image ${idx + 1} of ${images.length}`}
                   aria-current={idx === imageIndex ? 'true' : undefined}
                 >
-                  <img src={thumbSrc} alt="" loading="lazy" />
+                  {!thumbFailed && thumbSrc ? (
+                    <img
+                      src={thumbSrc}
+                      alt=""
+                      loading="lazy"
+                      onError={() => {
+                        if (!thumbFallbackMap[rawUrl] && originalThumb && thumbSrc !== originalThumb) {
+                          setThumbFallbackMap((prev) => ({ ...prev, [rawUrl]: true }));
+                        } else {
+                          setThumbErrorMap((prev) => ({ ...prev, [rawUrl]: true }));
+                        }
+                      }}
+                    />
+                  ) : null}
                 </button>
               );
             })}

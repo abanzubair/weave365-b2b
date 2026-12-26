@@ -4585,6 +4585,116 @@
   transform: translateX(-50%) translateY(0);
 }
 
+/* Variation Drawer Add-to-Cart Confirmation Toast */
+.cart-confirm-toast {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--ink);
+  color: var(--color-text-inverse);
+  border: 1px solid color-mix(in srgb, var(--color-text-inverse) 16%, transparent);
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg, 0 12px 28px color-mix(in srgb, var(--slate-900) 28%, transparent));
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  z-index: 10005;
+  max-width: calc(100vw - 24px);
+  width: max-content;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  box-sizing: border-box;
+}
+
+.cart-confirm-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.cart-confirm-toast-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-inverse);
+}
+
+.cart-confirm-toast-text svg {
+  color: var(--emerald-100);
+  flex-shrink: 0;
+}
+
+.cart-confirm-toast-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-confirm-toast-cta {
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: var(--color-bg-surface);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.cart-confirm-toast-cta:hover {
+  background: var(--slate-100);
+}
+
+.cart-confirm-toast-close {
+  border: 0;
+  background: transparent;
+  color: var(--slate-300);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cart-confirm-toast-close:hover {
+  color: var(--color-text-inverse);
+  background: color-mix(in srgb, var(--color-text-inverse) 12%, transparent);
+}
+
+@media screen and (max-width: 640px) {
+  .cart-confirm-toast {
+    width: calc(100vw - 24px);
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .cart-confirm-toast-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cart-confirm-toast-cta {
+    flex: 1;
+    text-align: center;
+    padding: 9px 12px;
+  }
+}
+
 /* --- UI/UX Pro Max Showcase Responsiveness --- */
 @media screen and (max-width: 1024px) {
   .product-hero-grid {

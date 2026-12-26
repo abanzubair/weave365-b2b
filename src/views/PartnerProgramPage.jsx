@@ -28,6 +28,7 @@ import {
 import PartnerHeroVisual from '../components/partner/PartnerHeroVisual.jsx';
 import PartnerHeroPillars from '../components/partner/PartnerHeroPillars.jsx';
 import PartnerWorkflowTimeline from '../components/partner/PartnerWorkflowTimeline.jsx';
+import { FreeVsPaidComparison } from '../components/FreeVsPaidComparison.jsx';
 import {
   partnerPages,
   comparisonData,
@@ -194,6 +195,11 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
             </div>
           </div>
         </section>
+      )}
+
+      {/* Free vs Paid Transparency Comparison — White Label only */}
+      {activeType === 'white-label' && (
+        <FreeVsPaidComparison id="white-label-free-vs-paid" />
       )}
 
       {/* Core Capability Showcase */}

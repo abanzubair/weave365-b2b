@@ -28,6 +28,7 @@ import {
   FileText,
   HeartHandshake
 } from '../components/icons.jsx';
+import { FreeVsPaidComparison } from '../components/FreeVsPaidComparison.jsx';
 import '../styles/resellerFeatures.css';
 
 export function ResellerFeaturesPage({ user, navigate, openAuth }) {
@@ -415,6 +416,9 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
           </div>
         </div>
       </section>
+
+      {/* Free vs Paid Transparency Comparison */}
+      <FreeVsPaidComparison id="resell-free-vs-paid" />
 
       {/* 5. Competitor Comparison Table */}
       <section className="rf-comparison">

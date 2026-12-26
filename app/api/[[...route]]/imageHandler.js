@@ -24,7 +24,16 @@ export async function GET(request) {
     if (imageKey) {
       key = imageKey;
     } else if (imageUrl) {
-      decodedImageUrl = decodeURIComponent(imageUrl).trim();
+      // URL.searchParams.get() already decodes once; only decode again if still percent-encoded
+      let normalizedUrl = imageUrl.trim();
+      if (/^https?%3A/i.test(normalizedUrl)) {
+        try {
+          normalizedUrl = decodeURIComponent(normalizedUrl).trim();
+        } catch {
+          // Keep original value if malformed percent sequence
+        }
+      }
+      decodedImageUrl = normalizedUrl;
 
       // Extract key if it's an R2 / weave365 URL
       if (decodedImageUrl.includes('weave365.in/')) {
@@ -46,18 +55,16 @@ export async function GET(request) {
       }
     }
 
-    // Clean up key
-    key = String(key || '').trim().replace(/^\//, '');
-
-    // Strip Cloudflare transformation prefix if present in key
-    if (key.includes('cdn-cgi/image/')) {
+    // Clean up key and strip any nested Cloudflare transformation prefixes
+    key = String(key || '').trim().replace(/^\/+/, '');
+    let passes = 0;
+    while (key.includes('cdn-cgi/image/') && passes < 5) {
       const cdnParts = key.split('cdn-cgi/image/')[1] || '';
       const slashIdx = cdnParts.indexOf('/');
-      if (slashIdx !== -1) {
-        key = cdnParts.slice(slashIdx + 1);
-      }
+      if (slashIdx === -1) break;
+      key = cdnParts.slice(slashIdx + 1).trim().replace(/^\/+/, '');
+      passes += 1;
     }
-    key = String(key || '').trim().replace(/^\//, '');
 
     // Detect Content-Type from extension
     const ext = (key || decodedImageUrl).split('?')[0].split('.').pop()?.toLowerCase() || '';
@@ -138,7 +145,8 @@ export async function GET(request) {
     // 4. Fallback: If we only have key, fetch from the default public bucket endpoint
     if (key) {
       const baseUrl = process.env.NEXT_PUBLIC_R2_URL || 'https://assets.weave365.com';
-      const cdnUrl = `${baseUrl.replace(/\/$/, '')}/${key}`;
+      const safeKey = key.replace(/[\s<>"{}|\\^`]/g, (ch) => encodeURIComponent(ch));
+      const cdnUrl = `${baseUrl.replace(/\/$/, '')}/${safeKey}`;
       try {
         const fetchResponse = await fetch(cdnUrl, {
           headers: {

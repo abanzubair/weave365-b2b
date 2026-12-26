@@ -68,7 +68,7 @@ const SKIP_PRODUCT_FETCH_PAGES = [
 function isCatalogOrProductOrCheckoutRoute(pathname) {
   const isCategoryOrCatalogue = pathname === '/catalogue' || pathname === '/new-arrivals';
   const isProductPage = /^\/[^/]+\/[^/]+/.test(pathname) && !pathname.startsWith('/hi/') && !pathname.startsWith('/wholesale/');
-  const isCheckoutPage = pathname.startsWith('/checkout');
+  const isCheckoutPage = pathname.startsWith('/checkout') || pathname.startsWith('/cart');
   return { isCategoryOrCatalogue, isProductPage, isCheckoutPage };
 }
 
@@ -136,6 +136,7 @@ export function AppShell({ children }) {
     setCodStatus,
     products,
     setProducts,
+    isCatalogHydrated,
     configOptions,
     setConfigOptions,
   } = useStorefront();
@@ -148,6 +149,16 @@ export function AppShell({ children }) {
       window.__appNavigate = navigate;
     }
   }, [navigate]);
+
+  // Disable GA4 across SPA navigations onto /admin (or localhost)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isLocalHost =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+    window['ga-disable-G-4K369BHS5L'] =
+      isLocalHost || (typeof pathname === 'string' && pathname.startsWith('/admin'));
+  }, [pathname]);
 
   // Protect catalogue & product imagery from casual right-click saving, drag-saving, and browser selection
   useEffect(() => {
@@ -363,8 +374,25 @@ export function AppShell({ children }) {
         }
       };
 
-      supabase.auth.getSession().then(({ data }) => {
-        const sessionUser = data.session?.user || null;
+      supabase.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          const msg = String(error.message || '').toLowerCase();
+          if (
+            error.status === 400 ||
+            error.status === 401 ||
+            msg.includes('refresh token') ||
+            msg.includes('invalid')
+          ) {
+            clearCachedAuth();
+            if (isMounted) {
+              setUser(null);
+              setBuyerProfile(null);
+            }
+            supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+            return;
+          }
+        }
+        const sessionUser = data?.session?.user || null;
         syncSession(sessionUser);
         if (sessionUser) {
           supabase.auth.getUser().then(({ data: userRes }) => {
@@ -380,7 +408,7 @@ export function AppShell({ children }) {
             }
           }).catch(() => {});
         }
-      });
+      }).catch(() => {});
 
       const { data } = supabase.auth.onAuthStateChange((event, session) => {
         syncSession(session?.user || null);
@@ -702,7 +730,7 @@ export function AppShell({ children }) {
     [favorites]
   );
 
-  const cartCount = cartProducts.length;
+  const cartCount = cartProducts.length > 0 ? cartProducts.length : (!isCatalogHydrated ? cart.length : 0);
   const favoritesCount = favorites.length;
 
   const updateQuantity = useCallback(
@@ -865,6 +893,7 @@ export function AppShell({ children }) {
           favoritesCount={favoritesCount}
           handleSignOut={handleSignOut}
           setCartOpen={setCartOpen}
+          cartCount={cartCount}
           cartProducts={cartProducts}
           priceAccess={priceAccess}
         />

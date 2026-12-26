@@ -24,6 +24,7 @@ import {
   Code
 } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
+import { FreeVsPaidComparison } from '../components/FreeVsPaidComparison.jsx';
 import { BUSINESS_FACTS } from '../data/businessFacts.js';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import '../styles/dropshipping.css';
@@ -42,12 +43,37 @@ export function DropshippingPage({ navigate, openAuth }) {
       try {
         const { data, error } = await supabase
           .from('service_reviews')
-          .select('id, reviewer_name, business_name, city, state, buyer_type, rating, title, comment, created_at')
+          .select('id, reviewer_name, business_name, rating, title, comment, created_at')
           .eq('status', 'approved')
           .order('created_at', { ascending: false })
           .limit(4);
         if (!error && active && Array.isArray(data) && data.length > 0) {
-          setVerifiedReviews(data);
+          const normalized = data
+            .filter((r) => r && String(r.comment || '').trim())
+            .map((r) => {
+              const rawBusiness = String(r.business_name || '').trim();
+              const parts = rawBusiness.split(',').map((p) => p.trim()).filter(Boolean);
+              const city = parts.length > 1 ? parts[parts.length - 1] : '';
+              const businessName = parts.join(', ');
+              const numericRating = Number(r.rating);
+              const rating = Number.isFinite(numericRating) && numericRating >= 1 && numericRating <= 5
+                ? numericRating
+                : null;
+              return {
+                id: r.id,
+                reviewer_name: String(r.reviewer_name || '').trim(),
+                business_name: businessName,
+                city,
+                state: '',
+                rating,
+                title: String(r.title || '').trim(),
+                comment: String(r.comment || '').trim(),
+                created_at: r.created_at,
+              };
+            });
+          if (normalized.length > 0) {
+            setVerifiedReviews(normalized);
+          }
         }
       } catch {
         // Gracefully hide reviews section if unavailable
@@ -396,6 +422,9 @@ export function DropshippingPage({ navigate, openAuth }) {
           </div>
         </div>
       </section>
+
+      {/* Free vs Paid Transparency Comparison */}
+      <FreeVsPaidComparison id="dropshipping-free-vs-paid" />
 
       {/* Step by Step Guide */}
       <section className="dropshipping-steps">
@@ -772,7 +801,7 @@ export function DropshippingPage({ navigate, openAuth }) {
                 }}
               >
                 <span style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--gold-dark)' }}>
-                  {Number(review.rating) || 5} / 5 Verified
+                  {review.rating ? `${review.rating} / 5 Verified` : 'Verified'}
                 </span>
                 {review.title && (
                   <h3 style={{ margin: 0, fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--neutral-880)' }}>

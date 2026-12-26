@@ -31,6 +31,127 @@ import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } fro
 import { fetchProductsByIdentifiers, getUnifiedCatalog } from './catalogRepository.js';
 import { isWholesaleProduct } from '../utils/categoryHelpers.js';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+const FIRST_ORDER_CODE_PATTERN = /^(?:WELCOME|FIRST)\d*$|^FIRST[-_]?ORDER/i;
+const FIRST_ORDER_DESC_PATTERN = /first[- ]order|new (?:customer|buyer)s? only/i;
+
+const TERMINATED_ORDER_STATUSES = new Set([
+  'cancelled',
+  'canceled',
+  'refunded',
+  'expired',
+  'failed',
+]);
+
+const NON_QUALIFYING_ORDER_STATUSES = new Set([
+  ...TERMINATED_ORDER_STATUSES,
+  'pending_payment',
+  'payment_pending',
+  'awaiting_shipping_quote',
+  'new',
+]);
+
+const QUALIFYING_PAYMENT_STATUSES = new Set([
+  'PAID',
+  'COMPLETED',
+  'SUCCESS',
+  'CAPTURED',
+  'PAYMENT_RECEIVED',
+]);
+
+/**
+ * Determines whether a coupon is restricted to first-time buyers.
+ */
+export function isFirstOrderCoupon(coupon) {
+  if (!coupon || typeof coupon !== 'object') return false;
+  if (coupon.first_order_only === true) return true;
+  const code = String(coupon.code || '').trim().toUpperCase();
+  if (code && FIRST_ORDER_CODE_PATTERN.test(code)) return true;
+  const description = String(coupon.description || '').trim();
+  if (description && FIRST_ORDER_DESC_PATTERN.test(description)) return true;
+  return false;
+}
+
+/**
+ * Returns true if an order row represents a real non-cancelled/paid/fulfilled order.
+ * Cancelled, refunded, expired, and failed orders are checked FIRST so they never
+ * disqualify a buyer even if payment_status remained PAID/COMPLETED.
+ */
+export function isDisqualifyingPriorOrder(order) {
+  if (!order || typeof order !== 'object') return false;
+  const status = String(order.status || '').trim().toLowerCase();
+  if (status && TERMINATED_ORDER_STATUSES.has(status)) {
+    return false;
+  }
+
+  const paymentStatus = String(order.payment_status || '').trim().toUpperCase();
+  if (QUALIFYING_PAYMENT_STATUSES.has(paymentStatus)) {
+    return true;
+  }
+  if (!status) return false;
+  return !NON_QUALIFYING_ORDER_STATUSES.has(status);
+}
+
+/**
+ * Builds sanitized PostgREST `.or()` filter conditions for buyer identity fields.
+ */
+export function buildBuyerLookupConditions(
+  { userId = null, email = '', phone = '' },
+  { emailCol = 'buyer_email', phoneCol = 'buyer_phone' } = {}
+) {
+  const conditions = [];
+  const rawUserId = String(userId || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPhoneDigits = String(phone || '').replace(/[^0-9]/g, '');
+
+  if (rawUserId && UUID_PATTERN.test(rawUserId)) {
+    conditions.push(`user_id.eq.${rawUserId}`);
+  }
+  if (cleanEmail && EMAIL_PATTERN.test(cleanEmail)) {
+    conditions.push(`${emailCol}.eq.${cleanEmail}`);
+  }
+  if (cleanPhoneDigits.length >= 10) {
+    conditions.push(`${phoneCol}.ilike.%${cleanPhoneDigits.slice(-10)}%`);
+  }
+  return conditions;
+}
+
+/**
+ * Checks whether a buyer already has a prior non-cancelled/paid/delivered order.
+ * Fails open when no identifiers are available or on transient lookup errors.
+ */
+export async function checkHasPriorCompletedOrder(supabase, { userId = null, email = '', phone = '' }) {
+  if (!supabase?.from) return { hasPriorOrder: false, checked: false };
+
+  const conditions = buildBuyerLookupConditions(
+    { userId, email, phone },
+    { emailCol: 'email', phoneCol: 'phone' }
+  );
+  if (conditions.length === 0) {
+    return { hasPriorOrder: false, checked: false };
+  }
+
+  try {
+    const { data: priorOrders, error } = await supabase
+      .from('orders')
+      .select('id, status, payment_status')
+      .or(conditions.join(','))
+      .limit(25);
+
+    if (error) {
+      console.warn('[orderPricingVerifier] Prior orders lookup notice:', error.message);
+      return { hasPriorOrder: false, checked: false };
+    }
+
+    const hasPriorOrder = Array.isArray(priorOrders) && priorOrders.some(isDisqualifyingPriorOrder);
+    return { hasPriorOrder, checked: true };
+  } catch (err) {
+    console.warn('[orderPricingVerifier] Prior orders lookup exception:', err);
+    return { hasPriorOrder: false, checked: false };
+  }
+}
+
 const OPTIONAL_ORDER_COLUMNS = [
   'shipping_partner',
   'shipping_zone',
@@ -1059,6 +1180,16 @@ export async function verifyOrderPricing({
   let verifiedDiscountInr = 0;
 
   if (normalizedCouponCode) {
+    // Require authenticated user for ALL coupon redemptions (prevents guest abuse & email spoofing)
+    if (!verifiedUserId) {
+      return {
+        ok: false,
+        status: 401,
+        code: 'LOGIN_REQUIRED',
+        error: 'Please sign in to use a coupon code.',
+      };
+    }
+
     const { data: couponRow, error: couponErr } = await supabase
       .from('coupons')
       .select('*')
@@ -1104,18 +1235,13 @@ export async function verifyOrderPricing({
     }
 
     const perUserLimit = Number(couponRow.per_user_limit) || 1;
-    const safeEmail = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleanEmail) ? cleanEmail : '';
-    const safeUserId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(verifiedUserId || ''))
-      ? verifiedUserId
-      : null;
-    if (perUserLimit > 0 && (safeUserId || safeEmail || cleanPhoneDigits.length >= 10)) {
+    const verifiedAuthEmail = authEmail ? String(authEmail).trim().toLowerCase() : '';
+    if (perUserLimit > 0) {
       try {
-        const conditions = [];
-        if (safeUserId) conditions.push(`user_id.eq.${safeUserId}`);
-        if (safeEmail) conditions.push(`buyer_email.eq.${safeEmail}`);
-        if (cleanPhoneDigits.length >= 10) {
-          conditions.push(`buyer_phone.ilike.%${cleanPhoneDigits.slice(-10)}%`);
-        }
+        const conditions = buildBuyerLookupConditions(
+          { userId: verifiedUserId, email: verifiedAuthEmail, phone: cleanPhoneDigits },
+          { emailCol: 'buyer_email', phoneCol: 'buyer_phone' }
+        );
         if (conditions.length > 0) {
           const usageQuery = supabase
             .from('coupon_usages')
@@ -1134,6 +1260,22 @@ export async function verifyOrderPricing({
         }
       } catch {
         // Non-fatal fallback
+      }
+    }
+
+    if (isFirstOrderCoupon(couponRow)) {
+      const { hasPriorOrder } = await checkHasPriorCompletedOrder(supabase, {
+        userId: verifiedUserId,
+        email: verifiedAuthEmail,
+        phone: cleanPhoneDigits,
+      });
+      if (hasPriorOrder) {
+        return {
+          ok: false,
+          status: 400,
+          code: 'FIRST_ORDER_ONLY',
+          error: 'This offer is valid for first-time buyers only. Your account or email already has a previous order with us.',
+        };
       }
     }
 
