@@ -9,6 +9,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { CUSTOM_WEAVING_FAQS } from '../data/landingFaqs.js';
 import { 
   Layers, 
   TrendingUp, 
@@ -200,32 +201,7 @@ export function CustomWovenPage({ navigate }) {
     { title: 'Premium Ethnic Wear Brands', icon: Award },
   ];
 
-  const faqs = [
-    {
-      q: 'Can I make only 10 custom Banarasi sarees?',
-      a: 'Normally no. Custom loom development is generally not commercially viable for such small quantities. In most cases, 5 to 10 pieces are not sufficient for custom loom development, and existing collections are recommended for orders of 5 to 10 pieces.'
-    },
-    {
-      q: 'What is the minimum order quantity for custom woven Banarasi sarees?',
-      a: 'The MOQ generally starts from around 50 pieces per design. The exact quantity depends on the design, fabric, and weaving complexity.'
-    },
-    {
-      q: 'Can I provide my own design?',
-      a: 'Yes. You can share artwork, sketches, images, CAD files, fabric references, motifs, or design concepts for evaluation.'
-    },
-    {
-      q: 'Are sampling charges applicable?',
-      a: 'Yes. Pre-production charges generally apply for design evaluation, technical development, loom setup, sampling, and production planning.'
-    },
-    {
-      q: 'How long does custom Banarasi saree development take?',
-      a: 'The timeline depends on the design complexity, sampling requirements, loom preparation, approvals, and production quantity. An estimated schedule is shared after reviewing the design.'
-    },
-    {
-      q: 'Do you manufacture under private label?',
-      a: 'Yes. We support custom weaving and private label manufacturing for eligible production quantities.'
-    }
-  ];
+  const faqs = CUSTOM_WEAVING_FAQS;
 
   return (
     <div className="custom-woven-page">
@@ -325,7 +301,7 @@ export function CustomWovenPage({ navigate }) {
                     <div className="cw-table-param-title">Minimum Order Quantity (MOQ)</div>
                   </td>
                   <td>
-                    <span className="cw-table-val-gold">4 Pieces / Design</span>
+                    <span className="cw-table-val-gold">15 Pieces / Design</span>
                   </td>
                   <td>
                     <span className="cw-table-val-bold">50 Pieces / Design</span>
@@ -570,7 +546,7 @@ export function CustomWovenPage({ navigate }) {
                 </p>
                 <div className="cw-moq-pills">
                   <div className="cw-moq-pill">
-                    <span className="cw-moq-val">From 4 pcs</span>
+                    <span className="cw-moq-val">From 15 pcs</span>
                     <span className="cw-moq-lbl">Handloom / Design</span>
                   </div>
                   <div className="cw-moq-pill">

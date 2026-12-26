@@ -32,6 +32,7 @@ export default function SchemaMarkup() {
         },
         email: BUSINESS_FACTS.contact.email,
         sameAs: BUSINESS_FACTS.socialProfiles,
+        knowsAbout: BUSINESS_FACTS.knowsAbout,
       },
       {
         "@type": "WebSite",

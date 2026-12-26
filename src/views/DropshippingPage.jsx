@@ -28,6 +28,7 @@ import {
   Truck,
 } from '../components/icons.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
+import { DROPSHIPPING_FAQS } from '../data/landingFaqs.js';
 import { FreeVsPaidComparison } from '../components/FreeVsPaidComparison.jsx';
 import { BUSINESS_FACTS } from '../data/businessFacts.js';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
@@ -173,32 +174,7 @@ export function DropshippingPage({ navigate, openAuth }) {
     },
   ];
 
-  const faqs = [
-    {
-      q: 'How does the Weave 365 Saree & Suit Dropshipping program work?',
-      a: 'Resellers can browse our live catalog of Banarasi sarees and suits. You share the designs with your buyers using our tools. You collect the payment from your customer (with your own profit margin added), and place the order on our website with their delivery details. We ship the items directly to them under your name.',
-    },
-    {
-      q: 'Is the dropshipping program really free?',
-      a: 'Yes, our dropshipping program is 100% free. There are no registration costs, setup charges, monthly subscription fees, or minimum sales targets. Anyone can start dropshipping sarees and suits immediately.',
-    },
-    {
-      q: 'How do I earn profit with saree & suit dropshipping?',
-      a: 'Weave 365 only charges you the price listed on our website. Before you present or share a product to your prospective buyer, you must add your profit margin. For example, if a Banarasi suit is listed on our site at ₹1,500 and you sell it for ₹2,500, you pay us ₹1,500 and keep the remaining ₹1,000 as your pure profit.',
-    },
-    {
-      q: 'Will my customers know the products are shipped by Weave 365?',
-      a: 'Absolutely not. We do completely blind, white-labeled fulfillment. The package sent to your customer will not contain any Weave 365 branding, invoice, or retail pricing details. The sender details on the label will list your business name, ensuring your customers remain loyal to your brand.',
-    },
-    {
-      q: 'Can I dropship internationally?',
-      a: 'Yes! We ship Banarasi handlooms globally. You can target customers in the US, UK, Canada, Australia, and UAE. International shipping rates are calculated dynamically at checkout.',
-    },
-    {
-      q: 'How do I use the White-Label Website feature?',
-      a: 'Once registered, you can activate your reseller website from the reseller dashboard. You get a personalized subdomain or can link a custom domain. Our system automatically populates it with our live saree and suit catalog, showing prices with your custom markup percentages added.',
-    },
-  ];
+  const faqs = DROPSHIPPING_FAQS;
 
   const handleStartCatalog = () => {
     navigate('catalogue');

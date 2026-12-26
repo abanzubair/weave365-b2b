@@ -136,6 +136,7 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
         sku: vSku,
         mpn: vSku,
         ...(vColor ? { color: vColor } : {}),
+        ...(product.fabric ? { material: String(product.fabric).trim() } : {}),
         image: vImg,
         description,
         brand: brandObj,
@@ -151,6 +152,7 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
       url: parentUrl,
       image: images,
       description,
+      ...(product.fabric ? { material: String(product.fabric).trim() } : {}),
       brand: brandObj,
       variesBy: ['https://schema.org/color'],
       hasVariant,
@@ -167,6 +169,7 @@ function generateProductSchemas(product, activeReviews = [], requestedColor = nu
       sku: variant.code || product.id,
       mpn: variant.code || product.id,
       ...(requestedColor ? { color: requestedColor } : {}),
+      ...(product.fabric ? { material: String(product.fabric).trim() } : {}),
       brand: brandObj,
       ...(singleOffer ? { offers: singleOffer } : {}),
     };

@@ -1,5 +1,6 @@
 import { getSeoMetadata } from '../../src/utils/seoHelper.js';
 import { siteUrl, storeConfig } from '../../src/config.js';
+import { CUSTOM_WEAVING_FAQS, buildFaqPageSchema } from '../../src/data/landingFaqs.js';
 import CustomWeavingClient from './CustomWeavingClient.jsx';
 
 export const revalidate = 3600;
@@ -37,12 +38,20 @@ const customWovenSchema = {
 };
 
 export default function CustomWeavingRoute() {
+  const faqSchema = buildFaqPageSchema(CUSTOM_WEAVING_FAQS);
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(customWovenSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
         }}
       />
       <CustomWeavingClient />

@@ -16,9 +16,10 @@ export const BUSINESS_FACTS = {
     phone: '+91-9919101369',
     phoneRaw: '919919101369',
     whatsapp: '919919101369',
-    email: 'support@weave365.com',
+    email: 'weave365@gmail.com',
     salesEmail: 'sales@weave365.com',
     whatsappCommunity: 'https://chat.whatsapp.com/J6DAhAYZDrC5JPguNLfrga',
+    appointmentBookingUrl: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ22my_S0pCzkXDRXtdOpae6Gjdi1NResy_ovuPEsFhXxw66U_QKpDerb6LhAlEUOqENgYOtToG6',
     availableLanguages: ['English', 'Hindi'],
   },
 
@@ -58,6 +59,7 @@ export const BUSINESS_FACTS = {
     'https://www.linkedin.com/company/weaves365',
     'https://www.youtube.com/@weaves365',
     'https://in.pinterest.com/weaves365/',
+    'https://www.google.com/maps?cid=8071940690954131882',
   ],
 
   brandMedia: {
@@ -73,13 +75,23 @@ export const BUSINESS_FACTS = {
     },
   },
 
+  knowsAbout: [
+    'Banarasi Sarees',
+    'Banarasi Suits',
+    'B2B Textile Wholesale',
+    'White-Label Dropshipping',
+    'Custom Weaving',
+    'E-commerce Catalog API',
+  ],
+
   moq: {
     singlePiece: 1,
     singlePieceLabel: '1 piece (single-piece, reseller dropshipping & Under 999 orders)',
     starterTrialPack: '4–5 sarees',
     starterTrialPackLabel: '4–5 sarees B2B Starter Trial Pack (mix & match across fabrics at wholesale rates)',
     customWeaving: 15,
-    customWeavingLabel: '15 pieces per custom design (private loom development & custom dyeing)',
+    customWeavingPowerloom: 50,
+    customWeavingLabel: '15 pieces per design (handloom) / 50 pieces per design (powerloom)',
   },
 
   qualityControl: {

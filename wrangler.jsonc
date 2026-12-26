@@ -28,7 +28,8 @@
     "NEXT_PUBLIC_STORE_EMAIL": "support@weave365.com",
     "NEXT_PUBLIC_STORE_PHONE": "9919101369",
     "NEXT_PUBLIC_STORE_WHATSAPP": "919919101369",
-    "NEXT_PUBLIC_ADMIN_EMAILS": "abanzubair@gmail.com,weave365@gmail.com"
+    "NEXT_PUBLIC_ADMIN_EMAILS": "abanzubair@gmail.com,weave365@gmail.com",
+    "NEXT_PUBLIC_GOOGLE_MERCHANT_ID": "5083699508"
   },
   "observability": {
     "enabled": true

@@ -1,5 +1,6 @@
 import { getSeoMetadata } from '../../src/utils/seoHelper.js';
 import { siteUrl } from '../../src/config.js';
+import { RESELLER_FAQS, buildFaqPageSchema } from '../../src/data/landingFaqs.js';
 import ResellerFaqsClient from './ResellerFaqsClient.jsx';
 
 export const revalidate = 3600;
@@ -22,5 +23,17 @@ export async function generateMetadata() {
 }
 
 export default function ResellerFaqsRoute() {
-  return <ResellerFaqsClient />;
+  const faqSchema = buildFaqPageSchema(RESELLER_FAQS);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+      <ResellerFaqsClient />
+    </>
+  );
 }

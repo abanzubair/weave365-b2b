@@ -44,6 +44,7 @@ import {
   convertShippingInrToCurrency,
 } from '../services/internationalShippingService.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
+import GoogleCustomerReviewsOptIn from '../components/GoogleCustomerReviewsOptIn.jsx';
 
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { recordReferral } from '../utils/influencerHelpers.js';
@@ -2549,8 +2550,29 @@ export function CheckoutPage({
       }
     };
 
+    const destinationCountryCode = String(
+      recipient.country_code || activeCountryCode || 'IN'
+    ).toUpperCase().slice(0, 2);
+    const gcrEmail = String(user?.email || email || recipient.email || '').trim();
+    const estimatedDeliveryDays = destinationCountryCode === 'IN'
+      ? (shippingSpeed === 'expedited' ? 3 : 8)
+      : BUSINESS_FACTS.fulfillment.handlingDays.max + BUSINESS_FACTS.fulfillment.internationalTransitDays.max;
+    const gcrBaseDate = Number.isNaN(confirmedDate.getTime()) ? new Date() : confirmedDate;
+    const gcrEstimatedDate = new Date(gcrBaseDate.getTime() + estimatedDeliveryDays * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    const showGcrOptIn = !isQuoteRequestOrder && !isBankTransferOrder && !isPendingClearance && Boolean(gcrEmail);
+
     return (
       <div className="checkout-page-container checkout-success-page">
+        {showGcrOptIn && (
+          <GoogleCustomerReviewsOptIn
+            orderId={orderRef}
+            email={gcrEmail}
+            deliveryCountry={destinationCountryCode}
+            estimatedDeliveryDate={gcrEstimatedDate}
+          />
+        )}
         <article
           ref={successCardRef}
           tabIndex={-1}

@@ -1,5 +1,6 @@
 import { getSeoMetadata } from '../../src/utils/seoHelper.js';
 import { siteUrl } from '../../src/config.js';
+import { DROPSHIPPING_FAQS, buildFaqPageSchema } from '../../src/data/landingFaqs.js';
 import DropshippingClient from './DropshippingClient.jsx';
 
 export const revalidate = 3600;
@@ -22,5 +23,17 @@ export async function generateMetadata() {
 }
 
 export default function DropshippingRoute() {
-  return <DropshippingClient />;
+  const faqSchema = buildFaqPageSchema(DROPSHIPPING_FAQS);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+      <DropshippingClient />
+    </>
+  );
 }

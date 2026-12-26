@@ -98,56 +98,80 @@ registerCatalogMemoryInvalidator(() => {
 });
 
 function formatGoogleShoppingTitle(product, variant, brandName = 'Weave 365') {
-  let base = (product.title || product.metaTitle || 'Banarasi Collection')
-    .replace(new RegExp(`\\s*\\|?\\s*${brandName}\\s*$`, 'i'), '')
-    .trim();
-
   const cat = String(product.category || '').toLowerCase();
-  const targetCategoryPhrase = cat === 'suit' 
-    ? 'Banarasi Suit' 
-    : cat === 'dupatta' 
+  const targetCategoryPhrase = cat === 'suit'
+    ? 'Banarasi Unstitched Suit'
+    : cat === 'dupatta'
     ? 'Banarasi Dupatta'
-    : cat === 'lehenga' 
+    : cat === 'lehenga'
     ? 'Banarasi Lehenga'
     : cat === 'gharara'
     ? 'Banarasi Gharara'
     : 'Banarasi Saree';
 
-  if (!base.toLowerCase().includes('banarasi')) {
-    base = `${base} ${targetCategoryPhrase}`;
-  } else if (cat === 'saree' && !base.toLowerCase().includes('saree')) {
-    base = `${base} Saree`;
-  } else if (cat === 'suit' && !base.toLowerCase().includes('suit')) {
-    base = `${base} Suit`;
-  } else if (cat === 'gharara' && !base.toLowerCase().includes('gharara')) {
-    base = `${base} Gharara`;
+  const cleanExisting = (product.title || product.metaTitle || '')
+    .replace(new RegExp(`\\s*\\|?\\s*${brandName}\\s*$`, 'i'), '')
+    .replace(new RegExp(`^${brandName}\\s*[-–|]?\\s*`, 'i'), '')
+    .trim();
+
+  const fabric = String(product.fabric || '').trim();
+  const work = String(product.work || '').trim();
+  const color = String(variant?.color || '').trim();
+
+  let core = '';
+  if (fabric) {
+    const parts = [fabric];
+    if (work && !fabric.toLowerCase().includes(work.toLowerCase())) {
+      parts.push(work);
+    }
+    parts.push(targetCategoryPhrase);
+    core = parts.join(' ');
+  } else if (cleanExisting) {
+    core = cleanExisting;
+    if (!core.toLowerCase().includes('banarasi')) {
+      core = `${core} ${targetCategoryPhrase}`;
+    }
+  } else {
+    core = targetCategoryPhrase;
   }
 
-  if (!base.toLowerCase().startsWith(brandName.toLowerCase())) {
-    base = `${brandName} ${base}`;
+  if (color && !core.toLowerCase().includes(color.toLowerCase())) {
+    core = `${core} – ${color}`;
   }
 
-  if (variant?.color && !base.toLowerCase().includes(variant.color.toLowerCase())) {
-    base = `${base} - ${variant.color}`;
+  const suffix = ` | Wholesale & Dropshipping | ${brandName}`;
+  const maxCoreLen = 150 - suffix.length;
+  if (core.length > maxCoreLen) {
+    core = core.substring(0, maxCoreLen - 3).trim() + '...';
   }
 
-  if (base.length > 145) {
-    base = base.substring(0, 142).trim() + '...';
-  }
-
-  return base;
+  return `${core}${suffix}`;
 }
 
 function formatGoogleShoppingDescription(product, title, cat, brandName = 'Weave 365') {
+  const fabric = String(product.fabric || '').trim();
+  const work = String(product.work || '').trim();
+  const itemType = cat === 'suit'
+    ? 'Banarasi unstitched suit'
+    : cat === 'dupatta'
+    ? 'Banarasi dupatta'
+    : cat === 'lehenga'
+    ? 'Banarasi lehenga'
+    : cat === 'gharara'
+    ? 'Banarasi gharara'
+    : 'Banarasi saree';
+  const pieceLabel = [fabric, work, itemType].filter(Boolean).join(' ').trim() || title;
+  const motifDetail = work
+    ? `features authentic ${work} craftsmanship`
+    : 'features traditional Varanasi zari and motif craftsmanship';
+  const sizeDetail = cat === 'saree'
+    ? 'standard 6.3m length including blouse piece'
+    : 'authentic regional finishing';
   const baseDesc = (product.summary || product.description || '').trim();
-  const fabricStr = product.fabric ? `in ${product.fabric}` : 'in authentic handloom silk';
-  const workStr = product.work ? `featuring exquisite ${product.work} work` : 'with intricate gold and silver zari craftsmanship';
-  const itemType = cat === 'suit' ? 'Banarasi suit' : cat === 'dupatta' ? 'Banarasi dupatta' : cat === 'lehenga' ? 'Banarasi lehenga' : cat === 'gharara' ? 'Banarasi gharara' : 'Banarasi saree';
+  const extraNote = baseDesc && baseDesc.length > 30 ? ` ${baseDesc}` : '';
 
-  if (baseDesc && baseDesc.length > 30) {
-    return `${baseDesc}. Authentic handwoven ${itemType} ${fabricStr} ${workStr}, sourced directly from heritage Varanasi master weavers. Authentic Indian ethnic wear by ${brandName}.`;
-  }
-  return `Authentic handwoven ${title} ${fabricStr} ${workStr}. Sourced directly from heritage master weavers in Varanasi. Wholesale direct pricing with Silk Mark grade authenticity by ${brandName}.`;
+  const desc = `Direct from Varanasi weavers for boutiques, wholesalers, and online resellers. This ${pieceLabel} ${motifDetail}, ${sizeDetail}, and authentic regional quality.${extraNote} Available for bulk B2B wholesale, white-label blind dropshipping, and automated e-commerce API sync with India and worldwide shipping. Register at weave365.com to unlock direct wholesale pricing and high-resolution unbranded catalogs by ${brandName}.`;
+  return desc.length > 4950 ? desc.substring(0, 4947).trim() + '...' : desc;
 }
 
 /**
@@ -196,24 +220,37 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
     const weight = Number(product.weight) || 1.2;
     const availability = product.isOutOfStock ? 'out_of_stock' : 'in_stock';
 
+    const fabricSub = String(product.fabric || '').trim();
     let googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Sarees';
-    let productType = 'Ethnic Wear > Traditional Sarees > Banarasi Sarees';
+    let productType = fabricSub
+      ? `Apparel & Accessories > Ethnic Wear > Banarasi Sarees > ${fabricSub}`
+      : 'Apparel & Accessories > Ethnic Wear > Banarasi Sarees';
 
     if (cat === 'suit') {
       googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Salwar Kameez';
-      productType = 'Ethnic Wear > Suits & Dress Materials > Banarasi Suits';
+      productType = fabricSub
+        ? `Apparel & Accessories > Ethnic Wear > Banarasi Suits > ${fabricSub}`
+        : 'Apparel & Accessories > Ethnic Wear > Banarasi Suits';
     } else if (cat === 'dupatta') {
       googleCategory = 'Apparel & Accessories > Clothing Accessories > Scarves & Shawls';
-      productType = 'Ethnic Wear > Dupattas > Banarasi Dupattas';
+      productType = fabricSub
+        ? `Apparel & Accessories > Ethnic Wear > Banarasi Dupattas > ${fabricSub}`
+        : 'Apparel & Accessories > Ethnic Wear > Banarasi Dupattas';
     } else if (cat === 'lehenga') {
       googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Lehengas';
-      productType = 'Ethnic Wear > Lehengas > Banarasi Lehengas';
+      productType = fabricSub
+        ? `Apparel & Accessories > Ethnic Wear > Banarasi Lehengas > ${fabricSub}`
+        : 'Apparel & Accessories > Ethnic Wear > Banarasi Lehengas';
     } else if (cat === 'gharara') {
       googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Salwar Kameez';
-      productType = 'Ethnic Wear > Ghararas > Banarasi Ghararas';
+      productType = fabricSub
+        ? `Apparel & Accessories > Ethnic Wear > Banarasi Ghararas > ${fabricSub}`
+        : 'Apparel & Accessories > Ethnic Wear > Banarasi Ghararas';
     } else if (cat === 'under 999') {
       googleCategory = 'Apparel & Accessories > Clothing > Traditional & Ceremonial Clothing > Sarees';
-      productType = 'Ethnic Wear > Traditional Sarees > Budget Banarasi Sarees';
+      productType = fabricSub
+        ? `Apparel & Accessories > Ethnic Wear > Banarasi Sarees > Budget Under 999 > ${fabricSub}`
+        : 'Apparel & Accessories > Ethnic Wear > Banarasi Sarees > Budget Under 999';
     }
 
     for (const variant of activeVariants) {
@@ -256,6 +293,10 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
         ? `\n      <g:item_group_id>${escapeXml(product.id)}</g:item_group_id>`
         : '';
 
+      const materialXml = fabricSub
+        ? `\n      <g:material>${escapeXml(fabricSub)}</g:material>`
+        : '';
+
       itemsXml += `
     <item>
       <g:id>${escapeXml(variant.code)}</g:id>${itemGroupIdXml}
@@ -269,11 +310,13 @@ export function buildGoogleShoppingXml(products, siteUrlOverride = null) {
       <g:condition>new</g:condition>
       <g:age_group>adult</g:age_group>
       <g:gender>female</g:gender>
-      <g:color>${escapeXml(color)}</g:color>
+      <g:color>${escapeXml(color)}</g:color>${materialXml}
       <g:size>${escapeXml(size)}</g:size>
       <g:shipping_weight>${weight} kg</g:shipping_weight>
       <g:google_product_category>${escapeXml(googleCategory)}</g:google_product_category>
       <g:product_type>${escapeXml(productType)}</g:product_type>
+      <g:custom_label_0>Dropshipping-Ready</g:custom_label_0>
+      <g:custom_label_1>India-Domestic</g:custom_label_1>
     </item>`;
     }
   }

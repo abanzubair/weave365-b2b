@@ -225,7 +225,7 @@ export function ContactSection({
                 </div>
                 <div className="contact-item-info">
                   <span className="contact-label">Email Us</span>
-                  <a href="mailto:support@weave365.com" className="contact-value" style={{ color: 'inherit', textDecoration: 'none' }}>support@weave365.com</a>
+                  <a href="mailto:weave365@gmail.com" className="contact-value" style={{ color: 'inherit', textDecoration: 'none' }}>weave365@gmail.com</a>
                 </div>
               </div>
 
@@ -335,7 +335,7 @@ export function ContactPage({ navigate }) {
     "@type": "LocalBusiness",
     "name": "Weave 365",
     "image": `${siteUrl}/favicon.png`,
-    "email": "support@weave365.com",
+    "email": "weave365@gmail.com",
     "telephone": "+919919101369",
     "url": `${siteUrl}/contact`,
     "priceRange": "$$$$",
