@@ -153,6 +153,13 @@ async function verifyAdminToken(token, supabase) {
   return { ok: true, authUser };
 }
 
+const COUNTRY_PRICING_MEMORY_TTL_MS = 5 * 60 * 1000;
+let sharedPayloadCache = null;
+
+function invalidateSharedPayloadCache() {
+  sharedPayloadCache = null;
+}
+
 /**
  * GET /api/country-pricing
  * Fetches country configurations and current exchange rates directly from Supabase
@@ -167,22 +174,46 @@ export async function GET(request) {
     const token = authHeader.replace(/^Bearer\s+/i, '').trim();
 
     const detectedCountry = detectCountryFromHeaders(request);
-    const supabase = await getSupabase(wantsFresh && token ? token : null);
+    let isAuthorizedFresh = false;
+    let supabase = null;
+
+    if (wantsFresh && token) {
+      supabase = await getSupabase(token);
+      if (supabase) {
+        const adminCheck = await verifyAdminToken(token, supabase).catch(() => ({ ok: false }));
+        if (adminCheck.ok) {
+          isAuthorizedFresh = true;
+          invalidateSharedPayloadCache();
+          await Promise.all([
+            invalidateSheetDataCache(['country_pricing_config']),
+            invalidateEdgeDataCache(['table:country_pricing_configs_ordered']),
+          ]);
+        }
+      }
+    }
+
+    // Fast L1 isolate cache for country/rates/shipping data (only detectedCountry varies per visitor)
+    if (!isAuthorizedFresh && sharedPayloadCache && (Date.now() - sharedPayloadCache.timestamp < COUNTRY_PRICING_MEMORY_TTL_MS)) {
+      const body = `{"success":true,"detectedCountry":${JSON.stringify(detectedCountry)},${sharedPayloadCache.tailJson}`;
+      return new Response(body, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'private, no-store, max-age=0',
+          'Vary': 'CF-IPCountry, X-Vercel-IP-Country',
+          ...corsHeaders,
+        },
+      });
+    }
+
+    if (!supabase) {
+      supabase = await getSupabase(null);
+    }
 
     let countries = [];
 
     if (supabase) {
       try {
-        if (wantsFresh && token) {
-          const adminCheck = await verifyAdminToken(token, supabase);
-          if (adminCheck.ok) {
-            await Promise.all([
-              invalidateSheetDataCache(['country_pricing_config']),
-              invalidateEdgeDataCache(['table:country_pricing_configs_ordered']),
-            ]);
-          }
-        }
-
         // 1. Fetch sheet_data table via Edge Cache
         let sheetCountries = [];
         try {
@@ -234,8 +265,17 @@ export async function GET(request) {
       countries = INITIAL_COUNTRIES.map((c, idx) => normalizeCountryEntry(c, null, idx));
     }
 
-    const [{ rates, provider, lastUpdated, nextRefresh, cacheStatus }, shippingRes] = await Promise.all([
-      getExchangeRates(),
+    const [exchangeRes, shippingRes] = await Promise.all([
+      getExchangeRates().catch((err) => {
+        console.warn('[CountryPricingHandler] Exchange rate fallback:', err?.message || err);
+        return {
+          rates: DEFAULT_BASELINE_RATES,
+          provider: 'Baseline Fallback',
+          lastUpdated: new Date().toISOString(),
+          nextRefresh: null,
+          cacheStatus: 'Fallback',
+        };
+      }),
       loadShippingPartnersFromSupabase(supabase, { fallbackToSeed: true, activeOnly: true }).catch(() => ({
         partners: getDefaultShippingPartners(),
         source: 'seed',
@@ -243,25 +283,24 @@ export async function GET(request) {
       })),
     ]);
 
+    const { rates, provider, lastUpdated, nextRefresh, cacheStatus } = exchangeRes;
+    const tailJson =
+      `"defaultCountry":"IN","countries":${JSON.stringify(countries)},"exchangeRates":${JSON.stringify(rates)},"exchangeRateMeta":${JSON.stringify({
+        provider,
+        lastUpdated,
+        nextRefresh,
+        cacheStatus,
+      })},"shippingPartners":${JSON.stringify(shippingRes?.partners || getDefaultShippingPartners())},"shippingPartnersMeta":${JSON.stringify({
+        source: shippingRes?.source || 'seed',
+        hasConfiguredPartners: Boolean(shippingRes?.hasConfiguredPartners),
+      })}}`;
+
+    if (supabase && isRealSupabaseClient(supabase)) {
+      sharedPayloadCache = { tailJson, timestamp: Date.now() };
+    }
+
     return new Response(
-      JSON.stringify({
-        success: true,
-        detectedCountry,
-        defaultCountry: 'IN',
-        countries,
-        exchangeRates: rates,
-        exchangeRateMeta: {
-          provider,
-          lastUpdated,
-          nextRefresh,
-          cacheStatus,
-        },
-        shippingPartners: shippingRes?.partners || getDefaultShippingPartners(),
-        shippingPartnersMeta: {
-          source: shippingRes?.source || 'seed',
-          hasConfiguredPartners: Boolean(shippingRes?.hasConfiguredPartners),
-        },
-      }),
+      `{"success":true,"detectedCountry":${JSON.stringify(detectedCountry)},${tailJson}`,
       {
         status: 200,
         headers: {
@@ -324,6 +363,7 @@ export async function POST(request) {
 
     if (action === 'refresh_exchange_rates') {
       const refreshed = await refreshExchangeRates();
+      invalidateSharedPayloadCache();
       return new Response(
         JSON.stringify({
           success: true,
@@ -469,6 +509,7 @@ export async function POST(request) {
         console.warn('[CountryPricingHandler] sheet_data sync note:', sheetErr.message);
       }
 
+      invalidateSharedPayloadCache();
       await Promise.all([
         invalidateSheetDataCache('country_pricing_config'),
         invalidateEdgeDataCache([

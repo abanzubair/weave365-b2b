@@ -773,7 +773,8 @@ export async function fetchCatalogFromSupabase(supabase, options = {}) {
     const transformed = allProducts.map((row) =>
       transformSupabaseRowToCatalog(row, variantsByProductId.get(row.id) || [], { includeCost })
     );
-    return includeWholesale ? transformed : transformed.filter((p) => !isWholesaleProduct(p));
+    const scoped = includeWholesale ? transformed : transformed.filter((p) => !isWholesaleProduct(p));
+    return includeCost ? scoped : stripCostFromCatalog(scoped);
   };
 
   const rows = await getOrFetchEdgeCached(
@@ -787,8 +788,9 @@ export async function fetchCatalogFromSupabase(supabase, options = {}) {
   );
 
   if (!Array.isArray(rows) || rows.length === 0) return null;
-  const filtered = includeWholesale ? rows : rows.filter((p) => !isWholesaleProduct(p));
-  return includeCost ? filtered : stripCostFromCatalog(filtered);
+  // Cost fields are already stripped inside loadRaw() before caching when includeCost is false,
+  // so avoid deep-cloning all products & variants on every L1/L2/L3 cache hit.
+  return includeWholesale ? rows : rows.filter((p) => !isWholesaleProduct(p));
 }
 
 /**

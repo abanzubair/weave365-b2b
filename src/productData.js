@@ -27,7 +27,7 @@ const safeCache = typeof cache === 'function' ? cache : (fn) => fn;
 
 // In-memory cache for Edge Worker isolates to prevent CPU limit exceeded (Error 1102) on Cloudflare Pages
 const memoryCache = new Map();
-const DEFAULT_CACHE_TTL_MS = typeof window === 'undefined' ? 60 * 1000 : 5 * 60 * 1000;
+const DEFAULT_CACHE_TTL_MS = 5 * 60 * 1000;
 const BROWSER_CACHE_PREFIX = 'weave_cache_';
 const BROWSER_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes (aligned with edge cache)
 
@@ -61,7 +61,7 @@ function setBrowserStorageCache(key, data) {
 let normalizedProductsCache = null;
 let normalizedProductsEpoch = null;
 let normalizedProductsTimestamp = 0;
-const NORMALIZED_CACHE_TTL_MS = typeof window === 'undefined' ? 60 * 1000 : 5 * 60 * 1000;
+const NORMALIZED_CACHE_TTL_MS = 5 * 60 * 1000;
 
 registerCatalogMemoryInvalidator(() => {
   memoryCache.clear();

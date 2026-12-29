@@ -22,9 +22,10 @@ import { WhatsappIcon } from '../WhatsappIcon.jsx';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../../utils/imageOptimizer.js';
 import { trackEvent, trackWhatsAppClick } from '../../utils/analytics.js';
 import { WHOLESALE_CONTENT, getProductWhatsAppUrl } from '../../data/wholesaleContent.js';
+import { useCountryCurrency } from '../../store/useCountryCurrency.js';
+import { getLocalizedPrice } from '../../services/pricingService.js';
 import {
   buildWholesaleAltText,
-  formatWholesaleInr,
   getWholesaleMoqLabel,
   getWholesaleProductCode,
   getWholesaleProductPrice,
@@ -92,9 +93,14 @@ export function WholesaleLightbox({
       .filter(Boolean);
   }, [product]);
 
+  const { currentCountry, exchangeRates } = useCountryCurrency();
   const code = getWholesaleProductCode(product);
   const title = String(product?.title || product?.name || code || 'Wholesale Lot').trim();
   const price = getWholesaleProductPrice(product);
+  const localizedPrice = useMemo(
+    () => (price > 0 ? getLocalizedPrice(price, currentCountry, exchangeRates) : null),
+    [price, currentCountry, exchangeRates]
+  );
   const moqLabel = getWholesaleMoqLabel(product);
   const specs = product?.specs && typeof product.specs === 'object' ? product.specs : {};
   const fabric = String(product?.fabric || specs.fabric || '').trim();
@@ -561,7 +567,7 @@ export function WholesaleLightbox({
           </div>
 
           <div className="ws-lightbox__price-row">
-            <span className="ws-lightbox__price">{formatWholesaleInr(price)}</span>
+            <span className="ws-lightbox__price">{localizedPrice ? localizedPrice.formatted : '—'}</span>
             <span className="ws-lightbox__unit">{wholesaleUnit}</span>
           </div>
 

@@ -7,8 +7,9 @@ import {
   WholesaleProductCard,
   WholesaleLightbox,
   getWholesaleProductCode,
-  formatWholesaleInr,
 } from '../../../src/components/wholesale/index.js';
+import { useCountryCurrency } from '../../../src/store/useCountryCurrency.js';
+import { getLocalizedPrice } from '../../../src/services/pricingService.js';
 import { WHOLESALE_CONTENT, getLandingWhatsAppUrl } from '../../../src/data/wholesaleContent.js';
 import { trackWhatsAppClick } from '../../../src/utils/analytics.js';
 
@@ -71,6 +72,7 @@ export default function WholesaleCatalogClient({
   const router = useRouter();
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const { currentCountry, exchangeRates } = useCountryCurrency();
 
   useEffect(() => {
     setSearchInput(initialQuery);
@@ -135,14 +137,16 @@ export default function WholesaleCatalogClient({
   );
 
   const priceRangeText = useMemo(() => {
-    const min = summary?.minPrice;
-    const max = summary?.maxPrice;
-    if (min == null && max == null) return '—';
-    if (min != null && max != null && min !== max) {
-      return `${formatWholesaleInr(min)} – ${formatWholesaleInr(max)}`;
+    const min = Number(summary?.minPrice);
+    const max = Number(summary?.maxPrice);
+    const hasMin = Number.isFinite(min) && min > 0;
+    const hasMax = Number.isFinite(max) && max > 0;
+    if (!hasMin && !hasMax) return '—';
+    if (hasMin && hasMax && min !== max) {
+      return `${getLocalizedPrice(min, currentCountry, exchangeRates).formatted} – ${getLocalizedPrice(max, currentCountry, exchangeRates).formatted}`;
     }
-    return formatWholesaleInr(min ?? max);
-  }, [summary]);
+    return getLocalizedPrice(hasMin ? min : max, currentCountry, exchangeRates).formatted;
+  }, [summary, currentCountry, exchangeRates]);
 
   const fabricChips = useMemo(() => {
     if (!Array.isArray(facets?.fabrics)) return [];

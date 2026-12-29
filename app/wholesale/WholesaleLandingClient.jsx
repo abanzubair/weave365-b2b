@@ -6,10 +6,11 @@ import {
   WholesaleLightbox,
   getWholesaleProductCode,
   getWholesaleProductPrice,
-  formatWholesaleInr,
   getWholesaleMoqLabel,
   buildWholesaleAltText,
 } from '../../src/components/wholesale/index.js';
+import { useCountryCurrency } from '../../src/store/useCountryCurrency.js';
+import { getLocalizedPrice } from '../../src/services/pricingService.js';
 import { WHOLESALE_CONTENT, getLandingWhatsAppUrl, getProductWhatsAppUrl } from '../../src/data/wholesaleContent.js';
 import { WhatsappIcon } from '../../src/components/WhatsappIcon.jsx';
 import { BUSINESS_FACTS } from '../../src/data/businessFacts.js';
@@ -122,7 +123,7 @@ function getWholesaleCategoryBucket(product) {
   return 'other';
 }
 
-function WholesaleCategoryRail({ id, title, items, onSelectLot }) {
+function WholesaleCategoryRail({ id, title, items, onSelectLot, currentCountry, exchangeRates }) {
   const [railTab, setRailTab] = useState('all');
   const trackRef = useRef(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -236,6 +237,8 @@ function WholesaleCategoryRail({ id, title, items, onSelectLot }) {
           const code = getWholesaleProductCode(product);
           const price = getWholesaleProductPrice(product);
           const compareAt = Number(product?.compareAtPrice) > price ? Number(product.compareAtPrice) : null;
+          const localizedPrice = price > 0 ? getLocalizedPrice(price, currentCountry, exchangeRates) : null;
+          const localizedCompareAt = compareAt ? getLocalizedPrice(compareAt, currentCountry, exchangeRates) : null;
           const tags = Array.isArray(product?.tags) ? product.tags : [];
           const isBestSeller = tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t));
           const badge = compareAt
@@ -297,12 +300,12 @@ function WholesaleCategoryRail({ id, title, items, onSelectLot }) {
                 <div className="ws-ref-card__info">
                   <span className="ws-ref-card__eyebrow">{subtitle}</span>
                   <h3 className="ws-ref-card__title">{product.title}</h3>
-                  {price > 0 && (
+                  {localizedPrice && (
                     <>
                       <p className="ws-ref-card__price">
-                        <span>{formatWholesaleInr(price)}</span>
-                        {compareAt && (
-                          <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
+                        <span>{localizedPrice.formatted}</span>
+                        {localizedCompareAt && (
+                          <s className="ws-ref-card__compare">{localizedCompareAt.formatted}</s>
                         )}
                       </p>
                       <span className="ws-ref-card__tax-note">Excluding GST &amp; shipping</span>
@@ -382,6 +385,21 @@ export default function WholesaleLandingClient({
 }) {
   const [activeStep, setActiveStep] = useState(0);
   const [lightboxState, setLightboxState] = useState({ products: [], index: -1 });
+  const { currentCountry, exchangeRates } = useCountryCurrency();
+
+  const activeCurrency = useMemo(
+    () => getLocalizedPrice(0, currentCountry, exchangeRates).currency || 'INR',
+    [currentCountry, exchangeRates]
+  );
+
+  const formatPrice = useCallback(
+    (amount) => {
+      const num = Number(amount);
+      if (!Number.isFinite(num) || num <= 0) return '—';
+      return getLocalizedPrice(num, currentCountry, exchangeRates).formatted;
+    },
+    [currentCountry, exchangeRates]
+  );
 
   const landingWaUrl = useMemo(() => getLandingWhatsAppUrl(), []);
 
@@ -409,11 +427,16 @@ export default function WholesaleLandingClient({
   const heroProduct = carouselLots[0] || null;
   const heroRawImg = heroProduct?.cover || heroProduct?.images?.[0] || '/reseller_premium_catalog_display.webp';
   const heroImgUrl = heroRawImg.startsWith('http')
-    ? getOptimizedImageUrl(heroRawImg, 1200)
+    ? getOptimizedImageUrl(heroRawImg, 960)
     : heroRawImg;
   const heroImgAlt = heroProduct
     ? `${buildWholesaleAltText(heroProduct)} – Hero view`
     : 'Weave 365 Varanasi Banarasi wholesale saree collection';
+
+  const heroMatrixRows = useMemo(() => {
+    if (!Array.isArray(rateMatrix) || rateMatrix.length === 0) return [];
+    return rateMatrix.slice(0, 3);
+  }, [rateMatrix]);
 
   // Live product details strictly when a real DB lot exists (zero fabricated numbers)
   const liveCode = heroProduct ? getWholesaleProductCode(heroProduct) : '';
@@ -433,11 +456,11 @@ export default function WholesaleLandingClient({
     const max = Number(summary?.maxPrice);
     if (Number.isFinite(min) && min > 0 && Number.isFinite(max) && max > 0) {
       return min === max
-        ? `${formatWholesaleInr(min)} / pc`
-        : `${formatWholesaleInr(min)} – ${formatWholesaleInr(max)} / pc`;
+        ? `${formatPrice(min)} / pc`
+        : `${formatPrice(min)} – ${formatPrice(max)} / pc`;
     }
     return null;
-  }, [summary?.minPrice, summary?.maxPrice]);
+  }, [summary?.minPrice, summary?.maxPrice, formatPrice]);
 
   const liveDistinctFabrics = Number(summary?.distinctFabrics) > 0
     ? Number(summary.distinctFabrics)
@@ -477,51 +500,175 @@ export default function WholesaleLandingClient({
 
   return (
     <div className="wholesale-page ws-edge">
-      {/* Band 1 — Asymmetric Hero over soft sky-blue radial wash */}
+      {/* Band 1 — Static Matte Editorial Split Hero with Wholesale Quote Collage */}
       <section className="ws-edge-hero" aria-labelledby="wholesale-hero-title">
         <div className="ws-edge-container">
           <div className="ws-edge-hero__grid">
             <div className="ws-edge-hero__copy">
-              <h1 id="wholesale-hero-title" className="ws-edge-h1">
-                {WHOLESALE_CONTENT.hero.title}
+              <h1 id="wholesale-hero-title" className="ws-edge-hero__title">
+                Wholesale Banarasi Sarees
+                <span className="ws-edge-hero__title-break">Direct from Varanasi.</span>
               </h1>
-              <p className="ws-edge-lead">{WHOLESALE_CONTENT.hero.subtitle}</p>
+              <p className="ws-edge-hero__desc">{WHOLESALE_CONTENT.hero.subtitle}</p>
               <div className="ws-edge-hero__actions">
                 <Link
                   href={WHOLESALE_CONTENT.hero.primaryCta.href}
-                  className="ws-edge-pill-btn"
+                  className="ws-hero-btn-primary"
                 >
-                  <ShoppingBag size={17} />
-                  <span>{WHOLESALE_CONTENT.hero.primaryCta.label}</span>
+                  {WHOLESALE_CONTENT.hero.primaryCta.label}
                 </Link>
                 <a
                   href={landingWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ws-edge-text-link"
+                  className="ws-hero-btn-secondary"
                   onClick={() => handleLandingWhatsAppClick('Hero WhatsApp Desk')}
                 >
-                  <MessageCircle size={16} />
-                  <span>{WHOLESALE_CONTENT.hero.secondaryCta.label}</span>
+                  {WHOLESALE_CONTENT.hero.secondaryCta.label}
                 </a>
               </div>
             </div>
 
-            <Link
-              href="/wholesale/products"
-              className="ws-edge-hero__media"
-              aria-label="Browse all live wholesale Banarasi sarees"
+            <div
+              className="ws-hc"
+              role="region"
+              aria-label="Live wholesale rate summary and trade highlights"
             >
-              <img
-                src={heroImgUrl}
-                alt={heroImgAlt}
-                width={800}
-                height={800}
-                loading="eager"
-                fetchPriority="high"
-                className="ws-edge-hero__img"
-              />
-            </Link>
+              <div className="ws-hc-backdrop" aria-hidden="true" />
+              <div className="ws-hc-corner" aria-hidden="true" />
+
+              <div className="ws-hc-rail" aria-hidden="true">
+                <span className="ws-hc-tile">
+                  <strong className="ws-hc-tile__val">{`${BUSINESS_FACTS.qualityControl.checkpoints}-Pt`}</strong>
+                  <span className="ws-hc-tile__lbl">QC</span>
+                </span>
+                <span className="ws-hc-tile">
+                  <strong className="ws-hc-tile__val">GST</strong>
+                  <span className="ws-hc-tile__lbl">Invoice</span>
+                </span>
+                <span className="ws-hc-tile">
+                  <strong className="ws-hc-tile__val">IEC</strong>
+                  <span className="ws-hc-tile__lbl">Export</span>
+                </span>
+                <span className="ws-hc-tile">
+                  <strong className="ws-hc-tile__val">4–5</strong>
+                  <span className="ws-hc-tile__lbl">Trial</span>
+                </span>
+              </div>
+
+              <div className="ws-hc-note">
+                <p>Mix fabrics in a {BUSINESS_FACTS.moq.starterTrialPack} starter pack at real wholesale rates.</p>
+                <p>Formal GST invoice included with every order.</p>
+              </div>
+
+              <div className="ws-hc-card">
+                <div className="ws-hc-card__head">
+                  <span className="ws-hc-card__eyebrow">
+                    {BUSINESS_FACTS.address.addressLocality} Wholesale Rate Desk
+                  </span>
+                  <span className="ws-hc-card__currency">{activeCurrency}</span>
+                </div>
+
+                <div className="ws-hc-status">
+                  <span className="ws-hc-status__left">
+                    <Layers size={13} />
+                    <span>
+                      {liveLotCount > 0 ? `${liveLotCount} ready designs` : 'Ready stock sets'}
+                    </span>
+                  </span>
+                  <span className="ws-hc-status__right">
+                    {BUSINESS_FACTS.fulfillment.handlingLabel}
+                  </span>
+                </div>
+
+                {heroMatrixRows.length > 0 ? (
+                  <dl className="ws-hc-rows">
+                    {heroMatrixRows.map((row) => {
+                      const rowPrice = row.minPrice && row.maxPrice
+                        ? (row.minPrice === row.maxPrice
+                          ? formatPrice(row.minPrice)
+                          : `${formatPrice(row.minPrice)} – ${formatPrice(row.maxPrice)}`)
+                        : '—';
+                      return (
+                        <div key={`${row.fabric}-${row.weave}`} className="ws-hc-row">
+                          <dt>{row.fabric}</dt>
+                          <dd>{rowPrice}</dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                ) : (
+                  <dl className="ws-hc-rows">
+                    {livePriceBand && (
+                      <div className="ws-hc-row">
+                        <dt>Live Rate Band</dt>
+                        <dd>{livePriceBand}</dd>
+                      </div>
+                    )}
+                    <div className="ws-hc-row">
+                      <dt>Starter Trial Pack</dt>
+                      <dd>{BUSINESS_FACTS.moq.starterTrialPack}</dd>
+                    </div>
+                    <div className="ws-hc-row">
+                      <dt>Custom Weaving</dt>
+                      <dd>{`${BUSINESS_FACTS.moq.customWeaving} pcs / design`}</dd>
+                    </div>
+                  </dl>
+                )}
+
+                <p className="ws-hc-card__foot">
+                  <span><Check size={13} /> {BUSINESS_FACTS.qualityControl.checkpoints}-Point QC</span>
+                  <span><Check size={13} /> HSN {BUSINESS_FACTS.fulfillment.hsCodes.join(' / ')}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-column wholesale quick-action strip */}
+          <div className="ws-hero-strip" aria-label="Wholesale quick links">
+            <div className="ws-hero-strip__item">
+              <div className="ws-hero-strip__heading">
+                <Layers size={18} />
+                <span>Ready Stock Sets</span>
+              </div>
+              <a
+                href={hasLiveLots ? '#wholesale-live-lots' : '/wholesale/products'}
+                className="ws-hero-strip__btn"
+              >
+                {hasLiveLots
+                  ? `View ${liveLotCount} Live Lots`
+                  : 'Open Catalog'}
+              </a>
+            </div>
+
+            <div className="ws-hero-strip__item">
+              <div className="ws-hero-strip__heading">
+                <FileCheck2 size={18} />
+                <span>{`${activeCurrency} Rate Sheet`}</span>
+              </div>
+              <a
+                href={Array.isArray(rateMatrix) && rateMatrix.length > 0 ? '#wholesale-rate-sheet' : '/wholesale/products'}
+                className="ws-hero-strip__btn"
+              >
+                {Array.isArray(rateMatrix) && rateMatrix.length > 0 ? 'View Rate Sheet' : 'Browse Catalog'}
+              </a>
+            </div>
+
+            <div className="ws-hero-strip__item">
+              <div className="ws-hero-strip__heading">
+                <ShieldCheck size={18} />
+                <span>Custom &amp; Export</span>
+              </div>
+              <a
+                href={landingWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ws-hero-strip__btn"
+                onClick={() => handleLandingWhatsAppClick('Hero Strip WhatsApp')}
+              >
+                WhatsApp Inquiry
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -600,7 +747,7 @@ export default function WholesaleLandingClient({
                       <p className="ws-edge-preview-title">{heroProduct.title}</p>
                       {livePrice > 0 && (
                         <p className="ws-edge-preview-price">
-                          {formatWholesaleInr(livePrice)} <span>/ pc wholesale</span>
+                          {formatPrice(livePrice)} <span>/ pc wholesale</span>
                         </p>
                       )}
                       <p className="ws-edge-preview-small">
@@ -718,6 +865,8 @@ export default function WholesaleLandingClient({
                   title={rail.title}
                   items={rail.items}
                   onSelectLot={handleSelectLot}
+                  currentCountry={currentCountry}
+                  exchangeRates={exchangeRates}
                 />
               ))}
             </div>
@@ -760,7 +909,7 @@ export default function WholesaleLandingClient({
               <div className="ws-edge-split__text">
                 <h3 className="ws-edge-h3">Transparent rates &amp; clear MOQs</h3>
                 <p className="ws-edge-body">
-                  Every design displays real INR wholesale pricing upfront—open any card to check its exact set size and MOQ. Start with a {BUSINESS_FACTS.moq.starterTrialPack} trial pack or place {BUSINESS_FACTS.moq.customWeaving}-piece custom loom orders.
+                  Every design displays real {activeCurrency} wholesale pricing upfront—open any card to check its exact set size and MOQ. Start with a {BUSINESS_FACTS.moq.starterTrialPack} trial pack or place {BUSINESS_FACTS.moq.customWeaving}-piece custom loom orders.
                 </p>
               </div>
               <div className="ws-edge-split__visual">
@@ -778,7 +927,7 @@ export default function WholesaleLandingClient({
                     )}
                     {livePriceBand && (
                       <div className="ws-edge-fact-row">
-                        <dt>Current INR Rate Band</dt>
+                        <dt>Current {activeCurrency} Rate Band</dt>
                         <dd>{livePriceBand}</dd>
                       </div>
                     )}
@@ -906,7 +1055,7 @@ export default function WholesaleLandingClient({
                       <th scope="col">Fabric</th>
                       <th scope="col">Weave / Grade</th>
                       <th scope="col">Ready Sets</th>
-                      <th scope="col">Wholesale Rate (INR)</th>
+                      <th scope="col">Wholesale Rate ({activeCurrency})</th>
                       <th scope="col">Set Weight</th>
                       {showLengthCol && <th scope="col">Length</th>}
                       <th scope="col">MOQ / Set</th>
@@ -917,8 +1066,8 @@ export default function WholesaleLandingClient({
                     {rateMatrix.map((row) => {
                       const priceText = row.minPrice && row.maxPrice
                         ? (row.minPrice === row.maxPrice
-                          ? `${formatWholesaleInr(row.minPrice)}${row.unit ? ` ${row.unit}` : ''}`
-                          : `${formatWholesaleInr(row.minPrice)} – ${formatWholesaleInr(row.maxPrice)}${row.unit ? ` ${row.unit}` : ''}`)
+                          ? `${formatPrice(row.minPrice)}${row.unit ? ` ${row.unit}` : ''}`
+                          : `${formatPrice(row.minPrice)} – ${formatPrice(row.maxPrice)}${row.unit ? ` ${row.unit}` : ''}`)
                         : '—';
                       const formatWt = (g) => (g >= 1000 ? `${(g / 1000).toFixed(g % 1000 === 0 ? 0 : 1)} kg` : `${g} g`);
                       const weightText = row.minWeightGrams && row.maxWeightGrams

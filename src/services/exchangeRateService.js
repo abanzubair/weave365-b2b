@@ -71,12 +71,13 @@ async function loadPersistentCache() {
     );
 
     if (data?.rates && typeof data.rates === 'object' && Object.keys(data.rates).length > 0) {
+      const parsedExpires = Number(data.expires_at);
       return {
         rates: data.rates,
         provider: data.provider || DEFAULT_PROVIDER,
         lastUpdated: data.last_updated,
         nextRefresh: data.next_refresh,
-        expiresAt: data.expires_at || 0,
+        expiresAt: Number.isFinite(parsedExpires) ? parsedExpires : (Date.parse(data.expires_at) || 0),
       };
     }
 
@@ -184,8 +185,8 @@ async function fetchRatesFromProvider() {
     // Update in-memory cache
     inMemoryCache = newCache;
 
-    // Asynchronously save to persistent storage
-    void savePersistentCache(newCache);
+    // Asynchronously save to persistent storage without unhandled rejection warnings
+    void savePersistentCache(newCache).catch(() => {});
 
     return newCache;
   } catch (err) {

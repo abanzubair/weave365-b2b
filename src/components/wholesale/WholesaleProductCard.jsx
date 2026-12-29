@@ -15,6 +15,8 @@ import {
 } from '../../utils/imageOptimizer.js';
 import { trackEvent, trackWhatsAppClick } from '../../utils/analytics.js';
 import { getProductWhatsAppUrl } from '../../data/wholesaleContent.js';
+import { useCountryCurrency } from '../../store/useCountryCurrency.js';
+import { getLocalizedPrice } from '../../services/pricingService.js';
 import { WhatsappIcon } from '../WhatsappIcon.jsx';
 import {
   getWholesaleProductCode,
@@ -65,11 +67,21 @@ export function WholesaleProductCard({
   const imgRef = useRef(null);
   const [imgSrc, setImgSrc] = useState('');
   const [imgFailed, setImgFailed] = useState(false);
+  const { currentCountry, exchangeRates } = useCountryCurrency();
 
   const resolvedSrc = imgSrc || optimizedSrc || fallbackSrc;
   const code = getWholesaleProductCode(product);
   const title = String(product?.title || product?.name || code || 'Wholesale Lot').trim();
   const price = getWholesaleProductPrice(product);
+  const compareAt = Number(product?.compareAtPrice) > price ? Number(product.compareAtPrice) : null;
+  const localizedPrice = useMemo(
+    () => (price > 0 ? getLocalizedPrice(price, currentCountry, exchangeRates) : null),
+    [price, currentCountry, exchangeRates]
+  );
+  const localizedCompareAt = useMemo(
+    () => (compareAt ? getLocalizedPrice(compareAt, currentCountry, exchangeRates) : null),
+    [compareAt, currentCountry, exchangeRates]
+  );
   const moqLabel = getWholesaleMoqLabel(product);
   const altText = buildWholesaleAltText(product);
   const shouldLoadEager = Boolean(priority || eager);
@@ -112,7 +124,6 @@ export function WholesaleProductCard({
 
   if (!product) return null;
 
-  const compareAt = Number(product?.compareAtPrice) > price ? Number(product.compareAtPrice) : null;
   const tags = Array.isArray(product?.tags) ? product.tags : [];
   const isBestSeller = tags.some((t) => ['top-seller', 'best-seller', 'fast-moving'].includes(t));
   const badge = compareAt
@@ -136,7 +147,7 @@ export function WholesaleProductCard({
       }}
       role="button"
       tabIndex={0}
-      aria-label={`View ${title}${code ? ` (${code})` : ''}${price > 0 ? `, ${formatWholesaleInr(price)}` : ''}${moqLabel ? `, ${moqLabel}` : ''}`}
+      aria-label={`View ${title}${code ? ` (${code})` : ''}${localizedPrice ? `, ${localizedPrice.formatted}` : ''}${moqLabel ? `, ${moqLabel}` : ''}`}
       data-sku={code || undefined}
     >
       {badge && (
@@ -174,12 +185,12 @@ export function WholesaleProductCard({
           <h3 className="ws-ref-card__title" title={title}>
             {title}
           </h3>
-          {price > 0 && (
+          {localizedPrice && (
             <>
               <p className="ws-ref-card__price">
-                <span>{formatWholesaleInr(price)}</span>
-                {compareAt && (
-                  <s className="ws-ref-card__compare">{formatWholesaleInr(compareAt)}</s>
+                <span>{localizedPrice.formatted}</span>
+                {localizedCompareAt && (
+                  <s className="ws-ref-card__compare">{localizedCompareAt.formatted}</s>
                 )}
               </p>
               <span className="ws-ref-card__tax-note">Excluding GST &amp; shipping</span>
