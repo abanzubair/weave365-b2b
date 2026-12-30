@@ -86,6 +86,7 @@
   font-weight: var(--button-weight);
   line-height: var(--leading-none);
   text-decoration: none;
+  text-align: center;
   cursor: pointer;
   box-sizing: border-box;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
@@ -104,15 +105,15 @@
 }
 
 .sl-btn-secondary {
-  border: 1px solid rgba(79, 70, 229, 0.28);
-  background-color: var(--indigo-50);
-  color: var(--indigo-700);
+  border: 1px solid var(--slate-500);
+  background-color: var(--indigo-100);
+  color: var(--slate-900);
 }
 
 .sl-btn-secondary:hover {
-  border-color: var(--indigo-600);
-  color: var(--indigo-700);
-  background-color: var(--indigo-100);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
+  background-color: color-mix(in srgb, var(--indigo-100) 84%, var(--slate-900) 16%);
 }
 
 .sl-btn-arrow {
@@ -280,15 +281,15 @@
 }
 
 .sl-hero .sl-btn-secondary {
-  background-color: var(--indigo-50);
-  border-color: rgba(79, 70, 229, 0.28);
-  color: var(--indigo-700);
+  background-color: var(--indigo-100);
+  border-color: var(--slate-500);
+  color: var(--slate-900);
 }
 
 .sl-hero .sl-btn-secondary:hover {
-  background-color: var(--indigo-100);
-  border-color: var(--indigo-600);
-  color: var(--indigo-700);
+  background-color: color-mix(in srgb, var(--indigo-100) 84%, var(--slate-900) 16%);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
 }
 
 .sl-utility-link {
@@ -498,9 +499,9 @@
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-full);
-  background-color: var(--sl-accent-soft);
-  border: 1px solid var(--sl-accent-border);
-  color: var(--color-text-heading);
+  background-color: var(--indigo-100);
+  border: 1px solid var(--slate-500);
+  color: var(--slate-900);
   font-size: var(--small-size);
   font-weight: var(--fw-bold);
   display: inline-flex;
@@ -638,7 +639,6 @@
 .sl-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  container-type: inline-size;
   background-color: var(--color-bg-surface);
   border-top: 1px solid rgba(17, 24, 39, 0.16);
   border-bottom: 1px solid var(--color-border-default);
@@ -732,10 +732,11 @@
   color: var(--color-text-heading);
 }
 
-@container (width < 640px) {
+@media (max-width: 640px) {
   .sl-table-wrap {
     border: none;
     background-color: transparent;
+    overflow: visible;
   }
 
   .sl-table,
@@ -755,21 +756,42 @@
 
   .sl-table tbody tr {
     margin-bottom: var(--space-4);
-    border: 1px solid var(--color-border-default);
+    border: 1px solid rgba(17, 24, 39, 0.16);
     border-radius: var(--radius-md);
     background-color: var(--neutral-0);
     overflow: hidden;
   }
 
-  .sl-table .sl-row-label {
+  .sl-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .sl-table .sl-row-label,
+  .sl-table tbody tr:last-child .sl-row-label {
     width: 100%;
-    background-color: var(--indigo-50);
+    background-color: var(--indigo-100);
+    border-bottom: 1px solid rgba(17, 24, 39, 0.14);
   }
 
   .sl-table td.is-accent,
-  .sl-table td.sl-muted {
+  .sl-table tbody tr:last-child td.is-accent {
+    background-color: var(--indigo-75);
     border-left: none;
     border-right: none;
+    border-bottom: 1px solid rgba(17, 24, 39, 0.12);
+  }
+
+  .sl-table td.sl-muted,
+  .sl-table tbody tr:last-child td.sl-muted {
+    background-color: var(--neutral-0);
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-default);
+  }
+
+  .sl-table tbody tr td:last-child,
+  .sl-table tbody tr:last-child td:last-child {
+    border-bottom: none;
   }
 
   .sl-table td.is-accent::before,
@@ -847,15 +869,15 @@
 }
 
 .sl-closing .sl-btn-secondary {
-  background-color: var(--indigo-50);
-  border-color: rgba(79, 70, 229, 0.28);
-  color: var(--indigo-700);
+  background-color: var(--indigo-100);
+  border-color: var(--slate-500);
+  color: var(--slate-900);
 }
 
 .sl-closing .sl-btn-secondary:hover {
-  background-color: var(--indigo-100);
-  border-color: var(--indigo-600);
-  color: var(--indigo-700);
+  background-color: color-mix(in srgb, var(--indigo-100) 84%, var(--slate-900) 16%);
+  border-color: var(--slate-900);
+  color: var(--slate-900);
 }
 
 .sl-closing-links {
@@ -912,6 +934,18 @@
 @media (max-width: 640px) {
   .sl-photo-frame {
     aspect-ratio: 16 / 10;
+  }
+
+  .sl-quad {
+    padding: var(--space-6) 0;
+  }
+
+  .sl-btn-primary,
+  .sl-btn-secondary {
+    font-size: var(--button-size);
+    padding: var(--space-3) var(--space-4);
+    white-space: nowrap;
+    max-width: 100%;
   }
 
   .sl-distilled-strip,

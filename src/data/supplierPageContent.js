@@ -342,7 +342,7 @@ export const SUPPLIER_COPY = {
       { title: 'Custom Loom & Bulk Weaving', desc: 'Buyer-specific colorways, bespoke zari motifs, patterns, and captive bulk production runs.' },
       { title: 'GI-Tagged & Private Label Supply', desc: 'GI-tagged (GI No. 99), Handloom Mark, Silk Mark, and white-label B2B sourcing collections.' },
     ],
-    buyersHeading: 'Your Varanasi Collection — Pan-India & Worldwide Buyers',
+    buyersHeading: 'Pan-India & Worldwide Buyers',
     buyersSub: 'Move beyond local Madanpura, Chowk, Pilikothi, or Lohta mandi intermediaries and connect directly with verified buyers across India and 25+ countries:',
     buyers: [
       { title: 'Bulk Wholesalers & Mandi Dealers', desc: 'Verified wholesale saree buyers from Delhi (Chandni Chowk), Mumbai, Surat, Kolkata, Jaipur, Hyderabad, and Chennai.' },
