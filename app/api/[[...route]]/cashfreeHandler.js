@@ -438,14 +438,14 @@ export async function handleVerifyOrder(request) {
       if (db_order_id) {
         const { data: byId } = await supabase
           .from('orders')
-          .select('id, cf_order_id, total_amount, currency, status')
+          .select('id, cf_order_id, total_amount, currency, status, paid_at')
           .eq('id', db_order_id)
           .maybeSingle();
         matchedOrder = byId || null;
       } else if (order_id) {
         const { data: byCf } = await supabase
           .from('orders')
-          .select('id, cf_order_id, total_amount, currency, status')
+          .select('id, cf_order_id, total_amount, currency, status, paid_at')
           .eq('cf_order_id', order_id)
           .maybeSingle();
         matchedOrder = byCf || null;
@@ -467,9 +467,17 @@ export async function handleVerifyOrder(request) {
         }
       }
 
+      const nowIso = new Date().toISOString();
       const updatePayload = {
         status: 'paid',
         payment_method: 'cashfree',
+        payment_gateway: 'cashfree',
+        payment_status: 'COMPLETED',
+        payment_status_reason: null,
+        captured_amount: Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : (Number(matchedOrder?.total_amount) || null),
+        captured_currency: 'INR',
+        paid_at: matchedOrder?.paid_at || nowIso,
+        updated_at: nowIso,
       };
       if (order_id) {
         updatePayload.cf_order_id = order_id;
@@ -656,7 +664,7 @@ export async function handleWebhook(request) {
               const isPro = plan === 'pro';
               const price = Number(orderData?.order_amount) || Number(keyRecord.subscription_amount) || (isQuarterly ? (isPro ? 1422 : 852) : (isPro ? 499 : 299));
 
-              await supabase
+              const { data: claimedKeys, error: keyUpdateErr } = await supabase
                 .from('api_keys')
                 .update({
                   approval_status: 'approved',
@@ -675,10 +683,22 @@ export async function handleWebhook(request) {
                   last_payment_id: cfOrderId,
                   updated_at: now.toISOString(),
                 })
-                .eq('id', keyRecord.id);
+                .eq('id', keyRecord.id)
+                .or(`last_payment_id.is.null,last_payment_id.neq.${cfOrderId}`)
+                .select('id');
+
+              if (keyUpdateErr) {
+                console.error('[Cashfree Webhook] Failed to activate API key:', keyUpdateErr);
+                return new Response('Subscription update error', { status: 500 });
+              }
+
+              if (!claimedKeys || claimedKeys.length === 0) {
+                console.log(`[Cashfree Webhook] Key ${keyRecord.id} already claimed for order ${cfOrderId}. Skipping duplicate ledger insert.`);
+                return new Response('Subscription already active', { status: 200 });
+              }
 
               try {
-                await supabase
+                const { error: ledgerInsertErr } = await supabase
                   .from('api_subscription_payments')
                   .insert([{
                     api_key_id: keyRecord.id,
@@ -697,6 +717,9 @@ export async function handleWebhook(request) {
                     period_end: expiresAt,
                     created_at: now.toISOString(),
                   }]);
+                if (ledgerInsertErr && ledgerInsertErr.code !== '23505') {
+                  console.warn('[Cashfree Webhook] api_subscription_payments ledger record notice:', ledgerInsertErr.message);
+                }
               } catch (ledgerErr) {
                 console.warn('[Cashfree Webhook] api_subscription_payments ledger record notice:', ledgerErr?.message);
               }
@@ -713,7 +736,7 @@ export async function handleWebhook(request) {
         let target = null;
         const { data: indexedOrders } = await supabase
           .from('orders')
-          .select('id, status, message, cf_order_id, cf_payment_id, total_amount')
+          .select('id, status, message, cf_order_id, cf_payment_id, total_amount, paid_at')
           .eq('cf_order_id', cfOrderId)
           .limit(1);
 
@@ -723,7 +746,7 @@ export async function handleWebhook(request) {
           // Fallback to message search for legacy orders created before migration
           const { data: legacyOrders } = await supabase
             .from('orders')
-            .select('id, status, message, cf_order_id, cf_payment_id, total_amount')
+            .select('id, status, message, cf_order_id, cf_payment_id, total_amount, paid_at')
             .ilike('message', `%${cfOrderId}%`)
             .limit(1);
           if (legacyOrders && legacyOrders.length > 0) {
@@ -743,14 +766,22 @@ export async function handleWebhook(request) {
           // Only flip pending_payment -> paid (atomic via the status filter). A late or duplicate
           // webhook must not revert an order that is already paid/shipped/delivered.
           if (target.status === 'pending_payment' || target.status === 'payment_pending') {
+            const nowIso = new Date().toISOString();
             const { data: webhookUpdated } = await supabase
               .from('orders')
               .update({
                 status: 'paid',
                 payment_method: 'cashfree',
+                payment_gateway: 'cashfree',
+                payment_status: 'COMPLETED',
+                payment_status_reason: null,
+                captured_amount: Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : (Number(target.total_amount) || null),
+                captured_currency: 'INR',
+                paid_at: target.paid_at || nowIso,
+                updated_at: nowIso,
                 cf_order_id: cfOrderId,
                 cf_payment_id: paymentId ? String(paymentId) : (target.cf_payment_id || null),
-                message: `${target.message || ''}\n\n[Webhook Confirmed] Payment ID: ${paymentId || 'N/A'} at ${new Date().toISOString()}`,
+                message: `${target.message || ''}\n\n[Webhook Confirmed] Payment ID: ${paymentId || 'N/A'} at ${nowIso}`,
               })
               .eq('id', target.id)
               .in('status', ['pending_payment', 'payment_pending'])

@@ -259,13 +259,21 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
 
   // Only flip pending -> paid. Duplicate callbacks must not downgrade shipped/delivered orders.
   if (order.status === 'pending_payment') {
+    const nowIso = new Date().toISOString();
     const { data: updatedRows } = await supabase
       .from('orders')
       .update({
         status: 'paid',
         payment_method: 'phonepe',
+        payment_gateway: 'phonepe',
+        payment_status: 'COMPLETED',
+        payment_status_reason: null,
+        captured_amount: Number.isFinite(paidAmountPaise) && paidAmountPaise > 0 ? paidAmountPaise / 100 : (Number(order.total_amount) || null),
+        captured_currency: 'INR',
+        paid_at: order.paid_at || nowIso,
+        updated_at: nowIso,
         cf_payment_id: transactionId || null,
-        message: `${order.message || ''}\n\n[PhonePe ${source} Confirmed] Txn: ${transactionId || 'N/A'} at ${new Date().toISOString()}`,
+        message: `${order.message || ''}\n\n[PhonePe ${source} Confirmed] Txn: ${transactionId || 'N/A'} at ${nowIso}`,
       })
       .eq('id', order.id)
       .eq('status', 'pending_payment')
@@ -724,7 +732,7 @@ export async function handleWebhook(request) {
             const isPro = plan === 'pro';
             const price = (Number(payload?.amount) ? Number(payload.amount) / 100 : 0) || Number(keyRecord.subscription_amount) || (isQuarterly ? (isPro ? 1422 : 852) : (isPro ? 499 : 299));
 
-            await supabase
+            const { data: claimedKeys, error: keyUpdateErr } = await supabase
               .from('api_keys')
               .update({
                 approval_status: 'approved',
@@ -743,11 +751,23 @@ export async function handleWebhook(request) {
                 last_payment_id: merchantOrderId,
                 updated_at: now.toISOString(),
               })
-              .eq('id', keyRecord.id);
+              .eq('id', keyRecord.id)
+              .or(`last_payment_id.is.null,last_payment_id.neq.${merchantOrderId}`)
+              .select('id');
+
+            if (keyUpdateErr) {
+              console.error('[PhonePe Webhook] Failed to activate API key:', keyUpdateErr);
+              return Response.json({ status: 'Error', message: 'Subscription update failed' }, { status: 500 });
+            }
+
+            if (!claimedKeys || claimedKeys.length === 0) {
+              console.log(`[PhonePe Webhook] Key ${keyRecord.id} already claimed for order ${merchantOrderId}. Skipping duplicate ledger insert.`);
+              return Response.json({ status: 'OK', subscription: 'already_active' }, { status: 200 });
+            }
 
             try {
               const transactionId = payload.paymentDetails?.[0]?.transactionId || null;
-              await supabase
+              const { error: ledgerInsertErr } = await supabase
                 .from('api_subscription_payments')
                 .insert([{
                   api_key_id: keyRecord.id,
@@ -766,6 +786,9 @@ export async function handleWebhook(request) {
                   period_end: expiresAt,
                   created_at: now.toISOString(),
                 }]);
+              if (ledgerInsertErr && ledgerInsertErr.code !== '23505') {
+                console.warn('[PhonePe Webhook] api_subscription_payments ledger record notice:', ledgerInsertErr.message);
+              }
             } catch (ledgerErr) {
               console.warn('[PhonePe Webhook] api_subscription_payments ledger record notice:', ledgerErr?.message);
             }

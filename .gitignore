@@ -72,6 +72,7 @@ email-campaigns/
 
 # Generated local export CSVs & scripts
 *.csv
+exports/
 scripts/generate_shopify_csv.js
 
 

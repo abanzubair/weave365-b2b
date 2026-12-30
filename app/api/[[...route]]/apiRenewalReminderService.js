@@ -357,11 +357,41 @@ export async function sendApiRenewalEmail({
 }
 
 /**
- * Scan active keys and automatically dispatch 10d, 7d, and 3d reminders.
+ * Flip past-due paid API keys from subscription_status='active' to 'expired'.
+ * Sandbox keys (tier='free') are excluded so they never expire.
+ */
+export async function expireOverdueApiKeys(supabase) {
+  if (!supabase) return { expiredCount: 0 };
+  const nowIso = new Date().toISOString();
+
+  const { data: expiredKeys, error } = await supabase
+    .from('api_keys')
+    .update({
+      subscription_status: 'expired',
+      is_active: false,
+      updated_at: nowIso,
+    })
+    .eq('subscription_status', 'active')
+    .neq('tier', 'free')
+    .not('subscription_expires_at', 'is', null)
+    .lt('subscription_expires_at', nowIso)
+    .select('id');
+
+  if (error) {
+    console.warn('[apiRenewalReminderService] Error sweeping expired API keys:', error.message);
+    return { expiredCount: 0, error: error.message };
+  }
+
+  return { expiredCount: Array.isArray(expiredKeys) ? expiredKeys.length : 0 };
+}
+
+/**
+ * Scan active keys, expire overdue plans, and automatically dispatch 10d, 7d, and 3d reminders.
  */
 export async function checkAndSendRenewalReminders(supabase) {
-  if (!supabase) return { count: 0, dispatched: [] };
+  if (!supabase) return { count: 0, expiredCount: 0, dispatched: [] };
 
+  const expireResult = await expireOverdueApiKeys(supabase);
   const now = new Date();
   const twelveDaysFromNow = new Date(now.getTime() + 12 * 24 * 60 * 60 * 1000).toISOString();
 
@@ -469,5 +499,5 @@ export async function checkAndSendRenewalReminders(supabase) {
     }
   }
 
-  return { count: dispatched.length, dispatched };
+  return { count: dispatched.length, expiredCount: expireResult.expiredCount, dispatched };
 }

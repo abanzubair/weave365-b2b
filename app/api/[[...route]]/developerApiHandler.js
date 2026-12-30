@@ -4090,6 +4090,7 @@ export async function handleVerifySubscription(request, supabase) {
     || (isQuarterlyHint ? (planHint === 'pro' ? 1422 : 852) : (planHint === 'pro' ? 499 : 299));
 
   let isPaid = false;
+  let verifiedPaymentId = null;
   const isPhonePe = (gateway === 'phonepe') || String(order_id).startsWith('PP_');
 
   if (isPhonePe) {
@@ -4099,6 +4100,7 @@ export async function handleVerifySubscription(request, supabase) {
     const amountOk = paidPaise === undefined || Number(paidPaise) >= expectedAmount * 100;
     if (status.ok && (status.data.state === 'COMPLETED' || status.data.code === 'PAYMENT_SUCCESS') && amountOk) {
       isPaid = true;
+      verifiedPaymentId = status.data?.paymentDetails?.[0]?.transactionId || null;
     }
   } else {
     // Cashfree
@@ -4116,6 +4118,7 @@ export async function handleVerifySubscription(request, supabase) {
     const tagKeyMatches = !cfOrder?.order_tags?.key_id || cfOrder.order_tags.key_id === keyId;
     if (cfRes.ok && cfOrder.order_status === 'PAID' && amountOk && tagKeyMatches) {
       isPaid = true;
+      verifiedPaymentId = cfOrder?.cf_order_id ? String(cfOrder.cf_order_id) : null;
     }
   }
 
@@ -4170,20 +4173,23 @@ export async function handleVerifySubscription(request, supabase) {
   }
 
   let updatedKey = null;
+  let claimedThisOrder = false;
   const { data: updatedData, error: updateErr } = await supabase
     .from('api_keys')
     .update(updatePayload)
     .eq('id', keyId)
+    .or(`last_payment_id.is.null,last_payment_id.neq.${cleanOrderId}`)
     .select('*, profiles:user_id(id, email, full_name, business_name, whatsapp, city, pincode, buyer_subtype, role, qualification)')
-    .single();
+    .maybeSingle();
 
   if (updateErr) {
     const { data: fallbackUpdated, error: fallbackErr } = await supabase
       .from('api_keys')
       .update(updatePayload)
       .eq('id', keyId)
+      .or(`last_payment_id.is.null,last_payment_id.neq.${cleanOrderId}`)
       .select()
-      .single();
+      .maybeSingle();
 
     if (fallbackErr) {
       console.error('[handleVerifySubscription] Error updating key record:', fallbackErr);
@@ -4192,9 +4198,30 @@ export async function handleVerifySubscription(request, supabase) {
         error: 'Payment was verified, but database update failed: ' + fallbackErr.message,
       }, { status: 500, headers: cors });
     }
-    updatedKey = { ...fallbackUpdated, profiles: keyRecord.profiles || null };
-  } else {
-    updatedKey = updatedData || { ...updatePayload, id: keyId, profiles: keyRecord.profiles || null };
+    if (fallbackUpdated) {
+      claimedThisOrder = true;
+      updatedKey = { ...fallbackUpdated, profiles: keyRecord.profiles || null };
+    }
+  } else if (updatedData) {
+    claimedThisOrder = true;
+    updatedKey = updatedData;
+  }
+
+  // Concurrent webhook already claimed & activated this exact order
+  if (!claimedThisOrder) {
+    const { data: alreadyActiveKey } = await supabase
+      .from('api_keys')
+      .select('*, profiles:user_id(id, email, full_name, business_name, whatsapp, city, pincode, buyer_subtype, role, qualification)')
+      .eq('id', keyId)
+      .maybeSingle();
+
+    keyMemoryCache.clear();
+    return Response.json({
+      success: true,
+      is_paid: true,
+      message: 'Subscription is already active!',
+      keyRecord: sanitizeServerKeyRecord(alreadyActiveKey || keyRecord),
+    }, { status: 200, headers: cors });
   }
 
   if (upgradedRawKey) {
@@ -4207,7 +4234,7 @@ export async function handleVerifySubscription(request, supabase) {
 
   // Record immutable transaction record into api_subscription_payments ledger table
   try {
-    await supabase
+    const { error: ledgerInsertErr } = await supabase
       .from('api_subscription_payments')
       .insert([{
         api_key_id: keyId,
@@ -4216,8 +4243,8 @@ export async function handleVerifySubscription(request, supabase) {
         amount: price,
         currency: 'INR',
         payment_gateway: isPhonePe ? 'phonepe' : 'cashfree',
-        gateway_order_id: order_id,
-        gateway_payment_id: paymentId ? String(paymentId) : (isPhonePe ? 'phonepe_verified' : 'cashfree_verified'),
+        gateway_order_id: cleanOrderId,
+        gateway_payment_id: verifiedPaymentId ? String(verifiedPaymentId) : (isPhonePe ? 'phonepe_verified' : 'cashfree_verified'),
         status: 'completed',
         billing_cycle_days: durationDays,
         orders_enabled: isPro,
@@ -4226,6 +4253,9 @@ export async function handleVerifySubscription(request, supabase) {
         period_end: expiresAt,
         created_at: now.toISOString(),
       }]);
+    if (ledgerInsertErr && ledgerInsertErr.code !== '23505') {
+      console.warn('[handleVerifySubscription] api_subscription_payments ledger insert notice:', ledgerInsertErr.message);
+    }
   } catch (ledgerErr) {
     console.warn('[handleVerifySubscription] api_subscription_payments ledger insert notice:', ledgerErr?.message);
   }
