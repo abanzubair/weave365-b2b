@@ -432,6 +432,18 @@ export async function handleValidateCoupon(request, { supabaseOverride = null } 
       currency = 'INR',
     } = body;
 
+    if (
+      Array.isArray(code) ||
+      (Array.isArray(body?.codes) && body.codes.length > 1) ||
+      (typeof code === 'string' && code.includes(','))
+    ) {
+      return Response.json({
+        valid: false,
+        code: 'MULTIPLE_COUPONS_NOT_ALLOWED',
+        error: 'Only one coupon code can be used per order.',
+      }, { status: 400, headers: corsHeaders });
+    }
+
     const cleanCode = String(code || '').trim().toUpperCase();
     if (!cleanCode) {
       return Response.json({

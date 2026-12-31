@@ -65,6 +65,11 @@ export function NewYearOfferModal({
     return () => window.removeEventListener('resize', update);
   }, []);
 
+  // Reset dismissal on route change so every eligible page visit shows the ticket
+  useEffect(() => {
+    setDismissed(false);
+  }, [pathname]);
+
   // Show popup gently after initial paint on eligible routes
   useEffect(() => {
     if (!eligible || isSuppressed || dismissed) {
@@ -77,7 +82,7 @@ export function NewYearOfferModal({
     }, NEW_YEAR_OFFER.openDelayMs);
 
     return () => window.clearTimeout(timer);
-  }, [eligible, isSuppressed, dismissed]);
+  }, [eligible, isSuppressed, dismissed, pathname]);
 
   const handleClose = useCallback(() => {
     setDismissed(true);

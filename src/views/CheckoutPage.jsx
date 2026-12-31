@@ -20,6 +20,7 @@ import {
 } from '../components/icons.jsx';
 import { storeConfig } from '../config.js';
 import { BUSINESS_FACTS } from '../data/businessFacts.js';
+import { NEW_YEAR_OFFER, isOfferExpired } from '../features/new-year-offer/newYearOffer.config.js';
 import {
   calculateLocalizedHybridCartTotals,
   customerPrice,
@@ -151,7 +152,8 @@ const PHONEPE_ENABLED = process.env.NEXT_PUBLIC_PHONEPE_ENABLED === 'true';
 const PAYPAL_ENABLED = process.env.NEXT_PUBLIC_PAYPAL_ENABLED === 'true';
 const BANK_TRANSFER_ENABLED = process.env.NEXT_PUBLIC_BANK_TRANSFER_ENABLED === 'true';
 
-const FIRST_ORDER_COUPON_CODE = 'WELCOME10';
+const FIRST_ORDER_COUPON_CODE = 'WELCOME15';
+const FIRST_ORDER_DISCOUNT_LABEL = '15% OFF';
 const TERMINATED_ORDER_STATUSES = new Set([
   'cancelled',
   'canceled',
@@ -491,6 +493,7 @@ export function CheckoutPage({
   const [couponError, setCouponError] = useState('');
   const [couponSuccessMessage, setCouponSuccessMessage] = useState('');
   const [isEligibleForFirstOrderPromo, setIsEligibleForFirstOrderPromo] = useState(true);
+  const [isEligibleForNewYearPromo, setIsEligibleForNewYearPromo] = useState(true);
 
   // Clear any applied coupon if the user signs out, and hide promo pill for repeat buyers
   useEffect(() => {
@@ -500,6 +503,7 @@ export function CheckoutPage({
       setCouponSuccessMessage('');
       setCouponError('');
       setIsEligibleForFirstOrderPromo(true);
+      setIsEligibleForNewYearPromo(true);
       return undefined;
     }
     if (!isSupabaseConfigured || !supabase) {
@@ -1281,7 +1285,16 @@ export function CheckoutPage({
       return;
     }
 
-    const cleanCode = String(overrideCode ?? couponCodeInput).trim().toUpperCase();
+    const rawCode = overrideCode ?? couponCodeInput;
+    if (appliedCoupon?.code) {
+      setCouponError(`Only one coupon can be used per order. Remove ${appliedCoupon.code} first.`);
+      return;
+    }
+    if (String(rawCode || '').includes(',')) {
+      setCouponError('Only one coupon code can be applied per order.');
+      return;
+    }
+    const cleanCode = String(rawCode).trim().toUpperCase();
     if (!cleanCode) {
       setCouponError('Please enter a coupon code.');
       return;
@@ -1318,6 +1331,9 @@ export function CheckoutPage({
         }
         if (data?.code === 'FIRST_ORDER_ONLY' && cleanCode === FIRST_ORDER_COUPON_CODE) {
           setIsEligibleForFirstOrderPromo(false);
+        }
+        if (data?.code === 'COUPON_USER_LIMIT_REACHED' && cleanCode === NEW_YEAR_OFFER.couponCode) {
+          setIsEligibleForNewYearPromo(false);
         }
         throw new Error(data.error || 'Invalid coupon code.');
       }
@@ -2960,7 +2976,7 @@ export function CheckoutPage({
                   </button>
                 </div>
               ) : (
-                <div className={`checkout-coupon-card${(!user?.id || isEligibleForFirstOrderPromo) ? ' has-promo-bar' : ''}`}>
+                <div className={`checkout-coupon-card${(!user?.id || isEligibleForFirstOrderPromo || (NEW_YEAR_OFFER.enabled && !isOfferExpired() && isEligibleForNewYearPromo)) ? ' has-promo-bar' : ''}`}>
                   <form onSubmit={handleApplyCoupon} className="checkout-coupon-form">
                     <div className={`checkout-coupon-input-wrap${!user?.id ? ' is-locked' : ''}`}>
                       <Tag size={14} className="checkout-coupon-icon" aria-hidden="true" />
@@ -3023,7 +3039,7 @@ export function CheckoutPage({
                     <div className="checkout-coupon-promo-bar" id="checkout-coupon-promo-bar">
                       <div className="checkout-coupon-promo-bar-left">
                         <Lock size={14} className="checkout-coupon-promo-icon" aria-hidden="true" />
-                        <span className="checkout-coupon-promo-badge">10% OFF</span>
+                        <span className="checkout-coupon-promo-badge">{FIRST_ORDER_DISCOUNT_LABEL}</span>
                         <span className="checkout-coupon-promo-copy">
                           <strong>First order?</strong>{' '}
                           <span className="checkout-coupon-promo-sub">Sign in to unlock {FIRST_ORDER_COUPON_CODE}</span>
@@ -3037,7 +3053,7 @@ export function CheckoutPage({
                     <div className="checkout-coupon-promo-bar" id="checkout-coupon-promo-bar">
                       <div className="checkout-coupon-promo-bar-left">
                         <Tag size={14} className="checkout-coupon-promo-icon" aria-hidden="true" />
-                        <span className="checkout-coupon-promo-badge">10% OFF</span>
+                        <span className="checkout-coupon-promo-badge">{FIRST_ORDER_DISCOUNT_LABEL}</span>
                         <span className="checkout-coupon-promo-copy">
                           <strong>First order?</strong>{' '}
                           <span className="checkout-coupon-promo-sub">Use {FIRST_ORDER_COUPON_CODE}</span>
@@ -3060,6 +3076,56 @@ export function CheckoutPage({
                       </button>
                     </div>
                   ) : null}
+
+                  {NEW_YEAR_OFFER.enabled && !isOfferExpired() && isEligibleForNewYearPromo && (
+                    !user?.id ? (
+                      <div
+                        className="checkout-coupon-promo-bar checkout-coupon-promo-bar--newyear"
+                        id="checkout-coupon-newyear-bar"
+                      >
+                        <div className="checkout-coupon-promo-bar-left">
+                          <Lock size={14} className="checkout-coupon-promo-icon" aria-hidden="true" />
+                          <span className="checkout-coupon-promo-badge">{NEW_YEAR_OFFER.headline}</span>
+                          <span className="checkout-coupon-promo-copy">
+                            <strong>{NEW_YEAR_OFFER.event}</strong>{' '}
+                            <span className="checkout-coupon-promo-sub">Sign in to unlock {NEW_YEAR_OFFER.couponCode}</span>
+                          </span>
+                        </div>
+                        <a href="/signup?mode=login" className="checkout-coupon-promo-cta">
+                          Sign in <ArrowRight size={14} aria-hidden="true" />
+                        </a>
+                      </div>
+                    ) : (
+                      <div
+                        className="checkout-coupon-promo-bar checkout-coupon-promo-bar--newyear"
+                        id="checkout-coupon-newyear-bar"
+                      >
+                        <div className="checkout-coupon-promo-bar-left">
+                          <Tag size={14} className="checkout-coupon-promo-icon" aria-hidden="true" />
+                          <span className="checkout-coupon-promo-badge">{NEW_YEAR_OFFER.headline}</span>
+                          <span className="checkout-coupon-promo-copy">
+                            <strong>{NEW_YEAR_OFFER.event}</strong>{' '}
+                            <span className="checkout-coupon-promo-sub">Use {NEW_YEAR_OFFER.couponCode}</span>
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="checkout-coupon-promo-cta"
+                          disabled={isCouponValidating}
+                          aria-busy={isCouponValidating && couponCodeInput === NEW_YEAR_OFFER.couponCode}
+                          onClick={() => handleApplyCoupon(null, NEW_YEAR_OFFER.couponCode)}
+                        >
+                          {isCouponValidating && couponCodeInput === NEW_YEAR_OFFER.couponCode ? (
+                            'Applying...'
+                          ) : (
+                            <>
+                              Use code <ArrowRight size={14} aria-hidden="true" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )
+                  )}
                 </div>
               )}
 

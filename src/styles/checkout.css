@@ -1400,6 +1400,43 @@ div[id*="cf-"] iframe {
   cursor: not-allowed;
 }
 
+/* New Year 2027 Offer Companion Bar (Light Ivory & Champagne Zari) */
+.checkout-coupon-promo-bar--newyear {
+  background: var(--gold-100);
+  color: var(--gold-900);
+  border-top: 1px solid var(--gold-300);
+}
+
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-icon {
+  color: var(--gold-850);
+}
+
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-badge {
+  background: var(--gold-200);
+  color: var(--gold-900);
+}
+
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-copy,
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-copy strong {
+  color: var(--gold-900);
+}
+
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-sub {
+  color: var(--slate-700);
+}
+
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-cta {
+  color: var(--gold-900);
+}
+
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-cta:hover:not(:disabled) {
+  color: var(--slate-900);
+}
+
+.checkout-coupon-promo-bar--newyear .checkout-coupon-promo-cta:focus-visible {
+  outline-color: var(--gold-700);
+}
+
 /* Prepaid-Only Notice (Open, Background-Free, Clutter-Free) */
 .checkout-prepaid-trust-card {
   margin-top: 24px;

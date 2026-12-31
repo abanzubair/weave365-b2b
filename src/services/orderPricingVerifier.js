@@ -1171,10 +1171,24 @@ export async function verifyOrderPricing({
     ? roundCurrency(stdShippingDisplay + expExtraDisplay, displayCurrency)
     : stdShippingDisplay;
 
-  // Authoritative Coupon Validation
+  // Authoritative Coupon Validation (strictly one coupon per order — never stackable)
   const cleanEmail = String(body?.email || authEmail || '').trim().toLowerCase();
   const cleanPhoneDigits = String(phone || '').replace(/[^0-9]/g, '');
-  const normalizedCouponCode = body?.coupon_code ? String(body.coupon_code).trim().toUpperCase() : null;
+  const rawCouponField = body?.coupon_code;
+  const rawCouponList = body?.coupon_codes;
+  if (
+    Array.isArray(rawCouponField) ||
+    (Array.isArray(rawCouponList) && rawCouponList.length > 1) ||
+    (typeof rawCouponField === 'string' && rawCouponField.includes(','))
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'MULTIPLE_COUPONS_NOT_ALLOWED',
+      error: 'Only one coupon code can be used per order.',
+    };
+  }
+  const normalizedCouponCode = rawCouponField ? String(rawCouponField).trim().toUpperCase() : null;
   let verifiedCoupon = null;
   let verifiedDiscount = 0;
   let verifiedDiscountInr = 0;

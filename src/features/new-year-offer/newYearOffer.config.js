@@ -5,7 +5,9 @@
  * To remove completely later:
  *   1. Delete `src/features/new-year-offer/`
  *   2. Remove the 2 NewYearOfferModal lines from `src/components/AppShell.jsx`
- *   3. Deactivate or delete coupon `NEWYEAR27` in Supabase `public.coupons`
+ *   3. Remove the `NEW_YEAR_OFFER` promo bar from `src/views/CheckoutPage.jsx`
+ *      and `.checkout-coupon-promo-bar--newyear` rules from `src/styles/checkout.css`
+ *   4. Deactivate or delete coupon `NEWYEAR27` in Supabase `public.coupons`
  */
 
 import { seoCategoryRoutes } from '../../config.js';

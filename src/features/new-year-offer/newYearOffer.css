@@ -7,14 +7,14 @@
 .nyo-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: rgba(251, 250, 247, 0.62);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: nyoFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -34,8 +34,8 @@
   width: fit-content;
   will-change: transform;
   transform-style: preserve-3d;
-  filter: drop-shadow(0 24px 44px rgba(128, 93, 49, 0.18))
-          drop-shadow(0 4px 12px rgba(146, 107, 56, 0.12));
+  filter: drop-shadow(0 28px 54px rgba(15, 23, 42, 0.34))
+          drop-shadow(0 6px 18px rgba(128, 93, 49, 0.14));
 }
 
 .nyo-tilt-glare {
