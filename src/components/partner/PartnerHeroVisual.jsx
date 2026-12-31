@@ -73,8 +73,21 @@ export function PartnerHeroVisual({ showcase }) {
   if (showcase.variant === 'white-label-storefront') {
     return (
       <div className="hero-wl-stage" role="img" aria-label={showcase.ariaLabel}>
-        {/* Back-Left Soft Pastel Mesh Gradient Block */}
-        <div className="hero-wl-backdrop-accent" aria-hidden="true" />
+        {/* Back-Left Soft Accent Card */}
+        <div className="hero-wl-backdrop-accent" aria-hidden="true">
+          {showcase.backdropAccentImage && (
+            <img
+              src={showcase.backdropAccentImage}
+              alt=""
+              className="hero-wl-backdrop-img"
+              width={480}
+              height={518}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+          )}
+        </div>
 
         {/* Main Desktop Website Screenshot Card */}
         <div className="hero-wl-main-sheet" aria-hidden="true">
@@ -116,9 +129,13 @@ export function PartnerHeroVisual({ showcase }) {
             src={showcase.backdropImage}
             alt=""
             className="hero-compose-bg-photo"
+            width={800}
+            height={768}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
         )}
-        <div className="hero-compose-bg-veil" />
 
         <div className="hero-compose-left-card">
           <div className="hero-left-card-head">

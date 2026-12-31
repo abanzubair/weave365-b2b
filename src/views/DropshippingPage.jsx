@@ -15,7 +15,6 @@ import {
   SiWoo,
 } from '@icons-pack/react-simple-icons';
 import {
-  ArrowRight,
   Check,
   ChevronDown,
   ChevronRight,
@@ -225,7 +224,18 @@ export function DropshippingPage({ navigate, openAuth }) {
               role="img"
               aria-label="Illustration of a Weave 365 blind dropshipping order workflow across Shopify, WooCommerce, WhatsApp, and custom APIs"
             >
-              <div className="ds-collage-backdrop" aria-hidden="true" />
+              <div className="ds-collage-backdrop" aria-hidden="true">
+                <img
+                  src="https://assets.weave365.com/assets/banner/dropshipping/dropshipping-hero-backdrop.avif"
+                  alt=""
+                  className="ds-collage-backdrop-img"
+                  width={736}
+                  height={722}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </div>
               <div className="ds-collage-corner" aria-hidden="true" />
 
               <div className="ds-collage-prompt" aria-hidden="true">
@@ -546,7 +556,6 @@ export function DropshippingPage({ navigate, openAuth }) {
                   onClick={activeStep < 4 ? () => goToStep(activeStep + 1) : handleStartCatalog}
                 >
                   <span>{activeStep < 4 ? 'Next Step' : 'Browse Catalogue'}</span>
-                  <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -1013,7 +1022,6 @@ export function DropshippingPage({ navigate, openAuth }) {
                 onClick={handleStartCatalog}
               >
                 <span>Access Saree &amp; Suit Catalogue</span>
-                <ArrowRight size={15} aria-hidden="true" />
               </button>
               <div className="ds-cta-notes">
                 <span>No Upfront Cost</span>

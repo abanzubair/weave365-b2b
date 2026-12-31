@@ -35,6 +35,7 @@ export const partnerPages = {
       variant: 'white-label-storefront',
       ariaLabel:
         'Live screenshots of the Weave 365 Banarasi catalogue and product detail page for white-label partners.',
+      backdropAccentImage: 'https://assets.weave365.com/assets/banner/white-label/white-label-hero-sky.avif',
       desktopScreenshot: '/images/white-label-catalogue.webp',
       mobileScreenshot: '/images/white-label-mobile.webp',
     },
@@ -159,7 +160,7 @@ export const partnerPages = {
       ariaLabel:
         'Mobile preview of Weave 365 Order Tracking delivery timeline alongside Varanasi handloom catalog swatches.',
       leftCardTitle: 'Varanasi Loom',
-      backdropImage: '/artisan_at_loom_premium.webp',
+      backdropImage: 'https://assets.weave365.com/assets/banner/sourcing-partner/sourcing-partners-hero-backdrop.avif',
       secondaryImage: '/banarasi_loom_detail.webp',
       url: 'weave365.com/order-tracking',
       orderNumber: '#W365-4108',

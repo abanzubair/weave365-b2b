@@ -67,13 +67,101 @@
 /* --------------------------------------------------------------------------
    Maison Atelier Master Hero Stage — Bespoke Haute Handloom Aesthetic
    -------------------------------------------------------------------------- */
+/* Scoped palette extracted from the /white-label hero accent image:
+   Sky Blue #77b2f6 · Soft Sky #bcd7f5 · Pale Ice #cbdff4 · Frost White #e8edf2 */
 .partner-atelier-view.is-white-label {
-  --partner-accent: color-mix(in srgb, var(--pink-600) 68%, var(--indigo-600));
+  --wl-sky: #77b2f6;
+  --wl-ice: #cbdff4;
+  --wl-frost: #e8edf2;
+  --wl-deep: #14356b;
+
+  --partner-accent: color-mix(in srgb, var(--wl-sky) 42%, var(--wl-deep));
   --partner-accent-btn: var(--partner-accent);
-  --partner-accent-btn-hover: color-mix(in srgb, var(--partner-accent) 85%, var(--slate-900));
-  --partner-accent-soft: color-mix(in srgb, var(--pink-100) 75%, var(--indigo-100));
-  --partner-accent-tint: color-mix(in srgb, var(--pink-50) 75%, var(--indigo-50));
-  --partner-section-tint: color-mix(in srgb, var(--pink-75) 65%, var(--indigo-75));
+  --partner-accent-btn-hover: color-mix(in srgb, var(--partner-accent) 78%, var(--slate-900));
+  --partner-accent-soft: color-mix(in srgb, var(--wl-sky) 28%, var(--neutral-0));
+  --partner-accent-tint: color-mix(in srgb, var(--wl-sky) 14%, var(--neutral-0));
+  --partner-section-tint: color-mix(in srgb, var(--wl-sky) 22%, #eef3f9);
+
+  background: color-mix(in srgb, var(--wl-frost) 45%, var(--neutral-0));
+}
+
+.partner-atelier-view.is-white-label .pillar-deal-code {
+  color: var(--partner-accent);
+}
+
+.partner-atelier-view.is-white-label .capability-icon {
+  color: var(--partner-accent);
+  border-color: var(--partner-accent-soft);
+}
+
+.partner-atelier-view.is-white-label .split-list li::before {
+  background: var(--partner-accent);
+}
+
+.partner-atelier-view.is-white-label .related-services-section {
+  background: color-mix(in srgb, var(--wl-frost) 52%, var(--neutral-0));
+}
+
+.partner-atelier-view.is-white-label .matrix-table thead .highlight-th,
+.partner-atelier-view.is-white-label .matrix-table tbody tr:not(:last-child) .highlight-td {
+  border-bottom-color: color-mix(in srgb, var(--wl-sky) 34%, var(--partner-accent-tint));
+}
+
+.partner-atelier-view.is-white-label .w365-faq {
+  --color-brand: var(--partner-accent-btn);
+  --color-brand-hover: var(--partner-accent-btn-hover);
+  background: color-mix(in srgb, var(--wl-frost) 45%, var(--neutral-0));
+}
+
+/* Scoped palette extracted from the /sourcing-partners hero backdrop image:
+   Periwinkle #bbc1e7 · Soft Lilac #e9e1ea · Terracotta #a9534f · Warm Cream #fcf4f2 */
+.partner-atelier-view.is-sourcing-partners {
+  --sp-periwinkle: #bbc1e7;
+  --sp-lilac: #e9e1ea;
+  --sp-mauve: #b2a2bd;
+  --sp-terracotta: #a9534f;
+  --sp-cream: #fcf4f2;
+
+  --partner-accent: color-mix(in srgb, var(--sp-terracotta) 88%, var(--slate-900));
+  --partner-accent-btn: var(--sp-terracotta);
+  --partner-accent-btn-hover: color-mix(in srgb, var(--sp-terracotta) 82%, var(--slate-900));
+  --partner-accent-soft: color-mix(in srgb, var(--sp-periwinkle) 42%, var(--sp-cream));
+  --partner-accent-tint: color-mix(in srgb, var(--sp-periwinkle) 28%, var(--sp-cream));
+  --partner-section-tint: color-mix(in srgb, var(--sp-periwinkle) 36%, var(--sp-lilac));
+
+  background: color-mix(in srgb, var(--sp-periwinkle) 14%, var(--sp-cream));
+}
+
+.partner-atelier-view.is-sourcing-partners .atelier-hero-section {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sp-cream) 82%, var(--sp-lilac)) 0%,
+    color-mix(in srgb, var(--sp-periwinkle) 26%, var(--sp-cream)) 100%
+  );
+}
+
+.partner-atelier-view.is-sourcing-partners .pillar-deal-code {
+  color: var(--partner-accent);
+}
+
+.partner-atelier-view.is-sourcing-partners .capability-icon {
+  color: var(--partner-accent);
+  border-color: var(--partner-accent-soft);
+}
+
+.partner-atelier-view.is-sourcing-partners .split-list li::before {
+  background: var(--partner-accent);
+}
+
+.partner-atelier-view.is-sourcing-partners .matrix-table thead .highlight-th,
+.partner-atelier-view.is-sourcing-partners .matrix-table tbody tr:not(:last-child) .highlight-td {
+  border-bottom-color: color-mix(in srgb, var(--sp-mauve) 35%, var(--partner-accent-tint));
+}
+
+.partner-atelier-view.is-sourcing-partners .w365-faq {
+  --color-brand: var(--partner-accent-btn);
+  --color-brand-hover: var(--partner-accent-btn-hover);
+  background: color-mix(in srgb, var(--sp-periwinkle) 12%, var(--sp-cream));
 }
 
 .atelier-hero-section {

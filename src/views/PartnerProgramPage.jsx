@@ -50,7 +50,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
   };
 
   return (
-    <div className={`partner-atelier-view ${activeType === 'white-label' ? 'is-white-label' : ''}`}>
+    <div className={`partner-atelier-view ${activeType === 'white-label' ? 'is-white-label' : 'is-sourcing-partners'}`}>
       {/* Hero Master Section */}
       <section className="atelier-hero-section">
         {activeType === 'white-label' && (
@@ -71,9 +71,6 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
                   onClick={handleInquiry}
                 >
                   <span>{page.ctaText}</span>
-                  {activeType !== 'white-label' && (
-                    <ArrowRight size={16} className="btn-arrow-motion" />
-                  )}
                 </button>
               </div>
             </div>
@@ -344,7 +341,9 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
               onClick={handleInquiry}
             >
               <span>{page.ctaText}</span>
-              <ArrowRight size={16} aria-hidden="true" />
+              {activeType !== 'sourcing-partners' && (
+                <ArrowRight size={16} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -410,7 +409,7 @@ export function PartnerProgramPage({ type = 'white-label', navigate }) {
               onClick={handleInquiry}
             >
               <span>Submit Inquiry Form</span>
-              <ArrowRight size={14} />
+              {activeType !== 'sourcing-partners' && <ArrowRight size={14} />}
             </button>
           </div>
 

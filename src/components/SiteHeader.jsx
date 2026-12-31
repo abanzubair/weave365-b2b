@@ -369,10 +369,21 @@ export function SiteHeader(props) {
             const pageAccentMap = {
               'wholesale-banarasi-sarees': { cls: 'accent-teal', ring: 'var(--teal-600)' },
               'resell-sarees-online': { cls: 'accent-blue', ring: 'var(--blue-600)' },
-              'sourcing-partners': { cls: 'accent-indigo', ring: 'var(--indigo-600)' },
+              'dropshipping': {
+                cls: 'accent-coral',
+                ring: '#f86f7a',
+              },
+              'sourcing-partners': {
+                cls: 'accent-terracotta',
+                ring: '#a9534f',
+              },
               'white-label': {
-                cls: 'accent-orchid',
-                ring: 'color-mix(in srgb, var(--pink-600) 68%, var(--indigo-600))',
+                cls: 'accent-sky',
+                ring: '#3e6aa5',
+              },
+              'developer-api': {
+                cls: 'accent-sky',
+                ring: '#3e6aa5',
               },
               'sell-banarasi-sarees': { cls: 'accent-indigo', ring: 'var(--indigo-600)' },
               'hi/sell-banarasi-sarees': { cls: 'accent-indigo', ring: 'var(--indigo-600)' },

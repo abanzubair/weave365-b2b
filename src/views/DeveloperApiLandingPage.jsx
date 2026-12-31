@@ -88,6 +88,59 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
           Minimal Hero Section
           -------------------------------------------------------------------- */}
       <section className="api-min-hero-wrap" aria-labelledby="hero-title">
+        {/* Decorative Stationery Aura Frames (purely visual, zero network weight) */}
+        <div className="api-hero-frames" aria-hidden="true">
+          {/* Top-Left: Teal & Blush indexed spec card */}
+          <div className="api-aura-frame api-aura-frame--teal">
+            <span className="api-frame-micro api-frame-pos-tl">&lt;REST · JSON&gt;</span>
+            <div className="api-frame-index">
+              <span>&lt;01&gt;</span>
+              <span>&lt;02&gt;</span>
+              <span>&lt;03&gt;</span>
+              <span>&lt;04&gt;</span>
+              <span>&lt;05&gt;</span>
+            </div>
+            <span className="api-frame-hand api-frame-pos-bl">GET /api/v1/catalog</span>
+          </div>
+
+          {/* Top-Right: Dusty Coral-Rose bracket card */}
+          <div className="api-aura-frame api-aura-frame--rose">
+            <span className="api-frame-micro api-frame-pos-tr">webhook · dispatch</span>
+            <span className="api-frame-brace api-frame-brace--l">&#123;</span>
+            <span className="api-frame-brace api-frame-brace--r">&#125;</span>
+            <span className="api-frame-hand api-frame-pos-bl">200 OK · blind label</span>
+          </div>
+
+          {/* Bottom-Left: Cobalt-Sky Memo card */}
+          <div className="api-aura-frame api-aura-frame--blue">
+            <span className="api-frame-memo">MEMO</span>
+            <div className="api-frame-steps">
+              <span>1)</span>
+              <span>2)</span>
+              <span>3)</span>
+              <span>&hellip;</span>
+            </div>
+            <span className="api-frame-hand api-frame-hand--light api-frame-pos-tr">sync · 40ms</span>
+            <span className="api-frame-micro api-frame-pos-br">live loom stock</span>
+          </div>
+
+          {/* Bottom-Right: Muted Lavender payload card */}
+          <div className="api-aura-frame api-aura-frame--lavender">
+            <span className="api-frame-brace api-frame-brace--lt">&#123;</span>
+            <span className="api-frame-brace api-frame-brace--rt">&#125;</span>
+            <p className="api-frame-payload">
+              &quot;status&quot;: &quot;shipped&quot;,<br />
+              &quot;carrier&quot;: &quot;bluedart&quot;
+            </p>
+            <span className="api-frame-micro api-frame-pos-bl">v1.2 · HPOS ready</span>
+          </div>
+
+          {/* Bottom-Center: Peeking Soft Sage card */}
+          <div className="api-aura-frame api-aura-frame--sage">
+            <span className="api-frame-tag">&lt;LIVE LOOM FEED&gt;</span>
+          </div>
+        </div>
+
         <div className="api-min-hero">
           <div className="api-min-hero-content">
             <h1 id="hero-title" className="api-min-hero-title">
@@ -95,7 +148,7 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
             </h1>
 
             <p className="api-min-hero-subtitle">
-              The official REST API for fashion boutiques, dropshippers, and platforms. Programmatically synchronize authentic Banarasi handloom inventory, verify live weaver availability, and automate white-label order fulfillment.
+              Sync authentic Banarasi inventory, check live weaver stock, and automate white-label fulfillment.
             </p>
 
             <div className="api-min-hero-actions">
@@ -104,7 +157,7 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
               </a>
               {onSwitchToDocs && (
                 <button type="button" className="api-btn-light" onClick={onSwitchToDocs}>
-                  Read Documentation
+                  Docs
                 </button>
               )}
             </div>
@@ -181,7 +234,6 @@ export default function DeveloperApiLandingPage({ onSwitchToDocs }) {
               <div key={platform.name} className="api-min-platform-card">
                 <div className="api-min-platform-head">
                   <span className="api-min-platform-name">{platform.name}</span>
-                  <span className="api-min-platform-tag">{platform.tag}</span>
                 </div>
                 <p className="api-min-platform-desc">{platform.desc}</p>
               </div>

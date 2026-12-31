@@ -8,12 +8,26 @@
    Root Container & Typographic Foundation
    -------------------------------------------------------------------------- */
 .api-min-root {
+  /* Sky-blue theme shared with /white-label:
+     Sky Blue #77b2f6 · Soft Sky #bcd7f5 · Pale Ice #cbdff4 · Frost White #e8edf2 */
+  --api-sky: #77b2f6;
+  --api-ice: #cbdff4;
+  --api-frost: #e8edf2;
+  --api-deep: #14356b;
+
+  --api-accent: color-mix(in srgb, var(--api-sky) 42%, var(--api-deep));
+  --api-accent-hover: color-mix(in srgb, var(--api-accent) 78%, var(--slate-900));
+  --api-accent-soft: color-mix(in srgb, var(--api-sky) 28%, var(--neutral-0));
+  --api-accent-tint: color-mix(in srgb, var(--api-sky) 14%, var(--neutral-0));
+  --api-section-tint: color-mix(in srgb, var(--api-sky) 22%, #eef3f9);
+  --api-frost-bg: color-mix(in srgb, var(--api-frost) 45%, var(--neutral-0));
+
   --am-bg: var(--neutral-0);
-  --am-surface: var(--slate-50);
+  --am-surface: var(--api-accent-tint);
   --am-surface-card: var(--neutral-0);
-  --am-border: var(--slate-200);
-  --am-border-subtle: var(--slate-100);
-  --am-border-strong: var(--slate-300);
+  --am-border: var(--api-accent-soft);
+  --am-border-subtle: color-mix(in srgb, var(--api-sky) 16%, var(--neutral-0));
+  --am-border-strong: color-mix(in srgb, var(--api-sky) 42%, var(--neutral-0));
 
   /* Strict WCAG AA Compliant Text Palette (on #ffffff) */
   --am-text: var(--slate-900);          /* Contrast ratio: 15.8:1 (Headings & strong text) */
@@ -25,7 +39,7 @@
   --am-font-sans: var(--font-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
   --am-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  background-color: var(--am-bg);
+  background-color: var(--api-frost-bg);
   color: var(--am-text-body);
   font-family: var(--am-font-sans);
   line-height: 1.6;
@@ -34,7 +48,7 @@
 
 /* Accessible focus visible */
 .api-min-root :focus-visible {
-  outline: 2px solid var(--slate-900);
+  outline: 2px solid var(--api-accent);
   outline-offset: 3px;
 }
 
@@ -70,8 +84,249 @@
    (Spans 100% of the viewport seamlessly, eliminating severed floating lines)
    -------------------------------------------------------------------------- */
 .api-min-hero-wrap {
+  position: relative;
   width: 100%;
-  background-color: var(--neutral-0);
+  min-height: calc(100vh - 4.5rem);
+  min-height: calc(100svh - 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: clip;
+  background:
+    radial-gradient(circle at 50% 45%, #faf9f6 0%, #f4f2ec 68%, #efece6 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Stationery Aura Frames (Zero-weight tactile matte-paper cards with SVG grain)
+   -------------------------------------------------------------------------- */
+.api-hero-frames {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.api-aura-frame {
+  position: absolute;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 2px 0 #ebe8e0,
+    0 3px 0 #f8f6f2,
+    0 14px 34px rgba(32, 30, 26, 0.085),
+    0 3px 10px rgba(32, 30, 26, 0.045);
+  box-sizing: border-box;
+  background-color: #f9f8f4;
+}
+
+/* Fine matte-paper grain overlay matching tactile stationery reference */
+.api-aura-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.28'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Card 1: Teal & Blush Aura (Top-Left) */
+.api-aura-frame--teal {
+  left: clamp(-4.75rem, -1.2vw, -0.75rem);
+  top: clamp(1rem, 4.5vh, 3.25rem);
+  width: clamp(12.5rem, 19.5vw, 18.5rem);
+  aspect-ratio: 1.44 / 1;
+  transform: rotate(-8deg);
+  background:
+    radial-gradient(ellipse 68% 72% at 24% 88%, #85bcc3 0%, rgba(133, 188, 195, 0.42) 44%, transparent 74%),
+    radial-gradient(ellipse 72% 58% at 72% 8%, #ecc6d1 0%, rgba(236, 198, 209, 0.36) 46%, transparent 76%),
+    linear-gradient(160deg, #f8f6f3 0%, #f1f0ec 100%);
+}
+
+/* Card 2: Dusty Coral-Rose Aura (Top-Right) */
+.api-aura-frame--rose {
+  right: clamp(-4.75rem, -1.2vw, -0.75rem);
+  top: clamp(1.25rem, 5.5vh, 3.75rem);
+  width: clamp(12.5rem, 20vw, 19rem);
+  aspect-ratio: 1.44 / 1;
+  transform: rotate(7.5deg);
+  background:
+    radial-gradient(ellipse 62% 56% at 54% 48%, #e49aa0 0%, rgba(228, 154, 160, 0.42) 46%, transparent 78%),
+    radial-gradient(ellipse 52% 48% at 24% 64%, rgba(242, 206, 200, 0.55) 0%, transparent 72%),
+    linear-gradient(145deg, #fbf9f6 0%, #f3f1ec 100%);
+}
+
+/* Card 3: Cobalt / Sky Blue Memo Aura (Bottom-Left) */
+.api-aura-frame--blue {
+  left: clamp(-4.5rem, -0.8vw, 0.5rem);
+  bottom: clamp(-1.75rem, -1.5vh, 1.5rem);
+  width: clamp(13rem, 20.5vw, 19.5rem);
+  aspect-ratio: 1.42 / 1;
+  transform: rotate(6.5deg);
+  background:
+    radial-gradient(ellipse 72% 66% at 86% 18%, #7794c4 0%, rgba(119, 148, 196, 0.48) 42%, transparent 76%),
+    radial-gradient(ellipse 56% 52% at 62% 42%, rgba(173, 194, 224, 0.48) 0%, transparent 72%),
+    linear-gradient(170deg, #fafafb 0%, #f1f2f5 100%);
+}
+
+/* Card 4: Muted Lavender Aura (Bottom-Right) */
+.api-aura-frame--lavender {
+  right: clamp(-4.25rem, -0.8vw, 0.5rem);
+  bottom: clamp(-1.5rem, -1vh, 1.75rem);
+  width: clamp(12.25rem, 18.5vw, 17.5rem);
+  aspect-ratio: 1.38 / 1;
+  transform: rotate(-7.5deg);
+  background:
+    radial-gradient(ellipse 74% 68% at 72% 72%, #8e80a8 0%, rgba(142, 128, 168, 0.52) 48%, transparent 82%),
+    radial-gradient(ellipse 78% 74% at 18% 18%, #c6c1d3 0%, rgba(198, 193, 211, 0.45) 55%, transparent 86%),
+    linear-gradient(135deg, #aba3be 0%, #998cae 55%, #84769c 100%);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Card 5: Soft Sage Peeking Card (Bottom-Center) */
+.api-aura-frame--sage {
+  left: 50%;
+  bottom: clamp(-8.25rem, -10.5vh, -6.25rem);
+  width: clamp(13rem, 22vw, 20rem);
+  aspect-ratio: 1.55 / 1;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background:
+    radial-gradient(ellipse 68% 66% at 52% 62%, #98b99e 0%, rgba(152, 185, 158, 0.42) 48%, transparent 78%),
+    linear-gradient(180deg, #f8f7f2 0%, #edf0ea 100%);
+}
+
+/* Delicate Micro Typography inside Frames */
+.api-frame-micro {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--am-font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: rgba(45, 48, 56, 0.5);
+}
+
+.api-aura-frame--lavender .api-frame-micro {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.api-aura-frame--teal .api-frame-pos-tl { left: 2.15rem; }
+.api-aura-frame--rose .api-frame-pos-tr { right: 2.15rem; }
+.api-aura-frame--blue .api-frame-pos-br { bottom: 2.1rem; right: 1.35rem; }
+.api-aura-frame--blue .api-frame-memo { left: 1.2rem; }
+.api-aura-frame--blue .api-frame-steps { left: 1.25rem; }
+.api-aura-frame--lavender .api-frame-pos-bl { bottom: 1.95rem; left: 1.15rem; }
+
+.api-frame-pos-tl { top: 0.9rem; left: 1rem; }
+.api-frame-pos-tr { top: 0.9rem; right: 1rem; }
+.api-frame-pos-bl { bottom: 0.85rem; left: 1rem; }
+.api-frame-pos-br { bottom: 0.85rem; right: 1rem; }
+
+.api-frame-index {
+  position: absolute;
+  z-index: 1;
+  top: 1.15rem;
+  right: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--am-font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: rgba(45, 48, 56, 0.45);
+}
+
+.api-frame-hand {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--am-font-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 6px rgba(42, 72, 78, 0.18);
+}
+
+.api-aura-frame--rose .api-frame-hand {
+  color: rgba(162, 72, 78, 0.86);
+  text-shadow: none;
+}
+
+.api-frame-hand--light {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(46, 68, 114, 0.25);
+}
+
+.api-frame-brace {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--am-font-mono);
+  font-size: 0.82rem;
+  color: rgba(132, 66, 72, 0.5);
+}
+
+.api-frame-brace--l { bottom: 2.3rem; right: 2.8rem; }
+.api-frame-brace--r { bottom: 2.3rem; right: 0.9rem; }
+
+.api-frame-brace--lt,
+.api-frame-brace--rt {
+  top: 2.15rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.api-frame-brace--lt { left: 1.15rem; }
+.api-frame-brace--rt { right: 2rem; }
+
+.api-frame-memo {
+  position: absolute;
+  z-index: 1;
+  top: 0.9rem;
+  left: 1rem;
+  font-family: var(--am-font-sans);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(48, 72, 112, 0.72);
+}
+
+.api-frame-steps {
+  position: absolute;
+  z-index: 1;
+  top: 2.4rem;
+  left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-family: var(--am-font-mono);
+  font-size: 0.625rem;
+  color: rgba(48, 72, 112, 0.48);
+}
+
+.api-frame-payload {
+  position: absolute;
+  z-index: 1;
+  top: 3.35rem;
+  left: 1.35rem;
+  margin: 0;
+  font-family: var(--am-font-mono);
+  font-size: 0.68rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.api-frame-tag {
+  position: absolute;
+  z-index: 1;
+  top: 0.95rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--am-font-sans);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(62, 102, 74, 0.72);
 }
 
 .api-min-section-wrap {
@@ -83,7 +338,7 @@
 .api-min-footer-cta-wrap {
   width: 100%;
   border-top: 1px solid var(--am-border);
-  background-color: var(--neutral-0);
+  background-color: var(--api-section-tint);
 }
 
 /* --------------------------------------------------------------------------
@@ -102,9 +357,18 @@
 /* --------------------------------------------------------------------------
    Breadcrumbs Container (Clean, Single Line, No Sub-bar Border)
    -------------------------------------------------------------------------- */
+/* Visually hide breadcrumb while preserving accessible nav & BreadcrumbList JSON-LD for SEO */
 .api-min-breadcrumb-container {
-  padding-top: 1.5rem;
-  padding-bottom: 0.5rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .api-min-breadcrumb-container .premium-breadcrumb {
@@ -117,6 +381,8 @@
    Minimal Hero Section (Perfect Horizontal Centering Across All Elements)
    -------------------------------------------------------------------------- */
 .api-min-hero {
+  position: relative;
+  z-index: 3;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -124,7 +390,7 @@
   justify-content: center;
   text-align: center;
   padding-top: clamp(3.25rem, 5.5vw, 4.75rem);
-  padding-bottom: clamp(3.25rem, 5vw, 4.25rem);
+  padding-bottom: clamp(4.25rem, 7vw, 5.5rem);
 }
 
 .api-min-hero-content {
@@ -172,9 +438,9 @@
 
 /* Shared Buttons (Crisp, High Contrast, Perfectly Proportioned & Symmetrically Centered) */
 .api-btn-dark {
-  background-color: var(--slate-900);
+  background-color: var(--api-accent);
   color: var(--neutral-0);
-  border: 1px solid var(--slate-900);
+  border: 1px solid var(--api-accent);
   padding: 0.85rem 1.85rem;
   min-height: 48px;
   min-width: 180px;
@@ -188,19 +454,18 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 2px rgba(20, 53, 107, 0.12);
   transition: all 0.15s ease;
 }
 
 .api-btn-dark:hover {
-  background-color: var(--slate-800);
-  border-color: var(--slate-800);
-  transform: translateY(-1px);
+  background-color: var(--api-accent-hover);
+  border-color: var(--api-accent-hover);
 }
 
 .api-btn-light {
   background-color: var(--neutral-0);
-  color: var(--slate-900);
+  color: var(--api-accent);
   border: 1px solid var(--am-border-strong);
   padding: 0.85rem 1.85rem;
   min-height: 48px;
@@ -215,19 +480,18 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(20, 53, 107, 0.05);
   transition: all 0.15s ease;
 }
 
 .api-btn-light:hover {
-  background-color: var(--slate-50);
-  border-color: var(--slate-900);
-  transform: translateY(-1px);
+  background-color: var(--api-accent-tint);
+  border-color: var(--api-accent);
 }
 
 .api-btn-outline {
   background-color: transparent;
-  color: var(--slate-900);
+  color: var(--api-accent);
   border: 1px solid var(--am-border-strong);
   padding: 0.75rem 1.5rem;
   min-height: 44px;
@@ -243,8 +507,8 @@
 }
 
 .api-btn-outline:hover {
-  border-color: var(--slate-900);
-  background-color: var(--slate-50);
+  border-color: var(--api-accent);
+  background-color: var(--api-accent-tint);
 }
 
 /* Minimal Inline Metrics Strip (Single Clean Section Divider Below, No Duplicate Lines) */
@@ -268,7 +532,7 @@
 .api-min-metric-val {
   font-size: clamp(1.5rem, 2.5vw, 2.25rem);
   font-weight: 700;
-  color: var(--slate-900);
+  color: var(--api-deep);
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
@@ -377,9 +641,9 @@
 .api-min-platform-tag {
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--am-text-body);
-  background-color: var(--am-surface);
-  border: 1px solid var(--am-border-strong);
+  color: var(--api-accent);
+  background-color: var(--api-accent-tint);
+  border: 1px solid var(--api-accent-soft);
   padding: 0.2rem 0.6rem;
   border-radius: 4px;
 }
@@ -431,9 +695,9 @@
 }
 
 .api-min-verb.post {
-  background-color: var(--blue-50);
-  color: var(--blue-800);
-  border: 1px solid var(--blue-200);
+  background-color: var(--api-accent-tint);
+  color: var(--api-accent);
+  border: 1px solid var(--api-accent-soft);
 }
 
 .api-min-path {
@@ -471,7 +735,7 @@
 }
 
 .api-min-pricing-card.featured {
-  border: 1.5px solid var(--slate-900);
+  border: 1.5px solid var(--api-accent);
 }
 
 .api-min-pricing-head {
@@ -561,15 +825,15 @@
   content: "—";
   position: absolute;
   left: 0;
-  color: var(--am-text-muted);
+  color: var(--api-accent);
   font-weight: 600;
 }
 
 .api-min-pricing-list code {
   font-size: var(--text-sm);
   font-weight: var(--fw-small);
-  color: var(--slate-900);
-  background-color: var(--am-surface);
+  color: var(--api-deep);
+  background-color: var(--api-accent-tint);
   padding: 0.15rem 0.4rem;
   border-radius: 4px;
 }
@@ -581,7 +845,7 @@
 }
 
 .api-min-enterprise-note a {
-  color: var(--slate-900);
+  color: var(--api-accent);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -625,6 +889,22 @@
 /* --------------------------------------------------------------------------
    Responsive Layout (Mobile & Tablet)
    -------------------------------------------------------------------------- */
+@media (max-width: 1380px) {
+  .api-aura-frame--teal { left: -4.25rem; top: 0.5rem; width: clamp(11.5rem, 15.5vw, 14.5rem); }
+  .api-aura-frame--rose { right: -4.25rem; top: 0.75rem; width: clamp(11.5rem, 15.5vw, 14.5rem); }
+  .api-aura-frame--blue { left: -3.75rem; bottom: -3.25rem; width: clamp(12rem, 16vw, 15rem); }
+  .api-aura-frame--lavender { right: -3.5rem; bottom: -3rem; width: clamp(11.25rem, 15vw, 14rem); }
+  .api-aura-frame--sage { bottom: -7.5rem; width: clamp(12rem, 17vw, 16rem); }
+}
+
+@media (max-width: 1120px) {
+  .api-aura-frame--teal { left: -5.5rem; top: -0.5rem; width: 13rem; opacity: 0.85; }
+  .api-aura-frame--rose { right: -5.5rem; top: -0.25rem; width: 13rem; opacity: 0.85; }
+  .api-aura-frame--blue { left: -5.25rem; bottom: -3.75rem; width: 13.5rem; opacity: 0.85; }
+  .api-aura-frame--lavender { right: -5rem; bottom: -3.5rem; width: 12.5rem; opacity: 0.85; }
+  .api-aura-frame--sage { bottom: -7.75rem; width: 14rem; opacity: 0.85; }
+}
+
 @media (max-width: 900px) {
   .api-min-features-grid,
   .api-min-platforms-grid,
@@ -649,6 +929,45 @@
   }
 }
 
+@media (max-width: 680px) {
+  .api-min-hero {
+    padding-top: 4.5rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .api-aura-frame--teal,
+  .api-aura-frame--lavender,
+  .api-aura-frame--sage {
+    display: none;
+  }
+
+  .api-aura-frame--rose {
+    right: -7.5rem;
+    top: -3.75rem;
+    width: 11.75rem;
+    opacity: 0.72;
+  }
+
+  .api-aura-frame--blue {
+    left: -7rem;
+    bottom: -4.25rem;
+    width: 12rem;
+    opacity: 0.72;
+  }
+
+  .api-min-metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
+    width: 100%;
+    max-width: 24rem;
+  }
+
+  .api-min-metric-lbl {
+    text-align: center;
+  }
+}
+
 @media (max-width: 600px) {
   .api-min-hero {
     padding-top: 2.75rem;
@@ -656,7 +975,8 @@
   }
 
   .api-min-hero-actions {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: nowrap;
     width: 100%;
     gap: 0.75rem;
     margin-top: 1.75rem;
@@ -665,7 +985,11 @@
 
   .api-min-hero-actions .api-btn-dark,
   .api-min-hero-actions .api-btn-light {
-    width: 100%;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0.75rem 1.35rem;
+    font-size: var(--text-sm);
+    white-space: nowrap;
   }
 
   .api-min-section {
