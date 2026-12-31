@@ -54,7 +54,7 @@ export const SUPPLIER_FAQS_EN = [
   },
   {
     q: 'Where is the Weave 365 Varanasi office and hub located? Can I visit with samples?',
-    a: 'Yes. Weave 365 (Nexrize Ventures) has its registered office and operations hub right in Varanasi at Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh. You can call or WhatsApp +91 9919101369 to schedule an appointment for sample review and in-person onboarding.',
+    a: 'Yes. Weave 365 (Nexrize Ventures) has its registered office and operations hub right in Varanasi at Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh. You can call or WhatsApp +91 8948489484 to schedule an appointment for sample review and in-person onboarding.',
   },
   {
     q: 'Can individual weavers (bunkars), master weavers, or co-operative societies join?',
@@ -117,7 +117,7 @@ export const SUPPLIER_FAQS_HI = [
   },
   {
     q: 'वाराणसी में Weave 365 का ऑफिस और हब कहाँ है? क्या मैं सैंपल लेकर मिल सकता हूँ?',
-    a: 'हाँ। Weave 365 (Nexrize Ventures) का रजिस्टर्ड ऑफिस और ऑपरेशंस हब वाराणसी में ही छत्तातले, गोविंदपुरा, चौक, वाराणसी, उत्तर प्रदेश में है। सैंपल दिखाने और ऑनबोर्डिंग मीटिंग के लिए आप +91 9919101369 पर कॉल या व्हाट्सएप करके अपॉइंटमेंट ले सकते हैं।',
+    a: 'हाँ। Weave 365 (Nexrize Ventures) का रजिस्टर्ड ऑफिस और ऑपरेशंस हब वाराणसी में ही छत्तातले, गोविंदपुरा, चौक, वाराणसी, उत्तर प्रदेश में है। सैंपल दिखाने और ऑनबोर्डिंग मीटिंग के लिए आप +91 8948489484 पर कॉल या व्हाट्सएप करके अपॉइंटमेंट ले सकते हैं।',
   },
   {
     q: 'क्या छोटे बुनकर, मास्टर वीवर (कारखानेदार) और को-ऑपरेटिव सोसाइटी भी जुड़ सकते हैं?',
@@ -145,9 +145,9 @@ export const SUPPLIER_COPY = {
       'Sell your handloom, semi-handloom, and powerloom Banarasi sarees, suits, lehengas, and dupattas through Weave 365 to verified wholesalers, retailers, boutiques, resellers, and export buyers across 25+ countries—without managing marketplace listings, shipping, returns, cancellations, RTO, or NDR.',
     ctaPrimary: 'Register Free as a Supplier',
     ctaFaqs: 'Seller FAQs',
-    ctaWhatsapp: 'WhatsApp +91 9919101369',
+    ctaWhatsapp: 'WhatsApp +91 8948489484',
     ctaWhatsappBtn: 'WhatsApp',
-    ctaCall: 'Call +91 9919101369',
+    ctaCall: 'Call +91 8948489484',
     ctaLocation: 'Varanasi Hub Location',
     heroAlt: 'Master artisan weaving authentic Banarasi silk saree on a handloom in Varanasi',
     quickFactsAria: 'Key supplier commercial terms',
@@ -181,7 +181,7 @@ export const SUPPLIER_COPY = {
       {
         id: 'free-catalog',
         title: 'Free WhatsApp Cataloging',
-        desc: 'Share photos & loom-gate rates via WhatsApp (+91 9919101369); we build and publish your catalog.',
+        desc: 'Share photos & loom-gate rates via WhatsApp (+91 8948489484); we build and publish your catalog.',
       },
     ],
     hookCallout:
@@ -372,7 +372,7 @@ export const SUPPLIER_COPY = {
       },
       {
         title: 'Free Digital Catalog Without Portal Setup',
-        desc: 'Simply share photos and rates on WhatsApp (+91 9919101369)—we present your collection professionally at ₹0 listing fee.',
+        desc: 'Simply share photos and rates on WhatsApp (+91 8948489484)—we present your collection professionally at ₹0 listing fee.',
       },
       {
         title: 'Zero Brokerage & 2-Day Direct Bank Payout',
@@ -410,7 +410,7 @@ export const SUPPLIER_COPY = {
     hubP2:
       'To maintain high buyer trust, we ask only for accurate fabric and weave disclosure (Pure Silk, Katan, Organza, Georgette, Semi-Handloom, or Powerloom), consistent loom-gate pricing, and 3-day dispatch to our Varanasi hub on confirmed orders.',
     hubMapLabel: 'Open Varanasi Hub on Google Maps',
-    hubCallLabel: 'Call +91 9919101369',
+    hubCallLabel: 'Call +91 8948489484',
     ledgerHeader: ['Commercial Parameter', 'Weave 365 Terms'],
     ledgerRows: [
       { label: 'Registration & Monthly Fee', value: '₹0 (100% Free)' },
@@ -450,9 +450,9 @@ export const SUPPLIER_COPY = {
       'अपने हैंडलूम, सेमी-हैंडलूम और पावरलूम बनारसी साड़ी, सूट, लहंगा और दुपट्टा कलेक्शन को Weave 365 के ज़रिए भारत और 25+ देशों के वेरिफाइड होलसेलर्स, रिटेलर्स, बुटीक, रिसेलर्स और एक्सपोर्ट खरीदारों तक बेचें—बिना मार्केटप्लेस लिस्टिंग, शिपिंग, रिटर्न, कैंसिलेशन, RTO या NDR संभाले।',
     ctaPrimary: 'फ्री सप्लायर रजिस्ट्रेशन करें',
     ctaFaqs: 'सप्लायर FAQs',
-    ctaWhatsapp: 'व्हाट्सएप +91 9919101369',
+    ctaWhatsapp: 'व्हाट्सएप +91 8948489484',
     ctaWhatsappBtn: 'व्हाट्सएप',
-    ctaCall: 'कॉल +91 9919101369',
+    ctaCall: 'कॉल +91 8948489484',
     ctaLocation: 'वाराणसी हब लोकेशन',
     heroAlt: 'वाराणसी में हैंडलूम पर असली बनारसी सिल्क साड़ी बुनते हुए मास्टर बुनकर',
     quickFactsAria: 'सप्लायर की मुख्य शर्तें',
@@ -486,7 +486,7 @@ export const SUPPLIER_COPY = {
       {
         id: 'free-catalog',
         title: 'व्हाट्सएप से फ्री कैटलॉगिंग',
-        desc: 'व्हाट्सएप (+91 9919101369) पर फोटो और होलसेल रेट भेजें—हम डिजिटल कैटलॉग तैयार करेंगे।',
+        desc: 'व्हाट्सएप (+91 8948489484) पर फोटो और होलसेल रेट भेजें—हम डिजिटल कैटलॉग तैयार करेंगे।',
       },
     ],
     hookCallout:
@@ -677,7 +677,7 @@ export const SUPPLIER_COPY = {
       },
       {
         title: 'बिना पोर्टल सेटअप के फ्री डिजिटल कैटलॉग',
-        desc: 'बस व्हाट्सएप (+91 9919101369) पर फोटो और रेट भेजें—हम ₹0 लिस्टिंग फीस पर प्रोफेशनल कैटलॉग तैयार करते हैं।',
+        desc: 'बस व्हाट्सएप (+91 8948489484) पर फोटो और रेट भेजें—हम ₹0 लिस्टिंग फीस पर प्रोफेशनल कैटलॉग तैयार करते हैं।',
       },
       {
         title: 'ज़ीरो दलाली और 2 दिन में सीधा बैंक पेमेंट',
@@ -715,7 +715,7 @@ export const SUPPLIER_COPY = {
     hubP2:
       'खरीदारों का भरोसा बनाए रखने के लिए हम केवल फैब्रिक व बुनाई की सच्ची जानकारी (प्योर सिल्क, कतान, ऑर्गेंज़ा, जॉर्जेट, सेमी-हैंडलूम या पावरलूम), स्पष्ट होलसेल रेट और कन्फर्म ऑर्डर पर 3 दिन के अंदर वाराणसी हब डिस्पैच की अपेक्षा करते हैं।',
     hubMapLabel: 'गूगल मैप्स पर वाराणसी हब देखें',
-    hubCallLabel: 'कॉल करें +91 9919101369',
+    hubCallLabel: 'कॉल करें +91 8948489484',
     ledgerHeader: ['व्यापारिक शर्त', 'Weave 365 नियम'],
     ledgerRows: [
       { label: 'रजिस्ट्रेशन और मासिक फीस', value: '₹0 (100% फ्री)' },

@@ -215,7 +215,7 @@ export function AffiliateProgramPage({ user, navigate, openAuth }) {
     }
   };
 
-  const rawWaPhone = String(storeConfig.whatsapp || storeConfig.phone || '9919101369').replace(/\D/g, '');
+  const rawWaPhone = String(storeConfig.whatsapp || storeConfig.phone || '8948489484').replace(/\D/g, '');
   const fullWaPhone = rawWaPhone.length === 10 ? `91${rawWaPhone}` : rawWaPhone;
   const partnerDeskWhatsappUrl = `https://wa.me/${fullWaPhone}?text=${encodeURIComponent(
     'Hi Weave 365 Affiliate Desk, I would like to connect regarding a B2B wholesale / export buyer referral under the Affiliate Program.'

@@ -180,7 +180,7 @@ Every indexable PLP must render an auto-computed Supabase summary block (SKU cou
   - **`120–180` Native Hindi / Hinglish / Regional guides:** wedding & festive buyer guides (Bengali, Marathi, Punjabi, Tamil/Telugu), reseller WhatsApp/Instagram playbooks, regional fabric comparisons — **human-edited only**
 - [ ] **Digital PR & Off-Page Authority (GEO Citation Accelerator):**
   - Publish an annual original dataset: ***"Banarasi Handloom Wholesale & Export Price Index"*** built from anonymized Weave 365 Supabase pricing/weight/freight data
-  - Pitch textile, D2C, and export publications + trade directories (IndiaMART, TradeIndia, ExportersIndia) with consistent NAP (`Nexrize Ventures`, `Chhattatale, Govindpura, Chowk, Varanasi 221001`, `+91-9919101369`)
+  - Pitch textile, D2C, and export publications + trade directories (IndiaMART, TradeIndia, ExportersIndia) with consistent NAP (`Nexrize Ventures`, `Chhattatale, Govindpura, Chowk, Varanasi 221001`, `+91-8948489484`)
   - Authentic founder/weaver participation on **YouTube, Reddit, Quora, and Facebook** (third-party brand mentions & UGC strongly drive AI Overview / Gemini / Perplexity / ChatGPT citations)
 - [ ] **Reseller & Boutique Case Studies:** Real business names, photos, margins, and workflows (no fabricated testimonials)
 

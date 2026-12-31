@@ -193,7 +193,7 @@ export function UserProfileTab({
   }, [isDirty]);
 
   // WhatsApp quick-action URLs
-  const cleanStoreWa = String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '');
+  const cleanStoreWa = String(storeConfig?.whatsapp || '8948489484').replace(/\D/g, '');
   const fullWaPhone = cleanStoreWa.length === 10 ? `91${cleanStoreWa}` : cleanStoreWa;
   const activeName = formData.fullName || buyerProfile?.full_name || user?.user_metadata?.full_name || '';
   const activeEmail = user?.email || buyerProfile?.email || '';

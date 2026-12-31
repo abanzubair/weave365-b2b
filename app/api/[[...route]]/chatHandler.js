@@ -294,7 +294,7 @@ function shouldOfferHandoff(replyText = '', userMessage = '') {
   const u = userMessage.toLowerCase();
   if (
     r.includes('whatsapp') ||
-    r.includes('9919101369') ||
+    r.includes('8948489484') ||
     r.includes('sales@weave365.com')
   ) {
     return true;
@@ -403,7 +403,7 @@ export function createChatHandler(deps = {}) {
       const limitMessage =
         rateResult.reason === 'image_rate_limit'
           ? 'You have reached the hourly limit for photo searches. Please continue directly with our team on WhatsApp and share your photo there!'
-          : 'You have sent several messages in a short window. To keep things moving smoothly, please chat directly with our team on WhatsApp (+91 9919101369).';
+          : 'You have sent several messages in a short window. To keep things moving smoothly, please chat directly with our team on WhatsApp (+91 8948489484).';
 
       return jsonResponse(
         buildFallbackResponse({
@@ -434,7 +434,7 @@ export function createChatHandler(deps = {}) {
           pagePath,
           reason,
           reply:
-            'Our AI concierge is temporarily unavailable right now. Please connect directly with our Varanasi team on WhatsApp (+91 9919101369) for immediate help.',
+            'Our AI concierge is temporarily unavailable right now. Please connect directly with our Varanasi team on WhatsApp (+91 8948489484) for immediate help.',
         }),
         200
       );
@@ -691,7 +691,7 @@ export function createChatHandler(deps = {}) {
           pagePath,
           reason,
           reply:
-            'I could not complete that request right now, but our Varanasi team is available on WhatsApp (+91 9919101369) to help you immediately with wholesale rates, reselling, or catalog matching.',
+            'I could not complete that request right now, but our Varanasi team is available on WhatsApp (+91 8948489484) to help you immediately with wholesale rates, reselling, or catalog matching.',
         }),
         200
       );

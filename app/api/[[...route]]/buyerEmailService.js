@@ -129,7 +129,7 @@ export function renderBuyerConfirmationEmailHtml({
   orderNumber,
   trackingUrl,
   siteUrl = 'https://www.weave365.com',
-  supportWhatsApp = '919919101369',
+  supportWhatsApp = '918948489484',
 }) {
   const deliveryAddr = Array.isArray(order.order_delivery_addresses) ? order.order_delivery_addresses[0] : order.order_delivery_addresses;
   const dropshipSender = Array.isArray(order.order_dropship_senders) ? order.order_dropship_senders[0] : order.order_dropship_senders;
@@ -482,7 +482,7 @@ export function renderBuyerConfirmationEmailHtml({
           <tr>
             <td style="padding: 28px 0 32px 0; border-top: 1px solid #f4f4f5; text-align: center;">
               <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #71717a;">
-                Need assistance with your consignment? Reply directly to this email or message our concierge on WhatsApp at <a href="https://wa.me/${supportWhatsApp.replace(/\D/g, '')}" style="color: #18181b; text-decoration: underline;">+91 99191 01369</a>.
+                Need assistance with your consignment? Reply directly to this email or message our concierge on WhatsApp at <a href="https://wa.me/${supportWhatsApp.replace(/\D/g, '')}" style="color: #18181b; text-decoration: underline;">+91 8948489484</a>.
               </p>
             </td>
           </tr>
@@ -614,7 +614,7 @@ export async function sendBuyerOrderConfirmationEmail({
   const trackingUrl = `${siteUrl}/order-tracking/${orderRecord.id || ''}`;
   const fromEmail = process.env.RESEND_PAYMENTS_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'payments@updates.weave365.com';
   const replyToEmail = process.env.RESEND_PAYMENTS_REPLY_TO_EMAIL || process.env.RESEND_REPLY_TO_EMAIL || 'payments@weave365.com';
-  const supportWhatsApp = process.env.NEXT_PUBLIC_STORE_WHATSAPP || '919919101369';
+  const supportWhatsApp = process.env.NEXT_PUBLIC_STORE_WHATSAPP || '918948489484';
 
   const htmlContent = renderBuyerConfirmationEmailHtml({
     order: orderRecord,

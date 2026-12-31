@@ -195,8 +195,8 @@ export function MobileMenu(props) {
   };
 
   const formattedPhone =
-    storeConfig.phone === '9919101369'
-      ? '+91 9919 101369'
+    storeConfig.phone === '8948489484'
+      ? '+91 8948489484'
       : storeConfig.phone.length === 10 && !storeConfig.phone.startsWith('+')
         ? `+91 ${storeConfig.phone.slice(0, 4)} ${storeConfig.phone.slice(4)}`
         : storeConfig.phone;

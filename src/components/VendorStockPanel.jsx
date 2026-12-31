@@ -225,7 +225,7 @@ export function VendorStockPanel({ user, buyerProfile }) {
   if (!loading && !isAssigned) {
     const businessOrName = profileBusinessName || buyerProfile?.full_name || user?.email || 'Partner';
     const sellerWaMsg = `Hello Weave 365 Team,\n\nI have registered as a seller on Weave 365 (${businessOrName}, Email: ${user?.email || ''}). Could you please help activate my vendor portal?`;
-    const waUrl = `https://wa.me/919919101369?text=${encodeURIComponent(sellerWaMsg)}`;
+    const waUrl = `https://wa.me/918948489484?text=${encodeURIComponent(sellerWaMsg)}`;
 
     return (
       <div className="vendor-stock-pending-view">

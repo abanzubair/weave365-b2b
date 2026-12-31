@@ -235,7 +235,7 @@ export function ContactSection({
                 </div>
                 <div className="contact-item-info">
                   <span className="contact-label">Call / WhatsApp</span>
-                  <span className="contact-value">+91 9919 101369</span>
+                  <span className="contact-value">+91 8948489484</span>
                 </div>
               </div>
 
@@ -336,7 +336,7 @@ export function ContactPage({ navigate }) {
     "name": "Weave 365",
     "image": `${siteUrl}/favicon.png`,
     "email": "weave365@gmail.com",
-    "telephone": "+919919101369",
+    "telephone": "+918948489484",
     "url": `${siteUrl}/contact`,
     "priceRange": "$$$$",
     "address": {

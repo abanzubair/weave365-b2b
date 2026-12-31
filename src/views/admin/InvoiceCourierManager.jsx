@@ -265,7 +265,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
               <div style="font-size: 16px; font-weight: bold; color: #111827;">Weave365 Wholesale Central</div>
               <div>CK 12/45, Chowk, Varanasi, UP - 221001</div>
               <div>GSTIN: 09AAAAA0000A1Z5 (Pro-Forma)</div>
-              <div>Contact: +91 9919101369</div>
+              <div>Contact: +91 8948489484</div>
               <div>Support: weave365@gmail.com</div>
             </div>
           </div>

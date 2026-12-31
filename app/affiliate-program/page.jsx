@@ -111,7 +111,7 @@ const affiliateSchema = {
       },
       contactPoint: {
         '@type': 'ContactPoint',
-        telephone: `+91-${storeConfig.phone || '9919101369'}`,
+        telephone: `+91-${storeConfig.phone || '8948489484'}`,
         contactType: 'partner support',
         email: storeConfig.email || 'support@weave365.com',
       },

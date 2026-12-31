@@ -13,7 +13,7 @@ import { AVAILABLE_THEMES } from './ResellerTools.jsx';
 
 export function ResellerUpgradeCard({ user, buyerProfile }) {
   const userIdentifier = user?.email || buyerProfile?.business_name || 'Boutique Owner';
-  const whatsappNumber = storeConfig.whatsapp || '9919101369';
+  const whatsappNumber = storeConfig.whatsapp || '8948489484';
 
   const whatsappMessage = `Hi Weave 365 team! I would like to activate the 'Build Your Own Website' add-on (₹999/month) for my account (${userIdentifier}).`;
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;

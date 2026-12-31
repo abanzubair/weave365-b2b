@@ -277,7 +277,7 @@ export function Account({
   const profileCompletion = useMemo(() => calculateProfileCompletion(user, buyerProfile), [user, buyerProfile]);
 
   // Quick WhatsApp upgrade link for customer accounts wishing to switch to a business account
-  const cleanStoreWa = String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '');
+  const cleanStoreWa = String(storeConfig?.whatsapp || '8948489484').replace(/\D/g, '');
   const fullWaPhone = cleanStoreWa.length === 10 ? `91${cleanStoreWa}` : cleanStoreWa;
   const activeCustomerName = buyerProfile?.full_name || user?.user_metadata?.full_name || '';
   const activeCustomerEmail = user?.email || buyerProfile?.email || '';

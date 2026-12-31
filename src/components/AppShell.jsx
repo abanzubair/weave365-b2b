@@ -43,6 +43,10 @@ const ChatConciergeWidget = dynamic(
   () => import('./chat/ChatConciergeWidget.jsx').then((m) => m.ChatConciergeWidget),
   { ssr: false }
 );
+const NewYearOfferModal = dynamic(
+  () => import('../features/new-year-offer/NewYearOfferModal.jsx').then((m) => m.NewYearOfferModal),
+  { ssr: false }
+);
 import { ProfileCompletionPopup } from './ProfileCompletionPopup.jsx';
 import { InternalLinkNetwork } from './InternalLinkNetwork.jsx';
 import { Footer } from './Footer.jsx';
@@ -961,6 +965,12 @@ export function AppShell({ children }) {
 
 
       {!hideShellSections && <ChatConciergeWidget />}
+      {!hideShellSections && (
+        <NewYearOfferModal
+          pathname={pathname}
+          isSuppressed={Boolean(dropdownOpen || menuOpen || searchActive || cartOpen)}
+        />
+      )}
       {!hideShellSections && !isAdmin && (
         <ProfileCompletionPopup
           user={user}

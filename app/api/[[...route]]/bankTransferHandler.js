@@ -125,7 +125,7 @@ async function sendProformaInvoiceEmail({
   const fromEmail = process.env.RESEND_PAYMENTS_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'payments@updates.weave365.com';
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com').replace(/\/+$/, '');
   const trackingUrl = `${siteUrl}/order-tracking/${encodeURIComponent(orderNumber)}`;
-  const supportWhatsApp = '919919101369';
+  const supportWhatsApp = '918948489484';
   const safeOrderNumber = escapeHtml(orderNumber);
   const safeName = escapeHtml(fullName || 'Valued Buyer');
   const safeCountry = escapeHtml(countryName || 'International');
@@ -281,7 +281,7 @@ async function sendProformaInvoiceEmail({
           <tr>
             <td style="padding: 28px 0 32px 0; border-top: 1px solid #f4f4f5; text-align: center;">
               <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #71717a;">
-                Once transferred, reply directly to this email with your reference or message us on WhatsApp at <a href="https://wa.me/${supportWhatsApp}" style="color: #18181b; text-decoration: underline;">+91 99191 01369</a>.
+                Once transferred, reply directly to this email with your reference or message us on WhatsApp at <a href="https://wa.me/${supportWhatsApp}" style="color: #18181b; text-decoration: underline;">+91 8948489484</a>.
               </p>
             </td>
           </tr>

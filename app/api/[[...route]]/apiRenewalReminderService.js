@@ -21,7 +21,7 @@ export function renderApiRenewalReminderEarlyHtml({
   daysRemaining = 10,
   expiresAtStr = '',
   renewalUrl = 'https://www.weave365.com/account?tab=developer',
-  supportWhatsApp = '919919101369',
+  supportWhatsApp = '918948489484',
 }) {
   return `
 <!DOCTYPE html>
@@ -146,7 +146,7 @@ export function renderApiRenewalReminder3dHtml({
   isQuarterly = false,
   expiresAtStr = '',
   renewalUrl = 'https://www.weave365.com/account?tab=developer',
-  supportWhatsApp = '919919101369',
+  supportWhatsApp = '918948489484',
 }) {
   return `
 <!DOCTYPE html>
@@ -286,7 +286,7 @@ export async function sendApiRenewalEmail({
 
   const fromEmail = process.env.RESEND_NOTIFICATIONS_FROM_EMAIL || process.env.RESEND_PAYMENTS_FROM_EMAIL || 'notifications@updates.weave365.com';
   const replyToEmail = process.env.RESEND_PAYMENTS_REPLY_TO_EMAIL || 'support@weave365.com';
-  const supportWhatsApp = process.env.NEXT_PUBLIC_STORE_WHATSAPP || '919919101369';
+  const supportWhatsApp = process.env.NEXT_PUBLIC_STORE_WHATSAPP || '918948489484';
 
   const is3d = type === '3d';
   let subject = `Reminder: Your Weave 365 Developer API Subscription Renews in ${daysRemaining || 10} Days (${expiresAtStr})`;

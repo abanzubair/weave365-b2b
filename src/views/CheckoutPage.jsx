@@ -4151,7 +4151,7 @@ export function CheckoutPage({
                         <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--slate-600)', marginTop: '10px', lineHeight: '1.45', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                           <span>* International online checkout is launching shortly.</span>
                           <a
-                            href={`https://wa.me/${(String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '').length === 10 ? '91' : '') + String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '')}?text=${encodeURIComponent(
+                            href={`https://wa.me/${(String(storeConfig?.whatsapp || '8948489484').replace(/\D/g, '').length === 10 ? '91' : '') + String(storeConfig?.whatsapp || '8948489484').replace(/\D/g, '')}?text=${encodeURIComponent(
                               `Hello ${storeConfig.name}, I would like to place an international order from ${currentCountry?.name || 'Overseas'} (${formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}). Please share payment details.`
                             )}`}
                             target="_blank"

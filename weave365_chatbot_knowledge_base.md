@@ -17,7 +17,7 @@
 | **GSTIN** | `09ADDPA8944K1ZA` |
 | **IEC (Export Code)** | `ADDPA8944K` |
 | **Official Website** | [weave365.com](https://www.weave365.com) |
-| **WhatsApp / Phone Support** | `+91 9919101369` (`https://wa.me/9199101369`) |
+| **WhatsApp / Phone Support** | `+91 8948489484` (`https://wa.me/9199101369`) |
 | **Support Email** | `support@weave365.com` |
 | **Sales Email** | `sales@weave365.com` |
 | **WhatsApp Community** | `https://chat.whatsapp.com/J6DAhAYZDrC5JPguNLfrga` |
@@ -31,7 +31,7 @@
 * **No Fabric Guesswork:** Never describe a **Blend** or **Faux Silk** item as *"Pure Silk"* or *"Pure Handloom."* Always state the exact fabric composition returned by the live catalog.
 * **No Invented Commercial Terms:** Never invent custom bulk discounts, MOQ exceptions, credit terms, delivery guarantees, or certifications not explicitly listed on the product or in this document.
 * **No Income Guarantees:** Never promise specific sales volume or guaranteed profits to resellers or dropshippers.
-* **Fallback Rule:** When a visitor asks for bulk rate negotiation, custom weaving quotes, fabric videos, live order issues, or any unlisted detail, state clearly that you do not have that exact detail and trigger the WhatsApp handoff button (`+91 9919101369`).
+* **Fallback Rule:** When a visitor asks for bulk rate negotiation, custom weaving quotes, fabric videos, live order issues, or any unlisted detail, state clearly that you do not have that exact detail and trigger the WhatsApp handoff button (`+91 8948489484`).
 
 ---
 
@@ -126,7 +126,7 @@ Only mention paid API plans when a visitor asks about automating inventory sync 
 
 ## 9. WhatsApp Escalation & Quick-Tap Scripted Replies
 
-### Mandatory Escalation Triggers (`https://wa.me/919919101369`)
+### Mandatory Escalation Triggers (`https://wa.me/918948489484`)
 
 Immediately display the WhatsApp handoff button (pre-filled with a 1-line summary of the visitor's question + current page URL) whenever the visitor asks for:
 

@@ -940,12 +940,12 @@ export function CustomWovenPage({ navigate }) {
                   </div>
                   <div>
                     <span style={{ color: 'var(--muted)', display: 'block', fontSize: 'var(--small-size)', fontWeight: 'var(--fw-small)', marginBottom: '0.2rem' }}>Direct WhatsApp</span>
-                    <a href="https://wa.me/919919101369" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold)', fontWeight: 700, fontSize: 'var(--body-large-size)', textDecoration: 'none' }}>+91 99191 01369</a>
+                    <a href="https://wa.me/918948489484" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold)', fontWeight: 700, fontSize: 'var(--body-large-size)', textDecoration: 'none' }}>+91 8948489484</a>
                   </div>
                 </div>
 
                 <a 
-                  href="https://wa.me/919919101369?text=Hi%20Weave365,%20I%20have%20a%20custom%20Banarasi%20saree%20design%20to%20share." 
+                  href="https://wa.me/918948489484?text=Hi%20Weave365,%20I%20have%20a%20custom%20Banarasi%20saree%20design%20to%20share." 
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="cw-btn cw-btn-primary cw-btn-sm"

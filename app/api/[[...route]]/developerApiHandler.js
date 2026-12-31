@@ -2311,7 +2311,7 @@ export async function handleDeveloperApiGet(request, pathSegments) {
         monthly_quota: auth.keyRecord?.monthly_quota,
         growth_tier_price: '₹299/month (10,000 requests)',
         pro_tier_price: '₹499/month (25,000 requests)',
-        whatsapp_support: '+91 9919101369',
+        whatsapp_support: '+91 8948489484',
       } : undefined,
     };
     return Response.json(errorBody, { status: auth.status, headers: defaultCorsHeaders });

@@ -13,9 +13,9 @@ export const BUSINESS_FACTS = {
   iec: 'ADDPA8944K',
 
   contact: {
-    phone: '+91-9919101369',
-    phoneRaw: '919919101369',
-    whatsapp: '919919101369',
+    phone: '+91-8948489484',
+    phoneRaw: '918948489484',
+    whatsapp: '918948489484',
     email: 'weave365@gmail.com',
     salesEmail: 'sales@weave365.com',
     whatsappCommunity: 'https://chat.whatsapp.com/J6DAhAYZDrC5JPguNLfrga',

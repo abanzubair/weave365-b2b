@@ -138,7 +138,7 @@ export function Footer({ navigate }) {
                 <Phone size={18} strokeWidth={1.85} className="contact-icon" aria-hidden="true" />
                 <div className="contact-text">
                   <strong className="contact-label">Support:</strong>{' '}
-                  <a href="tel:+919919101369" className="contact-value contact-link">+91 9919101369</a>
+                  <a href="tel:+918948489484" className="contact-value contact-link">+91 8948489484</a>
                 </div>
               </div>
               <div className="footer-contact-line">

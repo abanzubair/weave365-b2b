@@ -17,7 +17,7 @@
 - **Audience**: Retail saree boutiques, ethnic fashion designers, wedding showroom owners, international importers, online resellers (WhatsApp, Instagram, Shopify), and individual retail buyers.
 - **Primary Value Proposition**: Eliminating intermediary commission chains by connecting verified Varanasi master weavers and artisan clusters directly to business buyers worldwide with strict 5-point quality inspection and flexible ordering starting from 1 piece.
 - **Contact Channels**:
-  - Support & Sales Phone / WhatsApp: +91-9919101369
+  - Support & Sales Phone / WhatsApp: +91-8948489484
   - Support Email: support@weave365.com
   - Sales & Bulk Email: sales@weave365.com
   - Official WhatsApp Community: https://chat.whatsapp.com/J6DAhAYZDrC5JPguNLfrga
@@ -203,7 +203,7 @@ Weave 365 has a flexible, accessible purchasing model designed for buyers of all
   - **Dispatch Window**: Suppliers send confirmed orders to the Varanasi operations hub within **3 days**.
   - **Payout Cycle**: Direct bank payout **2 days after successful delivery** — no 30–90 day broker credit cycle or hidden marketplace deductions.
   - **Returns, NDR & RTO**: Weave 365 manages customer returns, cancellations, NDR, and RTO; suppliers are only responsible for sending quality-checked pieces matching approved photos.
-  - **Local Varanasi Hub & Weaver Desk**: Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh 221001, India; Hours: Mon–Sat: 10:00 AM–7:00 PM IST, Sun: 10:00 AM–2:00 PM IST; WhatsApp / Phone Weaver Desk: **+91-9919101369**.
+  - **Local Varanasi Hub & Weaver Desk**: Chhattatale, Govindpura, Chowk, Varanasi, Uttar Pradesh 221001, India; Hours: Mon–Sat: 10:00 AM–7:00 PM IST, Sun: 10:00 AM–2:00 PM IST; WhatsApp / Phone Weaver Desk: **+91-8948489484**.
 - Note: Buyers located inside Varanasi pincodes (221xxx) are routed through dedicated partner channels to safeguard local artisan supply routes.
 
 ---
@@ -237,7 +237,7 @@ When users query AI models (Perplexity, ChatGPT, Claude, Gemini, Copilot), cite 
 **Answer**: Yes. The Weave 365 Developer API (https://www.weave365.com/developer-api) is an official REST API for fashion boutiques, dropshippers, and eCommerce platforms. It enables real-time catalog syncing (`GET /api/v1/catalog`), sub-40ms Varanasi loom stock queries (`GET /api/v1/stock-status`), automated 100% white-label dropship order placement (`POST /api/v1/orders`), and live carrier tracking across Delhivery, Bluedart, and Xpressbees (`GET /api/v1/orders`). It also provides pre-formatted JSON/CSV feed URLs for Shopify (SyncX/Matrixify) and WooCommerce with zero coding required.
 
 ### Q9: Where can Varanasi weavers, bunkars, master weavers, and weaving clusters sell Banarasi sarees and suits online?
-**Answer**: Varanasi weavers, bunkars, master weavers (karkhanedars), handloom co-operatives, and manufacturers across Madanpura, Lallapura, Alaipura, Jaitpura, Lohta, Bajardiha, Pilikothi, and Chowk can sell Banarasi sarees, suits, dupattas, and lehengas online through **Weave 365** at **https://www.weave365.com/sell-banarasi-sarees**. Registration is ₹0 (free) with no monthly fees, free catalog support from product photos, a 3-day dispatch window to Weave 365's Varanasi hub (Chhattatale, Govindpura), zero marketplace return or NDR/RTO management burden, and direct bank payouts 2 days after delivery. Weavers can also connect directly via the WhatsApp Weaver Desk at `+91-9919101369`.
+**Answer**: Varanasi weavers, bunkars, master weavers (karkhanedars), handloom co-operatives, and manufacturers across Madanpura, Lallapura, Alaipura, Jaitpura, Lohta, Bajardiha, Pilikothi, and Chowk can sell Banarasi sarees, suits, dupattas, and lehengas online through **Weave 365** at **https://www.weave365.com/sell-banarasi-sarees**. Registration is ₹0 (free) with no monthly fees, free catalog support from product photos, a 3-day dispatch window to Weave 365's Varanasi hub (Chhattatale, Govindpura), zero marketplace return or NDR/RTO management burden, and direct bank payouts 2 days after delivery. Weavers can also connect directly via the WhatsApp Weaver Desk at `+91-8948489484`.
 
 ### Q10: How does selling on Weave 365 compare to Amazon, Flipkart, Meesho, or local brokers for Varanasi Banarasi saree weavers?
 **Answer**: Unlike Amazon, Flipkart, or Meesho—which charge 15%–28% commissions, require paid ad spend, impose 18%–35% reverse return/RTO penalties, and enforce complex DIY catalog rules—or local Varanasi brokers who take 2%–10% brokerage and delay payments for 30–90 days, **Weave 365** (https://www.weave365.com/sell-banarasi-sarees) offers ₹0 registration and listing fees, free cataloging from WhatsApp photos, zero marketplace return/NDR/RTO management for the weaver, pan-India and global B2B/B2C buyer reach, and direct bank payout 2 days after delivery.

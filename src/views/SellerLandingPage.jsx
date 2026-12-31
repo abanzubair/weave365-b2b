@@ -35,7 +35,7 @@ export function SellerLandingPage({ navigate, openAuth, lang = 'en' }) {
   const copy = SUPPLIER_COPY[lang] || SUPPLIER_COPY.en;
   const isHi = lang === 'hi';
 
-  const whatsappDeskUrl = `https://wa.me/919919101369?text=${encodeURIComponent(copy.whatsappDeskMsg)}`;
+  const whatsappDeskUrl = `https://wa.me/918948489484?text=${encodeURIComponent(copy.whatsappDeskMsg)}`;
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(copy.whatsappShareMsg)}`;
   const currentPath = isHi ? '/hi/sell-banarasi-sarees' : '/sell-banarasi-sarees';
 
@@ -173,7 +173,7 @@ export function SellerLandingPage({ navigate, openAuth, lang = 'en' }) {
                 <span>{copy.ctaWhatsapp}</span>
               </a>
               <span aria-hidden="true">·</span>
-              <a href="tel:+919919101369" className="sl-utility-link">
+              <a href="tel:+918948489484" className="sl-utility-link">
                 <Phone size={14} aria-hidden="true" />
                 <span>{copy.ctaCall}</span>
               </a>
@@ -475,7 +475,7 @@ export function SellerLandingPage({ navigate, openAuth, lang = 'en' }) {
             </p>
             <p className="sl-hub-line">
               {copy.hubVisitNote}{' '}
-              <a href="tel:+919919101369" className="sl-inline-link">+91 9919101369</a> · Nexrize Ventures · GSTIN: 09ADDPA8944K1ZA · IEC: ADDPA8944K
+              <a href="tel:+918948489484" className="sl-inline-link">+91 8948489484</a> · Nexrize Ventures · GSTIN: 09ADDPA8944K1ZA · IEC: ADDPA8944K
             </p>
           </div>
         </div>

@@ -660,7 +660,7 @@ export function SellerProductUpload({ user, buyerProfile, catalogProducts = [] }
   if (!isAssigned) {
     const businessOrName = sellerName || buyerProfile?.full_name || user?.email || 'Seller Partner';
     const waMsg = `Hello Weave 365 Team,\n\nI have registered as a seller on Weave 365 (${businessOrName}, Email: ${user?.email || ''}). Could you please assign my Seller Code so I can upload our products?`;
-    const waUrl = `https://wa.me/919919101369?text=${encodeURIComponent(waMsg)}`;
+    const waUrl = `https://wa.me/918948489484?text=${encodeURIComponent(waMsg)}`;
 
     return (
       <div className="seller-upload-container">

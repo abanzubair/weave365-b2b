@@ -1867,7 +1867,7 @@ export function DeveloperDashboard({
     );
   }
 
-  const waSupportUrl = `https://wa.me/91${(storeConfig.whatsapp || '9919101369').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+  const waSupportUrl = `https://wa.me/91${(storeConfig.whatsapp || '8948489484').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     'Hi Weave 365 Team, I need help regarding my Developer API access.'
   )}`;
 
@@ -2238,7 +2238,7 @@ export function DeveloperDashboard({
               </button>
             ) : (
               <a
-                href={`https://wa.me/${(String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '').length === 10 ? '91' : '') + String(storeConfig?.whatsapp || '9919101369').replace(/\D/g, '')}?text=${encodeURIComponent(
+                href={`https://wa.me/${(String(storeConfig?.whatsapp || '8948489484').replace(/\D/g, '').length === 10 ? '91' : '') + String(storeConfig?.whatsapp || '8948489484').replace(/\D/g, '')}?text=${encodeURIComponent(
                   `Hi Weave365 team, my API access for ${apiKey?.client_name || 'my storefront'} is currently suspended. Please help review and reactivate.`
                 )}`}
                 target="_blank"

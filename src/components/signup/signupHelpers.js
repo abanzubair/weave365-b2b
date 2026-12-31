@@ -363,7 +363,7 @@ export function buildSellerWhatsappUrl({ profile, supplierForm }) {
     .filter(Boolean)
     .join('\n');
 
-  const rawWaDigits = String(storeConfig.whatsapp || '919919101369').replace(/\D/g, '');
+  const rawWaDigits = String(storeConfig.whatsapp || '918948489484').replace(/\D/g, '');
   const fullNumber = rawWaDigits.length === 10 ? `91${rawWaDigits}` : rawWaDigits;
   return `https://wa.me/${fullNumber}?text=${encodeURIComponent(sellerWaMessage)}`;
 }

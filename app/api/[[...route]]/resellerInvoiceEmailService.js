@@ -43,7 +43,7 @@ export function renderResellerInvoiceEmailHtml({
   recipientName = '',
   shippingAddress = '',
   paymentLink = '',
-  supportWhatsApp = '919919101369',
+  supportWhatsApp = '918948489484',
 }) {
   const isIntl = Boolean(isInternational);
   const isAwaitingQuote = Boolean(awaitingQuote);
@@ -354,7 +354,7 @@ export function renderResellerInvoiceEmailHtml({
           <tr>
             <td class="email-footer-cell" style="padding: 18px 28px 24px 28px; border-top: 1px solid #f1f5f9; font-size: 11px; color: #94a3b8; line-height: 1.5; text-align: center;">
               Need support? Reply directly to this email or message on WhatsApp at 
-              <a href="https://wa.me/${supportWhatsApp.replace(/\D/g, '')}" style="color: #0f172a; font-weight: 600; text-decoration: underline;">+91 99191 01369</a>.<br>
+              <a href="https://wa.me/${supportWhatsApp.replace(/\D/g, '')}" style="color: #0f172a; font-weight: 600; text-decoration: underline;">+91 8948489484</a>.<br>
               &copy; ${new Date().getFullYear()} Weave 365 &middot; Varanasi.
             </td>
           </tr>
@@ -435,7 +435,7 @@ export async function sendResellerInvoiceEmail({
     : (paymentLink || `${siteUrl}/order-tracking/${order?.id || ''}?pay=1`);
   const fromEmail = process.env.RESEND_NOTIFICATIONS_FROM_EMAIL || process.env.RESEND_DEFAULT_FROM_EMAIL || 'orders@updates.weave365.com';
   const replyToEmail = process.env.RESEND_REPLY_TO_EMAIL || 'support@weave365.com';
-  const supportWhatsApp = process.env.NEXT_PUBLIC_STORE_WHATSAPP || '919919101369';
+  const supportWhatsApp = process.env.NEXT_PUBLIC_STORE_WHATSAPP || '918948489484';
 
   const html = renderResellerInvoiceEmailHtml({
     orderNumber,
