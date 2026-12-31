@@ -1021,7 +1021,7 @@ export function DropshippingPage({ navigate, openAuth }) {
                 className="ds-btn-primary"
                 onClick={handleStartCatalog}
               >
-                <span>Access Saree &amp; Suit Catalogue</span>
+                <span>Access Catalogue</span>
               </button>
               <div className="ds-cta-notes">
                 <span>No Upfront Cost</span>

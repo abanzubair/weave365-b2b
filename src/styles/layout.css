@@ -1806,7 +1806,7 @@
   border-radius: var(--radius-lg);
   background: transparent;
   font-family: var(--font-heading);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: var(--fw-regular);
   letter-spacing: -0.015em;
   line-height: 1.25;

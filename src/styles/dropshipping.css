@@ -2058,13 +2058,20 @@
   }
 
   .ds-hero-actions {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: stretch;
+    gap: var(--space-2);
   }
 
   .ds-hero-actions .ds-btn-primary,
   .ds-hero-actions .ds-btn-secondary {
-    width: 100%;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    padding-inline: 0.85rem;
+    font-size: var(--text-sm);
+    white-space: nowrap;
   }
 
   .ds-step-actions {
