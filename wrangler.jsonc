@@ -29,7 +29,12 @@
     "NEXT_PUBLIC_STORE_PHONE": "8948489484",
     "NEXT_PUBLIC_STORE_WHATSAPP": "918948489484",
     "NEXT_PUBLIC_ADMIN_EMAILS": "abanzubair@gmail.com,weave365@gmail.com",
-    "NEXT_PUBLIC_GOOGLE_MERCHANT_ID": "5083699508"
+    "NEXT_PUBLIC_GOOGLE_MERCHANT_ID": "5083699508",
+    "GA4_PROPERTY_ID": "379454317",
+    "GA_CLIENT_EMAIL": "weave365-ga4-reader@weave-365.iam.gserviceaccount.com",
+    "CLOUDFLARE_ACCOUNT_ID": "19495a554f7e8aee993d4f48a274a030",
+    "CLOUDFLARE_ZONE_ID": "49dfb41c79bdd5588c8312c58d4e2698",
+    "CLOUDFLARE_RUM_SITE_TAG": "af28f94d3b73456f80de47e65d236875"
   },
   "observability": {
     "enabled": true
