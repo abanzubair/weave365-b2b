@@ -238,12 +238,12 @@ export async function GET(request) {
     const refresh = searchParams.get('refresh') === '1';
     const includeRealtime = searchParams.get('realtime') === '1';
 
-    const aggregatePromise = resolveAggregate(range, refresh);
-    const realtimePromise = includeRealtime
-      ? resolveRealtime(refresh)
-      : Promise.resolve({ status: 'skipped', data: null, error: null });
-
-    const [aggregate, realtime] = await Promise.all([aggregatePromise, realtimePromise]);
+    // Run aggregate before realtime so cold requests reuse the cached OAuth token
+    // and avoid bursting GA4 with simultaneous calls.
+    const aggregate = await resolveAggregate(range, refresh);
+    const realtime = includeRealtime
+      ? await resolveRealtime(refresh)
+      : { status: 'skipped', data: null, error: null };
 
     return jsonResponse(
       {

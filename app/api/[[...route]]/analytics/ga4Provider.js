@@ -17,6 +17,9 @@ const GA4_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
 const OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GA4_API_BASE = 'https://analyticsdata.googleapis.com/v1beta/properties';
 const FETCH_TIMEOUT_MS = 8000;
+const GA4_429_MAX_RETRIES = 2;
+
+let inFlightTokenPromise = null;
 
 const CONVERSION_EVENTS = [
   'whatsapp_click',
@@ -188,73 +191,153 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS)
   }
 }
 
+function formatGa4Error(label, res, json, rawText) {
+  const parts = [];
+  const status = res?.status;
+  if (json?.error?.status) parts.push(String(json.error.status));
+  if (json?.error?.message) {
+    parts.push(String(json.error.message));
+  } else if (rawText) {
+    const clean = String(rawText)
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 180);
+    if (clean) parts.push(clean);
+  }
+  const retryAfter = res?.headers?.get?.('retry-after');
+  const retryNote = retryAfter ? ` [retry-after: ${retryAfter}]` : '';
+  const detail = parts.length > 0 ? `: ${parts.join(' - ')}` : '';
+  return `GA4 ${label} HTTP ${status}${retryNote}${detail}`;
+}
+
+async function fetchGa4JsonWith429Retry(label, url, options = {}) {
+  let attempt = 0;
+  while (true) {
+    const res = await fetchWithTimeout(url, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'Weave365-Admin-Analytics/1.0',
+        ...(options.headers || {}),
+      },
+    });
+
+    const rawText = await res.text().catch(() => '');
+    let json = null;
+    if (rawText) {
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        json = null;
+      }
+    }
+
+    if (res.ok) {
+      return json;
+    }
+
+    // Retry ONLY HTTP 429 (never 500/503/504, to avoid GA4's 10 server-errors/hour lockout)
+    if (res.status === 429 && attempt < GA4_429_MAX_RETRIES) {
+      const retryAfterSec = Number(res.headers.get('retry-after'));
+      const baseMs = Number.isFinite(retryAfterSec) && retryAfterSec > 0
+        ? Math.min(retryAfterSec * 1000, 3000)
+        : 450 * Math.pow(2, attempt);
+      const jitterMs = Math.floor(Math.random() * 250);
+      await new Promise((resolve) => setTimeout(resolve, baseMs + jitterMs));
+      attempt += 1;
+      continue;
+    }
+
+    throw new Error(formatGa4Error(label, res, json, rawText));
+  }
+}
+
 async function getGa4AccessToken(clientEmail, privateKeyPem, env = null) {
   const cached = await getCachedJson(ANALYTICS_CACHE_KEYS.ga4Token, { env });
   if (cached && typeof cached.accessToken === 'string' && cached.accessToken.length > 0) {
     return cached.accessToken;
   }
 
-  const keyBytes = parsePkcs8PemToBytes(privateKeyPem);
-  const cryptoKey = await crypto.subtle.importKey(
-    'pkcs8',
-    keyBytes.buffer,
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-
-  const iat = Math.floor(Date.now() / 1000);
-  const headerSegment = base64UrlEncodeJson({ alg: 'RS256', typ: 'JWT' });
-  const claimSegment = base64UrlEncodeJson({
-    iss: clientEmail,
-    scope: GA4_SCOPE,
-    aud: OAUTH_TOKEN_URL,
-    iat,
-    exp: iat + 3600,
-  });
-
-  const signingInput = `${headerSegment}.${claimSegment}`;
-  const signatureBuffer = await crypto.subtle.sign(
-    'RSASSA-PKCS1-v1_5',
-    cryptoKey,
-    new TextEncoder().encode(signingInput)
-  );
-  const jwt = `${signingInput}.${base64UrlEncodeBytes(new Uint8Array(signatureBuffer))}`;
-
-  const body = `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${encodeURIComponent(jwt)}`;
-  const res = await fetchWithTimeout(OAUTH_TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body,
-  });
-
-  const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.access_token) {
-    const errDetail = json?.error_description || json?.error || `HTTP ${res.status}`;
-    throw new Error(`GA4 OAuth token exchange failed: ${errDetail}`);
+  if (inFlightTokenPromise) {
+    return inFlightTokenPromise;
   }
 
-  const ttlSeconds = Math.min(
-    ANALYTICS_CACHE_TTLS.ga4Token,
-    Math.max(60, toNum(json.expires_in || 3600) - 600)
-  );
-  await setCachedJson(
-    ANALYTICS_CACHE_KEYS.ga4Token,
-    { accessToken: json.access_token },
-    ttlSeconds,
-    { env }
-  );
+  inFlightTokenPromise = (async () => {
+    const keyBytes = parsePkcs8PemToBytes(privateKeyPem);
+    const cryptoKey = await crypto.subtle.importKey(
+      'pkcs8',
+      keyBytes.buffer,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
 
-  return json.access_token;
+    const iat = Math.floor(Date.now() / 1000);
+    const headerSegment = base64UrlEncodeJson({ alg: 'RS256', typ: 'JWT' });
+    const claimSegment = base64UrlEncodeJson({
+      iss: clientEmail,
+      scope: GA4_SCOPE,
+      aud: OAUTH_TOKEN_URL,
+      iat,
+      exp: iat + 3600,
+    });
+
+    const signingInput = `${headerSegment}.${claimSegment}`;
+    const signatureBuffer = await crypto.subtle.sign(
+      'RSASSA-PKCS1-v1_5',
+      cryptoKey,
+      new TextEncoder().encode(signingInput)
+    );
+    const jwt = `${signingInput}.${base64UrlEncodeBytes(new Uint8Array(signatureBuffer))}`;
+
+    const body = `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${encodeURIComponent(jwt)}`;
+    const res = await fetchWithTimeout(OAUTH_TOKEN_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+        'User-Agent': 'Weave365-Admin-Analytics/1.0',
+      },
+      body,
+    });
+
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.access_token) {
+      const errDetail = json?.error_description || json?.error || `HTTP ${res.status}`;
+      throw new Error(`GA4 OAuth token exchange failed: ${errDetail}`);
+    }
+
+    const ttlSeconds = Math.min(
+      ANALYTICS_CACHE_TTLS.ga4Token,
+      Math.max(60, toNum(json.expires_in || 3600) - 600)
+    );
+    await setCachedJson(
+      ANALYTICS_CACHE_KEYS.ga4Token,
+      { accessToken: json.access_token },
+      ttlSeconds,
+      { env }
+    );
+
+    return json.access_token;
+  })();
+
+  try {
+    return await inFlightTokenPromise;
+  } finally {
+    inFlightTokenPromise = null;
+  }
 }
 
 /**
  * Executes a single GA4 `:batchRunReports` request.
- * Never retries 500/503/504 to avoid tripping GA4's hourly server-error lockout.
+ * Retries HTTP 429 only; never retries 500/503/504 to avoid GA4's hourly server-error lockout.
  */
 async function runGa4Batch(propertyId, accessToken, requests) {
   const url = `${GA4_API_BASE}/${propertyId}:batchRunReports`;
-  const res = await fetchWithTimeout(url, {
+  const json = await fetchGa4JsonWith429Retry('batchRunReports', url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -262,12 +345,6 @@ async function runGa4Batch(propertyId, accessToken, requests) {
     },
     body: JSON.stringify({ requests }),
   });
-
-  const json = await res.json().catch(() => null);
-  if (!res.ok) {
-    const message = json?.error?.message || `GA4 batchRunReports HTTP ${res.status}`;
-    throw new Error(message);
-  }
 
   return Array.isArray(json?.reports) ? json.reports : [];
 }
@@ -583,7 +660,7 @@ export async function fetchGa4Report(range = '30d', env = null) {
 
 async function runGa4RealtimeQuery(propertyId, accessToken, payload) {
   const url = `${GA4_API_BASE}/${propertyId}:runRealtimeReport`;
-  const res = await fetchWithTimeout(url, {
+  return fetchGa4JsonWith429Retry('runRealtimeReport', url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -591,18 +668,11 @@ async function runGa4RealtimeQuery(propertyId, accessToken, payload) {
     },
     body: JSON.stringify(payload),
   });
-
-  const json = await res.json().catch(() => null);
-  if (!res.ok) {
-    const message = json?.error?.message || `GA4 runRealtimeReport HTTP ${res.status}`;
-    throw new Error(message);
-  }
-  return json;
 }
 
 /**
  * Fetches GA4 realtime active users by country and unified screen name.
- * Never retries 500/503/504 responses.
+ * Retries HTTP 429 only; never retries 500/503/504 responses.
  *
  * @param {Record<string, any>} [env]
  * @returns {Promise<{ status: 'ok'|'unconfigured'|'error', data: any|null, error: string|null }>}
@@ -616,21 +686,19 @@ export async function fetchGa4Realtime(env = null) {
   try {
     const accessToken = await getGa4AccessToken(config.clientEmail, config.privateKey, env);
 
-    const [countryReport, screenReport] = await Promise.all([
-      runGa4RealtimeQuery(config.propertyId, accessToken, {
-        dimensions: [{ name: 'country' }],
-        metrics: [{ name: 'activeUsers' }],
-        metricAggregations: ['TOTAL'],
-        orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
-        limit: 20,
-      }),
-      runGa4RealtimeQuery(config.propertyId, accessToken, {
-        dimensions: [{ name: 'unifiedScreenName' }],
-        metrics: [{ name: 'activeUsers' }],
-        orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
-        limit: 15,
-      }),
-    ]);
+    const countryReport = await runGa4RealtimeQuery(config.propertyId, accessToken, {
+      dimensions: [{ name: 'country' }],
+      metrics: [{ name: 'activeUsers' }],
+      metricAggregations: ['TOTAL'],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 20,
+    });
+    const screenReport = await runGa4RealtimeQuery(config.propertyId, accessToken, {
+      dimensions: [{ name: 'unifiedScreenName' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 15,
+    });
 
     const countries = (Array.isArray(countryReport?.rows) ? countryReport.rows : []).map((row) => ({
       country: normalizeLabel(row?.dimensionValues?.[0]?.value),
