@@ -89,7 +89,6 @@ const optionalTables = [
   { key: 'api_keys', label: 'API Keys' },
   { key: 'addresses', label: 'Addresses' },
   { key: 'download_logs', label: 'Download Logs' },
-  { key: 'site_analytics', label: 'Site Analytics' },
   { key: 'blog_posts', label: 'Blog Posts' },
   { key: 'page_seo_settings', label: 'Page SEO Settings' },
   { key: 'influencer_profiles', label: 'Influencer Profiles' },

@@ -205,17 +205,16 @@ export default function BuyerPipeline({
     return map;
   }, [adminData.profiles, groupedBuyerIndex]);
 
-  const siteAnalyticsList = adminData?.optional?.site_analytics || [];
   const acquisitionMap = useMemo(() => {
     const map = new Map();
     const presenceData = adminData?.userPresence || {};
     (adminData.profiles || []).forEach((p) => {
       const authAcq = presenceData[p.id]?.acquisition;
       const profileWithAcq = authAcq ? { ...p, acquisition: p.acquisition || authAcq } : p;
-      map.set(p.id, resolveBuyerAcquisition(profileWithAcq, siteAnalyticsList));
+      map.set(p.id, resolveBuyerAcquisition(profileWithAcq));
     });
     return map;
-  }, [adminData.profiles, adminData.userPresence, siteAnalyticsList]);
+  }, [adminData.profiles, adminData.userPresence]);
 
   // Real-time & historical "Last Seen" presence map
   const presenceMap = useMemo(() => {

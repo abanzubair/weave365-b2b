@@ -18,12 +18,11 @@ export function isAdminUser(user) {
 
 export async function safeSelect(table, query = '*') {
   const PAGE_SIZE = 1000;
-  const maxRows = table === 'site_analytics' ? 1500 : 25000;
+  const maxRows = 25000;
   const tablesWithCreatedAt = [
     'profiles',
     'cart_items',
     'favorites',
-    'site_analytics',
     'inquiries',
     'orders',
     'api_orders',

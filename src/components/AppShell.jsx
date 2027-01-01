@@ -10,7 +10,7 @@ import { loadProfileForUser, syncProfileFromUser } from '../utils/profileHelpers
 import { getCachedAuth, clearCachedAuth } from '../utils/authCache.js';
 import { getBuyerAccess, isProfileComplete } from '../utils/buyerAccess.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
-import { trackSiteTraffic, getStoredAttribution } from '../utils/trafficTracker.js';
+import { captureFirstTouchAttribution, getStoredAttribution } from '../utils/firstTouchAttribution.js';
 import {
   setStoredReferralCode,
   handleIncomingReferral,
@@ -215,11 +215,9 @@ export function AppShell({ children }) {
     useCountryCurrency.getState().initCountryCurrency();
   }, []);
 
-  // Traffic tracking (deferred until idle so it doesn't compete with initial render assets)
+  // Capture first-touch attribution once on mount (localStorage only, zero network calls)
   useEffect(() => {
-    return scheduleIdleTask(() => {
-      trackSiteTraffic();
-    }, 2500);
+    captureFirstTouchAttribution();
   }, []);
 
   // Inbound affiliate referral detection (?ref=..., ?affiliate=..., ?influencer=...)

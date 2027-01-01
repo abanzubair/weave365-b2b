@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, Fragment } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, Fragment } from 'react';
 import {
   Activity,
   Search,
@@ -17,17 +17,19 @@ import {
   Building,
   Phone,
   Globe,
-  Smartphone,
-  Laptop,
   Bot,
   TrendingUp,
   Download,
   ChevronUp,
   X,
   ExternalLink,
-  Zap
+  Zap,
+  AlertCircle,
+  Info,
+  Server,
+  ShieldCheck
 } from '../../components/icons.jsx';
-import { isSupabaseConfigured, supabase } from '../../supabaseClient.js';
+import { supabase } from '../../supabaseClient.js';
 import { resolveBuyerAcquisition } from '../../utils/acquisitionResolver.js';
 import {
   buildProfileLookupMap,
@@ -43,24 +45,1436 @@ import {
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 
 /**
- * Clean technical jargon from source names (e.g. Dark App Link -> Direct Link)
+ * Formatting helpers for GA4 + Cloudflare RUM analytics dashboard
  */
-function cleanSourceName(sourceName) {
-  if (!sourceName) return 'Direct Visit';
-  if (sourceName.includes('Dark App Link') || sourceName.includes('Referrer Stripped')) {
-    return 'Direct Link';
+const RANGE_OPTIONS = [
+  { value: '7d', label: '7D' },
+  { value: '30d', label: '30D' },
+  { value: '90d', label: '90D' },
+];
+
+const CONVERSION_EVENT_LABELS = {
+  whatsapp_click: 'WhatsApp Clicks',
+  generate_lead: 'Lead Enquiries',
+  purchase: 'Purchases',
+  add_to_cart: 'Add to Cart',
+  view_item: 'Product Views',
+  sign_up: 'Sign Ups',
+};
+
+const CONVERSION_EVENT_ORDER = [
+  'whatsapp_click',
+  'generate_lead',
+  'purchase',
+  'add_to_cart',
+  'view_item',
+  'sign_up',
+];
+
+let regionDisplayNames;
+function formatCountryLabel(raw) {
+  const val = String(raw || '').trim();
+  if (!val || val.toLowerCase() === '(not set)' || val.toLowerCase() === 'unknown') {
+    return 'Unknown';
   }
-  return sourceName;
+  if (/^[A-Za-z]{2}$/.test(val)) {
+    try {
+      if (!regionDisplayNames && typeof Intl !== 'undefined' && Intl.DisplayNames) {
+        regionDisplayNames = new Intl.DisplayNames(['en'], { type: 'region' });
+      }
+      const resolved = regionDisplayNames?.of(val.toUpperCase());
+      if (resolved) return resolved;
+    } catch {
+      // fall back to code
+    }
+  }
+  return val;
+}
+
+function formatNum(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '0';
+  return Math.round(n).toLocaleString('en-IN');
+}
+
+function normalizeRatePercent(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return n <= 1 ? n * 100 : n;
+}
+
+function formatDurationSec(seconds) {
+  const s = Math.max(0, Math.round(Number(seconds) || 0));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}m ${String(rem).padStart(2, '0')}s`;
+}
+
+function formatBytes(bytes) {
+  const b = Number(bytes);
+  if (!Number.isFinite(b) || b <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const idx = Math.min(units.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
+  const scaled = b / Math.pow(1024, idx);
+  return `${scaled >= 100 || idx === 0 ? Math.round(scaled) : scaled.toFixed(1)} ${units[idx]}`;
+}
+
+function formatShortDate(dateStr) {
+  const s = String(dateStr || '').trim();
+  if (!s) return '';
+  let iso = s;
+  if (/^\d{8}$/.test(s)) {
+    iso = `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+  }
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return s;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
+function normalizeDateKey(dateStr) {
+  const s = String(dateStr || '').trim();
+  if (/^\d{8}$/.test(s)) {
+    return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+  }
+  return s.slice(0, 10);
+}
+
+function formatRelativeUpdated(timestampMs, nowMs) {
+  if (!timestampMs) return '';
+  const diffSec = Math.max(0, Math.floor((nowMs - timestampMs) / 1000));
+  if (diffSec < 60) return 'Just now';
+  const mins = Math.floor(diffSec / 60);
+  if (mins === 1) return 'Updated 1 min ago';
+  if (mins < 60) return `Updated ${mins} min ago`;
+  const hrs = Math.floor(mins / 60);
+  return hrs === 1 ? 'Updated 1 hr ago' : `Updated ${hrs} hr ago`;
+}
+
+function computeDelta(current, previous) {
+  const curr = Number(current);
+  const prev = Number(previous);
+  if (!Number.isFinite(curr) || !Number.isFinite(prev)) return null;
+  if (prev === 0) {
+    if (curr === 0) return { text: '0%', dir: 'flat' };
+    return { text: 'New', dir: 'up' };
+  }
+  const pct = ((curr - prev) / prev) * 100;
+  if (Math.abs(pct) < 0.1) return { text: '0%', dir: 'flat' };
+  return {
+    text: `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`,
+    dir: pct > 0 ? 'up' : 'down',
+  };
+}
+
+function computePointDelta(currentPct, previousPct) {
+  if (!Number.isFinite(currentPct) || !Number.isFinite(previousPct)) return null;
+  const diff = currentPct - previousPct;
+  if (Math.abs(diff) < 0.1) return { text: '0 pp', dir: 'flat' };
+  return {
+    text: `${diff > 0 ? '+' : ''}${diff.toFixed(1)} pp`,
+    dir: diff > 0 ? 'up' : 'down',
+  };
 }
 
 /**
- * Clean source/AI labels for clean breakdown presentation
+ * Clean, responsive inline SVG trend chart comparing GA4 sessions vs Cloudflare visits.
  */
-function cleanBreakdownName(name) {
-  if (!name) return 'Direct Visit';
-  let clean = name.replace(/\s+AI$/i, '').trim();
-  if (clean.toLowerCase() === 'whatsapp') return 'WhatsApp';
-  return cleanSourceName(clean);
+function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
+  const [hoverIdx, setHoverIdx] = useState(null);
+
+  const series = useMemo(() => {
+    const byDate = new Map();
+
+    (Array.isArray(ga4Daily) ? ga4Daily : []).forEach((row) => {
+      const key = normalizeDateKey(row?.date);
+      if (!key) return;
+      const entry = byDate.get(key) || { date: key, ga4Sessions: null, ga4Users: null, cfVisits: null, cfPageViews: null };
+      entry.ga4Sessions = Number(row?.sessions) || 0;
+      entry.ga4Users = Number(row?.activeUsers) || 0;
+      byDate.set(key, entry);
+    });
+
+    (Array.isArray(cfDaily) ? cfDaily : []).forEach((row) => {
+      const key = normalizeDateKey(row?.date);
+      if (!key) return;
+      const entry = byDate.get(key) || { date: key, ga4Sessions: null, ga4Users: null, cfVisits: null, cfPageViews: null };
+      entry.cfVisits = Number(row?.visits) || 0;
+      entry.cfPageViews = Number(row?.pageLoads ?? row?.pageViews) || 0;
+      byDate.set(key, entry);
+    });
+
+    return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  }, [ga4Daily, cfDaily]);
+
+  const hasGa4 = series.some((d) => d.ga4Sessions !== null);
+  const hasCf = series.some((d) => d.cfVisits !== null);
+
+  if (series.length === 0 || (!hasGa4 && !hasCf)) {
+    return <div className="wa-empty">No daily traffic series available for this period yet.</div>;
+  }
+
+  const width = 760;
+  const height = 220;
+  const padL = 44;
+  const padR = 16;
+  const padT = 16;
+  const padB = 30;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  const rawMax = series.reduce((acc, d) => {
+    return Math.max(acc, d.ga4Sessions || 0, d.cfVisits || 0);
+  }, 0);
+  const yMax = rawMax <= 0 ? 10 : Math.ceil(rawMax / 4) * 4;
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(yMax * t));
+
+  const getX = (idx) => {
+    if (series.length === 1) return padL + plotW / 2;
+    return padL + (idx / (series.length - 1)) * plotW;
+  };
+  const getY = (val) => padT + plotH - (Math.max(0, Number(val) || 0) / yMax) * plotH;
+
+  const buildPolyline = (accessor) => {
+    const segments = [];
+    let current = [];
+    series.forEach((d, idx) => {
+      const v = accessor(d);
+      if (v === null || v === undefined) {
+        if (current.length > 0) {
+          segments.push(current);
+          current = [];
+        }
+      } else {
+        current.push(`${getX(idx).toFixed(1)},${getY(v).toFixed(1)}`);
+      }
+    });
+    if (current.length > 0) segments.push(current);
+    return segments;
+  };
+
+  const ga4Segments = hasGa4 ? buildPolyline((d) => d.ga4Sessions) : [];
+  const cfSegments = hasCf ? buildPolyline((d) => d.cfVisits) : [];
+
+  const xTickIndices = [];
+  const maxLabels = Math.min(7, series.length);
+  if (maxLabels === 1) {
+    xTickIndices.push(0);
+  } else {
+    for (let i = 0; i < maxLabels; i++) {
+      xTickIndices.push(Math.round((i / (maxLabels - 1)) * (series.length - 1)));
+    }
+  }
+  const uniqueXTickIndices = [...new Set(xTickIndices)];
+
+  const activePoint = hoverIdx !== null ? series[hoverIdx] : null;
+  const activeX = hoverIdx !== null ? getX(hoverIdx) : 0;
+  const tooltipOnLeft = activeX > width * 0.6;
+
+  return (
+    <div className="wa-chart-wrap" onMouseLeave={() => setHoverIdx(null)}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="wa-chart-svg"
+        role="img"
+        aria-label="Daily traffic trend comparing GA4 sessions and Cloudflare visits"
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          if (!rect.width) return;
+          const relX = ((e.clientX - rect.left) / rect.width) * width;
+          if (series.length === 1) {
+            setHoverIdx(0);
+            return;
+          }
+          const ratio = Math.min(1, Math.max(0, (relX - padL) / plotW));
+          const nearest = Math.round(ratio * (series.length - 1));
+          setHoverIdx(nearest);
+        }}
+      >
+        {/* Horizontal gridlines + Y labels */}
+        {yTicks.map((tick) => {
+          const y = getY(tick);
+          return (
+            <g key={tick}>
+              <line
+                x1={padL}
+                y1={y}
+                x2={width - padR}
+                y2={y}
+                stroke="var(--admin-border-subtle)"
+                strokeWidth="1"
+              />
+              <text
+                x={padL - 8}
+                y={y + 4}
+                textAnchor="end"
+                fontSize="11"
+                fill="var(--admin-text-muted)"
+              >
+                {tick >= 1000 ? `${(tick / 1000).toFixed(tick % 1000 === 0 ? 0 : 1)}k` : tick}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* X-axis date labels */}
+        {uniqueXTickIndices.map((idx) => (
+          <text
+            key={series[idx].date}
+            x={getX(idx)}
+            y={height - 8}
+            textAnchor={idx === 0 && uniqueXTickIndices.length > 1 ? 'start' : idx === series.length - 1 && uniqueXTickIndices.length > 1 ? 'end' : 'middle'}
+            fontSize="11"
+            fill="var(--admin-text-muted)"
+          >
+            {formatShortDate(series[idx].date)}
+          </text>
+        ))}
+
+        {/* Cloudflare RUM line */}
+        {cfSegments.map((pts, i) => (
+          <polyline
+            key={`cf-${i}`}
+            fill="none"
+            stroke="var(--admin-metric-orange)"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            points={pts.join(' ')}
+          />
+        ))}
+
+        {/* GA4 Sessions line */}
+        {ga4Segments.map((pts, i) => (
+          <polyline
+            key={`ga4-${i}`}
+            fill="none"
+            stroke="var(--admin-metric-blue)"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            points={pts.join(' ')}
+          />
+        ))}
+
+        {/* Single-point markers when only 1 day exists */}
+        {series.length === 1 && hasCf && series[0].cfVisits !== null && (
+          <circle cx={getX(0)} cy={getY(series[0].cfVisits)} r="4" fill="var(--admin-metric-orange)" />
+        )}
+        {series.length === 1 && hasGa4 && series[0].ga4Sessions !== null && (
+          <circle cx={getX(0)} cy={getY(series[0].ga4Sessions)} r="4" fill="var(--admin-metric-blue)" />
+        )}
+
+        {/* Active hover guide & markers */}
+        {activePoint && (
+          <g>
+            <line
+              x1={activeX}
+              y1={padT}
+              x2={activeX}
+              y2={padT + plotH}
+              stroke="var(--admin-border-strong)"
+              strokeDasharray="3 3"
+              strokeWidth="1"
+            />
+            {activePoint.cfVisits !== null && (
+              <circle
+                cx={activeX}
+                cy={getY(activePoint.cfVisits)}
+                r="4"
+                fill="var(--admin-metric-orange)"
+                stroke="var(--admin-surface)"
+                strokeWidth="1.5"
+              />
+            )}
+            {activePoint.ga4Sessions !== null && (
+              <circle
+                cx={activeX}
+                cy={getY(activePoint.ga4Sessions)}
+                r="4"
+                fill="var(--admin-metric-blue)"
+                stroke="var(--admin-surface)"
+                strokeWidth="1.5"
+              />
+            )}
+          </g>
+        )}
+      </svg>
+
+      {activePoint && (
+        <div
+          className="wa-chart-tooltip"
+          style={
+            tooltipOnLeft
+              ? { right: `${Math.max(8, ((width - activeX) / width) * 100 + 2)}%` }
+              : { left: `${Math.min(72, (activeX / width) * 100 + 2)}%` }
+          }
+        >
+          <div className="wa-tooltip-date">{formatShortDate(activePoint.date)}</div>
+          {activePoint.ga4Sessions !== null && (
+            <>
+              <div className="wa-tooltip-row">
+                <span className="wa-tooltip-row-label">
+                  <span className="wa-tooltip-dot is-ga4" />
+                  GA4 Sessions
+                </span>
+                <span className="wa-tooltip-val">{formatNum(activePoint.ga4Sessions)}</span>
+              </div>
+              <div className="wa-tooltip-row">
+                <span className="wa-tooltip-row-label">GA4 Users</span>
+                <span className="wa-tooltip-val">{formatNum(activePoint.ga4Users)}</span>
+              </div>
+            </>
+          )}
+          {activePoint.cfVisits !== null && (
+            <>
+              <div className="wa-tooltip-row">
+                <span className="wa-tooltip-row-label">
+                  <span className="wa-tooltip-dot is-cf" />
+                  CF Visits
+                </span>
+                <span className="wa-tooltip-val">{formatNum(activePoint.cfVisits)}</span>
+              </div>
+              <div className="wa-tooltip-row">
+                <span className="wa-tooltip-row-label">CF Pageviews</span>
+                <span className="wa-tooltip-val">{formatNum(activePoint.cfPageViews)}</span>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Compact setup card displayed when a provider is unconfigured
+ */
+function ProviderSetupCard({ title, description, envVars = [], optionalVars = [] }) {
+  return (
+    <div className="wa-setup-card">
+      <div className="wa-setup-header">
+        <div className="wa-setup-title">
+          <Info size={15} style={{ color: 'var(--admin-warning)' }} />
+          <span>{title}</span>
+        </div>
+        <span className="wa-setup-tag">Setup Required</span>
+      </div>
+      <p className="wa-setup-desc">{description}</p>
+      <div className="wa-env-list">
+        {envVars.map((name) => (
+          <code key={name} className="wa-env-chip">{name}</code>
+        ))}
+        {optionalVars.map((name) => (
+          <code key={name} className="wa-env-chip is-optional" title="Optional">{name} (optional)</code>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Reusable horizontal proportion list card
+ */
+function BarList({ items = [], barClass = '', emptyText = 'No data for this period.', maxItems = 10 }) {
+  const sliced = items.slice(0, maxItems);
+  if (sliced.length === 0) {
+    return <div className="wa-empty">{emptyText}</div>;
+  }
+  const maxVal = Math.max(1, ...sliced.map((it) => Number(it.value) || 0));
+
+  return (
+    <div className="wa-list">
+      {sliced.map((item) => {
+        const val = Number(item.value) || 0;
+        const pct = val > 0 ? Math.max(3, Math.round((val / maxVal) * 100)) : 0;
+        return (
+          <div key={item.key} className="wa-list-row">
+            <div className="wa-list-row-top">
+              <span className="wa-list-name" title={item.title || item.label}>
+                {item.label}
+                {item.subLabel ? <span className="wa-list-name-sub">{item.subLabel}</span> : null}
+              </span>
+              <span className="wa-list-metrics">
+                {item.secondary ? <span className="wa-list-secondary">{item.secondary}</span> : null}
+                <span className="wa-list-val">{formatNum(val)}</span>
+              </span>
+            </div>
+            <div className="wa-bar-track">
+              <div className={`wa-bar-fill ${barClass}`} style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Dedicated GA4 + Cloudflare RUM Analytics View
+ * Mounted only when viewMode === 'traffic' so realtime polling cleanly starts/stops.
+ */
+function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
+  const [range, setRange] = useState('30d');
+  const [payload, setPayload] = useState(null);
+  const [realtime, setRealtime] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  const [pagesSource, setPagesSource] = useState('ga4');
+  const [devicesSource, setDevicesSource] = useState('ga4');
+  const [channelsSource, setChannelsSource] = useState('ga4');
+
+  const rangeRef = useRef(range);
+  rangeRef.current = range;
+  const didMountRef = useRef(false);
+
+  const fetchAnalytics = useCallback(async ({ targetRange, refresh = false, withRealtime = false, realtimeOnly = false } = {}) => {
+    const activeRange = targetRange || rangeRef.current;
+
+    if (!realtimeOnly) {
+      if (refresh) setRefreshing(true);
+      else setLoading(true);
+      setApiError(null);
+    }
+
+    try {
+      const { data: sessionData } = (await supabase?.auth?.getSession?.()) || {};
+      const token = sessionData?.session?.access_token;
+      if (!token) {
+        if (!realtimeOnly) {
+          setApiError('Admin session expired. Please sign in again to view analytics.');
+        }
+        return;
+      }
+
+      const params = new URLSearchParams({ range: activeRange });
+      if (refresh) params.set('refresh', '1');
+      if (withRealtime) params.set('realtime', '1');
+
+      const res = await fetch(`/api/admin/analytics?${params.toString()}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = json?.error || `Analytics API returned HTTP ${res.status}`;
+        if (!realtimeOnly) setApiError(msg);
+        return;
+      }
+
+      if (json && typeof json === 'object') {
+        if (json.providers?.realtime && json.providers.realtime.status !== 'skipped') {
+          setRealtime(json.providers.realtime);
+        }
+        if (!realtimeOnly) {
+          setPayload(json);
+          setLastUpdatedAt(Date.now());
+          setNowTick(Date.now());
+        }
+      }
+    } catch (err) {
+      if (!realtimeOnly) {
+        setApiError(err?.message || 'Unable to reach analytics endpoint.');
+      }
+    } finally {
+      if (!realtimeOnly) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  }, []);
+
+  // Fetch on mount and whenever range changes
+  useEffect(() => {
+    void fetchAnalytics({ targetRange: range, withRealtime: true });
+  }, [range, fetchAnalytics]);
+
+  // Respond to parent header Refresh button
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    if (refreshNonce > 0) {
+      void fetchAnalytics({ targetRange: rangeRef.current, refresh: true, withRealtime: true });
+    }
+  }, [refreshNonce, fetchAnalytics]);
+
+  // Relative timestamp ticker (every 30s)
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Visibility-aware GA4 realtime polling (60s interval, pauses in background tabs)
+  useEffect(() => {
+    let intervalId = null;
+
+    const startPolling = () => {
+      if (intervalId) return;
+      intervalId = setInterval(() => {
+        if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+          void fetchAnalytics({ targetRange: rangeRef.current, withRealtime: true, realtimeOnly: true });
+        }
+      }, 60000);
+    };
+
+    const stopPolling = () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchAnalytics({ targetRange: rangeRef.current, withRealtime: true, realtimeOnly: true });
+        startPolling();
+      } else {
+        stopPolling();
+      }
+    };
+
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      startPolling();
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      stopPolling();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+  }, [fetchAnalytics]);
+
+  const ga4 = payload?.providers?.ga4 || null;
+  const cf = payload?.providers?.cloudflare || null;
+  const ga4Ok = ga4?.status === 'ok' && Boolean(ga4?.data);
+  const cfOk = cf?.status === 'ok' && Boolean(cf?.data);
+  const ga4Unconfigured = ga4?.status === 'unconfigured';
+  const cfUnconfigured = cf?.status === 'unconfigured';
+  const ga4Error = ga4?.status === 'error' ? (ga4.error || 'GA4 returned an error.') : null;
+  const cfError = cf?.status === 'error' ? (cf.error || 'Cloudflare RUM returned an error.') : null;
+
+  const cfMeta = cf?.meta || null;
+  const isCfClamped = Boolean(cfMeta?.clampedToDays && cfMeta?.requestedDays && cfMeta.clampedToDays < cfMeta.requestedDays);
+  const isCfSampled = Boolean(cfMeta?.isSampled);
+
+  const overview = ga4Ok ? (ga4.data?.overview || {}) : {};
+  const prevOverview = overview.previous || {};
+  const cfTotalVisits = cfOk ? Number(cf.data?.totalVisits ?? cf.data?.totals?.visits) || 0 : 0;
+  const cfTotalPageLoads = cfOk ? Number(cf.data?.totalPageLoads ?? cf.data?.totals?.pageViews) || 0 : 0;
+  const cfZone = cfOk ? (cf.data?.zone || null) : null;
+  const cfZoneError = cfOk ? (cf.data?.zoneError || cfMeta?.zoneError || null) : null;
+
+  const ga4Daily = ga4Ok && Array.isArray(ga4.data?.daily) ? ga4.data.daily : [];
+  const cfDaily = cfOk && Array.isArray(cf.data?.daily) ? cf.data.daily : [];
+
+  const aiReferrals = ga4Ok && Array.isArray(ga4.data?.aiReferrals) ? ga4.data.aiReferrals : [];
+  const aiTotalSessions = aiReferrals.reduce((s, r) => s + (Number(r?.sessions) || 0), 0);
+
+  const ga4Channels = ga4Ok && Array.isArray(ga4.data?.channels) ? ga4.data.channels : [];
+  const cfReferrers = cfOk && Array.isArray(cf.data?.referrers)
+    ? cf.data.referrers
+    : (cfOk && Array.isArray(cf.data?.topReferrers) ? cf.data.topReferrers : []);
+
+  const ga4Pages = ga4Ok && Array.isArray(ga4.data?.topPages) ? ga4.data.topPages : [];
+  const cfPaths = cfOk && Array.isArray(cf.data?.paths)
+    ? cf.data.paths
+    : (cfOk && Array.isArray(cf.data?.topPaths) ? cf.data.topPaths : []);
+
+  const ga4Countries = ga4Ok && Array.isArray(ga4.data?.countries) ? ga4.data.countries : [];
+  const cfCountries = cfOk && Array.isArray(cf.data?.countries) ? cf.data.countries : [];
+  const ga4Cities = ga4Ok && Array.isArray(ga4.data?.cities) ? ga4.data.cities : [];
+
+  const ga4Devices = ga4Ok && Array.isArray(ga4.data?.devices) ? ga4.data.devices : [];
+  const cfDevices = cfOk && Array.isArray(cf.data?.devices) ? cf.data.devices : [];
+
+  const ga4Events = ga4Ok && Array.isArray(ga4.data?.events) ? ga4.data.events : [];
+  const eventMap = useMemo(() => {
+    const map = new Map();
+    ga4Events.forEach((ev) => {
+      if (!ev?.name) return;
+      map.set(ev.name, { count: Number(ev.count) || 0, users: Number(ev.users) || 0 });
+    });
+    return map;
+  }, [ga4Events]);
+
+  const keyConversionsCount =
+    (eventMap.get('whatsapp_click')?.count || 0) +
+    (eventMap.get('generate_lead')?.count || 0) +
+    (eventMap.get('purchase')?.count || 0);
+
+  const currentEngagementPct = normalizeRatePercent(overview.engagementRate);
+  const previousEngagementPct = prevOverview.engagementRate != null ? normalizeRatePercent(prevOverview.engagementRate) : NaN;
+
+  const usersDelta = ga4Ok && prevOverview.activeUsers != null ? computeDelta(overview.activeUsers, prevOverview.activeUsers) : null;
+  const sessionsDelta = ga4Ok && prevOverview.sessions != null ? computeDelta(overview.sessions, prevOverview.sessions) : null;
+  const engagementDelta = ga4Ok && Number.isFinite(previousEngagementPct) ? computePointDelta(currentEngagementPct, previousEngagementPct) : null;
+
+  const effectivePagesSource = (pagesSource === 'cf' && cfOk) || !ga4Ok ? (cfOk ? 'cf' : 'ga4') : 'ga4';
+  const effectiveDevicesSource = (devicesSource === 'cf' && cfOk) || !ga4Ok ? (cfOk ? 'cf' : 'ga4') : 'ga4';
+  const effectiveChannelsSource = (channelsSource === 'cf' && cfOk) || !ga4Ok ? (cfOk ? 'cf' : 'ga4') : 'ga4';
+
+  const countriesItems = ga4Ok
+    ? ga4Countries.map((c) => ({
+        key: `ga4-c-${c?.country}`,
+        label: formatCountryLabel(c?.country),
+        value: Number(c?.sessions) || 0,
+        secondary: c?.users != null ? `${formatNum(c.users)} users` : null,
+      }))
+    : cfCountries.map((c) => {
+        const loads = c?.pageLoads ?? c?.pageViews;
+        return {
+          key: `cf-c-${c?.country}`,
+          label: formatCountryLabel(c?.country),
+          value: Number(c?.visits) || 0,
+          secondary: loads != null ? `${formatNum(loads)} views` : null,
+        };
+      });
+
+  const cityItems = ga4Cities.map((c, idx) => {
+    const cityLabel = !c?.city || String(c.city).toLowerCase() === '(not set)' ? 'Unknown' : c.city;
+    const countryLabel = formatCountryLabel(c?.country);
+    return {
+      key: `city-${cityLabel}-${countryLabel}-${idx}`,
+      label: cityLabel,
+      subLabel: countryLabel !== 'Unknown' ? countryLabel : '',
+      value: Number(c?.sessions) || 0,
+      secondary: c?.users != null ? `${formatNum(c.users)} users` : null,
+    };
+  });
+
+  const deviceRows = effectiveDevicesSource === 'ga4'
+    ? ga4Devices.map((d) => ({
+        key: String(d?.device || 'other').toLowerCase(),
+        label: String(d?.device || 'Unknown').replace(/^\w/, (ch) => ch.toUpperCase()),
+        value: Number(d?.sessions) || 0,
+        secondary: d?.users != null ? `${formatNum(d.users)} users` : null,
+      }))
+    : cfDevices.map((d) => {
+        const loads = d?.pageLoads ?? d?.pageViews;
+        return {
+          key: String(d?.device || 'other').toLowerCase(),
+          label: String(d?.device || 'Unknown').replace(/^\w/, (ch) => ch.toUpperCase()),
+          value: Number(d?.visits) || 0,
+          secondary: loads != null ? `${formatNum(loads)} views` : null,
+        };
+      });
+  const totalDeviceVal = deviceRows.reduce((s, r) => s + r.value, 0);
+
+  const orderedEvents = useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    CONVERSION_EVENT_ORDER.forEach((name) => {
+      if (eventMap.has(name) || ga4Ok) {
+        const entry = eventMap.get(name) || { count: 0, users: 0 };
+        list.push({
+          key: name,
+          label: CONVERSION_EVENT_LABELS[name] || name,
+          subLabel: name,
+          value: entry.count,
+          secondary: entry.users > 0 ? `${formatNum(entry.users)} users` : null,
+        });
+        seen.add(name);
+      }
+    });
+    ga4Events.forEach((ev) => {
+      if (!ev?.name || seen.has(ev.name)) return;
+      list.push({
+        key: ev.name,
+        label: ev.name,
+        value: Number(ev.count) || 0,
+        secondary: ev.users ? `${formatNum(ev.users)} users` : null,
+      });
+    });
+    return list;
+  }, [eventMap, ga4Events, ga4Ok]);
+
+  const rtOk = realtime?.status === 'ok' && realtime?.data;
+  const rtActive = rtOk ? Number(realtime.data.activeUsers) || 0 : null;
+  const rtTitle = rtOk
+    ? `Active right now (GA4 Realtime)${Array.isArray(realtime.data.countries) && realtime.data.countries.length ? ` · Top: ${realtime.data.countries.slice(0, 3).map((c) => `${formatCountryLabel(c.country)} (${c.activeUsers})`).join(', ')}` : ''}`
+    : realtime?.status === 'unconfigured'
+      ? 'GA4 Realtime not configured'
+      : 'Realtime active users unavailable';
+
+  const updatedText = formatRelativeUpdated(lastUpdatedAt, nowTick);
+
+  return (
+    <div className="wa-dashboard">
+      {/* Controls Bar */}
+      <div className="wa-controls-bar">
+        <div className="wa-controls-left">
+          <div className="wa-range-group" role="tablist" aria-label="Date range">
+            {RANGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                role="tab"
+                aria-selected={range === opt.value}
+                className={`wa-range-btn ${range === opt.value ? 'active' : ''}`}
+                onClick={() => setRange(opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <span
+            className={`wa-realtime-badge ${rtOk ? '' : 'is-idle'}`}
+            title={rtTitle}
+          >
+            <span className="wa-realtime-dot" />
+            {rtOk ? `${formatNum(rtActive)} live now` : 'Live unavailable'}
+          </span>
+
+          {isCfClamped && (
+            <span
+              className="wa-info-pill"
+              title={`Requested ${cfMeta.requestedDays}d, Cloudflare Free RUM retains ${cfMeta.clampedToDays}d.`}
+            >
+              <Info size={12} />
+              RUM limited to {cfMeta.clampedToDays}d on Free plan
+            </span>
+          )}
+
+          {isCfSampled && (
+            <span
+              className="wa-info-pill is-neutral"
+              title={`Cloudflare RUM sample interval: up to ${cfMeta.maxSampleInterval || 'auto'}x`}
+            >
+              Sampled data
+            </span>
+          )}
+        </div>
+
+        <div className="wa-controls-right">
+          {updatedText && (
+            <span className="wa-updated-label">
+              <Clock size={12} />
+              {updatedText}
+              {payload?.cached ? ' (cached)' : ''}
+            </span>
+          )}
+          <button
+            type="button"
+            className="wa-refresh-btn"
+            disabled={loading || refreshing}
+            onClick={() => void fetchAnalytics({ targetRange: range, refresh: true, withRealtime: true })}
+          >
+            <RefreshCw size={13} className={(loading || refreshing) ? 'spin' : ''} />
+            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Non-blocking error banners */}
+      {(apiError || ga4Error || cfError) && (
+        <div className="wa-banner-stack">
+          {apiError && (
+            <div className="wa-banner" role="alert">
+              <div className="wa-banner-content">
+                <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+                <div>
+                  <span className="wa-banner-title">Analytics error:</span>
+                  <span>{apiError}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="wa-banner-action"
+                onClick={() => void fetchAnalytics({ targetRange: range, refresh: true, withRealtime: true })}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          {ga4Error && (
+            <div className="wa-banner is-warning" role="alert">
+              <div className="wa-banner-content">
+                <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+                <div>
+                  <span className="wa-banner-title">GA4 unavailable:</span>
+                  <span>{ga4Error}</span>
+                </div>
+              </div>
+            </div>
+          )}
+          {cfError && (
+            <div className="wa-banner is-warning" role="alert">
+              <div className="wa-banner-content">
+                <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+                <div>
+                  <span className="wa-banner-title">Cloudflare RUM unavailable:</span>
+                  <span>{cfError}</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Initial Loading State */}
+      {loading && !payload ? (
+        <div className="wa-card">
+          <AdminLoadingScreen
+            compact
+            title="Loading Website Traffic & AI Analytics..."
+            subtitle="Fetching GA4 and Cloudflare Web Analytics metrics…"
+          />
+        </div>
+      ) : (
+        <>
+          {/* Setup Cards when either provider is unconfigured */}
+          {(ga4Unconfigured || cfUnconfigured) && (
+            <div className="wa-setup-grid">
+              {ga4Unconfigured && (
+                <ProviderSetupCard
+                  title="Google Analytics 4 (GA4)"
+                  description="Connect a Google Cloud Service Account with Viewer access to enable users, sessions, engagement rate, AI referrals, cities, and conversion events. Use the numeric Property ID (not G-...)."
+                  envVars={['GA4_PROPERTY_ID', 'GA_CLIENT_EMAIL', 'GA_PRIVATE_KEY']}
+                />
+              )}
+              {cfUnconfigured && (
+                <ProviderSetupCard
+                  title="Cloudflare Web Analytics (RUM)"
+                  description="Connect Cloudflare GraphQL Analytics for ad-blocker-proof visits, pageviews, top paths, and optional Zone HTTP cache & error health."
+                  envVars={['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_RUM_SITE_TAG']}
+                  optionalVars={['CLOUDFLARE_ZONE_ID']}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Primary KPI Row (GA4 + Cloudflare side-by-side) */}
+          {(ga4Ok || cfOk) && (
+            <div className="wa-kpi-grid">
+              <div className="wa-kpi-card">
+                <div className="wa-kpi-top">
+                  <span className="wa-kpi-label">Active Users</span>
+                  <span className="wa-source-chip is-ga4">GA4</span>
+                </div>
+                <div className="wa-kpi-value-row">
+                  <span className="wa-kpi-value">{ga4Ok ? formatNum(overview.activeUsers) : '—'}</span>
+                  {usersDelta && <span className={`wa-delta is-${usersDelta.dir}`}>{usersDelta.text}</span>}
+                </div>
+                <span className="wa-kpi-sub">
+                  {ga4Ok ? `${formatNum(overview.screenPageViews)} pageviews` : 'GA4 not connected'}
+                </span>
+              </div>
+
+              <div className="wa-kpi-card">
+                <div className="wa-kpi-top">
+                  <span className="wa-kpi-label">Sessions</span>
+                  <span className="wa-source-chip is-ga4">GA4</span>
+                </div>
+                <div className="wa-kpi-value-row">
+                  <span className="wa-kpi-value">{ga4Ok ? formatNum(overview.sessions) : '—'}</span>
+                  {sessionsDelta && <span className={`wa-delta is-${sessionsDelta.dir}`}>{sessionsDelta.text}</span>}
+                </div>
+                <span className="wa-kpi-sub">
+                  {ga4Ok ? `Avg ${formatDurationSec(overview.averageSessionDuration)} · ${formatNum(overview.engagedSessions)} engaged` : 'GA4 not connected'}
+                </span>
+              </div>
+
+              <div className="wa-kpi-card">
+                <div className="wa-kpi-top">
+                  <span className="wa-kpi-label">Engagement Rate</span>
+                  <span className="wa-source-chip is-ga4">GA4</span>
+                </div>
+                <div className="wa-kpi-value-row">
+                  <span className="wa-kpi-value">{ga4Ok ? `${currentEngagementPct.toFixed(1)}%` : '—'}</span>
+                  {engagementDelta && <span className={`wa-delta is-${engagementDelta.dir}`}>{engagementDelta.text}</span>}
+                </div>
+                <span className="wa-kpi-sub">
+                  {ga4Ok ? `vs ${Number.isFinite(previousEngagementPct) ? `${previousEngagementPct.toFixed(1)}%` : '—'} prev period` : 'GA4 not connected'}
+                </span>
+              </div>
+
+              <div className="wa-kpi-card">
+                <div className="wa-kpi-top">
+                  <span className="wa-kpi-label">RUM Visits</span>
+                  <span className="wa-source-chip is-cf">Cloudflare</span>
+                </div>
+                <div className="wa-kpi-value-row">
+                  <span className="wa-kpi-value">{cfOk ? formatNum(cfTotalVisits) : '—'}</span>
+                </div>
+                <span className="wa-kpi-sub">
+                  {cfOk
+                    ? `${formatNum(cfTotalPageLoads)} page loads${isCfClamped ? ` (${cfMeta.clampedToDays}d)` : ' · Ad-blocker-proof'}`
+                    : 'Cloudflare RUM not connected'}
+                </span>
+              </div>
+
+              <div className="wa-kpi-card">
+                <div className="wa-kpi-top">
+                  <span className="wa-kpi-label">Key Conversions</span>
+                  <span className="wa-source-chip is-ga4">GA4</span>
+                </div>
+                <div className="wa-kpi-value-row">
+                  <span className="wa-kpi-value">{ga4Ok ? formatNum(keyConversionsCount) : '—'}</span>
+                </div>
+                <span className="wa-kpi-sub">
+                  {ga4Ok
+                    ? `WA ${formatNum(eventMap.get('whatsapp_click')?.count || 0)} · Lead ${formatNum(eventMap.get('generate_lead')?.count || 0)} · Buy ${formatNum(eventMap.get('purchase')?.count || 0)}`
+                    : 'whatsapp, lead, purchase'}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Daily Traffic Trend Chart */}
+          {(ga4Ok || cfOk) && (
+            <div className="wa-card">
+              <div className="wa-card-header">
+                <div className="wa-card-title-group">
+                  <h2 className="wa-card-title">Daily Traffic Trend</h2>
+                  <span className="wa-card-subtitle">
+                    {ga4Ok && cfOk
+                      ? 'GA4 sessions vs ad-blocker-proof Cloudflare RUM visits'
+                      : ga4Ok
+                        ? 'Daily GA4 sessions'
+                        : 'Daily Cloudflare RUM visits'}
+                  </span>
+                </div>
+                <div className="wa-chart-legend">
+                  {ga4Ok && (
+                    <span className="wa-legend-item">
+                      <span className="wa-legend-swatch is-ga4" />
+                      GA4 Sessions
+                    </span>
+                  )}
+                  {cfOk && (
+                    <span className="wa-legend-item">
+                      <span className="wa-legend-swatch is-cf" />
+                      Cloudflare Visits
+                    </span>
+                  )}
+                </div>
+              </div>
+              <TrafficTrendChart ga4Daily={ga4Daily} cfDaily={cfDaily} />
+            </div>
+          )}
+
+          {/* AI Referrals & Channels Breakdown */}
+          {(ga4Ok || cfOk) && (
+            <div className="wa-grid-2">
+              <div className="wa-card">
+                <div className="wa-card-header">
+                  <div className="wa-card-title-group">
+                    <h2 className="wa-card-title">
+                      <Bot size={15} style={{ color: 'var(--admin-metric-purple)' }} />
+                      AI Traffic &amp; Assistants
+                    </h2>
+                    <span className="wa-card-subtitle">ChatGPT, Perplexity, Claude, Gemini &amp; more</span>
+                  </div>
+                  <span className="wa-source-chip is-ai">
+                    {ga4Ok ? `${formatNum(aiTotalSessions)} sessions` : 'GA4 required'}
+                  </span>
+                </div>
+                {ga4Ok ? (
+                  <BarList
+                    barClass="is-ai"
+                    emptyText="No AI assistant referrals recorded in this period."
+                    items={aiReferrals.map((r) => ({
+                      key: String(r?.source || 'unknown'),
+                      label: r?.source || 'Unknown',
+                      value: Number(r?.sessions) || 0,
+                      secondary: r?.users != null ? `${formatNum(r.users)} users` : null,
+                    }))}
+                  />
+                ) : (
+                  <div className="wa-empty">Connect GA4 to isolate AI assistant referrals.</div>
+                )}
+              </div>
+
+              <div className="wa-card">
+                <div className="wa-card-header">
+                  <div className="wa-card-title-group">
+                    <h2 className="wa-card-title">
+                      {effectiveChannelsSource === 'ga4' ? 'Acquisition Channels' : 'Top Referrers'}
+                    </h2>
+                    <span className="wa-card-subtitle">
+                      {effectiveChannelsSource === 'ga4'
+                        ? 'AI Assistants separated from Search, Social, Direct & Referral'
+                        : 'Cloudflare RUM referrer hostnames'}
+                    </span>
+                  </div>
+                  {ga4Ok && cfOk && (
+                    <div className="wa-mini-tabs">
+                      <button
+                        type="button"
+                        className={`wa-mini-tab ${effectiveChannelsSource === 'ga4' ? 'active' : ''}`}
+                        onClick={() => setChannelsSource('ga4')}
+                      >
+                        Channels
+                      </button>
+                      <button
+                        type="button"
+                        className={`wa-mini-tab ${effectiveChannelsSource === 'cf' ? 'active' : ''}`}
+                        onClick={() => setChannelsSource('cf')}
+                      >
+                        CF Hosts
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {effectiveChannelsSource === 'ga4' ? (
+                  <BarList
+                    barClass="is-channel"
+                    emptyText="No channel attribution recorded in this period."
+                    items={ga4Channels.map((ch) => ({
+                      key: String(ch?.name || 'unknown'),
+                      label: ch?.name || 'Unknown',
+                      value: Number(ch?.sessions) || 0,
+                      secondary: ch?.users != null ? `${formatNum(ch.users)} users` : null,
+                    }))}
+                  />
+                ) : (
+                  <BarList
+                    barClass="is-cf"
+                    emptyText="No external referrers recorded by Cloudflare RUM."
+                    items={cfReferrers.map((r) => {
+                      const loads = r?.pageLoads ?? r?.pageViews;
+                      return {
+                        key: String(r?.host || 'direct'),
+                        label: r?.host || 'Direct',
+                        value: Number(r?.visits) || 0,
+                        secondary: loads != null ? `${formatNum(loads)} views` : null,
+                      };
+                    })}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Global Geography: Countries + Top Cities */}
+          {(ga4Ok || cfOk) && (
+            <div className="wa-grid-2">
+              <div className="wa-card">
+                <div className="wa-card-header">
+                  <div className="wa-card-title-group">
+                    <h2 className="wa-card-title">
+                      <Globe size={15} style={{ color: 'var(--admin-metric-teal)' }} />
+                      Countries
+                    </h2>
+                    <span className="wa-card-subtitle">Global visitor distribution</span>
+                  </div>
+                  <span className={`wa-source-chip ${ga4Ok ? 'is-ga4' : 'is-cf'}`}>
+                    {ga4Ok ? 'GA4' : 'Cloudflare'}
+                  </span>
+                </div>
+                <BarList
+                  barClass="is-geo"
+                  emptyText="No country data available yet."
+                  items={countriesItems}
+                />
+              </div>
+
+              <div className="wa-card">
+                <div className="wa-card-header">
+                  <div className="wa-card-title-group">
+                    <h2 className="wa-card-title">
+                      <MapPin size={15} style={{ color: 'var(--admin-metric-teal)' }} />
+                      Top Cities
+                    </h2>
+                    <span className="wa-card-subtitle">All regions worldwide</span>
+                  </div>
+                  <span className="wa-source-chip is-ga4">GA4</span>
+                </div>
+                {ga4Ok ? (
+                  <BarList
+                    barClass="is-geo"
+                    emptyText="No city data available yet."
+                    items={cityItems}
+                  />
+                ) : (
+                  <div className="wa-empty">Connect GA4 to view city-level global traffic.</div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Top Pages & Optional Cloudflare Zone Edge Health */}
+          {(ga4Ok || cfOk) && (
+            <div className={cfZone || cfZoneError ? 'wa-grid-asymmetric' : ''}>
+              <div className="wa-card">
+                <div className="wa-card-header">
+                  <div className="wa-card-title-group">
+                    <h2 className="wa-card-title">Top Viewed Pages</h2>
+                    <span className="wa-card-subtitle">
+                      {effectivePagesSource === 'ga4' ? 'GA4 pageviews and active users' : 'Cloudflare RUM visits and pageviews'}
+                    </span>
+                  </div>
+                  {ga4Ok && cfOk && (
+                    <div className="wa-mini-tabs">
+                      <button
+                        type="button"
+                        className={`wa-mini-tab ${effectivePagesSource === 'ga4' ? 'active' : ''}`}
+                        onClick={() => setPagesSource('ga4')}
+                      >
+                        GA4
+                      </button>
+                      <button
+                        type="button"
+                        className={`wa-mini-tab ${effectivePagesSource === 'cf' ? 'active' : ''}`}
+                        onClick={() => setPagesSource('cf')}
+                      >
+                        Cloudflare
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {effectivePagesSource === 'ga4' ? (
+                  ga4Pages.length === 0 ? (
+                    <div className="wa-empty">No pageview data recorded for this period.</div>
+                  ) : (
+                    <div className="wa-pages-table-wrap">
+                      <table className="wa-pages-table">
+                        <thead>
+                          <tr>
+                            <th>Page</th>
+                            <th className="is-num">Views</th>
+                            <th className="is-num">Users</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {ga4Pages.slice(0, 12).map((p, idx) => {
+                            const path = p?.path || '/';
+                            return (
+                              <tr key={`${path}-${idx}`}>
+                                <td>
+                                  <div className="wa-page-cell">
+                                    <span className="wa-page-title">{formatPageTitle(path)}</span>
+                                    <a
+                                      href={path.startsWith('/') ? path : `/${path}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="wa-page-path-link"
+                                    >
+                                      <span>{path}</span>
+                                      <ExternalLink size={11} />
+                                    </a>
+                                  </div>
+                                </td>
+                                <td className="is-num">{formatNum(p?.pageViews)}</td>
+                                <td className="is-num">{formatNum(p?.users)}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
+                ) : (
+                  cfPaths.length === 0 ? (
+                    <div className="wa-empty">No path data recorded by Cloudflare RUM.</div>
+                  ) : (
+                    <div className="wa-pages-table-wrap">
+                      <table className="wa-pages-table">
+                        <thead>
+                          <tr>
+                            <th>Path</th>
+                            <th className="is-num">Visits</th>
+                            <th className="is-num">Pageviews</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {cfPaths.slice(0, 12).map((p, idx) => {
+                            const path = p?.path || '/';
+                            return (
+                              <tr key={`${path}-${idx}`}>
+                                <td>
+                                  <div className="wa-page-cell">
+                                    <span className="wa-page-title">{formatPageTitle(path)}</span>
+                                    <a
+                                      href={path.startsWith('/') ? path : `/${path}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="wa-page-path-link"
+                                    >
+                                      <span>{path}</span>
+                                      <ExternalLink size={11} />
+                                    </a>
+                                  </div>
+                                </td>
+                                <td className="is-num">{formatNum(p?.visits)}</td>
+                                <td className="is-num">{formatNum(p?.pageLoads ?? p?.pageViews)}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
+                )}
+              </div>
+
+              {(cfZone || cfZoneError) && (
+                <div className="wa-card">
+                  <div className="wa-card-header">
+                    <div className="wa-card-title-group">
+                      <h2 className="wa-card-title">
+                        <Server size={15} style={{ color: 'var(--admin-metric-orange)' }} />
+                        Zone Edge Health
+                      </h2>
+                      <span className="wa-card-subtitle">
+                        {cfZone?.windowDays ? `Cloudflare HTTP · last ${cfZone.windowDays}d` : 'Cloudflare HTTP edge metrics'}
+                      </span>
+                    </div>
+                    <span className="wa-source-chip is-cf">Edge</span>
+                  </div>
+
+                  {cfZone ? (
+                    <div className="wa-zone-grid">
+                      <div className="wa-zone-stat">
+                        <span className="wa-zone-label">Total Requests</span>
+                        <span className="wa-zone-value">{formatNum(cfZone.requests)}</span>
+                      </div>
+                      <div className="wa-zone-stat">
+                        <span className="wa-zone-label">Cache Hit Ratio</span>
+                        <span className="wa-zone-value">{normalizeRatePercent(cfZone.cacheHitRatio).toFixed(1)}%</span>
+                      </div>
+                      <div className="wa-zone-stat">
+                        <span className="wa-zone-label">Bandwidth</span>
+                        <span className="wa-zone-value">{formatBytes(cfZone.bytes)}</span>
+                      </div>
+                      <div className="wa-zone-stat">
+                        <span className="wa-zone-label">Cached Requests</span>
+                        <span className="wa-zone-value">{formatNum(cfZone.cachedRequests)}</span>
+                      </div>
+                      <div className="wa-zone-stat">
+                        <span className="wa-zone-label">4xx Client Errors</span>
+                        <span className={`wa-zone-value ${Number(cfZone.status4xx) > 0 ? 'is-warn' : ''}`}>
+                          {formatNum(cfZone.status4xx)}
+                        </span>
+                      </div>
+                      <div className="wa-zone-stat">
+                        <span className="wa-zone-label">5xx Server Errors</span>
+                        <span className={`wa-zone-value ${Number(cfZone.status5xx) > 0 ? 'is-danger' : ''}`}>
+                          {formatNum(cfZone.status5xx)}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {cfZoneError && (
+                    <div className="wa-zone-note">
+                      Zone metrics unavailable: {cfZoneError}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Conversion Events & Device Breakdown */}
+          {(ga4Ok || cfOk) && (
+            <div className="wa-grid-2">
+              <div className="wa-card">
+                <div className="wa-card-header">
+                  <div className="wa-card-title-group">
+                    <h2 className="wa-card-title">
+                      <ShieldCheck size={15} style={{ color: 'var(--admin-metric-green)' }} />
+                      Conversion Events
+                    </h2>
+                    <span className="wa-card-subtitle">Tracked storefront actions &amp; buyer intent</span>
+                  </div>
+                  <span className="wa-source-chip is-ga4">GA4</span>
+                </div>
+                {ga4Ok ? (
+                  <BarList
+                    barClass="is-event"
+                    emptyText="No conversion events recorded yet."
+                    items={orderedEvents}
+                    maxItems={12}
+                  />
+                ) : (
+                  <div className="wa-empty">Connect GA4 to view conversion events.</div>
+                )}
+              </div>
+
+              <div className="wa-card">
+                <div className="wa-card-header">
+                  <div className="wa-card-title-group">
+                    <h2 className="wa-card-title">Devices</h2>
+                    <span className="wa-card-subtitle">
+                      {effectiveDevicesSource === 'ga4' ? 'Sessions by device category' : 'Cloudflare RUM visits by device'}
+                    </span>
+                  </div>
+                  {ga4Ok && cfOk && (
+                    <div className="wa-mini-tabs">
+                      <button
+                        type="button"
+                        className={`wa-mini-tab ${effectiveDevicesSource === 'ga4' ? 'active' : ''}`}
+                        onClick={() => setDevicesSource('ga4')}
+                      >
+                        GA4
+                      </button>
+                      <button
+                        type="button"
+                        className={`wa-mini-tab ${effectiveDevicesSource === 'cf' ? 'active' : ''}`}
+                        onClick={() => setDevicesSource('cf')}
+                      >
+                        Cloudflare
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {deviceRows.length === 0 || totalDeviceVal === 0 ? (
+                  <div className="wa-empty">No device breakdown recorded for this period.</div>
+                ) : (
+                  <>
+                    <div className="wa-device-seg-bar" aria-hidden="true">
+                      {deviceRows.map((d) => {
+                        const segClass = d.key.includes('mob')
+                          ? 'is-mobile'
+                          : d.key.includes('desk')
+                            ? 'is-desktop'
+                            : d.key.includes('tab')
+                              ? 'is-tablet'
+                              : 'is-other';
+                        return (
+                          <div
+                            key={d.key}
+                            className={`wa-device-seg ${segClass}`}
+                            style={{ width: `${(d.value / totalDeviceVal) * 100}%` }}
+                            title={`${d.label}: ${Math.round((d.value / totalDeviceVal) * 100)}%`}
+                          />
+                        );
+                      })}
+                    </div>
+                    <BarList
+                      barClass="is-channel"
+                      items={deviceRows.map((d) => ({
+                        key: d.key,
+                        label: d.label,
+                        subLabel: `${Math.round((d.value / totalDeviceVal) * 100)}%`,
+                        value: d.value,
+                        secondary: d.secondary,
+                      }))}
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -115,55 +1529,10 @@ function formatPageTitle(path) {
 }
 
 /**
- * Clean referrer hostname for minimal display
- */
-function extractReferrerDisplay(referrer) {
-  if (!referrer) return '';
-  try {
-    const url = new URL(referrer.startsWith('http') ? referrer : `https://${referrer}`);
-    return url.hostname.replace(/^www\./, '');
-  } catch {
-    return referrer.slice(0, 30);
-  }
-}
-
-/**
- * Helper to get badge styling & icons for traffic sources
- */
-function getSourceBadge(sourceCategory, sourceName) {
-  let icon = '🌐';
-  let bg = 'var(--slate-100)';
-  let color = 'var(--slate-700)';
-
-  if (sourceCategory === 'AI Assistant') {
-    icon = '🤖';
-    bg = 'var(--indigo-50)';
-    color = 'var(--indigo-600)';
-  } else if (sourceCategory === 'Social Media') {
-    if (sourceName.includes('Instagram')) { icon = '📷'; bg = 'var(--pink-50)'; color = 'var(--pink-600)'; }
-    else if (sourceName.includes('Facebook')) { icon = '📘'; bg = 'var(--blue-50)'; color = 'var(--blue-600)'; }
-    else if (sourceName.includes('YouTube')) { icon = '▶️'; bg = 'var(--red-50)'; color = 'var(--red-600)'; }
-    else if (sourceName.includes('WhatsApp')) { icon = '💬'; bg = 'var(--green-50)'; color = 'var(--green-650)'; }
-    else if (sourceName.includes('Twitter') || sourceName.includes('X')) { icon = '🐦'; bg = 'var(--slate-50)'; color = 'var(--slate-900)'; }
-    else { icon = '📲'; bg = 'var(--blue-50)'; color = 'var(--blue-700)'; }
-  } else if (sourceCategory === 'Search Engine') {
-    icon = '🔍';
-    bg = 'var(--green-50)';
-    color = 'var(--green-600)';
-  } else {
-    icon = '🔗';
-    bg = 'var(--slate-100)';
-    color = 'var(--slate-600)';
-  }
-
-  return { icon, bg, color };
-}
-
-/**
  * BuyerActivity Component
  * Dual-Mode Dashboard:
  * 1. Customer Interactions Timeline (Favourites, Quotes/Enquiries, Shopping & Abandoned Carts)
- * 2. Main Website Traffic & AI Referral Analytics (ChatGPT, Gemini, Claude, Location, Device)
+ * 2. Main Website Traffic & AI Referral Analytics (GA4 + Cloudflare Web Analytics)
  */
 export default function BuyerActivity({ adminData, products = [], loadAdminData, loading = false }) {
   if (loading) {
@@ -215,50 +1584,8 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState({});
 
-  // Site traffic analytics state
-  const [siteAnalytics, setSiteAnalytics] = useState([]);
-  const [trafficLoading, setTrafficLoading] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState('all');
-  const [onlyRealTraffic, setOnlyRealTraffic] = useState(true);
-  const [appliedRealTraffic, setAppliedRealTraffic] = useState(true);
-  const [toggleAnimState, setToggleAnimState] = useState(null);
-
-  // Smooth delayed toggle: allows the prominent spring bounce animation to play fluidly before heavy table filtering
-  const handleToggleRealTraffic = () => {
-    const next = !onlyRealTraffic;
-    setOnlyRealTraffic(next);
-    setToggleAnimState(next ? 'on' : 'off');
-    setTimeout(() => {
-      setAppliedRealTraffic(next);
-    }, 280);
-  };
-
-  // Load site analytics from Supabase
-  const loadTrafficAnalytics = async () => {
-    if (!isSupabaseConfigured) return;
-    setTrafficLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from('site_analytics')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(1000);
-
-      if (!error) {
-        setSiteAnalytics(data || []);
-      }
-    } catch (err) {
-      console.error('[BuyerActivity] Error loading site analytics:', err);
-    } finally {
-      setTrafficLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (viewMode === 'traffic') {
-      void loadTrafficAnalytics();
-    }
-  }, [viewMode]);
+  // Trigger nonce for refreshing WebsiteTrafficDashboard from the top Refresh button
+  const [trafficRefreshNonce, setTrafficRefreshNonce] = useState(0);
 
   // 1. Build map of profiles by ID
   const profileMap = useMemo(
@@ -386,154 +1713,6 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
     });
   }, [groupedBuyers, activityFilter, typeFilter, searchQuery, sortBy]);
 
-  // Filtered raw site analytics (Excludes /admin pages, localhost, and crawler bots)
-  const cleanSiteAnalytics = useMemo(() => {
-    const DATACENTER_BOT_CITIES = [
-      'dallas', 'ashburn', 'moses lake', 'social circle', 'forest city', 'boydton',
-      'council bluffs', 'quincy', 'leesburg', 'prineville', 'oklahoma city', 'phoenix',
-      'richmond', 'des moines', 'seattle', 'san jose', 'boardman', 'columbus', 'north bergen',
-      'centreville', 'mountain view', 'gallatin', 'cheyenne'
-    ];
-
-    return siteAnalytics
-      .map((t) => {
-        // Sanitize any false-positive internal navigation misclassified as AI Assistant
-        if (
-          t.source_category === 'AI Assistant' &&
-          (String(t.source_name || '').toLowerCase().includes('weave') ||
-           String(t.referrer || '').toLowerCase().includes('weave365'))
-        ) {
-          return { ...t, source_category: 'Direct / App', source_name: 'Direct Link' };
-        }
-        return t;
-      })
-      .filter((t) => {
-      const cityLower = String(t.city || '').toLowerCase();
-      const pathLower = String(t.path || '').toLowerCase();
-
-      // 1. Exclude localhost and admin panel views
-      if (
-        cityLower.includes('localhost') ||
-        cityLower.includes('local dev') ||
-        pathLower.includes('localhost') ||
-        pathLower.startsWith('/admin') ||
-        pathLower.includes('/admin')
-      ) {
-        return false;
-      }
-
-      // 2. Real Traffic Only (Default ON): Safely filters out all automated crawler bots
-      if (appliedRealTraffic) {
-        // Drop unknown device & browser
-        if (t.device_os === 'Unknown' || t.browser === 'Unknown') return false;
-
-        const countryUpper = String(t.country || '').toUpperCase();
-        const srcNameLower = String(t.source_name || '').toLowerCase();
-        const srcCatLower = String(t.source_category || '').toLowerCase();
-
-        // Always keep real social/messaging campaign traffic (WhatsApp, Instagram, etc.)
-        if (srcNameLower.includes('whatsapp') || srcNameLower.includes('instagram') || srcCatLower.includes('social')) {
-          return true;
-        }
-
-        // Always keep genuine AI assistant referrals (ChatGPT, Gemini, Claude)
-        if (srcCatLower.includes('ai assistant')) {
-          return true;
-        }
-
-        // Always keep genuine Indian traffic
-        if (countryUpper === 'IN') {
-          return true;
-        }
-
-        // Foreign cloud datacenter crawlers:
-        // Any foreign direct hit without referrer or foreign search bot is an automated crawler (Meta, Googlebot, AWS, etc.)
-        if (!t.referrer) {
-          return false;
-        }
-        if (['US', 'SG', 'IE', 'SE', 'DE', 'CN', 'NL', 'CA'].includes(countryUpper) && srcCatLower.includes('search')) {
-          return false;
-        }
-        if (DATACENTER_BOT_CITIES.some((dc) => cityLower.includes(dc))) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [siteAnalytics, appliedRealTraffic]);
-
-  // Traffic Analytics Breakdown Calculations
-  const trafficMetrics = useMemo(() => {
-    let totalVisits = cleanSiteAnalytics.length;
-    let aiVisits = 0;
-    let socialVisits = 0;
-    let searchVisits = 0;
-    let directVisits = 0;
-    let mobileCount = 0;
-    let desktopCount = 0;
-
-    const aiBreakdown = {};
-    const socialBreakdown = {};
-    const cityBreakdown = {};
-
-    cleanSiteAnalytics.forEach((item) => {
-      const cat = item.source_category || 'Direct / App';
-      const name = item.source_name || 'Direct Visit';
-      const city = item.city && item.city !== 'Unknown' ? item.city : 'India';
-
-      if (cat === 'AI Assistant') {
-        aiVisits++;
-        aiBreakdown[name] = (aiBreakdown[name] || 0) + 1;
-      } else if (cat === 'Social Media') {
-        socialVisits++;
-        socialBreakdown[name] = (socialBreakdown[name] || 0) + 1;
-      } else if (cat === 'Search Engine') {
-        searchVisits++;
-        socialBreakdown[name] = (socialBreakdown[name] || 0) + 1;
-      } else {
-        directVisits++;
-      }
-
-      if (item.device_type === 'Mobile' || item.device_type === 'Tablet') {
-        mobileCount++;
-      } else {
-        desktopCount++;
-      }
-
-      cityBreakdown[city] = (cityBreakdown[city] || 0) + 1;
-    });
-
-    const topAiList = Object.entries(aiBreakdown).sort((a, b) => b[1] - a[1]);
-    const topSocialList = Object.entries(socialBreakdown).sort((a, b) => b[1] - a[1]);
-    const topCitiesList = Object.entries(cityBreakdown).sort((a, b) => b[1] - a[1]).slice(0, 5);
-
-    return {
-      totalVisits,
-      aiVisits,
-      socialVisits,
-      searchVisits,
-      directVisits,
-      mobileCount,
-      desktopCount,
-      mobilePercent: totalVisits ? Math.round((mobileCount / totalVisits) * 100) : 0,
-      desktopPercent: totalVisits ? Math.round((desktopCount / totalVisits) * 100) : 0,
-      topAiList,
-      topSocialList,
-      topCitiesList,
-    };
-  }, [cleanSiteAnalytics]);
-
-  const filteredTraffic = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    return cleanSiteAnalytics.filter((t) => {
-      if (categoryFilter !== 'all' && t.source_category !== categoryFilter) return false;
-      if (!q) return true;
-      const text = `${t.path} ${t.source_name} ${t.source_category} ${t.device_type} ${t.device_os} ${t.browser} ${t.city} ${t.country} ${t.referrer || ''}`.toLowerCase();
-      return text.includes(q);
-    });
-  }, [cleanSiteAnalytics, categoryFilter, searchQuery]);
-
   const getFeedWhatsAppUrl = (act) => {
     const b = act.buyer;
     if (!b?.phone) return null;
@@ -597,7 +1776,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
           <p className="admin-page-subtitle">
             {viewMode === 'interactions'
               ? 'Real-time stream of customer intent, shopping carts, enquiries, wishlist interactions, and catalogue downloads.'
-              : 'Track visitor traffic, AI Assistants (ChatGPT, Gemini, Claude, Perplexity), Social Media origins, devices, and cities.'}
+              : 'Live GA4 and Cloudflare Web Analytics overview: traffic trends, AI referrals, global geography, and conversion events.'}
           </p>
         </div>
 
@@ -649,12 +1828,15 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
             type="button"
             className="admin-refresh-btn"
             onClick={() => {
-              if (viewMode === 'traffic') void loadTrafficAnalytics();
-              if (loadAdminData) loadAdminData();
+              if (viewMode === 'traffic') {
+                setTrafficRefreshNonce((n) => n + 1);
+              } else if (loadAdminData) {
+                loadAdminData();
+              }
             }}
             title="Refresh Data"
           >
-            <RefreshCw size={16} className={(trafficLoading || loading) ? 'spin' : ''} /> Refresh
+            <RefreshCw size={16} className={loading ? 'spin' : ''} /> Refresh
           </button>
         </div>
       </div>
@@ -1014,8 +2196,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
 
                                 {(() => {
                                   const buyerProfile = b.profile || (b.email ? profileMap.get(b.email.toLowerCase()) : null);
-                                  const analyticsList = siteAnalytics.length > 0 ? siteAnalytics : (adminData.optional?.site_analytics || []);
-                                  const attr = resolveBuyerAcquisition(buyerProfile, analyticsList);
+                                  const attr = resolveBuyerAcquisition(buyerProfile);
                                   if (!attr) return null;
 
                                   return (
@@ -1205,496 +2386,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
           </div>
         </>
       ) : (
-        /* Website Traffic & AI Referral Analytics View */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--admin-space-5, 20px)' }}>
-          {/* Top Overview Cards Grid (Decluttered Ultra-Minimal Cards) */}
-          <div className="traffic-overview-grid">
-            <div
-              className="traffic-overview-card card-style-total"
-              onClick={() => { setCategoryFilter('all'); setSearchQuery(''); }}
-              role="button"
-              tabIndex={0}
-              title="Click to view all traffic"
-            >
-              <div className="overview-header-label">
-                <span className="overview-dot dot-amber" />
-                <span>Total Traffic</span>
-              </div>
-              <div className="overview-metric-number">{trafficMetrics.totalVisits}</div>
-              <div className="overview-sub-caption">Unique sessions</div>
-            </div>
-
-            <div
-              className="traffic-overview-card card-style-ai"
-              onClick={() => { setCategoryFilter('AI Assistant'); setSearchQuery(''); }}
-              role="button"
-              tabIndex={0}
-              title="Click to filter by AI Assistants"
-            >
-              <div className="overview-header-label">
-                <span className="overview-dot dot-purple" />
-                <span>AI Assistants</span>
-              </div>
-              <div className="overview-metric-number">{trafficMetrics.aiVisits}</div>
-              <div className="overview-sub-caption">ChatGPT, Gemini, Claude</div>
-            </div>
-
-            <div
-              className="traffic-overview-card card-style-social"
-              onClick={() => { setCategoryFilter(categoryFilter === 'Social Media' ? 'all' : 'Social Media'); setSearchQuery(''); }}
-              role="button"
-              tabIndex={0}
-              title="Click to filter by Social & Search"
-            >
-              <div className="overview-header-label">
-                <span className="overview-dot dot-pink" />
-                <span>Social &amp; Search</span>
-              </div>
-              <div className="overview-metric-number">{trafficMetrics.socialVisits + trafficMetrics.searchVisits}</div>
-              <div className="overview-sub-caption">Google, Instagram, WhatsApp</div>
-            </div>
-
-            <div
-              className="traffic-overview-card card-style-mobile"
-              title={`${trafficMetrics.mobileCount} mobile smartphones vs ${trafficMetrics.desktopCount} desktop PCs`}
-            >
-              <div className="overview-header-label">
-                <span className="overview-dot dot-emerald" />
-                <span>Mobile Devices</span>
-              </div>
-              <div className="overview-metric-number">{trafficMetrics.mobilePercent}%</div>
-              <div className="overview-sub-caption">{trafficMetrics.mobileCount} Mobile · {trafficMetrics.desktopCount} PC</div>
-            </div>
-          </div>
-
-          {/* Breakdown Cards Grid */}
-          <div className="traffic-breakdown-grid">
-            {/* 1. AI Assistants Breakdown */}
-            <div className="traffic-breakdown-card">
-              <div className="breakdown-header">
-                <div className="breakdown-header-title">
-                  <span className="overview-dot dot-purple" />
-                  <span>AI Assistants</span>
-                </div>
-                <span className="breakdown-header-meta">
-                  {trafficMetrics.aiVisits} total
-                </span>
-              </div>
-              {trafficMetrics.topAiList.length === 0 ? (
-                <div className="breakdown-empty-text">
-                  No AI referrals recorded yet
-                </div>
-              ) : (
-                <div className="traffic-breakdown-list">
-                  {(() => {
-                    const maxVal = trafficMetrics.topAiList[0][1] || 1;
-                    return trafficMetrics.topAiList.map(([aiName, count]) => {
-                      const displayName = cleanBreakdownName(aiName);
-                      const pct = Math.max(5, Math.round((count / maxVal) * 100));
-                      return (
-                        <div
-                          key={aiName}
-                          className="traffic-breakdown-row"
-                          onClick={() => {
-                            setCategoryFilter('AI Assistant');
-                            setSearchQuery(aiName.toLowerCase().includes('chatgpt') ? 'chatgpt' : displayName.toLowerCase());
-                          }}
-                          title={`Click to filter traffic by "${displayName}"`}
-                        >
-                          <div className="traffic-breakdown-row-top">
-                            <span className="traffic-breakdown-item-name">{displayName}</span>
-                            <span className="traffic-breakdown-item-count">{count}</span>
-                          </div>
-                          <div className="traffic-breakdown-track">
-                            <div className="traffic-breakdown-bar bar-purple" style={{ width: `${pct}%` }} />
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-              )}
-            </div>
-
-            {/* 2. Social & Search Channels Breakdown */}
-            <div className="traffic-breakdown-card">
-              <div className="breakdown-header">
-                <div className="breakdown-header-title">
-                  <span className="overview-dot dot-pink" />
-                  <span>Channels &amp; Search</span>
-                </div>
-                <span className="breakdown-header-meta">
-                  {trafficMetrics.socialVisits + trafficMetrics.searchVisits} total
-                </span>
-              </div>
-              {trafficMetrics.topSocialList.length === 0 ? (
-                <div className="breakdown-empty-text">
-                  No social or search visits logged
-                </div>
-              ) : (
-                <div className="traffic-breakdown-list">
-                  {(() => {
-                    const maxVal = trafficMetrics.topSocialList[0][1] || 1;
-                    return trafficMetrics.topSocialList.map(([srcName, count]) => {
-                      const displayName = cleanBreakdownName(srcName);
-                      const pct = Math.max(5, Math.round((count / maxVal) * 100));
-                      return (
-                        <div
-                          key={srcName}
-                          className="traffic-breakdown-row"
-                          onClick={() => {
-                            setCategoryFilter('all');
-                            setSearchQuery(displayName.toLowerCase());
-                          }}
-                          title={`Click to filter traffic by "${displayName}"`}
-                        >
-                          <div className="traffic-breakdown-row-top">
-                            <span className="traffic-breakdown-item-name">{displayName}</span>
-                            <span className="traffic-breakdown-item-count">{count}</span>
-                          </div>
-                          <div className="traffic-breakdown-track">
-                            <div className="traffic-breakdown-bar bar-pink" style={{ width: `${pct}%` }} />
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-              )}
-            </div>
-
-            {/* 3. Geographic Cities Breakdown */}
-            <div className="traffic-breakdown-card">
-              <div className="breakdown-header">
-                <div className="breakdown-header-title">
-                  <span className="overview-dot dot-amber" />
-                  <span>Top Cities</span>
-                </div>
-                <span className="breakdown-header-meta">
-                  India
-                </span>
-              </div>
-              {trafficMetrics.topCitiesList.length === 0 ? (
-                <div className="breakdown-empty-text">
-                  No visitor location data recorded yet
-                </div>
-              ) : (
-                <div className="traffic-breakdown-list">
-                  {(() => {
-                    const maxVal = trafficMetrics.topCitiesList[0][1] || 1;
-                    return trafficMetrics.topCitiesList.map(([cityName, count]) => {
-                      const pct = Math.max(5, Math.round((count / maxVal) * 100));
-                      return (
-                        <div
-                          key={cityName}
-                          className="traffic-breakdown-row"
-                          onClick={() => {
-                            setCategoryFilter('all');
-                            setSearchQuery(cityName.toLowerCase());
-                          }}
-                          title={`Click to filter traffic by "${cityName}"`}
-                        >
-                          <div className="traffic-breakdown-row-top">
-                            <span className="traffic-breakdown-item-name">{cityName}</span>
-                            <span className="traffic-breakdown-item-count">{count}</span>
-                          </div>
-                          <div className="traffic-breakdown-track">
-                            <div className="traffic-breakdown-bar bar-amber" style={{ width: `${pct}%` }} />
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Search & Filter Toolbar */}
-          <div className="traffic-toolbar">
-            <div className="traffic-search-wrap">
-              <Search size={16} className="traffic-search-icon" />
-              <input
-                type="text"
-                placeholder="Search traffic by path, AI source, city, device, browser..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="traffic-search-input"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="traffic-search-clear-btn"
-                  title="Clear search"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-
-            <div className="traffic-toolbar-controls">
-              {/* Subtle Natural Spring Bounce Feedback */}
-              <style>{`
-                .traffic-real-toggle:hover {
-                  border-color: var(--admin-border-strong) !important;
-                }
-                .traffic-real-toggle:active {
-                  transform: scale(0.98);
-                }
-              `}</style>
-
-              {/* Minimal Clean Toggle Switch (Flat, Prominent Spring Bounce) */}
-              <div
-                onClick={handleToggleRealTraffic}
-                role="switch"
-                aria-checked={onlyRealTraffic}
-                className="traffic-real-toggle"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: '7px 14px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--admin-border-strong)',
-                  background: 'var(--admin-surface)',
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                  height: '38px',
-                  boxSizing: 'border-box',
-                  boxShadow: 'none',
-                  transition: 'border-color 0.15s ease, transform 0.1s ease'
-                }}
-                title={onlyRealTraffic ? 'Real human traffic only (Click to show crawlers)' : 'Showing all traffic including crawlers (Click to filter)'}
-              >
-                {/* Switch Track */}
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '38px',
-                    height: '20px',
-                    borderRadius: '999px',
-                    background: onlyRealTraffic ? 'var(--admin-primary)' : 'var(--admin-border-strong)',
-                    boxShadow: 'none',
-                    transition: 'background-color 0.25s ease',
-                    flexShrink: 0
-                  }}
-                >
-                  {/* Natural Spring Bounce Thumb (Overshoots & Springs into Place) */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '2px',
-                      left: '2px',
-                      width: '16px',
-                      height: '16px',
-                      borderRadius: '50%',
-                      background: 'var(--admin-surface)',
-                      boxShadow: 'none',
-                      boxSizing: 'border-box',
-                      transform: onlyRealTraffic ? 'translateX(18px)' : 'translateX(0px)',
-                      transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                      willChange: 'transform',
-                      pointerEvents: 'none'
-                    }}
-                  />
-                </div>
-                {/* Static Label */}
-                <span
-                  style={{
-                    fontSize: 'var(--admin-text-sm)',
-                    fontWeight: 600,
-                    color: onlyRealTraffic ? 'var(--admin-text-heading)' : 'var(--admin-text-muted)',
-                    whiteSpace: 'nowrap',
-                    transition: 'color 0.25s ease'
-                  }}
-                >
-                  Real Traffic Only
-                </span>
-              </div>
-
-              {/* 5 Channels in a Clean Dropdown Selector */}
-              <div className="traffic-channel-select-wrap" style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                <select
-                  id="traffic-channel-filter"
-                  className="traffic-channel-select"
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  style={{
-                    appearance: 'none',
-                    WebkitAppearance: 'none',
-                    padding: '8px 34px 8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--admin-border-strong)',
-                    background: 'var(--admin-surface)',
-                    color: 'var(--admin-text-heading)',
-                    fontSize: 'var(--admin-text-sm)',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    outline: 'none',
-                    height: '38px',
-                    boxSizing: 'border-box'
-                  }}
-                  title="Filter traffic by source channel"
-                >
-                  <option value="all">All Channels</option>
-                  <option value="AI Assistant">🤖 AI Assistant</option>
-                  <option value="Social Media">📲 Social Media</option>
-                  <option value="Search Engine">🔍 Search Engine</option>
-                  <option value="Direct / App">🔗 Direct / App</option>
-                </select>
-                <ChevronDown
-                  size={14}
-                  style={{
-                    position: 'absolute',
-                    right: '10px',
-                    pointerEvents: 'none',
-                    color: 'var(--admin-text-muted)'
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Traffic Table */}
-          <div className="buyer-activity-table-wrapper traffic-table-wrapper">
-            <table className="buyer-activity-table table-traffic">
-              <thead>
-                <tr>
-                  <th style={{ width: '180px' }}>Date &amp; Time</th>
-                  <th>Page Path</th>
-                  <th style={{ width: '190px' }}>Traffic Source</th>
-                  <th style={{ width: '160px' }}>Device &amp; OS</th>
-                  <th style={{ width: '160px' }}>Location</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trafficLoading ? (
-                  <tr>
-                    <td colSpan={5} className="empty-state-cell traffic-empty-cell" style={{ padding: 'var(--admin-space-16, 60px) var(--admin-space-5, 20px)' }}>
-                      <AdminLoadingScreen
-                        compact
-                        title="Loading Website Traffic & AI Analytics..."
-                        subtitle="Fetching real-time visitors, referrers, and AI assistant journeys…"
-                      />
-                    </td>
-                  </tr>
-                ) : filteredTraffic.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="empty-state-cell traffic-empty-cell">
-                      <div className="traffic-empty-content">
-                        <Activity size={24} style={{ color: 'var(--admin-text-dim)', marginBottom: 'var(--admin-space-2)' }} />
-                        <div>No site traffic records logged yet.</div>
-                        {searchQuery && (
-                          <div style={{ fontSize: 'var(--admin-text-xs)', fontWeight: 'var(--admin-font-medium)', color: 'var(--admin-text-dim)', marginTop: 'var(--admin-space-1)' }}>
-                            No traffic matches "{searchQuery}". Try clearing filters or search.
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  filteredTraffic.map((item) => {
-                    const dateObj = new Date(item.created_at);
-                    const dateStr = dateObj.toLocaleString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    });
-                    const relativeTime = formatTimeClean(item.created_at);
-                    const cleanSource = cleanSourceName(item.source_name);
-                    const badge = getSourceBadge(item.source_category, cleanSource);
-                    const locationText = item.city
-                      ? `${item.city}, ${item.country || 'IN'}`
-                      : (item.country || 'India');
-                    const pageTitle = formatPageTitle(item.path);
-                    const referrerDisplay = extractReferrerDisplay(item.referrer);
-                    const deviceLabel = `${item.device_os || item.device_type || 'Desktop'}${item.browser ? ` · ${item.browser}` : ''}`;
-
-                    return (
-                      <tr key={item.id} className="traffic-row">
-                        {/* 1. Date & Time (Visible on Desktop) */}
-                        <td className="traffic-cell-date" title={dateStr}>
-                          <span className="traffic-date-primary">{dateStr}</span>
-                          <span className="traffic-date-relative">{relativeTime}</span>
-                        </td>
-
-                        {/* 2. Page Title & Path (Row 2 on Mobile) */}
-                        <td className="traffic-cell-path">
-                          <div className="traffic-path-container">
-                            <span className="traffic-page-title">{pageTitle}</span>
-                            <a
-                              href={item.path}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="traffic-page-link-btn"
-                              title={`Open ${item.path} in new tab`}
-                            >
-                              <span className="traffic-path-subtle">{item.path}</span>
-                              <ExternalLink size={12} className="traffic-ext-icon" />
-                            </a>
-                            {referrerDisplay && (
-                              <div className="traffic-referrer-subtle" title={item.referrer}>
-                                <span className="traffic-ref-tag">via</span>
-                                <span className="traffic-ref-domain">{referrerDisplay}</span>
-                              </div>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* 3. Traffic Source & Relative Time (Row 1 on Mobile) */}
-                        <td className="traffic-cell-source">
-                          <div className="traffic-source-cell-inner">
-                            <span
-                              className="traffic-source-badge"
-                              style={{
-                                background: badge.bg,
-                                color: badge.color
-                              }}
-                            >
-                              <span className="traffic-source-icon">{badge.icon}</span>
-                              <span className="traffic-source-name">{cleanSource}</span>
-                            </span>
-
-                            {/* Mobile Timestamp */}
-                            <span className="traffic-mobile-timestamp" title={dateStr}>
-                              <Clock size={11} className="traffic-clock-icon" />
-                              <span>{relativeTime}</span>
-                            </span>
-                          </div>
-                        </td>
-
-                        {/* 4. Device & OS (Row 3, Col 1 on Mobile) */}
-                        <td className="traffic-cell-device">
-                          <div className="traffic-device-cell-inner">
-                            <div className="traffic-device-primary" title={`${item.device_type} (${item.device_os || 'OS'}) · ${item.browser || ''}`}>
-                              {item.device_type === 'Mobile' || item.device_type === 'Tablet'
-                                ? <Smartphone size={13} className="traffic-device-icon icon-mobile" />
-                                : <Laptop size={13} className="traffic-device-icon icon-desktop" />}
-                              <span className="traffic-device-name">{deviceLabel}</span>
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* 5. Location (Row 3, Col 2 on Mobile) */}
-                        <td className="traffic-cell-location">
-                          <div className="traffic-location-cell-inner">
-                            <MapPin size={13} className="traffic-loc-icon" />
-                            <span className="traffic-loc-name" title={locationText}>
-                              {locationText}
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <WebsiteTrafficDashboard refreshNonce={trafficRefreshNonce} />
       )}
     </div>
   );

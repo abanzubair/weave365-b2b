@@ -12,7 +12,7 @@ registerEdgeBindings();
 
 // Import handler logic
 import { POST as contactPost } from './contactHandler.js';
-import { POST as analyticsPost } from './analyticsHandler.js';
+import { GET as handleAdminAnalyticsGet } from './analytics/adminAnalyticsHandler.js';
 import { GET as imageGet } from './imageHandler.js';
 import { POST as inquiryNotificationPost } from './inquiryNotificationHandler.js';
 import { POST as uploadPost } from './uploadHandler.js';
@@ -79,6 +79,7 @@ export async function GET(request, { params }) {
     return handleAdminProductsRequest(request, routeArray);
   }
 
+  if (routeKey === 'admin/analytics') return handleAdminAnalyticsGet(request);
   if (routeKey === 'admin/coupons' || routeKey === 'coupons') return handleAdminCouponsGet(request);
   if (routeKey === 'admin/presence' || routeKey === 'admin/users-presence') return presenceGet(request);
   if (routeKey === 'seller/products' || routeKey === 'seller-products') return handleSellerProductGet(request);
@@ -135,7 +136,6 @@ export async function POST(request, { params }) {
   if (routeKey === 'country-pricing' || routeKey === 'admin/country-pricing') return countryPricingPost(request);
   if (routeKey === 'shipping-rates' || routeKey === 'admin/shipping-rates') return shippingRatesPost(request);
   if (routeKey === 'contact') return contactPost(request);
-  if (routeKey === 'analytics') return analyticsPost(request);
   if (routeKey === 'inquiry-notification') return inquiryNotificationPost(request);
   if (routeKey === 'upload') return uploadPost(request);
   if (routeKey === 'storefront') return storefrontPost(request);

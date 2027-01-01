@@ -15,7 +15,7 @@ async function getSupabase() {
 import { applyAutoApprovalToBuyerProfile, isVendorProfile, isProfileComplete } from './buyerAccess.js';
 export { isProfileComplete };
 import { normalizeSupplierSubtype } from '../components/signup/signupConstants.js';
-import { getStoredAttribution } from './trafficTracker.js';
+import { getStoredAttribution } from './firstTouchAttribution.js';
 
 export function profileRowFromUser(user) {
   if (!user?.id) return null;
@@ -104,6 +104,7 @@ export function profileRowFromUser(user) {
     interested_categories: buyerProfile.interested_categories || [],
     price_group: buyerProfile.price_group || (isVendor ? 'vendor' : 'approved'),
     approval_status: buyerProfile.approval_status || 'approved',
+    ...(acquisition ? { acquisition } : {}),
     updated_at: new Date().toISOString(),
   });
 }
