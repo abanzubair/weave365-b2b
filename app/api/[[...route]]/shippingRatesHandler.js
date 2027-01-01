@@ -4,8 +4,6 @@
  * shipping rate matrices (zones, country mappings, weight slabs, overage rates, and markup %).
  */
 
-export const runtime = 'edge';
-
 import { invalidateEdgeDataCache, invalidateSheetDataCache } from '../../../src/utils/edgeDataCache.js';
 
 import {

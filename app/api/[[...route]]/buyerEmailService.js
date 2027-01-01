@@ -9,8 +9,6 @@
  * - Edge-runtime compatible: Zero external heavy dependencies, native Fetch to Resend API.
  */
 
-export const runtime = 'edge';
-
 /**
  * Format a UUID or string into a clean short order reference: ORD-XXXXXXXX
  */

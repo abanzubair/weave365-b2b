@@ -34,8 +34,6 @@ import {
   vaultEncryptedApiKey,
 } from './apiKeyVault.js';
 
-export const runtime = 'edge';
-
 const ALLOWED_ORIGINS = [
   'https://www.weave365.com',
   'https://weave365.com',

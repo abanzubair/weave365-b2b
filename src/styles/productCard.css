@@ -75,7 +75,7 @@
 .status-badge {
   padding: 3px 8px;
   border-radius: var(--radius-xs);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -482,14 +482,14 @@
 }
 
 .plus-menu-stack .item-copy strong {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.25;
   color: inherit;
 }
 
 .plus-menu-stack .item-copy span.item-restricted-hint {
-  font-size: 11px !important;
+  font-size: var(--text-xs) !important;
   line-height: 1.2 !important;
   margin-top: 0 !important;
 }
@@ -535,7 +535,7 @@
   border: 1px solid var(--slate-200) !important;
   background: var(--slate-50) !important;
   color: var(--slate-900) !important;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.2px;
@@ -568,7 +568,7 @@
   border: 1.5px solid rgba(18, 140, 126, 0.15) !important;
   background: rgba(18, 140, 126, 0.06) !important;
   color: var(--teal-600) !important;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1px;
@@ -617,7 +617,7 @@
   border: 1.5px solid var(--slate-900);
   background: var(--slate-900);
   color: var(--neutral-0);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -709,7 +709,7 @@
 }
 
 .sheet-title {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -761,7 +761,7 @@
   width: fit-content;
   max-width: 100%;
   background: rgba(255, 255, 255, 0.96);
-  border: 1px solid var(--neutral-200, #e2e8f0);
+  border: 1px solid var(--slate-200);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
   color: var(--neutral-800);
   text-align: left;
@@ -775,8 +775,8 @@
 }
 
 .sheet-item:hover {
-  background: var(--neutral-100, #f1f5f9);
-  border-color: var(--neutral-300, #cbd5e1);
+  background: var(--slate-100);
+  border-color: var(--slate-300);
 }
 
 .sheet-item:active {
@@ -1225,7 +1225,7 @@
   }
 
   .card-title {
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
     font-weight: 700;
     min-height: 36px;
     line-height: 1.3;
@@ -1368,7 +1368,7 @@
   .has-reseller-share .buy-card-btn,
   .has-reseller-share .order-now-btn,
   .has-reseller-share .add-to-bag-btn {
-    font-size: 13px;
+    font-size: var(--text-sm);
     font-weight: 600;
     letter-spacing: -0.1px;
   }
@@ -1517,7 +1517,7 @@
 }
 
 .product-page-popover .sheet-title {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1604,7 +1604,7 @@
   }
 
   .card-title {
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
     font-weight: 700;
     min-height: 36px;
     line-height: 1.3;

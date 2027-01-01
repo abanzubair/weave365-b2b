@@ -1,6 +1,4 @@
-import { getRequestContext } from '@cloudflare/next-on-pages';
-
-export const runtime = 'edge';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 // Reference the global uploads map initialized in the upload route or initialize it here
 globalThis.__localUploads = globalThis.__localUploads || new Map();
@@ -81,9 +79,9 @@ export async function GET(request) {
 
     let context = null;
     try {
-      context = getRequestContext();
-    } catch (e) {
-      // getRequestContext not available in local dev
+      context = getCloudflareContext();
+    } catch {
+      // getCloudflareContext not available in local dev
     }
 
     // 1. Try Native R2 binding if key exists and R2 binding is active

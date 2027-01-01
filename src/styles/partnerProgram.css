@@ -70,17 +70,12 @@
 /* Scoped palette extracted from the /white-label hero accent image:
    Sky Blue #77b2f6 · Soft Sky #bcd7f5 · Pale Ice #cbdff4 · Frost White #e8edf2 */
 .partner-atelier-view.is-white-label {
-  --wl-sky: #77b2f6;
-  --wl-ice: #cbdff4;
-  --wl-frost: #e8edf2;
-  --wl-deep: #14356b;
-
   --partner-accent: color-mix(in srgb, var(--wl-sky) 42%, var(--wl-deep));
   --partner-accent-btn: var(--partner-accent);
   --partner-accent-btn-hover: color-mix(in srgb, var(--partner-accent) 78%, var(--slate-900));
   --partner-accent-soft: color-mix(in srgb, var(--wl-sky) 28%, var(--neutral-0));
   --partner-accent-tint: color-mix(in srgb, var(--wl-sky) 14%, var(--neutral-0));
-  --partner-section-tint: color-mix(in srgb, var(--wl-sky) 22%, #eef3f9);
+  --partner-section-tint: color-mix(in srgb, var(--wl-sky) 22%, var(--wl-mist));
 
   background: color-mix(in srgb, var(--wl-frost) 45%, var(--neutral-0));
 }
@@ -116,12 +111,6 @@
 /* Scoped palette extracted from the /sourcing-partners hero backdrop image:
    Periwinkle #bbc1e7 · Soft Lilac #e9e1ea · Terracotta #a9534f · Warm Cream #fcf4f2 */
 .partner-atelier-view.is-sourcing-partners {
-  --sp-periwinkle: #bbc1e7;
-  --sp-lilac: #e9e1ea;
-  --sp-mauve: #b2a2bd;
-  --sp-terracotta: #a9534f;
-  --sp-cream: #fcf4f2;
-
   --partner-accent: color-mix(in srgb, var(--sp-terracotta) 88%, var(--slate-900));
   --partner-accent-btn: var(--sp-terracotta);
   --partner-accent-btn-hover: color-mix(in srgb, var(--sp-terracotta) 82%, var(--slate-900));

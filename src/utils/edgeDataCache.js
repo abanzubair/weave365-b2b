@@ -111,7 +111,7 @@ export function registerCatalogMemoryInvalidator(fn) {
 /**
  * Registers an optional server-side resolver that returns a Cloudflare KV namespace
  * binding (e.g., `env.SHEET_CACHE_KV`) when running inside Cloudflare Pages/Workers.
- * Keeping this as a registration hook avoids importing `@cloudflare/next-on-pages`
+ * Keeping this as a registration hook avoids importing `@opennextjs/cloudflare`
  * into shared `src/` files that are also bundled for the browser.
  *
  * @param {(() => any)|null} resolver

@@ -6,7 +6,6 @@ import { isWholesaleProduct } from '../../src/utils/categoryHelpers.js';
 import NewArrivalsClient from './NewArrivalsClient.jsx';
 
 export const revalidate = 300;
-export const runtime = 'edge';
 
 export async function generateMetadata() {
   const products = (await fetchProducts().catch(() => [])).filter((p) => !isWholesaleProduct(p));

@@ -5,8 +5,6 @@
  * - POST: Lightweight presence heartbeat for active buyers to maintain their online status.
  */
 
-export const runtime = 'edge';
-
 import { createClient } from '@supabase/supabase-js';
 
 let supabaseAdminInstance = null;

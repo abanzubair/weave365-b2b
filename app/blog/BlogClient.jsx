@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { BlogList } from '../../src/views/BlogList.jsx';
+import BlogListSkeleton from '../../src/components/BlogListSkeleton.jsx';
 import { useStorefront } from '../../src/store/useStorefront.js';
 import { useAppNavigate } from '../../src/hooks/useAppNavigate.js';
 
@@ -22,6 +23,10 @@ export default function BlogClient({ initialBlogs = [] }) {
 
   const activeBlogs = initialBlogs.length >= blogs.length ? initialBlogs : blogs;
 
-  return <BlogList navigate={navigate} blogs={activeBlogs} />;
+  return (
+    <Suspense fallback={<BlogListSkeleton />}>
+      <BlogList navigate={navigate} blogs={activeBlogs} />
+    </Suspense>
+  );
 }
 

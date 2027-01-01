@@ -11,7 +11,6 @@ import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 import ProductPageClient from './ProductPageClient.jsx';
 
 export const revalidate = 3600;
-export const runtime = 'edge';
 
 const getCachedProducts = cache(async () => {
   return fetchProducts().catch(() => []);

@@ -5,7 +5,7 @@
  * Map fallback for local development.
  */
 
-import { getRequestContext } from '@cloudflare/next-on-pages';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 
 const MAX_MEMORY_ENTRIES = 100;
 const R2_KEY_PREFIX = 'analytics_cache/v1/';
@@ -28,7 +28,7 @@ export const ANALYTICS_CACHE_TTLS = {
 
 function getRequestEnv() {
   try {
-    return getRequestContext()?.env || null;
+    return getCloudflareContext()?.env || null;
   } catch {
     return null;
   }
@@ -36,7 +36,7 @@ function getRequestEnv() {
 
 /**
  * Safely resolves an environment variable from an explicit env object,
- * Cloudflare Pages `getRequestContext().env`, or `process.env`.
+ * Cloudflare Workers `getCloudflareContext().env`, or `process.env`.
  *
  * @param {string} key
  * @param {Record<string, any>} [explicitEnv]

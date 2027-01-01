@@ -7,8 +7,6 @@
  * `profiles.role === 'admin'`, or `app_metadata.role === 'admin'`).
  */
 
-export const runtime = 'edge';
-
 import { getProductCategorySlug } from '../../../src/config.js';
 import { normalizeSpecValue } from '../../../src/utils/catalogSanitizer.js';
 import { invalidateCatalogCaches } from '../../../src/utils/edgeDataCache.js';

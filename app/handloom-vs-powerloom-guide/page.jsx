@@ -5,9 +5,9 @@ import WeaveComparisonClient from './WeaveComparisonClient.jsx';
 export const revalidate = 3600;
 
 export async function generateMetadata() {
-  const title = 'Handloom vs Powerloom Saree: 5-Second Check | Weave 365';
+  const title = 'Handloom vs Powerloom Banarasi Saree (5 Tests) | Weave 365';
   const description =
-    '5-Second Reverse-Weave & Silk Mark Check to spot pure handloom vs semi-handloom vs powerloom Banarasi sarees. Compare real INR prices, zari floats & loom proof.';
+    'Spot handloom vs semi-handloom vs powerloom Banarasi sarees in 5 seconds: reverse-weave float test, Silk Mark QR check, burn test & live INR prices.';
   const defaultMeta = {
     title,
     description,
@@ -25,9 +25,9 @@ export async function generateMetadata() {
 const comparisonGuideSchema = {
   '@context': 'https://schema.org',
   '@type': 'TechArticle',
-  headline: 'Handloom vs Powerloom Saree: 5-Second Check',
+  headline: 'Handloom vs Powerloom Banarasi Saree: 5 Tests to Tell Them Apart',
   description:
-    '5-Second Reverse-Weave & Silk Mark Check to spot pure handloom vs semi-handloom vs powerloom Banarasi sarees. Compare real INR prices, zari floats & loom proof.',
+    'Spot handloom vs semi-handloom vs powerloom Banarasi sarees in 5 seconds: reverse-weave float test, Silk Mark QR check, burn test & live INR prices.',
   author: {
     '@type': 'Organization',
     name: storeConfig.name || 'Weave 365',

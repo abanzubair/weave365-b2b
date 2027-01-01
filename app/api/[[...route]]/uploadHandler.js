@@ -1,7 +1,5 @@
-import { getRequestContext } from '@cloudflare/next-on-pages';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getVendorDigits } from '../../../src/constants/sellerProductOptions.js';
-
-export const runtime = 'edge';
 
 // Global in-memory cache for local development upload testing without S3 credentials or R2 bindings
 globalThis.__localUploads = globalThis.__localUploads || new Map();
@@ -272,9 +270,9 @@ export async function POST(request) {
 
     // Check if Cloudflare native bindings are available
     try {
-      context = getRequestContext();
-    } catch (e) {
-      // not in Cloudflare Pages worker runtime
+      context = getCloudflareContext();
+    } catch {
+      // not in Cloudflare Workers runtime
     }
 
     let storageProvider = 'none';
@@ -442,9 +440,9 @@ export async function deleteFromR2ByUrl(imageUrl) {
 
   let context = null;
   try {
-    context = getRequestContext();
+    context = getCloudflareContext();
   } catch {
-    // Outside Cloudflare Pages request context
+    // Outside Cloudflare Workers request context
   }
 
   const r2Bucket = context?.env?.R2_BUCKET;
@@ -485,9 +483,9 @@ export async function moveR2ObjectByUrl(sourceUrl, destKey) {
 
   let context = null;
   try {
-    context = getRequestContext();
+    context = getCloudflareContext();
   } catch {
-    // Outside Cloudflare Pages request context
+    // Outside Cloudflare Workers request context
   }
 
   const env = context?.env || {};

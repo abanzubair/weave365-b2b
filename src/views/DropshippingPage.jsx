@@ -29,6 +29,7 @@ import {
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import { DROPSHIPPING_FAQS } from '../data/landingFaqs.js';
 import { FreeVsPaidComparison } from '../components/FreeVsPaidComparison.jsx';
+import { WholesaleMarginCalculator } from '../components/WholesaleMarginCalculator.jsx';
 import { BUSINESS_FACTS } from '../data/businessFacts.js';
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { getOptimizedImageUrl } from '../utils/imageOptimizer.js';
@@ -929,6 +930,23 @@ export function DropshippingPage({ navigate, openAuth }) {
           <p className="ds-footnote">
             *Illustrative examples only — resellers set their own retail prices. Gross spread figures shown above are before courier charges, payment gateway fees, GST adjustments, and marketing spend. Weave 365 does not guarantee retail selling prices or sales volume.
           </p>
+        </div>
+      </section>
+
+      {/* 8b. Interactive Dropshipping Margin Calculator */}
+      <section
+        id="margin-calculator"
+        className="ds-section ds-section--white"
+        aria-label="Dropshipping Profit Margin Calculator"
+      >
+        <div className="ds-container">
+          <div className="ds-section-head">
+            <h2 className="ds-h2">Dropshipping Profit Margin Calculator</h2>
+            <p className="ds-lead">
+              Factor in GST, shipping, and payment gateway fees to calculate your true net profit before listing a saree or suit in your store.
+            </p>
+          </div>
+          <WholesaleMarginCalculator variant="dropshipping" defaultPresetId="soft-silk" />
         </div>
       </section>
 

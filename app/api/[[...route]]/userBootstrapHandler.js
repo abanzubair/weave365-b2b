@@ -6,8 +6,6 @@
  * 403 Forbidden errors on `vendor_profiles` and collapsing the client bootstrap waterfall.
  */
 
-export const runtime = 'edge';
-
 import { createClient } from '@supabase/supabase-js';
 
 let supabaseAdminInstance = null;

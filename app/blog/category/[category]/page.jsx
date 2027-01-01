@@ -6,7 +6,6 @@ import BlogClient from '../../BlogClient.jsx';
 import BlogListSkeleton from '../../../../src/components/BlogListSkeleton.jsx';
 
 export const revalidate = 3600;
-export const runtime = 'edge';
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;

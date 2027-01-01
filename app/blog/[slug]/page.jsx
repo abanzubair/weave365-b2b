@@ -6,7 +6,6 @@ import { getSeoMetadata } from '../../../src/utils/seoHelper.js';
 import BlogPostClient from './BlogPostClient.jsx';
 
 export const revalidate = 3600;
-export const runtime = 'edge';
 
 function mergeBlogPosts(dbPosts = [], staticPosts = []) {
   const mergedMap = new Map();
@@ -133,29 +132,44 @@ export default async function BlogPostPage({ params }) {
     },
   };
 
+  const categorySlug = post.category
+    ? String(post.category).toLowerCase().trim().replace(/\s+/g, '-')
+    : '';
+  const breadcrumbItems = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: siteUrl,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Blog',
+      item: `${siteUrl}/blog`,
+    },
+    ...(post.category && categorySlug
+      ? [
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: post.category,
+            item: `${siteUrl}/blog/category/${encodeURIComponent(categorySlug)}`,
+          },
+        ]
+      : []),
+    {
+      '@type': 'ListItem',
+      position: post.category && categorySlug ? 4 : 3,
+      name: post.title,
+      item: postUrl,
+    },
+  ];
+
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: siteUrl,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Blog',
-        item: `${siteUrl}/blog`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: post.title,
-        item: postUrl,
-      },
-    ],
+    itemListElement: breadcrumbItems,
   };
 
   return (

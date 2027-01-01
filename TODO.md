@@ -1,6 +1,6 @@
 # Weave 365 — SEO, AEO, GEO & 5M-Impression Roadmap TODO
 
-> **Last Updated:** 20 Dec 2026
+> **Last Updated:** 1 Jan 2027
 > **Baseline (GSC `sc-domain:weave365.com`, `21 Nov – 18 Dec 2026`):** `5,918` impressions / 28d · `350` clicks (`5.9%` CTR) · avg position `9.3` · Last 7d (`12–18 Dec 2026`): `1,204` imp · `64` clicks · pos `8.5`
 > **Deployed Commits:** `0e0199f` (Phase 1, `18 Dec 2026`) · `7bb74b8` (Wholesale + SEO/AEO/GEO Sprint, `20 Dec 2026`)
 > **Target:** `5,000,000+` monthly organic impressions without triggering Google's Scaled Content Abuse, Doorway Abuse, or Helpful Content penalties.
@@ -21,59 +21,66 @@ These fixes are already applied locally and passed `npm run build` (`exit 0`, `4
   - `app/wholesale/WholesaleLandingClient.jsx` (`Avg Weight` → `Set Weight`, unique hero/preview `alt` text for SKU `106501`)
   - `app/wholesale-banarasi-sarees/page.jsx` (title trimmed to `55` chars) & `src/data/blogPosts.js` (`mashru-silk-vs-katan-silk` title trimmed to `53` chars; already updated live in Supabase)
   - `src/views/SeoLandingPage.jsx`, `src/views/AboutPage.jsx`, `src/views/CollaborationPage.jsx`, `src/views/CustomWovenPage.jsx`, `app/affiliate-program/page.jsx` (also `favicon.png` → `/weave365-logo.png`), `app/developer-api/page.jsx`, `app/resell-sarees-online/page.jsx`, `app/sell-banarasi-sarees/page.jsx`, `app/hi/sell-banarasi-sarees/page.jsx` (removed discontinued `FAQPage` JSON-LD `<script>` emission; visible FAQ HTML kept intact)
-- [ ] **Post-deploy live HTTP checks:**
-  - `https://www.weave365.com/wholesale/products?page=2` → expect `308` redirect to `/wholesale/products` (not `200` duplicate)
-  - `https://www.weave365.com/wholesale-banarasi-sarees` → confirm **1** `BreadcrumbList` block & `<title>` ≤ `60` chars
-  - `https://www.weave365.com/blog/mashru-silk-vs-katan-silk` → confirm **1** `BreadcrumbList` block & `<title>` = `Mashru Silk vs Katan Silk: Prices & Guide | Weave 365`
-  - `https://www.weave365.com/handloom-vs-powerloom-guide` → confirm **1** `<main>` landmark
-  - `https://www.weave365.com/wholesale` → confirm `Set Weight` table header & unique `alt` across all 8 product images
-  - `https://www.weave365.com/sarees`, `/suits`, `/dropshipping` → confirm live titles reflect updated Supabase `page_seo_settings` (`46`, `45`, `47` chars)
+- [x] **1 Jan 2027 — Post-deploy live HTTP checks (verified):**
+  - `https://www.weave365.com/wholesale/products?page=2` → now returns `200` (`canonical` = `?page=2`, `index, follow`) because active `Wholesale` catalog grew to `36` sets (2 pages); out-of-range `?page=99` properly returns `308` → `/wholesale/products?page=2`
+  - `https://www.weave365.com/wholesale-banarasi-sarees` → **1** `BreadcrumbList` block, **1** `<main>`, `<title>` `55` chars (decoded)
+  - `https://www.weave365.com/blog/mashru-silk-vs-katan-silk` → **1** `BreadcrumbList` block, **1** `<main>`, `<title>` = `Mashru Silk vs Katan Silk: Prices & Guide | Weave 365` (`53` chars decoded)
+  - `https://www.weave365.com/handloom-vs-powerloom-guide` → **1** `<main>` landmark
+  - `https://www.weave365.com/wholesale` → `Set Weight` table header present (`Wholesale Banarasi Sarees from ₹2,680 | Weave 365`)
+  - `https://www.weave365.com/sarees`, `/suits`, `/dropshipping` → live titles reflect updated Supabase `page_seo_settings` (`46`, `45`, `47` chars decoded)
 
 ### 0.2 Run GSC URL Inspection → Request Indexing
-Wait until Cloudflare Pages deploy above shows `success`, then request indexing in GSC (`sc-domain:weave365.com`) for these newly published / un-orphaned URLs:
-
-- [ ] `https://www.weave365.com/wholesale` (currently `URL is unknown to Google`)
-- [ ] `https://www.weave365.com/wholesale/products` (re-check after `?page=2` fix)
-- [ ] `https://www.weave365.com/katan-silk-sarees` (was orphan — now linked from Header, MobileMenu, Directory, Home, `/sarees`)
-- [ ] `https://www.weave365.com/organza-banarasi-sarees` (was `Discovered – currently not indexed`)
-- [ ] `https://www.weave365.com/blog/pure-banarasi-saree-kaise-pehchane`
-- [ ] `https://www.weave365.com/blog/saree-ka-business-kaise-start-kare`
-- [ ] `https://www.weave365.com/blog/banarasi-weaves-guide`
-- [ ] `https://www.weave365.com/blog/types-of-silk-sarees-in-india-guide`
-- [ ] `https://www.weave365.com/blog/organza-vs-tissue-vs-georgette-banarasi-sarees`
-- [ ] `https://www.weave365.com/blog/how-to-store-dry-clean-pure-banarasi-silk-saree`
-- [ ] Re-inspect `https://www.weave365.com/blog/mashru-silk-vs-katan-silk` to confirm Google picked up its `<link rel="canonical">` (first crawl on `19 Dec` reported `None` even though SSR HTML contains it)
+- [x] **1 Jan 2027 — Verified in GSC (`sc-domain:weave365.com`): `11/11` URLs are `URL is on Google` (100% indexed!):**
+  - `https://www.weave365.com/wholesale` — Indexed
+  - `https://www.weave365.com/wholesale/products` — Indexed
+  - `https://www.weave365.com/katan-silk-sarees` — Indexed
+  - `https://www.weave365.com/organza-banarasi-sarees` — Indexed
+  - `https://www.weave365.com/blog/pure-banarasi-saree-kaise-pehchane` — Indexed
+  - `https://www.weave365.com/blog/saree-ka-business-kaise-start-kare` — Indexed
+  - `https://www.weave365.com/blog/banarasi-weaves-guide` — Indexed
+  - `https://www.weave365.com/blog/types-of-silk-sarees-in-india-guide` — Indexed
+  - `https://www.weave365.com/blog/organza-vs-tissue-vs-georgette-banarasi-sarees` — Indexed
+  - `https://www.weave365.com/blog/how-to-store-dry-clean-pure-banarasi-silk-saree` — Indexed
+  - `https://www.weave365.com/blog/mashru-silk-vs-katan-silk` — Indexed (`Last crawl: 28 Dec 2026`; `User-declared canonical: None` on that crawl even though live SSR HTML includes it) → **Request Indexing submitted successfully (1 Jan 2027)**
 
 ### 0.3 GA4 Admin Verification & Reporting Hygiene
-Property: `weave365.com` (`379454317` / `G-4K369BHS5L`)
+Property: `weave365.com` (`379454317` / `G-4K369BHS5L`) — **Verified 1 Jan 2027**
 
-- [ ] Confirm live incoming stream events in **GA4 → Reports → Realtime / Events** after traffic hits deployed site:
-  - `generate_lead` (Bulk Inquiry & Contact forms)
-  - `whatsapp_click` (ProductPage, BulkInquiry, Checkout, OrderTracking, ChatConciergeWidget, Wholesale landing & lightbox)
-  - `sign_up` (SignupPage registration)
-  - `add_to_cart`, `begin_checkout`, `purchase` (with real INR `value` & `transaction_id`)
-- [ ] Confirm `/admin` traffic drops to **`0`** after `18 Dec` exclusion deploy
-- [ ] *(Recommended)* Demote **`homepage_reseller_click`** and **`homepage_wholesale_click`** from Key Events in GA4 Admin so key-event conversion rates reflect real leads/signups/orders rather than CTA clicks
-- [ ] Note: Monitor `form_start` → `generate_lead` completion rate (previous baseline: `365` organic `form_start` → `4` `form_submit` = `1.1%`)
+- [x] **1 Jan 2027 — Confirmed live events flowing post-18 Dec (`19–31 Dec 2026`):**
+  - `generate_lead`: **`1`** (1 user)
+  - `whatsapp_click`: **`40`** (26 users; 28d = `41`)
+  - `sign_up`: **`16`** (12 users)
+  - `add_to_cart`: **`15`** (9 users) · `begin_checkout`: **`21`** (12 users) · `purchase`: **`1`** (`₹3,213.00`)
+  - `form_start`: **`105`** (55 users) → `form_submit`: **`4`** (`3.8%`, up from `1.1%` baseline; 28d = `307` → `5`)
+- [ ] **Monitor `/admin` residual views:** Dropped sharply from `354` (28d) → `13` (19–31 Dec) → **`2` (last 7d, 25–31 Dec)**; re-check next week to confirm `0`
+- [x] **1 Jan 2027 — Key Events already clean:** `homepage_reseller_click` and `homepage_wholesale_click` are both **OFF**. Active Key Events are strictly: `form_submit`, `generate_lead`, `purchase`, `sign_up`, `whatsapp_click`
 
 ---
 
-## 1. Mandatory Checkpoint Gate (`1–3 January 2027`)
+## 1. Mandatory Checkpoint Gate (`1–3 January 2027` — Checked `1 Jan 2027`)
 
-> Do **not** launch new large URL cohorts until Google's **January 2027 Core Update** (started `16 Dec 2026`) settles and these gates pass (~14 days after `20 Dec` deploy).
+> **Result:** **Traffic & Core Update resilience PASSED** (`7d: 1,760 imp / 100 clk / 5.7% CTR / pos 7.9`, up `+46%` imp / `+56%` clk vs `12–18 Dec`; `11/11` new URLs indexed). **Technical error validations still in progress** (`5xx`: `51`, `404`: `121`, `Crawled - not indexed`: `64`, overall indexed ratio `51.77%`). Safe for small controlled improvements; wait for `5xx`/`404` cleanup before launching large new URL cohorts.
 
-- [ ] **GSC `Server error (5xx)` validation** (started `18 Dec`, `69` pages) → target **`0`** active 5xx errors
-- [ ] **GSC `Not found (404)` validation** (started `18 Dec`, `164` pages) → confirm PrestaShop legacy URLs (`/en/`, `/home-accessories/*`) drop out and valid redirects resolve cleanly
-- [ ] **GSC `Crawled - currently not indexed` validation** (started `18 Dec`, `104` pages) → verify `?color=` variants consolidate under parent URLs (`ProductGroup` canonicals)
-- [ ] **GSC Indexing ratio** → verify overall indexed ratio moves well above the `29.2%` baseline (`179 / 614`) toward `>70%`
-- [ ] **New cohort indexing rate** → at least **`60–75%`** of the 11 URLs in Section `0.2` show `URL is on Google`
-- [ ] **CTR / Drop Recovery check:**
-  - Verify `/blog/how-to-start-a-saree-reselling-business-from-home-in-india` recovers from GSC's flagged `51%` drop (28d baseline: `8` clk / `968` imp / `0.8%` CTR / pos `9.1`)
-  - Verify `/blog/top-banarasi-saree-fabrics-explained-katan-silk-organza-tissue-mashru-and-more` improves CTR from `0.5%` (`1,407` imp / `7` clk / pos `7.5`)
-  - Verify `/handloom-vs-powerloom-guide` improves CTR/pos from `0.5%` / pos `11.0` (`186` imp / `1` clk)
-  - Verify `/blog/banarasi-saree-buying-guide-for-kashi-visitors` moves toward top 5 (baseline: `262` imp / `2.7%` CTR / pos `10.3`)
-  - Verify `/sarees` (pos `6.7`), `/suits` (7d pos `5.1`), `/wholesale-banarasi-sarees` (7d pos `4.7`), and `/dropshipping` (7d pos `2.5`) hold or climb
-- [ ] **Decision Rule:** If Core Update causes `>15%` organic impression drop, pause new URL publishing and audit weakest cohort first.
+- [x] **1 Jan 2027 — Audited all `51` GSC `Server error (5xx)` URLs live (`0` active 5xx errors!):** Validation `Started` (`Pending: 51, Failed: 0`; all 51 are stale crawls from Jul–13 Nov 2026). Live probe: **`36` return `200 OK`**, **`12` return `308` redirect**, **`3` return `404` (archived Under-999 SKUs `602001`, `602004`, `602006`)**, **`0` return `5xx`**.
+- [x] **1 Jan 2027 — Audited all `121` GSC `Not found (404)` URLs & applied fixes locally (awaiting commit/deploy + GSC re-validation):**
+  - Only **`4` URLs** actually failed post-18 Dec re-crawl: `/en/` (`308 → /en` then `410`), `/saree/107001?color=As on Image` & `?color=Orange` (deleted SKU → now `410`), and `/cdn-cgi/l/email-protection` (added `Disallow: /cdn-cgi/l/` in `public/robots.txt`)
+  - Expanded `middleware.js` **`410 Gone`** rules (+ removed `|html` exclusion from `config.matcher`) for PrestaShop legacy paths (`/3-shop*`, `/4-sarees*`, `/7-everyday-festive*`, `/art/*`, `/brand/*`, `/content/*`, `/module/*`, `/prices-drop`, `/new-products`, `/best-sellers`, `/blog.html`, `/blog/*.html`, `/sarees/*.html`, `/wp-admin*`, `/$`, `/&`), dead test blogs (`/blog/test2`, `/blog/test4`), and archived/deleted SKUs (`107001`, `100000`, `602001`, `602004`, `602006`)
+  - Added **`22` permanent (`308`) redirects** in `next.config.js` for renamed/legacy Weave 365 pages (all targets verified `200 OK`)
+- [x] **1 Jan 2027 — Post-deploy GSC `Not found (404)` validation started:** Clicked **Start New Validation** (`Started: 01/01/2027`, `PENDING: 121` / `FAILED: 0`) after live cutover of `410` rules & `22` `308` redirects
+- [ ] **GSC `Crawled - currently not indexed` validation:** Dropped `104` → **`64`** pages (Validation: **Failed** — `23` `/saree/`, `11` `?color=`, `10` `/under-999/`, `5` `/suit/`, `5` `/blog/` incl. dead `test2`/`test4` now `410`, plus assets/font/API proxy URLs)
+- [ ] **GSC `Discovered - currently not indexed`:** **`10`** pages (Validation: **Passed**)
+- [ ] **GSC Indexing ratio:** Climbed `29.2%` (`179/614`) → **`51.77%`** (`496/958`) → target **`>70%`**
+- [x] **1 Jan 2027 — New cohort indexing rate:** **`11/11` (`100%`)** of Section `0.2` URLs show `URL is on Google` (far above `60–75%` gate)
+- [x] **1 Jan 2027 — CTR / Drop Recovery snapshot (28d baseline check; 7d overall `1,760` imp / `100` clk / `5.7%` CTR / pos `7.9`):**
+  - `/blog/how-to-start-a-saree-reselling-business-from-home-in-india`: `7` clk / `779` imp / `0.9%` CTR / pos `10.0` *(watch CTR/title)*
+  - `/blog/top-banarasi-saree-fabrics-explained-katan-silk-organza-tissue-mashru-and-more`: `3` clk / `1,040` imp / **`0.3%` CTR** / pos `8.6` → **1 Jan 2027 CTR refresh applied live in Supabase** (`meta_title` `56` chars, `meta_description` `141` chars, price-led opening hook; re-check CTR in 14–21 days)
+  - `/handloom-vs-powerloom-guide`: `1` clk / `135` imp / `0.7%` CTR / pos `15.4` → **1 Jan 2027 CTR/ranking refresh applied locally** (`meta_title` `58` chars incl. `Banarasi Saree (5 Tests)`, `meta_description` `148` chars, answer-first `<h1>`/intro hook, live Jan 2027 Tissue & Mashru lot counts; awaiting commit/deploy)
+  - `/blog/banarasi-saree-buying-guide-for-kashi-visitors`: `7` clk / `332` imp / `2.1%` CTR / pos **`8.3`** *(climbed from `10.3`!)*
+  - `/sarees`: `7` clk / `282` imp / `2.5%` CTR / pos **`6.5`** *(holding)*
+  - `/suits`: `5` clk / `116` imp / `4.3%` CTR / pos `7.3`
+  - `/wholesale-banarasi-sarees`: `3` clk / `82` imp / `3.7%` CTR / pos `9.8`
+  - `/dropshipping`: **`78` clk / `550` imp / `14.2%` CTR / pos `3.4`** *(strong winner)*
+- [x] **1 Jan 2027 — Core Update Decision Rule:** No drop — 7d impressions grew **`+46%`** (`1,204` → `1,760`) and clicks grew **`+56%`** (`64` → `100`). Safe to proceed cautiously once `5xx`/`404` causes are audited.
 
 ---
 
@@ -81,7 +88,7 @@ Property: `weave365.com` (`379454317` / `G-4K369BHS5L`)
 
 *(Already completed in `7bb74b8`: Hinglish pillars `pure-banarasi-saree-kaise-pehchane` & `saree-ka-business-kaise-start-kare`, `banarasi-weaves-guide`, `types-of-silk-sarees-in-india-guide`, `organza-vs-tissue-vs-georgette-banarasi-sarees`, `how-to-store-dry-clean-pure-banarasi-silk-saree`, `/wholesale` + `/wholesale/products` + Rate & Spec Table.)*
 
-### 2.0 Navigation Menu, Split Dropdowns & Sitewide Directory Overhaul *(Completed locally 21 Dec 2026 — High ROI; live Supabase synced, awaiting commit/deploy)*
+### 2.0 Navigation Menu, Split Dropdowns & Sitewide Directory Overhaul *(Completed & committed on `main`; live Supabase synced)*
 Fixes duplicate links, hides zero top-impression hubs, fixes stale Supabase `site_directory_settings` (`26 Sep 2026` override hiding `/katan-silk-sarees`, `/wholesale`, `/developer-api`, and all new guides!), and upgrades desktop dropdowns to a **2-column split panel** with a vertical `1px` hairline divider:
 
 - [x] **21 Dec 2026 — Created single source of truth `src/data/navigationConfig.js`** driving both `SiteHeader.jsx` and `MobileMenu.jsx` (5 top-level menus, **38** internal links + 2 tracked WhatsApp CTAs, **0** duplicate URLs, one canonical home per URL, `GUIDES` promoted to top-level by folding `CUSTOM WEAVING` into `WHOLESALE`):
@@ -100,7 +107,7 @@ Fixes duplicate links, hides zero top-impression hubs, fixes stale Supabase `sit
 - [x] **21 Dec 2026 — Updated `src/components/MobileMenu.jsx`:** Consumes `navigationConfig.js`, renders grouped section headings cleanly inside existing GPU drill-down sub-panels (`collections`, `wholesale`, `resell`, `guides`, `company`), removes duplicate `/dropshipping` link, wires `trackWhatsAppClick` (`mobile_header_wholesale`, `mobile_header_resell`)
 - [x] **21 Dec 2026 — Cleaned up `src/components/Footer.jsx`:** Fixed mislabeled anchors (`"Reseller Guides"` → `"Resell Sarees Online"`, `"Fabric & Weave"` → `"Custom Loom Weaving"`, `"Business Growth"` → `"Collaborations"`, `"Sell Catalogue"` → `"All Collections"`), removed duplicate `/developer-api` (`"Agentic Commerce"`), renamed `"My Account"` → `"Shop & Account"`, and added missing core hubs (`/sarees`, `/suits`, `/katan-silk-sarees`, `/organza-banarasi-sarees`, `/dropshipping`, `/handloom-vs-powerloom-guide`, `/reviews` — `35` unique internal links + WhatsApp Community, `0` duplicates)
 - [x] **21 Dec 2026 — Synced `src/utils/directoryService.js` (`weave365_directory_config_v3`) + live Supabase `site_directory_settings` (`id = 'main'`, updated `2026-12-20 18:27:49 UTC`):** Replaced stale `26 Sep 2026` DB row with 4 columns / 35 unique links (`kicker: ''`) so `InternalLinkNetwork` emits `/katan-silk-sarees`, `/wholesale`, `/wholesale/products`, `/wholesale-banarasi-sarees`, `/developer-api`, `mashru-silk-vs-katan-silk`, `top-banarasi-saree-fabrics-explained...`, `banarasi-weaves-guide`, `organza-vs-tissue-vs-georgette-banarasi-sarees`, `how-to-store-dry-clean-pure-banarasi-silk-saree`, `pure-banarasi-saree-kaise-pehchane`, `saree-ka-business-kaise-start-kare`, and `banarasi-saree-buying-guide-for-kashi-visitors` (keeping `/wholesale-saree-supplier-india` as `"Pan-India Saree Supplier"`)
-- [x] **21 Dec 2026 — Verified desktop (`1440×900`, `1280×800`, `1024×768`) + mobile (`390×844`) in Playwright Chromium** (`57/57` unique internal URLs returned HTTP `200`, `0` console errors, `0` hydration warnings, `0` clipped panels, `0` wrapped links, `5/5` active-tab assertions passed, `Escape` focus return + outside click verified), `npm run audit:tokens` (`0` new violations, `30` pre-existing), & `npm run build` (`exit 0`, `40/40` static pages) — *code changes not yet committed/pushed*
+- [x] **21 Dec 2026 — Verified desktop (`1440×900`, `1280×800`, `1024×768`) + mobile (`390×844`) in Playwright Chromium** (`57/57` unique internal URLs returned HTTP `200`, `0` console errors, `0` hydration warnings, `0` clipped panels, `0` wrapped links, `5/5` active-tab assertions passed, `Escape` focus return + outside click verified), `npm run audit:tokens` (`0` new violations, `30` pre-existing), & `npm run build` (`exit 0`, `40/40` static pages) — *verified committed on `main` (`1 Jan 2027`)*
 
 ### 2.1 Native `/hi/` Commercial & Guide Mirrors (Strict Human-Edited Hindi/Hinglish)
 Mirror top English hubs with reciprocal `hreflang` (`en-IN`, `hi-IN`, `x-default`), matching the existing `/hi/sell-banarasi-sarees` pattern — **never machine-translated dumps**:
@@ -131,9 +138,9 @@ Live SERPs for `banarasi saree wholesale varanasi`, `mashru silk vs katan silk`,
 - [ ] **Mashru Silk vs Katan Silk close-up drape comparison** → embed on `/blog/mashru-silk-vs-katan-silk` and `/blog/top-banarasi-saree-fabrics-explained-katan-silk-organza-tissue-mashru-and-more`
 
 ### 2.4 Expand `/wholesale` Catalog Breadth & Trust Proof
-Currently `/wholesale` only has **`6` active lots, all `Mashru Silk` (`₹3,000`)**, which limits relevance for broader saree/suit queries:
+*(Updated 1 Jan 2027: live Supabase `Wholesale` category now has **`36` active lots** — `30` Mashru Silk `₹3,000–₹3,900/pc` + `6` Tissue `₹2,680–₹2,740/pc`! Remaining gap: add Katan Silk, Kora Organza, Khaddi Georgette, Soft Silk & Suit wholesale sets.)*
 
-- [ ] Add real wholesale lots to reach **`15–25+` active SKUs** spanning **Katan Silk, Kora Organza, Khaddi Georgette, Tissue Silk, Soft Silk, and Banarasi Suits**
+- [ ] Expand beyond Mashru Silk & Tissue to include **Katan Silk, Kora Organza, Khaddi Georgette, Soft Silk, and Banarasi Suits** wholesale sets
 - [ ] Confirm `specs.dispatchTime` on `106501`–`106506` (`"5-7"` days) matches real set-prep SLA (note: `BUSINESS_FACTS` says `Approx. 3 business days` for single/standard orders — keep wording clearly differentiated per order type)
 - [ ] Add real **loom / QC facility photos** and a **named Varanasi Wholesale Desk Lead** mini-card (real person, photo, credentials — authentic Google `Who / How / Why` E-E-A-T, no AI headshots)
 - [ ] Keep adding real approved **`service_reviews`** (currently only `3` total in Supabase!) so `/wholesale`, `/wholesale-banarasi-sarees`, and `/dropshipping` show rich buyer proof
@@ -141,17 +148,17 @@ Currently `/wholesale` only has **`6` active lots, all `Mashru Silk` (`₹3,000`
 
 ### 2.5 Internal Page Polish & Opportunity Check
 - [ ] Consider adding a **Jute Banarasi Saree** wholesale PLP (`/jute-banarasi-sarees-wholesale`) **ONLY** once ≥ `5` active real Jute / Jute-Silk SKUs exist in Supabase (`jute_products = 0` today; GSC already shows `15` imp at pos `12.7`!)
-- [ ] Check if `public` wholesale cards need an **interactive Wholesale Margin Calculator** (cost + GST + shipping + target markup → retail price & net profit) on `/wholesale-banarasi-sarees` and `/dropshipping`
-- [ ] Rewrite remaining long (>60 char) meta titles on older untouched blog posts in Supabase `blog_posts`:
-  - `difference-katan-silk-and-organza-saree` (`64` chars)
-  - `how-to-start-saree-reselling-business` (`61` chars)
-  - `how-to-start-a-banarasi-saree-and-suit-reselling-business-with-zero-investment` (`90` chars)
-  - `why-retailers-prefer-direct-from-weaver-banarasi-saree-manufacturers` (`81` chars)
-  - `how-white-label-banarasi-saree-catalog-sharing-helps-resellers-grow-faster` (`86` chars)
-  - `the-ultimate-wholesale-banarasi-saree-buying-guide-for-wholesalers-and-resellers` (`92` chars)
-  - `how-to-identify-pure-banarasi-sarees-a-practical-guide-for-boutiques-and-resellers` (`95` chars)
-  - `why-b2b-buyers-prefer-white-label-banarasi-saree-wholesale-catalogs` (`79` chars)
-- [ ] Audit older blog posts that still have **`0` Markdown tables** (`wholesale-saree-buying-guide-boutiques`, `how-to-start-a-banarasi-saree-and-suit-reselling-business-with-zero-investment`, `the-ultimate-wholesale-banarasi-saree-buying-guide-for-wholesalers-and-resellers`, etc.) and add concise comparison/checklist tables + real Supabase prices
+- [x] **1 Jan 2027 — Added Interactive Wholesale Margin Calculator** (`src/components/WholesaleMarginCalculator.jsx` + `src/styles/wholesaleMarginCalculator.css`, 100% design-token compliant) on both `/wholesale-banarasi-sarees` and `/dropshipping` with live Supabase starting-rate presets, GST/shipping/fee inputs, target markup slider, and per-piece + batch net profit breakdown
+- [x] **1 Jan 2027 — Rewrote all 8 long (>60 char) meta titles in Supabase `blog_posts`** (now `22/22` posts `≤ 58` chars; also trimmed leading space on `why-retailers-prefer-direct-from-weaver-banarasi-saree-manufacturers`):
+  - `difference-katan-silk-and-organza-saree` (`64` → `49` chars)
+  - `how-to-start-saree-reselling-business` (`61` → `54` chars)
+  - `how-to-start-a-banarasi-saree-and-suit-reselling-business-with-zero-investment` (`90` → `53` chars)
+  - `why-retailers-prefer-direct-from-weaver-banarasi-saree-manufacturers` (`81` → `54` chars)
+  - `how-white-label-banarasi-saree-catalog-sharing-helps-resellers-grow-faster` (`86` → `54` chars)
+  - `the-ultimate-wholesale-banarasi-saree-buying-guide-for-wholesalers-and-resellers` (`92` → `56` chars)
+  - `how-to-identify-pure-banarasi-sarees-a-practical-guide-for-boutiques-and-resellers` (`95` → `56` chars)
+  - `why-b2b-buyers-prefer-white-label-banarasi-saree-wholesale-catalogs` (`79` → `55` chars)
+- [x] **1 Jan 2027 — Audited all 22 Supabase `blog_posts` and added concise Markdown comparison/checklist tables** to all **9** previously table-less posts using live Supabase Jan 2027 catalog benchmarks & `BUSINESS_FACTS` (`0/22` missing tables now)
 
 ---
 
@@ -195,13 +202,21 @@ Every indexable PLP must render an auto-computed Supabase summary block (SKU cou
   - `src/views/AboutPage.jsx:56` (`faqSchema`)
   - `src/views/CollaborationPage.jsx:56` (`faqSchema`)
   - `src/views/CustomWovenPage.jsx:233` (`faqSchema`)
-- [ ] **Resolve remaining `30` pre-existing design token violations** reported by `npm run audit:tokens`:
-  - `src/styles/productCard.css` — `20` violations (`9` px font-size, `9` raw hex, `2` invalid rem)
-  - `src/components/OverlapHero.jsx` — `5` violations (`1` raw hex, `4` invalid rem)
-  - `src/styles/layout.css` — `3` violations (`3` raw hex)
-  - `src/styles/partnerHeroVisual.css` — `2` violations (`2` raw hex)
-- [ ] **Next.js 16 deprecation:** Migrate `middleware.js` → `proxy.js` when convenient (currently emits a non-blocking build warning)
-- [ ] **Blog canonical sanity:** Verify `app/blog/[slug]/page.jsx` always matches visible `Breadcrumb.jsx` labels (`Home > Blog > Title` vs `Home > Insights & Blogs > Category > Title`) — currently only 1 `BreadcrumbList` emits (SSR), which fixes duplicates, so just harmonize display naming if desired
+- [x] **1 Jan 2027 — Resolved all `301` design token violations (`npm run audit:tokens` now `0` violations across `70` CSS & `319` UI files):**
+  - Created `src/styles/tokens/themes.css` (imported in `src/styles/tokens/index.css`) to house intentional vertical palettes (`--wholesale-teal`, `--hero-navy`, `--wl-*`, `--sp-*`, `--ds-*`, `--api-*`) and admin analytics aura tokens (`--wa-raw-*`)
+  - Cleaned `src/styles/admin.css` (`216` → `0`), `src/styles/layout.css` (`27` → `0`), `src/styles/developerApiLanding.css` (`21` → `0`), `src/styles/productCard.css` (`14` → `0`), `src/styles/partnerProgram.css` (`10` → `0`), `src/styles/dropshipping.css` (`6` → `0`), `src/components/OverlapHero.jsx` (`5` → `0`), `src/styles/partnerHeroVisual.css` (`1` → `0`), and `src/features/new-year-offer/NewYearTicket.jsx` (`1` → `0`)
+- [x] **1 Jan 2027 — Migrated off `@cloudflare/next-on-pages` to `@opennextjs/cloudflare@1.21.2` + `next@16.5.3` + `wrangler@4.177.0` + `proxy.js` (verified via `npm run cf:build`, `wrangler deploy --dry-run` `2.37 MiB` gzip, `workerd` smoke tests, and `audit:tokens` `0` violations):**
+  - Replaced `getRequestContext` → `getCloudflareContext` across all 5 files (+ `countryPricingHandler.js` & `edgeDataCache.js` comment), removed `export const runtime = 'edge'` from all `44` files (`49/49` static pages now prerender!), and wrapped `<BlogList />` in `<Suspense>` in `app/blog/BlogClient.jsx`
+  - Converted `middleware.js` → `proxy.js` (preserving all `301`/`308`/`410`/geo rules) and synced `CSP_DIRECTIVES` with `next.config.js` (fixed dropped `apis.google.com`, `www.gstatic.com`, `www.google.com`)
+  - Added `open-next.config.ts`, switched `wrangler.jsonc` to Workers + Static Assets (`ASSETS`, `WORKER_SELF_REFERENCE`, `observability.traces.enabled: true`), and updated `package.json` scripts (`cf:build`, `cf:preview`, `cf:deploy`)
+  - **Live production cutover COMPLETE (`1 Jan 2027`):**
+    - Compacted `public/_headers` CSP line (`2,186` → `1,915` chars, fixes code `100324`), enabled `NEXT_PUBLIC_PAYPAL_ENABLED=true` & `NEXT_PUBLIC_PAYPAL_ENVIRONMENT=PRODUCTION` in `wrangler.jsonc` & `.env.local`, rebuilt (`49/49` static pages), and deployed `weave365` Worker (`Version: 88154c97-09c3-4665-84e5-5d919aa56a8c`, startup `15 ms`)
+    - Uploaded all **`28/28` secrets** (`24` from `.env.local` + `4` Live PayPal: `APP-8JY41959W7112170L`, webhook `50Y17093NR520020A`) + `20` plain-text vars (`48/48` parity with Pages!)
+    - Moved both `weave365.com` and `www.weave365.com` from legacy Pages project `weave365` to Worker `weave365` Custom Domains (and uncommented `routes` in `wrangler.jsonc`); `weave365.pages.dev` remains intact as instant rollback fallback
+    - **Verified `17/17` live production checks** (`https://weave365.com` `301` → `www`, `/` `200` + full synced CSP, margin calculators, new Handloom title, `BreadcrumbList=1`, `/api/country-pricing`, `/sitemap.xml`, `410` rules, `308` redirects, `/checkout` `200`)
+    - **Bumped `compatibility_date` → `2026-12-17`** (`Version: a5767b86-c349-4390-8d87-999d1982120a`), disabled Git auto-builds on legacy Pages project `weave365` (`weave365.pages.dev` kept as rollback), and verified `Not found (404)` GSC validation **Started (`01/01/2027`)**
+    - **Remaining manual follow-ups:** (1) Rotate PayPal live secret in PayPal Dashboard (pasted in chat during setup) and update Worker via `wrangler secret put PAYPAL_CLIENT_SECRET`; (2) run a real low-value live PayPal checkout test when convenient
+- [x] **1 Jan 2027 — Harmonized blog breadcrumb labels:** Aligned `app/blog/[slug]/page.jsx` (SSR `BreadcrumbList` JSON-LD), `src/views/BlogPost.jsx`, and `src/views/BlogList.jsx` so every blog trail consistently uses `Home > Blog > [Category] > Title`
 - [ ] **Double-check `/en/` `410` behavior:** Because Next.js strips trailing slashes before middleware, `/en/` currently returns `308 → /en` (then `410` on `/en`). Acceptable, or add a Cloudflare edge rule if you want direct `410` on `/en/` in 1 hop
 
 ---

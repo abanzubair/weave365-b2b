@@ -180,7 +180,7 @@ export function BlogList({ navigate, blogs = [] }) {
   const breadcrumbItems = useMemo(() => {
     const base = [
       { name: 'Home', url: '/', route: 'home' },
-      { name: 'Insights & Blogs', url: activeCategory !== 'All' ? '/blog' : undefined, route: activeCategory !== 'All' ? 'blog' : undefined }
+      { name: 'Blog', url: activeCategory !== 'All' ? '/blog' : undefined, route: activeCategory !== 'All' ? 'blog' : undefined }
     ];
     if (activeCategory !== 'All') {
       base.push({ name: activeCategory });

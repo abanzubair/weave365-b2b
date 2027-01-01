@@ -35,8 +35,6 @@ import {
   verifyRequestUser,
 } from '../../../src/services/orderPricingVerifier.js';
 
-export const runtime = 'edge';
-
 export { PAYPAL_SUPPORTED_CURRENCIES, PAYPAL_ZERO_DECIMAL_CURRENCIES, formatPayPalAmount };
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

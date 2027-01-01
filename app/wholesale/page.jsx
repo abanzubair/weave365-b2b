@@ -9,7 +9,6 @@ import {
 } from '../../src/utils/wholesaleHelpers.js';
 import WholesaleLandingClient from './WholesaleLandingClient.jsx';
 
-export const runtime = 'edge';
 export const revalidate = 300;
 
 function getEdgeEnv() {

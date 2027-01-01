@@ -4,8 +4,7 @@
  * and centralized dynamic exchange rates fetched directly from Supabase.
  */
 
-export const runtime = 'edge';
-
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { getExchangeRates, refreshExchangeRates, DEFAULT_BASELINE_RATES } from '../../../src/services/exchangeRateService.js';
 import { INITIAL_COUNTRIES } from '../../../src/store/useCountryCurrency.js';
 import {
@@ -94,12 +93,23 @@ async function getSupabase(token = null) {
   return supabaseInstance;
 }
 
+function getCloudflareCountry() {
+  try {
+    return getCloudflareContext()?.cf?.country || null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Detects visitor country from reverse proxy / CDN headers
  */
 function detectCountryFromHeaders(request) {
   const headers = request.headers;
-  const cfCountry = headers.get('cf-ipcountry') || request.cf?.country;
+  const cfCountry =
+    headers.get('cf-ipcountry') ||
+    getCloudflareCountry() ||
+    request.cf?.country;
   const vercelCountry = headers.get('x-vercel-ip-country');
   const geoCountry = headers.get('x-country-code') || headers.get('geoip-country-code');
 

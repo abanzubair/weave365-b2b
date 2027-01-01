@@ -5,8 +5,6 @@
  * Also logs customer lead inquiries securely.
  */
 
-export const runtime = 'edge';
-
 import { fetchProductsByIdentifiers } from '../../../src/services/catalogRepository.js';
 import { getCatalogEpoch } from '../../../src/utils/edgeDataCache.js';
 import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';

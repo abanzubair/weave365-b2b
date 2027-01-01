@@ -1,12 +1,12 @@
 /**
  * @file registerEdgeBindings.js
  * @description Server-only helper that registers Cloudflare R2 (`CACHE_R2_BUCKET`)
- * and optional KV (`SHEET_CACHE_KV` / `CACHE_KV`) resolvers from `@cloudflare/next-on-pages`
+ * and optional KV (`SHEET_CACHE_KV` / `CACHE_KV`) resolvers from `@opennextjs/cloudflare`
  * request context. Imported only by server entrypoints (`app/layout.jsx` and
- * `app/api/[[...route]]/route.js`) so client bundles never import `@cloudflare/next-on-pages`.
+ * `app/api/[[...route]]/route.js`) so client bundles never import `@opennextjs/cloudflare`.
  */
 
-import { getRequestContext } from '@cloudflare/next-on-pages';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { registerEdgeKvResolver, registerEdgeR2Resolver } from './edgeDataCache.js';
 
 let initialized = false;
@@ -17,7 +17,7 @@ export function registerEdgeBindings() {
 
   registerEdgeR2Resolver(() => {
     try {
-      const ctx = getRequestContext();
+      const ctx = getCloudflareContext();
       return ctx?.env?.CACHE_R2_BUCKET || null;
     } catch {
       return null;
@@ -26,7 +26,7 @@ export function registerEdgeBindings() {
 
   registerEdgeKvResolver(() => {
     try {
-      const ctx = getRequestContext();
+      const ctx = getCloudflareContext();
       return ctx?.env?.SHEET_CACHE_KV || ctx?.env?.CACHE_KV || null;
     } catch {
       return null;

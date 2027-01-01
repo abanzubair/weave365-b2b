@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Weave 365 Design Token Kit — Scoped Vertical & Admin Themes
+   Intentional brand-vertical palettes and admin analytics mesh aura tokens.
+   Moved here from scoped stylesheets so zero raw hexes live outside tokens/.
+   ========================================================================== */
+
+:root {
+  /* Wholesale & Hero Accents */
+  --wholesale-teal: #1d7874;
+  --hero-navy: #15284f;
+
+  /* White-Label & Developer API Sky Palette */
+  --wl-sky: #77b2f6;
+  --wl-blue-mid: #8abbf5;
+  --wl-blue-soft: #bcd7f5;
+  --wl-azure: #3e6aa5;
+  --wl-ice: #cbdff4;
+  --wl-frost: #e8edf2;
+  --wl-mist: #eef3f9;
+  --wl-deep: #14356b;
+
+  /* Sourcing Partners Palette */
+  --sp-periwinkle: #bbc1e7;
+  --sp-lilac: #e9e1ea;
+  --sp-mauve: #b2a2bd;
+  --sp-terracotta: #a9534f;
+  --sp-cream: #fcf4f2;
+
+  /* Dropshipping Palette */
+  --ds-cream: #f6eee4;
+  --ds-peach: #f4d5ce;
+  --ds-blush: #f99ca8;
+  --ds-coral: #f86f7a;
+  --ds-lilac: #dbabf2;
+  --ds-wine: #4c0519;
+
+  /* Developer API Stationery Aura Card Palette */
+  --api-paper-0: #faf9f6;
+  --api-paper-1: #f4f2ec;
+  --api-paper-2: #efece6;
+  --api-paper-3: #ebe8e0;
+  --api-paper-4: #f8f6f2;
+  --api-paper-5: #f9f8f4;
+  --api-teal-aura: #85bcc3;
+  --api-blush-aura: #ecc6d1;
+  --api-teal-base-0: #f8f6f3;
+  --api-teal-base-1: #f1f0ec;
+  --api-rose-aura: #e49aa0;
+  --api-rose-base-0: #fbf9f6;
+  --api-rose-base-1: #f3f1ec;
+  --api-cobalt-aura: #7794c4;
+  --api-cobalt-base-0: #fafafb;
+  --api-cobalt-base-1: #f1f2f5;
+  --api-lav-0: #8e80a8;
+  --api-lav-1: #c6c1d3;
+  --api-lav-2: #aba3be;
+  --api-lav-3: #998cae;
+  --api-lav-4: #84769c;
+  --api-sage-aura: #98b99e;
+  --api-sage-base-0: #f8f7f2;
+  --api-sage-base-1: #edf0ea;
+
+  /* Admin Analytics Squircle Aura Tokens (GA4 + Cloudflare RUM Dashboard) */
+  --wa-raw-eff0f4: #eff0f4;
+  --wa-raw-ffffff: #ffffff;
+  --wa-raw-1b1e28: #1b1e28;
+  --wa-raw-5d6372: #5d6372;
+  --wa-raw-868c9c: #868c9c;
+  --wa-raw-4d5166: #4d5166;
+  --wa-raw-323544: #323544;
+  --wa-raw-5e78ff: #5e78ff;
+  --wa-raw-e6ff2e: #e6ff2e;
+  --wa-raw-1fb37d: #1fb37d;
+  --wa-raw-ff6b1a: #ff6b1a;
+  --wa-raw-1f222a: #1f222a;
+  --wa-raw-6b7285: #6b7285;
+  --wa-raw-5c6478: #5c6478;
+  --wa-raw-4b5166: #4b5166;
+  --wa-raw-343949: #343949;
+  --wa-raw-22c55e: #22c55e;
+  --wa-raw-c4c9d4: #c4c9d4;
+  --wa-raw-fff6e8: #fff6e8;
+  --wa-raw-8a4308: #8a4308;
+  --wa-raw-fff1f3: #fff1f3;
+  --wa-raw-9f1239: #9f1239;
+  --wa-raw-fff8eb: #fff8eb;
+  --wa-raw-f7f6fc: #f7f6fc;
+  --wa-raw-fff4e2: #fff4e2;
+  --wa-raw-f4f5f8: #f4f5f8;
+  --wa-raw-0b6e4a: #0b6e4a;
+  --wa-raw-e2f8ee: #e2f8ee;
+  --wa-raw-a41e36: #a41e36;
+  --wa-raw-fde8ec: #fde8ec;
+  --wa-raw-eaecf1: #eaecf1;
+  --wa-raw-ecefff: #ecefff;
+  --wa-raw-364cb8: #364cb8;
+  --wa-raw-fff1e7: #fff1e7;
+  --wa-raw-a8400a: #a8400a;
+  --wa-raw-f4eaff: #f4eaff;
+  --wa-raw-5f29b5: #5f29b5;
+  --wa-raw-6e85ff: #6e85ff;
+  --wa-raw-f2875c: #f2875c;
+  --wa-raw-36b98a: #36b98a;
+  --wa-raw-eceef3: #eceef3;
+  --wa-raw-8ea8ff: #8ea8ff;
+  --wa-raw-ba96ff: #ba96ff;
+  --wa-raw-ff55a3: #ff55a3;
+  --wa-raw-96aeff: #96aeff;
+  --wa-raw-f5a372: #f5a372;
+  --wa-raw-8ed8df: #8ed8df;
+  --wa-raw-589be8: #589be8;
+  --wa-raw-7edeb3: #7edeb3;
+  --wa-raw-f5f6fa: #f5f6fa;
+  --wa-raw-f0f2f8: #f0f2f8;
+  --wa-raw-f9fafd: #f9fafd;
+  --wa-raw-f1f2f7: #f1f2f7;
+  --wa-raw-e4f8ef: #e4f8ef;
+  --wa-raw-fff1d9: #fff1d9;
+  --wa-raw-fde5ea: #fde5ea;
+  --wa-raw-f7f8fb: #f7f8fb;
+  --wa-raw-e9f7f1: #e9f7f1;
+  --wa-raw-eef1ff: #eef1ff;
+  --wa-raw-fff3e1: #fff3e1;
+  --wa-raw-2f3342: #2f3342;
+  --wa-raw-78dfb2: #78dfb2;
+  --wa-raw-7adbc4: #7adbc4;
+  --wa-raw-28a99e: #28a99e;
+  --wa-raw-8ed8f0: #8ed8f0;
+  --wa-raw-4696df: #4696df;
+  --wa-raw-363c4d: #363c4d;
+  --wa-raw-555d70: #555d70;
+  --wa-raw-4a5164: #4a5164;
+  --wa-raw-2a3040: #2a3040;
+  --wa-raw-f0fdf5: #f0fdf5;
+  --wa-raw-15803d: #15803d;
+  --wa-raw-e2fae9: #e2fae9;
+  --wa-raw-3d4456: #3d4456;
+  --wa-raw-f5f7fc: #f5f7fc;
+  --wa-raw-faf6f9: #faf6f9;
+}

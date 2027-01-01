@@ -18,8 +18,6 @@ import {
 } from '../../../src/services/orderPricingVerifier.js';
 import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
-export const runtime = 'edge';
-
 let _mockSupabaseAdmin = null;
 let _mockCatalog = null;
 let _mockExchangeRates = null;

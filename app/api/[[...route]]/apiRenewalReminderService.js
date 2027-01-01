@@ -7,8 +7,6 @@
  *  - 3 Days Remaining (Final Notice before HTTP 403 pause)
  */
 
-export const runtime = 'edge';
-
 /**
  * Early Renewal Reminder Email HTML Template (10-Day or 7-Day Notice)
  */

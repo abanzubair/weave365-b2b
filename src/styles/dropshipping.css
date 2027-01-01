@@ -7,18 +7,11 @@
    ========================================================================== */
 
 .ds-page {
-  /* Scoped palette extracted from the /dropshipping hero backdrop image:
-     Warm Cream #f6eee4 · Soft Blush #f99ca8 · Peach Mist #f4d5ce · Coral #f86f7a · Soft Lilac #dbabf2 */
-  --ds-cream: #f6eee4;
-  --ds-peach: #f4d5ce;
-  --ds-blush: #f99ca8;
-  --ds-coral: #f86f7a;
-  --ds-lilac: #dbabf2;
-
+  /* Scoped palette defined in tokens/themes.css */
   --ds-accent: color-mix(in srgb, var(--ds-blush) 55%, var(--ds-coral));
   --ds-accent-hover: color-mix(in srgb, var(--ds-coral) 72%, var(--ds-blush));
   --ds-accent-border: color-mix(in srgb, var(--ds-coral) 62%, var(--ds-accent-text));
-  --ds-accent-text: color-mix(in srgb, var(--ds-coral) 58%, #4c0519);
+  --ds-accent-text: color-mix(in srgb, var(--ds-coral) 58%, var(--ds-wine));
   --ds-accent-fg: var(--slate-900);
   --ds-surface-subtle: color-mix(in srgb, var(--ds-cream) 72%, var(--neutral-0));
   --ds-surface-soft: color-mix(in srgb, var(--ds-peach) 65%, var(--ds-blush));

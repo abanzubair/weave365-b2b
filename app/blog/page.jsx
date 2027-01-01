@@ -5,7 +5,6 @@ import { getOptimizedImageUrl, getImageSrcSet } from '../../src/utils/imageOptim
 import BlogClient from './BlogClient.jsx';
 
 export const revalidate = 3600;
-export const runtime = 'edge';
 
 export function generateMetadata() {
   const title = 'Wholesale Banarasi Saree Sourcing & Reselling Blog | Weave 365';

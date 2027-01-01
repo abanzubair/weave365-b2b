@@ -4,8 +4,6 @@
  * to comply with Cloudflare Pages Worker 3 MiB size limit.
  */
 
-export const runtime = 'edge';
-
 import { registerEdgeBindings } from '../../../src/utils/registerEdgeBindings.js';
 
 registerEdgeBindings();

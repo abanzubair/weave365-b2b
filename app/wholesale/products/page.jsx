@@ -9,7 +9,6 @@ import {
 } from '../../../src/utils/wholesaleHelpers.js';
 import WholesaleCatalogClient from './WholesaleCatalogClient.jsx';
 
-export const runtime = 'edge';
 export const revalidate = 300;
 
 const PAGE_SIZE = 24;

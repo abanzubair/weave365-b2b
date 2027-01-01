@@ -26,8 +26,6 @@ import {
   verifyRequestUser,
 } from '../../../src/services/orderPricingVerifier.js';
 
-export const runtime = 'edge';
-
 const ALLOWED_ORIGINS = [
   'https://www.weave365.com',
   'https://weave365.com',

@@ -460,7 +460,7 @@ export function NewYearTicket({
               left: padX,
               top: (356 / REF_WIDTH) * width,
               maxWidth: perfX - padX - 12 * s,
-              fontSize: width < 440 ? 9 : footerFontSize,
+              fontSize: footerFontSize,
               letterSpacing: width < 440 ? '0.05em' : '0.11em',
             }}
           >

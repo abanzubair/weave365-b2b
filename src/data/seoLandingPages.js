@@ -369,13 +369,13 @@ export const seoLandingPages = {
 
   "handloom-vs-powerloom-guide": {
     slug: "handloom-vs-powerloom-guide",
-    metaTitle: "Handloom vs Semi Handloom vs Powerloom Guide | Weave 365",
-    metaDescription: "Understand the real difference between handloom, semi handloom and powerloom fabric. Simple guide to help you choose genuine handwoven sarees and cloth.",
-    ogTitle: "Handloom vs Semi Handloom vs Powerloom, Know the Difference",
-    ogDescription: "Confused between handloom, semi handloom and powerloom fabric? This simple guide from Weave 365 explains the real difference, so you can shop with confidence.",
-    h1: "Handloom vs Semi Handloom vs Powerloom, What is the Real Difference",
-    introTitle: "Know your fabric before you buy",
-    introText: "Many buyers hear the words handloom, semi handloom and powerloom, but they do not always know what makes each one different. The truth is, these three types of fabric are made in different ways, take different amounts of time, and have different prices. Handloom is made fully by hand on a manual loom, so it takes longer and needs more skill. Semi handloom uses a mix of hand work and simple machine help, which makes the process a bit faster. Powerloom is made completely by machine, so it is quick and produced in large amounts. At Weave 365, we believe every buyer has the right to know exactly what they are paying for. This guide will help you understand the difference in simple words, so you can choose the fabric that is right for your need and your budget.",
+    metaTitle: "Handloom vs Powerloom Banarasi Saree (5 Tests) | Weave 365",
+    metaDescription: "Spot handloom vs semi-handloom vs powerloom Banarasi sarees in 5 seconds: reverse-weave float test, Silk Mark QR check, burn test & live INR prices.",
+    ogTitle: "Handloom vs Powerloom Banarasi Saree: 5 Tests to Spot the Difference",
+    ogDescription: "Learn the 5-second reverse-weave check, Silk Mark QR scan, single-thread burn test, and real Varanasi INR price bands across handloom, semi-handloom, and powerloom sarees.",
+    h1: "Handloom vs Semi-Handloom vs Powerloom Banarasi Sarees: 5 Tests to Tell Them Apart",
+    introTitle: "5-Second Authenticity & Price Check",
+    introText: "The fastest way to tell a handloom Banarasi saree from a powerloom copy is to flip it over. Genuine Kadhwa handloom leaves clean, interlocked motifs with almost no long loose floats; powerloom shows uniform parallel zari floats or machine-clipped ends. Pair that 5-second reverse-weave check with a Silk Mark India QR scan, subtle shuttle-tension irregularities, a single-thread burn test, and realistic INR pricing—active powerloom sarees in Varanasi start around ₹1,134–₹4,095, semi-handloom Mashru & Tissue lots sit at ₹2,680–₹5,145, while pure Katan semi-handloom starts at ₹13,650 and custom pit-loom handloom is quoted per zari density.\n\nWhether you are a bridal shopper verifying purity or a boutique owner grading wholesale stock, the guide below walks through every loom tier transparently so you know exactly what you are paying for.",
     comparisonSections: [
       {
         title: "What is Handloom",

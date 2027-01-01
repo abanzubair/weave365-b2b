@@ -5,8 +5,6 @@
  * while strictly protecting Supabase Free Tier quotas with zero DB bloat.
  */
 
-export const runtime = 'edge';
-
 import { getCashfreeConfig } from './cashfreeHandler.js';
 import { getPhonePeConfig, phonepeFetch, fetchOrderStatus } from './phonepeHandler.js';
 import { sendResellerInvoiceEmail } from './resellerInvoiceEmailService.js';

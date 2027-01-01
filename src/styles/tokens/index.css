@@ -3,6 +3,7 @@
    ========================================================================== */
 
 @import './colors.css';
+@import './themes.css';
 @import './typography.css';
 @import './spacing.css';
 @import './surfaces.css';

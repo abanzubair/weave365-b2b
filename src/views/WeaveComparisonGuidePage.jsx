@@ -7,9 +7,9 @@ import { trackWhatsAppClick } from '../utils/analytics.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import '../styles/weaveComparisonGuide.css';
 
-const COMPARISON_META_TITLE = 'Handloom vs Powerloom Saree: 5-Second Check | Weave 365';
+const COMPARISON_META_TITLE = 'Handloom vs Powerloom Banarasi Saree (5 Tests) | Weave 365';
 const COMPARISON_META_DESC =
-  '5-Second Reverse-Weave & Silk Mark Check to spot pure handloom vs semi-handloom vs powerloom Banarasi sarees. Compare real INR prices, zari floats & loom proof.';
+  'Spot handloom vs semi-handloom vs powerloom Banarasi sarees in 5 seconds: reverse-weave float test, Silk Mark QR check, burn test & live INR prices.';
 
 export function WeaveComparisonGuidePage({ navigate }) {
   const pageData = seoLandingPages['handloom-vs-powerloom-guide'] || seoLandingPages['handloom-vs-semi-handloom-vs-powerloom-guide'] || {};
@@ -56,11 +56,11 @@ export function WeaveComparisonGuidePage({ navigate }) {
     },
     {
       tier: 'Semi-Handloom (Live Catalog)',
-      examples: 'Mashru Silk (11 retail + 6 wholesale lots), Katan SKU 111001',
-      wholesaleRange: '₹3,000/pc (8–10 pc sets) · ₹3,822 – ₹4,788 (open)',
+      examples: 'Mashru Silk (11 open + 30 lots), Tissue (6 lots), Katan SKU 111001',
+      wholesaleRange: '₹2,680 – ₹3,900/pc (set lots) · ₹3,822 – ₹4,788 (open)',
       singleRange: '₹4,280 – ₹5,720 (Mashru) · ₹16,120 (Katan 111001)',
       weight: '900g – 1,200g',
-      note: 'Verified active Weave 365 catalog SKUs. Pure Katan Semi-Handloom SKU 111001 sits at ₹12,600 base / ₹13,650 reseller.',
+      note: 'Verified active Weave 365 catalog SKUs (Jan 2027). Pure Katan Semi-Handloom SKU 111001 sits at ₹13,650 reseller / ₹16,120 single.',
     },
     {
       tier: 'Pure Handloom (Custom / Loom-Allocated)',
@@ -119,7 +119,7 @@ export function WeaveComparisonGuidePage({ navigate }) {
         <span className="kicker">{pageData.introTitle || "Weave Comparison"}</span>
         <h1>{pageData.h1 || "Handloom vs Semi Handloom vs Powerloom, What is the Real Difference"}</h1>
         <div className="divider"></div>
-        <p className="tagline">5-Second Reverse-Weave &amp; Silk Mark Check — Know your Banarasi Saree before you buy</p>
+        <p className="tagline">Flip the saree over: check reverse zari floats, Silk Mark QR seal, loom tension, burn ash &amp; live INR price band before you pay.</p>
       </header>
 
       <div className="weave-guide-layout">

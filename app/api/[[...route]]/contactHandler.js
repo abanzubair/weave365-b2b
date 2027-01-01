@@ -3,8 +3,6 @@
  * Sends the contact message via Resend API to weave365@gmail.com.
  */
 
-export const runtime = 'edge';
-
 export async function POST(request) {
   try {
     const body = await request.json();

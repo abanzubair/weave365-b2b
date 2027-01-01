@@ -6,8 +6,6 @@
  * - PATCH /api/admin/seller-products : Admin approval/rejection of uploaded products
  */
 
-export const runtime = 'edge';
-
 import { getVendorDigits } from '../../../src/constants/sellerProductOptions.js';
 import {
   publishSellerProductToCatalog,

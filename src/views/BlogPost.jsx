@@ -586,7 +586,7 @@ export function BlogPost({ postSlug, navigate, blogs = [] }) {
     if (!post) return [];
     return [
       { name: 'Home', url: '/', route: 'home' },
-      { name: 'Insights & Blogs', url: '/blog', route: 'blog' },
+      { name: 'Blog', url: '/blog', route: 'blog' },
       ...(post.category ? [{
         name: post.category,
         url: `/blog/category/${slugifyCategory(post.category)}`,

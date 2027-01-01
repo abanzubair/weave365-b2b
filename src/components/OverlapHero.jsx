@@ -5,7 +5,7 @@ const HERO_IMAGE_URL = 'https://assets.weave365.com/assets/banner/homepage/hero-
 
 const OVERLAP_HERO_CSS = `
 .overlap-hero {
-  --hero-bg: #15284f;
+  --hero-bg: var(--hero-navy);
   --hero-ink: var(--neutral-0);
   --hero-accent: var(--slate-200);
   --hero-desc: var(--neutral-0);
@@ -122,7 +122,7 @@ const OVERLAP_HERO_CSS = `
 
 .overlap-hero-tagline {
   font-family: var(--font-heading, 'Play', sans-serif) !important;
-  font-size: clamp(0.95rem, 4.25vw, 1.75rem) !important;
+  font-size: clamp(1rem, 4.25vw, 1.75rem) !important;
   font-weight: var(--fw-regular, 400) !important;
   color: var(--hero-ink) !important;
   line-height: 1.08 !important;
@@ -440,7 +440,7 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(1.35rem, 3.8vw, 2.1rem) !important;
+    font-size: clamp(1.25rem, 3.8vw, 2rem) !important;
   }
 
   .overlap-hero-actions {
@@ -496,7 +496,7 @@ const OVERLAP_HERO_CSS = `
   }
 
   .overlap-hero-tagline {
-    font-size: clamp(1.2rem, 2.2vw, 2.75rem) !important;
+    font-size: clamp(1.25rem, 2.2vw, 2.5rem) !important;
     line-height: 1.06 !important;
     letter-spacing: -0.025em !important;
   }
@@ -550,7 +550,7 @@ const OVERLAP_HERO_CSS = `
 
 @media (min-width: 1200px) {
   .overlap-hero-tagline {
-    font-size: clamp(1.75rem, 2.65vw, 2.75rem) !important;
+    font-size: clamp(1.75rem, 2.65vw, 2.5rem) !important;
   }
 }
 `;

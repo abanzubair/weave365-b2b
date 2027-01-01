@@ -255,6 +255,117 @@ const nextConfig = {
         destination: '/under-999/:id',
         permanent: true,
       },
+      // Legacy / renamed Weave 365 URLs flagged by GSC 404 audit (1 Jan 2027)
+      {
+        source: '/wholesale-banarasi-suits',
+        destination: '/suits',
+        permanent: true,
+      },
+      {
+        source: '/wholesale-banarasi-fabrics',
+        destination: '/catalogue',
+        permanent: true,
+      },
+      {
+        source: '/wholesale-banarasi-lehengas',
+        destination: '/lehengas',
+        permanent: true,
+      },
+      {
+        source: '/wholesale-under-999',
+        destination: '/under-999',
+        permanent: true,
+      },
+      {
+        source: '/contact-us',
+        destination: '/contact',
+        permanent: true,
+      },
+      {
+        source: '/early-access',
+        destination: '/signup',
+        permanent: true,
+      },
+      {
+        source: '/partner-program',
+        destination: '/sourcing-partners',
+        permanent: true,
+      },
+      {
+        source: '/wholesale-partner-program',
+        destination: '/sourcing-partners',
+        permanent: true,
+      },
+      {
+        source: '/trusted-partner-registration',
+        destination: '/sell-banarasi-sarees',
+        permanent: true,
+      },
+      {
+        source: '/vendor-registration',
+        destination: '/sell-banarasi-sarees',
+        permanent: true,
+      },
+      {
+        source: '/vendor-onboarding',
+        destination: '/sell-banarasi-sarees',
+        permanent: true,
+      },
+      {
+        source: '/weaver-registration',
+        destination: '/sell-banarasi-sarees',
+        permanent: true,
+      },
+      {
+        source: '/white-label-brands',
+        destination: '/white-label',
+        permanent: true,
+      },
+      {
+        source: '/custom-branded-saree-catalog-india',
+        destination: '/white-label',
+        permanent: true,
+      },
+      {
+        source: '/banarasi-saree-dropshipping-for-resellers',
+        destination: '/dropshipping',
+        permanent: true,
+      },
+      {
+        source: '/unmarked-packaging-banarasi-saree-supplier',
+        destination: '/dropshipping',
+        permanent: true,
+      },
+      {
+        source: '/new-arrival-banarasi-sarees-online',
+        destination: '/new-arrivals',
+        permanent: true,
+      },
+      {
+        source: '/banarasi-saree-manufacturer-for-bulk-orders',
+        destination: '/wholesale-banarasi-sarees',
+        permanent: true,
+      },
+      {
+        source: '/reseller-vs-wholesaler-banarasi-saree-pricing',
+        destination: '/resell-sarees-online',
+        permanent: true,
+      },
+      {
+        source: '/low-moq-banarasi-sarees-for-resellers',
+        destination: '/wholesale-banarasi-sarees',
+        permanent: true,
+      },
+      {
+        source: '/handloom-vs-semi-handloom-vs-powerloom-guide',
+        destination: '/handloom-vs-powerloom-guide',
+        permanent: true,
+      },
+      {
+        source: '/blog/free-banarasi-saree-buying-guide-for-kashi-visitors',
+        destination: '/blog/banarasi-saree-buying-guide-for-kashi-visitors',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

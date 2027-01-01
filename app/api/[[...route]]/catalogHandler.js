@@ -5,8 +5,6 @@
  * Edge & Browser cache headers.
  */
 
-export const runtime = 'edge';
-
 import {
   getCachedSheetDataBatch,
   getCachedSheetDataRow,

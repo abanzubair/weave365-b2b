@@ -7,6 +7,7 @@ Disallow: /checkout
 Disallow: /favorites
 Disallow: /reseller-dashboard
 Disallow: /order-tracking/
+Disallow: /cdn-cgi/l/
 
 # Explicitly permit AI Search and Answer Engine Bots
 # Note: Dedicated bot groups do not inherit rules from User-agent: *
@@ -19,6 +20,7 @@ Disallow: /checkout
 Disallow: /favorites
 Disallow: /reseller-dashboard
 Disallow: /order-tracking/
+Disallow: /cdn-cgi/l/
 
 User-agent: ChatGPT-User
 Allow: /

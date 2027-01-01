@@ -3,7 +3,6 @@ import { getProductCategorySlug, storeConfig, siteUrl } from '../../../src/confi
 import { getCatalogEpoch, registerCatalogMemoryInvalidator } from '../../../src/utils/edgeDataCache.js';
 import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 
-export const runtime = 'edge';
 export const revalidate = 21600; // Cache for 6 hours (6 * 3600 seconds)
 
 function escapeXml(unsafe) {

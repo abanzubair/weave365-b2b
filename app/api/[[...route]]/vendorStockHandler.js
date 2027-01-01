@@ -4,8 +4,6 @@
  * Backed directly by `public.products` and `public.product_variants` in Supabase.
  */
 
-export const runtime = 'edge';
-
 import { invalidateCatalogCaches } from '../../../src/utils/edgeDataCache.js';
 import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 

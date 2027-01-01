@@ -5,7 +5,6 @@ import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
 import PartnerClient from './PartnerClient.jsx';
 
 export const revalidate = 3600;
-export const runtime = 'edge';
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;

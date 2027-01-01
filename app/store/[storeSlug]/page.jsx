@@ -4,7 +4,6 @@ import { createClient } from '@supabase/supabase-js';
 import { siteUrl, DEFAULT_OG_IMAGE } from '../../../src/config';
 import { getSocialOgImageUrl } from '../../../src/utils/imageOptimizer.js';
 
-export const runtime = 'edge';
 export const revalidate = 300; // Cache on CDN Edge for 5 minutes
 
 const STOREFRONT_URL = process.env.NEXT_PUBLIC_STOREFRONT_SUPABASE_URL || 'https://agsldsqeynzydujmijgc.supabase.co';

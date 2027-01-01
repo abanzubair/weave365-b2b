@@ -4,8 +4,6 @@
  * bypassing and eliminating Google Sheets completely.
  */
 
-export const runtime = 'edge';
-
 // Safe server-side client lazy initialization to prevent next build compilation errors
 let supabaseInstance = null;
 async function getSupabase() {

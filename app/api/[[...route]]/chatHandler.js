@@ -6,8 +6,6 @@
  * and asynchronous handoff logging to public.chat_handoff_logs.
  */
 
-export const runtime = 'edge';
-
 import {
   QUICK_TAP_REPLIES,
   buildWhatsAppHandoffUrl,
@@ -258,17 +256,22 @@ export function scheduleHandoffLog({
     }
   })();
 
-  // Register background promise with Cloudflare Edge waitUntil when available
+  // Register background promise with Cloudflare waitUntil when available
   try {
-    import('@cloudflare/next-on-pages')
+    import('@opennextjs/cloudflare')
       .then((mod) => {
-        const ctx = mod?.getRequestContext?.()?.ctx;
+        let ctx = null;
+        try {
+          ctx = mod?.getCloudflareContext?.()?.ctx;
+        } catch {
+          ctx = null;
+        }
         if (ctx && typeof ctx.waitUntil === 'function') {
           ctx.waitUntil(logPromise);
         }
       })
       .catch(() => {
-        // Not running inside Cloudflare Pages worker (e.g. Node unit tests)
+        // Not running inside Cloudflare Workers runtime (e.g. Node unit tests)
       });
   } catch {
     // Ignore

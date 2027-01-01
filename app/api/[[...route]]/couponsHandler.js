@@ -39,8 +39,6 @@ export {
   checkHasPriorCompletedOrder,
 };
 
-export const runtime = 'edge';
-
 const ALLOWED_ADMIN_ORIGINS = [
   'https://www.weave365.com',
   'https://weave365.com',

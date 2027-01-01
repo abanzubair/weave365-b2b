@@ -5,8 +5,6 @@
  * when an order is created, containing line items and a direct payment link.
  */
 
-export const runtime = 'edge';
-
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

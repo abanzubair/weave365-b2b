@@ -4,8 +4,6 @@
  * Purges edge/isolate catalog caches and optionally refreshes sitemap/Google Shopping feeds.
  */
 
-export const runtime = 'edge';
-
 const ALLOWED_ORIGINS = [
   'https://www.weave365.com',
   'https://weave365.com',

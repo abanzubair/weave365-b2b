@@ -7,7 +7,6 @@ import { sortByStockDateDesc } from '../src/utils/sortProducts.js';
 import HomeRouteClient from './HomeRouteClient.jsx';
 
 export const revalidate = 300; // Cache and revalidate every 5 minutes
-export const runtime = 'edge';
 
 export async function generateMetadata() {
   const homeOgImage = `${siteUrl}/og-image.png`;

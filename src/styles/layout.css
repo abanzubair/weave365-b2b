@@ -392,8 +392,8 @@
 }
 
 .nav-auth-pill-btn.accent-teal:hover {
-  border-color: #1d7874;
-  color: #1d7874;
+  border-color: var(--wholesale-teal);
+  color: var(--wholesale-teal);
   background: rgba(29, 120, 116, 0.06);
 }
 
@@ -416,21 +416,21 @@
 }
 
 .nav-auth-pill-btn.accent-sky:hover {
-  border-color: #3e6aa5;
-  color: #3e6aa5;
-  background: color-mix(in srgb, #77b2f6 14%, var(--neutral-0));
+  border-color: var(--wl-azure);
+  color: var(--wl-azure);
+  background: color-mix(in srgb, var(--wl-sky) 14%, var(--neutral-0));
 }
 
 .nav-auth-pill-btn.accent-terracotta:hover {
-  border-color: #a9534f;
-  color: color-mix(in srgb, #a9534f 88%, var(--slate-900));
-  background: color-mix(in srgb, #bbc1e7 28%, #fcf4f2);
+  border-color: var(--sp-terracotta);
+  color: color-mix(in srgb, var(--sp-terracotta) 88%, var(--slate-900));
+  background: color-mix(in srgb, var(--sp-periwinkle) 28%, var(--sp-cream));
 }
 
 .nav-auth-pill-btn.accent-coral:hover {
-  border-color: #f86f7a;
-  color: color-mix(in srgb, #f86f7a 58%, #4c0519);
-  background: color-mix(in srgb, #f6eee4 72%, var(--neutral-0));
+  border-color: var(--ds-coral);
+  color: color-mix(in srgb, var(--ds-coral) 58%, var(--ds-wine));
+  background: color-mix(in srgb, var(--ds-cream) 72%, var(--neutral-0));
 }
 
 .nav-auth-pill-btn.accent-orange:hover {
@@ -502,7 +502,7 @@
 
 .nav-account-pill-btn.accent-teal:hover {
   background: var(--teal-100);
-  border-color: #1d7874;
+  border-color: var(--wholesale-teal);
 }
 
 .nav-account-pill-btn.accent-teal.is-incomplete,
@@ -543,14 +543,14 @@
 }
 
 .nav-account-pill-btn.accent-sky {
-  background: color-mix(in srgb, #77b2f6 14%, var(--neutral-0));
-  border-color: color-mix(in srgb, #77b2f6 28%, var(--neutral-0));
-  --profile-ring-track: color-mix(in srgb, #3e6aa5 20%, transparent);
+  background: color-mix(in srgb, var(--wl-sky) 14%, var(--neutral-0));
+  border-color: color-mix(in srgb, var(--wl-sky) 28%, var(--neutral-0));
+  --profile-ring-track: color-mix(in srgb, var(--wl-azure) 20%, transparent);
 }
 
 .nav-account-pill-btn.accent-sky:hover {
-  background: color-mix(in srgb, #77b2f6 26%, var(--neutral-0));
-  border-color: #3e6aa5;
+  background: color-mix(in srgb, var(--wl-sky) 26%, var(--neutral-0));
+  border-color: var(--wl-azure);
 }
 
 .nav-account-pill-btn.accent-sky.is-incomplete,
@@ -559,14 +559,14 @@
 }
 
 .nav-account-pill-btn.accent-terracotta {
-  background: color-mix(in srgb, #bbc1e7 28%, #fcf4f2);
-  border-color: color-mix(in srgb, #bbc1e7 42%, #fcf4f2);
-  --profile-ring-track: color-mix(in srgb, #a9534f 18%, transparent);
+  background: color-mix(in srgb, var(--sp-periwinkle) 28%, var(--sp-cream));
+  border-color: color-mix(in srgb, var(--sp-periwinkle) 42%, var(--sp-cream));
+  --profile-ring-track: color-mix(in srgb, var(--sp-terracotta) 18%, transparent);
 }
 
 .nav-account-pill-btn.accent-terracotta:hover {
-  background: color-mix(in srgb, #bbc1e7 36%, #e9e1ea);
-  border-color: #a9534f;
+  background: color-mix(in srgb, var(--sp-periwinkle) 36%, var(--sp-lilac));
+  border-color: var(--sp-terracotta);
 }
 
 .nav-account-pill-btn.accent-terracotta.is-incomplete,
@@ -575,14 +575,14 @@
 }
 
 .nav-account-pill-btn.accent-coral {
-  background: color-mix(in srgb, #f6eee4 72%, var(--neutral-0));
-  border-color: color-mix(in srgb, #f99ca8 55%, #f4d5ce);
-  --profile-ring-track: color-mix(in srgb, #f86f7a 22%, transparent);
+  background: color-mix(in srgb, var(--ds-cream) 72%, var(--neutral-0));
+  border-color: color-mix(in srgb, var(--ds-blush) 55%, var(--ds-peach));
+  --profile-ring-track: color-mix(in srgb, var(--ds-coral) 22%, transparent);
 }
 
 .nav-account-pill-btn.accent-coral:hover {
-  background: color-mix(in srgb, #f4d5ce 65%, #f99ca8);
-  border-color: #f86f7a;
+  background: color-mix(in srgb, var(--ds-peach) 65%, var(--ds-blush));
+  border-color: var(--ds-coral);
 }
 
 .nav-account-pill-btn.accent-coral.is-incomplete,

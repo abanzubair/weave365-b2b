@@ -8,7 +8,6 @@ import { sanitizeCatalogProducts } from '../../src/utils/catalogSanitizer.js';
 import CatalogueClient from './CatalogueClient.jsx';
 
 export const revalidate = 300;
-export const runtime = 'edge';
 
 export async function generateMetadata({ searchParams }) {
   const resolvedSearchParams = await searchParams;
