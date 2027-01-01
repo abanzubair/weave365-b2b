@@ -1,4 +1,5 @@
 import React from 'react';
+import '../styles/catalogPage.css';
 
 export default function CatalogPageSkeleton({ count = 12, wrap = true }) {
   const cards = Array.from({ length: count }).map((_, index) => (

@@ -28,7 +28,6 @@ import {
 import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
 import { AppLink } from '../components/AppLink.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
-import { WholesaleMarginCalculator } from '../components/WholesaleMarginCalculator.jsx';
 import { storeConfig } from '../config.js';
 import { BUSINESS_FACTS } from '../data/businessFacts.js';
 import { trackWhatsAppClick } from '../utils/analytics.js';
@@ -679,19 +678,6 @@ export function WholesaleSareesPage({ navigate }) {
           </a>
           .
         </p>
-      </section>
-
-      <div className="ws-section-divider" />
-
-      {/* 6a. INTERACTIVE WHOLESALE MARGIN CALCULATOR */}
-      <section className="ws-buyers-section" id="margin-calculator" aria-label="Wholesale Margin Calculator">
-        <div className="ws-section-header">
-          <h2 className="ws-section-title">Wholesale Margin Calculator</h2>
-          <p className="ws-section-desc">
-            Plug in your wholesale rate, GST, shipping, and target markup to estimate your retail selling price and net profit per piece or full set.
-          </p>
-        </div>
-        <WholesaleMarginCalculator variant="wholesale" defaultPresetId="katan-silk" />
       </section>
 
       <div className="ws-section-divider" />
