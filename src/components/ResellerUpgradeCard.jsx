@@ -10,6 +10,7 @@ import {
 import { WhatsappIcon } from './WhatsappIcon.jsx';
 import { storeConfig } from '../config.js';
 import { AVAILABLE_THEMES } from './ResellerTools.jsx';
+import { trackWhatsAppClick } from '../utils/analytics.js';
 
 export function ResellerUpgradeCard({ user, buyerProfile }) {
   const userIdentifier = user?.email || buyerProfile?.business_name || 'Boutique Owner';
@@ -83,6 +84,7 @@ export function ResellerUpgradeCard({ user, buyerProfile }) {
             target="_blank"
             rel="noopener noreferrer"
             className="rt-distilled-btn"
+            onClick={() => trackWhatsAppClick({ source: 'reseller_upgrade_card' })}
           >
             <WhatsappIcon size={18} />
             <span>Activate on WhatsApp</span>

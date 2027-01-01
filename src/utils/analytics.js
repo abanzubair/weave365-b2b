@@ -2,15 +2,40 @@
 
 /**
  * Safe GA4 event helpers (`G-4K369BHS5L`).
- * Guards against SSR, localhost, and /admin routes so internal activity
+ * Restricts tracking strictly to production hostnames (`www.weave365.com`, `weave365.com`)
+ * and suppresses /admin routes and logged-in admin sessions so internal activity
  * never pollutes production conversion reporting.
  */
+
+export const GA_MEASUREMENT_ID = 'G-4K369BHS5L';
+const GA_DISABLE_FLAG = `ga-disable-${GA_MEASUREMENT_ID}`;
+const PROD_HOSTNAMES = new Set(['www.weave365.com', 'weave365.com']);
+
+export function isProdAnalyticsHost(hostname) {
+  return PROD_HOSTNAMES.has(String(hostname || '').toLowerCase());
+}
+
+/**
+ * Dynamically toggles Google Analytics opt-out for the current session/route.
+ * Always resets to `false` for non-admin customers on public production pages
+ * so real customer data is never suppressed (even after an admin signs out).
+ */
+export function syncGaAdminOptOut({ isAdmin = false, isAdminRoute = false } = {}) {
+  if (typeof window === 'undefined') return;
+  const shouldDisable =
+    !isProdAnalyticsHost(window.location.hostname) ||
+    Boolean(isAdmin) ||
+    Boolean(isAdminRoute) ||
+    (typeof window.location.pathname === 'string' && window.location.pathname.startsWith('/admin'));
+  window[GA_DISABLE_FLAG] = shouldDisable;
+}
 
 export function isAnalyticsEnabled() {
   if (typeof window === 'undefined') return false;
   const { hostname, pathname } = window.location;
-  if (hostname === 'localhost' || hostname === '127.0.0.1') return false;
+  if (!isProdAnalyticsHost(hostname)) return false;
   if (typeof pathname === 'string' && pathname.startsWith('/admin')) return false;
+  if (window[GA_DISABLE_FLAG] === true) return false;
   return typeof window.gtag === 'function';
 }
 

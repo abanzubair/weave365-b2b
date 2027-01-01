@@ -102,18 +102,24 @@ export default function RootLayout({ children }) {
         <AppShell>
           {children}
         </AppShell>
-        {/* Google tag (gtag.js) */}
+        {/* Google tag (gtag.js) - production hostnames only, excluding /admin */}
         <Script id="google-analytics" strategy="afterInteractive">
           {`
-            if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' && !window.location.pathname.startsWith('/admin')) {
-              var s = document.createElement('script');
-              s.async = true;
-              s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4K369BHS5L';
-              document.head.appendChild(s);
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-4K369BHS5L');
+            if (typeof window !== 'undefined') {
+              var __w365Host = window.location.hostname;
+              var __w365Prod = __w365Host === 'www.weave365.com' || __w365Host === 'weave365.com';
+              var __w365IsAdminPath = window.location.pathname.startsWith('/admin');
+              window['ga-disable-G-4K369BHS5L'] = !__w365Prod || __w365IsAdminPath;
+              if (__w365Prod && !__w365IsAdminPath) {
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4K369BHS5L';
+                document.head.appendChild(s);
+                window.gtag('js', new Date());
+                window.gtag('config', 'G-4K369BHS5L');
+              }
             }
           `}
         </Script>

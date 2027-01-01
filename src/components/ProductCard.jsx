@@ -45,6 +45,7 @@ import { ResellerWhatsappShare } from './ResellerWhatsappShare.jsx';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { ResellerShareModal } from './ResellerShareModal.jsx';
 import { EnquiryPopup } from './EnquiryPopup.jsx';
+import { trackAddToCart, trackWhatsAppClick } from '../utils/analytics.js';
 
 export const ProductCard = memo(function ProductCard({
   product,
@@ -469,6 +470,34 @@ export const ProductCard = memo(function ProductCard({
     }
   };
 
+  const emitCardAddToCart = (defaultColor) => {
+    const unitPrice = Number(
+      selectedVariant?.prices?.wholesale ||
+        selectedVariant?.prices?.b2b ||
+        selectedVariant?.prices?.b2r ||
+        selectedVariant?.prices?.single ||
+        selectedVariant?.prices?.reseller ||
+        selectedVariant?.prices?.mrp ||
+        selectedVariant?.prices?.offer ||
+        product?.price ||
+        0
+    );
+    trackAddToCart({
+      currency: 'INR',
+      value: unitPrice,
+      items: [
+        {
+          item_id: String(selectedVariant?.code || product?.sku || product?.id || ''),
+          item_name: product?.title || '',
+          item_category: product?.category || undefined,
+          item_variant: defaultColor || undefined,
+          price: unitPrice,
+          quantity: 1,
+        },
+      ],
+    });
+  };
+
   const handleBuyNowDirect = (e) => {
     if (e) e.stopPropagation();
     handleClose();
@@ -479,6 +508,7 @@ export const ProductCard = memo(function ProductCard({
     if (typeof addToCart === 'function') {
       const defaultColor = selectedVariant?.color || product?.colorOptions?.[0]?.name || 'Standard';
       addToCart(product, selectedVariant, 1, { colorName: defaultColor });
+      emitCardAddToCart(defaultColor);
     }
     useStorefront.getState().setCartOpen(false);
     if (typeof navigate === 'function') {
@@ -498,6 +528,7 @@ export const ProductCard = memo(function ProductCard({
     if (typeof addToCart === 'function') {
       const defaultColor = selectedVariant?.color || product?.colorOptions?.[0]?.name || 'Standard';
       addToCart(product, selectedVariant, 1, { colorName: defaultColor });
+      emitCardAddToCart(defaultColor);
     }
     useStorefront.getState().setCartOpen(false);
     if (typeof navigate === 'function') {
@@ -516,6 +547,7 @@ export const ProductCard = memo(function ProductCard({
     if (typeof addToCart === 'function') {
       const defaultColor = selectedVariant?.color || product?.colorOptions?.[0]?.name || 'Standard';
       addToCart(product, selectedVariant, 1, { colorName: defaultColor });
+      emitCardAddToCart(defaultColor);
     }
     useStorefront.getState().setCartOpen(false);
     if (typeof navigate === 'function') {
@@ -527,6 +559,11 @@ export const ProductCard = memo(function ProductCard({
 
   const handleEnquiryClick = (e) => {
     e.stopPropagation();
+    trackWhatsAppClick({
+      source: 'product_card_enquiry',
+      sku: String(selectedVariant?.code || product?.sku || product?.id || '') || undefined,
+      label: product?.title || undefined,
+    });
     if (typeof window !== 'undefined' && !window.open(whatsappUrl, '_blank')) {
       setPopupOpen(true);
     }

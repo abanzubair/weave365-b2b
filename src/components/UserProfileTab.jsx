@@ -16,6 +16,7 @@ export { detectAccountCategory };
 import { saveCachedProfile, saveCachedUser } from '../utils/authCache.js';
 import { storeConfig } from '../config.js';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
+import { trackWhatsAppClick } from '../utils/analytics.js';
 import {
   BUSINESS_TYPES,
   BUSINESS_EXPERIENCE_OPTIONS,
@@ -814,6 +815,7 @@ export function UserProfileTab({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="account-upgrade-btn"
+                onClick={() => trackWhatsAppClick({ source: 'account_switch_to_business' })}
               >
                 <WhatsappIcon size={14} />
                 <span>Switch to Business</span>
@@ -834,6 +836,7 @@ export function UserProfileTab({
               target="_blank"
               rel="noopener noreferrer"
               className="account-role-support-btn"
+              onClick={() => trackWhatsAppClick({ source: 'account_vendor_support' })}
             >
               <WhatsappIcon size={14} />
               <span>Contact Support</span>
@@ -869,6 +872,7 @@ export function UserProfileTab({
                 type="button"
                 onClick={() => {
                   setShowVendorConfirm(false);
+                  trackWhatsAppClick({ source: 'account_apply_as_vendor' });
                   window.open(vendorWaUrl, '_blank', 'noopener,noreferrer');
                 }}
                 className="vendor-popover-btn yes"
@@ -1150,6 +1154,7 @@ export function UserProfileTab({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="account-upgrade-whatsapp-text-btn"
+                    onClick={() => trackWhatsAppClick({ source: 'account_upgrade_prompt' })}
                   >
                     WhatsApp
                   </a>

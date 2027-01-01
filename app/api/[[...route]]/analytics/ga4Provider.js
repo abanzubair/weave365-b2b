@@ -19,6 +19,34 @@ const GA4_API_BASE = 'https://analyticsdata.googleapis.com/v1beta/properties';
 const FETCH_TIMEOUT_MS = 8000;
 const GA4_429_MAX_RETRIES = 2;
 
+// Production-only filter: keeps 100% of real customer traffic on www.weave365.com / weave365.com
+// while excluding historical /admin pageviews, preview deploys (*.pages.dev), and tunnels.
+const PROD_DIMENSION_FILTER = {
+  andGroup: {
+    expressions: [
+      {
+        filter: {
+          fieldName: 'hostName',
+          inListFilter: {
+            values: ['www.weave365.com', 'weave365.com'],
+          },
+        },
+      },
+      {
+        notExpression: {
+          filter: {
+            fieldName: 'pagePath',
+            stringFilter: {
+              matchType: 'BEGINS_WITH',
+              value: '/admin',
+            },
+          },
+        },
+      },
+    ],
+  },
+};
+
 let inFlightTokenPromise = null;
 
 const CONVERSION_EVENTS = [
@@ -27,6 +55,9 @@ const CONVERSION_EVENTS = [
   'sign_up',
   'view_item',
   'add_to_cart',
+  'begin_checkout',
+  'add_shipping_info',
+  'add_payment_info',
   'purchase',
 ];
 
@@ -357,6 +388,10 @@ function emptyOverviewMetrics() {
     engagementRate: 0,
     screenPageViews: 0,
     averageSessionDuration: 0,
+    newUsers: 0,
+    bounceRate: 0,
+    sessionsPerUser: 0,
+    screenPageViewsPerSession: 0,
   };
 }
 
@@ -369,6 +404,10 @@ function parseOverviewRow(row) {
     engagementRate: toNum(values[3]?.value),
     screenPageViews: toNum(values[4]?.value),
     averageSessionDuration: toNum(values[5]?.value),
+    newUsers: toNum(values[6]?.value),
+    bounceRate: toNum(values[7]?.value),
+    sessionsPerUser: toNum(values[8]?.value),
+    screenPageViewsPerSession: toNum(values[9]?.value),
   };
 }
 
@@ -402,6 +441,7 @@ function parseDailyReport(report) {
       activeUsers: toNum(row?.metricValues?.[0]?.value),
       sessions: toNum(row?.metricValues?.[1]?.value),
       pageViews: toNum(row?.metricValues?.[2]?.value),
+      engagedSessions: toNum(row?.metricValues?.[3]?.value),
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -459,6 +499,8 @@ function parseTopPagesReport(report) {
       path: normalizeLabel(row?.dimensionValues?.[0]?.value),
       pageViews: toNum(row?.metricValues?.[0]?.value),
       users: toNum(row?.metricValues?.[1]?.value),
+      avgDuration: toNum(row?.metricValues?.[2]?.value),
+      engagementRate: toNum(row?.metricValues?.[3]?.value),
     }))
     .sort((a, b) => b.pageViews - a.pageViews);
 }
@@ -499,14 +541,87 @@ function parseEventsReport(report) {
     .sort((a, b) => b.count - a.count);
 }
 
-function parseDevicesReport(report) {
+function parseTechReport(report) {
+  const rows = Array.isArray(report?.rows) ? report.rows : [];
+  const deviceMap = new Map();
+  const browserMap = new Map();
+  const osMap = new Map();
+
+  for (const row of rows) {
+    const device = normalizeLabel(row?.dimensionValues?.[0]?.value);
+    const browser = normalizeLabel(row?.dimensionValues?.[1]?.value);
+    const os = normalizeLabel(row?.dimensionValues?.[2]?.value);
+    const sessions = toNum(row?.metricValues?.[0]?.value);
+    const users = toNum(row?.metricValues?.[1]?.value);
+    const engRate = toNum(row?.metricValues?.[2]?.value);
+
+    const addEntry = (map, key, labelField) => {
+      const entry = map.get(key) || { [labelField]: key, sessions: 0, users: 0, weightedEng: 0 };
+      entry.sessions += sessions;
+      entry.users += users;
+      entry.weightedEng += engRate * sessions;
+      map.set(key, entry);
+    };
+
+    addEntry(deviceMap, device, 'device');
+    addEntry(browserMap, browser, 'browser');
+    addEntry(osMap, os, 'os');
+  }
+
+  const finalize = (map) =>
+    Array.from(map.values())
+      .map(({ weightedEng, ...rest }) => ({
+        ...rest,
+        engagementRate: rest.sessions > 0 ? weightedEng / rest.sessions : 0,
+      }))
+      .sort((a, b) => b.sessions - a.sessions);
+
+  return {
+    devices: finalize(deviceMap),
+    browsers: finalize(browserMap),
+    operatingSystems: finalize(osMap),
+  };
+}
+
+function parseLandingPagesReport(report) {
   const rows = Array.isArray(report?.rows) ? report.rows : [];
   return rows
     .map((row) => ({
-      device: normalizeLabel(row?.dimensionValues?.[0]?.value),
+      path: normalizeLabel(row?.dimensionValues?.[0]?.value, '/'),
       sessions: toNum(row?.metricValues?.[0]?.value),
       users: toNum(row?.metricValues?.[1]?.value),
+      engagementRate: toNum(row?.metricValues?.[2]?.value),
+      avgDuration: toNum(row?.metricValues?.[3]?.value),
+      bounceRate: toNum(row?.metricValues?.[4]?.value),
     }))
+    .sort((a, b) => b.sessions - a.sessions);
+}
+
+function parseNewVsReturningReport(report) {
+  const rows = Array.isArray(report?.rows) ? report.rows : [];
+  return rows
+    .map((row) => ({
+      segment: normalizeLabel(row?.dimensionValues?.[0]?.value),
+      users: toNum(row?.metricValues?.[0]?.value),
+      sessions: toNum(row?.metricValues?.[1]?.value),
+      engagementRate: toNum(row?.metricValues?.[2]?.value),
+      pageViews: toNum(row?.metricValues?.[3]?.value),
+      avgDuration: toNum(row?.metricValues?.[4]?.value),
+    }))
+    .sort((a, b) => b.sessions - a.sessions);
+}
+
+function parseCampaignsReport(report) {
+  const rows = Array.isArray(report?.rows) ? report.rows : [];
+  return rows
+    .map((row) => ({
+      campaign: normalizeLabel(row?.dimensionValues?.[0]?.value),
+      sourceMedium: normalizeLabel(row?.dimensionValues?.[1]?.value),
+      sessions: toNum(row?.metricValues?.[0]?.value),
+      users: toNum(row?.metricValues?.[1]?.value),
+      engagedSessions: toNum(row?.metricValues?.[2]?.value),
+    }))
+    .filter((c) => c.campaign !== 'Unknown' && c.campaign !== '(direct)' && c.campaign !== '(organic)' && c.campaign !== '(referral)')
     .sort((a, b) => b.sessions - a.sessions);
 }
 
@@ -533,6 +648,7 @@ export async function fetchGa4Report(range = '30d', env = null) {
     const batch1Requests = [
       {
         dateRanges: [currentRange, previousRange],
+        dimensionFilter: PROD_DIMENSION_FILTER,
         metrics: [
           { name: 'activeUsers' },
           { name: 'sessions' },
@@ -540,21 +656,28 @@ export async function fetchGa4Report(range = '30d', env = null) {
           { name: 'engagementRate' },
           { name: 'screenPageViews' },
           { name: 'averageSessionDuration' },
+          { name: 'newUsers' },
+          { name: 'bounceRate' },
+          { name: 'sessionsPerUser' },
+          { name: 'screenPageViewsPerSession' },
         ],
       },
       {
         dateRanges: [currentRange],
+        dimensionFilter: PROD_DIMENSION_FILTER,
         dimensions: [{ name: 'date' }],
         metrics: [
           { name: 'activeUsers' },
           { name: 'sessions' },
           { name: 'screenPageViews' },
+          { name: 'engagedSessions' },
         ],
         orderBys: [{ dimension: { dimensionName: 'date' } }],
         limit: 100,
       },
       {
         dateRanges: [currentRange],
+        dimensionFilter: PROD_DIMENSION_FILTER,
         dimensions: [
           { name: 'sessionSource' },
           { name: 'sessionMedium' },
@@ -570,16 +693,20 @@ export async function fetchGa4Report(range = '30d', env = null) {
       },
       {
         dateRanges: [currentRange],
+        dimensionFilter: PROD_DIMENSION_FILTER,
         dimensions: [{ name: 'pagePath' }],
         metrics: [
           { name: 'screenPageViews' },
           { name: 'activeUsers' },
+          { name: 'averageSessionDuration' },
+          { name: 'engagementRate' },
         ],
         orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
-        limit: 20,
+        limit: 25,
       },
       {
         dateRanges: [currentRange],
+        dimensionFilter: PROD_DIMENSION_FILTER,
         dimensions: [{ name: 'country' }, { name: 'city' }],
         metrics: [
           { name: 'activeUsers' },
@@ -599,11 +726,18 @@ export async function fetchGa4Report(range = '30d', env = null) {
           { name: 'activeUsers' },
         ],
         dimensionFilter: {
-          filter: {
-            fieldName: 'eventName',
-            inListFilter: {
-              values: CONVERSION_EVENTS,
-            },
+          andGroup: {
+            expressions: [
+              PROD_DIMENSION_FILTER,
+              {
+                filter: {
+                  fieldName: 'eventName',
+                  inListFilter: {
+                    values: CONVERSION_EVENTS,
+                  },
+                },
+              },
+            ],
           },
         },
         orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
@@ -611,13 +745,76 @@ export async function fetchGa4Report(range = '30d', env = null) {
       },
       {
         dateRanges: [currentRange],
-        dimensions: [{ name: 'deviceCategory' }],
+        dimensionFilter: PROD_DIMENSION_FILTER,
+        dimensions: [
+          { name: 'deviceCategory' },
+          { name: 'browser' },
+          { name: 'operatingSystem' },
+        ],
         metrics: [
           { name: 'sessions' },
           { name: 'activeUsers' },
+          { name: 'engagementRate' },
+        ],
+        orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+        limit: 100,
+      },
+      {
+        dateRanges: [currentRange],
+        dimensionFilter: {
+          andGroup: {
+            expressions: [
+              PROD_DIMENSION_FILTER,
+              {
+                notExpression: {
+                  filter: {
+                    fieldName: 'landingPage',
+                    stringFilter: {
+                      matchType: 'BEGINS_WITH',
+                      value: '/admin',
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+        dimensions: [{ name: 'landingPage' }],
+        metrics: [
+          { name: 'sessions' },
+          { name: 'activeUsers' },
+          { name: 'engagementRate' },
+          { name: 'averageSessionDuration' },
+          { name: 'bounceRate' },
+        ],
+        orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+        limit: 25,
+      },
+      {
+        dateRanges: [currentRange],
+        dimensionFilter: PROD_DIMENSION_FILTER,
+        dimensions: [{ name: 'newVsReturning' }],
+        metrics: [
+          { name: 'activeUsers' },
+          { name: 'sessions' },
+          { name: 'engagementRate' },
+          { name: 'screenPageViews' },
+          { name: 'averageSessionDuration' },
         ],
         orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
         limit: 10,
+      },
+      {
+        dateRanges: [currentRange],
+        dimensionFilter: PROD_DIMENSION_FILTER,
+        dimensions: [{ name: 'sessionCampaignName' }, { name: 'sessionSourceMedium' }],
+        metrics: [
+          { name: 'sessions' },
+          { name: 'activeUsers' },
+          { name: 'engagedSessions' },
+        ],
+        orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+        limit: 25,
       },
     ];
 
@@ -631,7 +828,10 @@ export async function fetchGa4Report(range = '30d', env = null) {
     const topPages = parseTopPagesReport(batch1Reports[3]);
     const { countries, cities } = parseGeographyReport(batch1Reports[4]);
     const events = parseEventsReport(batch2Reports[0]);
-    const devices = parseDevicesReport(batch2Reports[1]);
+    const { devices, browsers, operatingSystems } = parseTechReport(batch2Reports[1]);
+    const landingPages = parseLandingPagesReport(batch2Reports[2]);
+    const newVsReturning = parseNewVsReturningReport(batch2Reports[3]);
+    const campaigns = parseCampaignsReport(batch2Reports[4]);
 
     return {
       status: 'ok',
@@ -642,9 +842,14 @@ export async function fetchGa4Report(range = '30d', env = null) {
         aiReferrals,
         topSources,
         topPages,
+        landingPages,
+        newVsReturning,
+        campaigns,
         countries,
         cities,
         devices,
+        browsers,
+        operatingSystems,
         events,
       },
       error: null,

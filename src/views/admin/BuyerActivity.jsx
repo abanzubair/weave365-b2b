@@ -43,6 +43,7 @@ import {
   getActivityBadgeClass,
 } from '../../utils/buyerActivityUtils.js';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
+import { useSegmentedSlider } from '../../components/developer/SegmentedControl.jsx';
 
 /**
  * Formatting helpers for GA4 + Cloudflare RUM analytics dashboard
@@ -54,22 +55,141 @@ const RANGE_OPTIONS = [
 ];
 
 const CONVERSION_EVENT_LABELS = {
+  view_item: 'Product Views',
+  add_to_cart: 'Add to Cart',
+  begin_checkout: 'Begin Checkout',
+  add_shipping_info: 'Shipping Info',
+  add_payment_info: 'Payment Info',
+  purchase: 'Purchases',
   whatsapp_click: 'WhatsApp Clicks',
   generate_lead: 'Lead Enquiries',
-  purchase: 'Purchases',
-  add_to_cart: 'Add to Cart',
-  view_item: 'Product Views',
   sign_up: 'Sign Ups',
 };
 
 const CONVERSION_EVENT_ORDER = [
+  'view_item',
+  'add_to_cart',
+  'begin_checkout',
+  'add_shipping_info',
+  'add_payment_info',
+  'purchase',
   'whatsapp_click',
   'generate_lead',
-  'purchase',
-  'add_to_cart',
-  'view_item',
   'sign_up',
 ];
+
+const FUNNEL_STEPS = [
+  { key: 'view_item', label: 'Product View', tip: 'How many times visitors opened a product page to look closely at an item.' },
+  { key: 'add_to_cart', label: 'Add to Cart', tip: 'How many times shoppers tapped "Add to Cart". The % shows how many product views moved to cart.' },
+  { key: 'begin_checkout', label: 'Checkout', tip: 'How many times buyers started checking out. Can exceed 100% when returning buyers jump straight from a saved cart.' },
+  { key: 'add_shipping_info', label: 'Shipping', tip: 'How many times buyers entered or selected a delivery address during checkout.' },
+  { key: 'add_payment_info', label: 'Payment', tip: 'How many times buyers reached the payment step to pay for their order.' },
+  { key: 'purchase', label: 'Purchase', tip: 'Total completed orders placed on your website during this period.' },
+];
+
+const B2B_LEAD_EVENTS = [
+  { key: 'whatsapp_click', label: 'WhatsApp Clicks', tip: 'How many times buyers tapped a WhatsApp button to message your team directly.' },
+  { key: 'sign_up', label: 'Account Sign Ups', tip: 'How many new wholesale or buyer accounts were created on your website.' },
+  { key: 'generate_lead', label: 'Lead Enquiries', tip: 'How many enquiry or bulk order forms were submitted by potential buyers.' },
+];
+
+const CWV_THRESHOLDS = {
+  lcpMs: { label: 'LCP', full: 'Largest Contentful Paint', tip: 'How fast the main banner or largest image on a page finishes loading. Under 2.5s feels fast.', unit: 'ms', good: 2500, poor: 4000, format: (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}s` : `${v}ms`) },
+  inpMs: { label: 'INP', full: 'Interaction to Next Paint', tip: 'How quickly the page reacts when someone taps a button or menu. Under 200ms feels instant.', unit: 'ms', good: 200, poor: 500, format: (v) => `${v}ms` },
+  cls: { label: 'CLS', full: 'Cumulative Layout Shift', tip: 'Whether text or buttons jump around while loading. Under 0.1 means a steady, smooth layout.', unit: '', good: 0.1, poor: 0.25, format: (v) => Number(v).toFixed(3) },
+  fcpMs: { label: 'FCP', full: 'First Contentful Paint', tip: 'How quickly the very first text or image appears on screen after opening your site.', unit: 'ms', good: 1800, poor: 3000, format: (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}s` : `${v}ms`) },
+  ttfbMs: { label: 'TTFB', full: 'Time to First Byte', tip: 'How quickly your server starts replying when a browser asks for a page. Faster starts help everything load quicker.', unit: 'ms', good: 800, poor: 1800, format: (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}s` : `${v}ms`) },
+};
+
+function getCwvRating(metricKey, value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+    return { label: 'No data', cls: 'is-muted' };
+  }
+  const t = CWV_THRESHOLDS[metricKey];
+  if (!t) return { label: '—', cls: 'is-muted' };
+  if (value <= t.good) return { label: 'Good', cls: 'is-good' };
+  if (value <= t.poor) return { label: 'Needs work', cls: 'is-warn' };
+  return { label: 'Poor', cls: 'is-poor' };
+}
+
+function csvCell(val) {
+  const s = String(val ?? '');
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+function exportAnalyticsCsv({ range, ga4Data, cfData }) {
+  const lines = [];
+  const pushSection = (title, headers, rows) => {
+    lines.push([`# ${title}`].map(csvCell).join(','));
+    lines.push(headers.map(csvCell).join(','));
+    rows.forEach((r) => lines.push(r.map(csvCell).join(',')));
+    lines.push('');
+  };
+
+  if (ga4Data?.overview) {
+    const o = ga4Data.overview;
+    pushSection(`Overview (${range})`, ['Metric', 'Value', 'Previous'], [
+      ['Active Users', o.activeUsers, o.previous?.activeUsers ?? ''],
+      ['New Users', o.newUsers ?? '', o.previous?.newUsers ?? ''],
+      ['Sessions', o.sessions, o.previous?.sessions ?? ''],
+      ['Engaged Sessions', o.engagedSessions, o.previous?.engagedSessions ?? ''],
+      ['Engagement Rate (%)', normalizeRatePercent(o.engagementRate).toFixed(2), o.previous?.engagementRate != null ? normalizeRatePercent(o.previous.engagementRate).toFixed(2) : ''],
+      ['Bounce Rate (%)', o.bounceRate != null ? normalizeRatePercent(o.bounceRate).toFixed(2) : '', o.previous?.bounceRate != null ? normalizeRatePercent(o.previous.bounceRate).toFixed(2) : ''],
+      ['Pageviews', o.screenPageViews, o.previous?.screenPageViews ?? ''],
+      ['Avg Session Duration (s)', Math.round(o.averageSessionDuration || 0), Math.round(o.previous?.averageSessionDuration || 0)],
+      ['Sessions per User', o.sessionsPerUser != null ? Number(o.sessionsPerUser).toFixed(2) : '', ''],
+      ['Pages per Session', o.screenPageViewsPerSession != null ? Number(o.screenPageViewsPerSession).toFixed(2) : '', ''],
+    ]);
+  }
+  if (Array.isArray(ga4Data?.daily) && ga4Data.daily.length) {
+    pushSection('GA4 Daily', ['Date', 'Active Users', 'Sessions', 'Engaged Sessions', 'Pageviews'], ga4Data.daily.map((d) => [d.date, d.activeUsers, d.sessions, d.engagedSessions ?? '', d.pageViews]));
+  }
+  if (Array.isArray(cfData?.daily) && cfData.daily.length) {
+    pushSection('Cloudflare RUM Daily', ['Date', 'Visits', 'Page Loads', 'Sample Interval'], cfData.daily.map((d) => [d.date, d.visits, d.pageLoads, d.sampleInterval]));
+  }
+  if (Array.isArray(ga4Data?.aiReferrals) && ga4Data.aiReferrals.length) {
+    pushSection('AI Referrals', ['Source', 'Sessions', 'Users'], ga4Data.aiReferrals.map((r) => [r.source, r.sessions, r.users]));
+  }
+  if (Array.isArray(ga4Data?.topSources) && ga4Data.topSources.length) {
+    pushSection('Top Sources', ['Source', 'Medium', 'Channel', 'Sessions', 'Users'], ga4Data.topSources.map((s) => [s.source, s.medium, s.channel, s.sessions, s.users]));
+  }
+  if (Array.isArray(ga4Data?.topPages) && ga4Data.topPages.length) {
+    pushSection('Top Pages (GA4)', ['Path', 'Views', 'Users', 'Avg Duration (s)', 'Engagement Rate (%)'], ga4Data.topPages.map((p) => [p.path, p.pageViews, p.users, Math.round(p.avgDuration || 0), p.engagementRate != null ? normalizeRatePercent(p.engagementRate).toFixed(1) : '']));
+  }
+  if (Array.isArray(ga4Data?.landingPages) && ga4Data.landingPages.length) {
+    pushSection('Landing Pages (GA4)', ['Path', 'Sessions', 'Users', 'Engagement Rate (%)', 'Bounce Rate (%)', 'Avg Duration (s)'], ga4Data.landingPages.map((p) => [p.path, p.sessions, p.users, p.engagementRate != null ? normalizeRatePercent(p.engagementRate).toFixed(1) : '', p.bounceRate != null ? normalizeRatePercent(p.bounceRate).toFixed(1) : '', Math.round(p.avgDuration || 0)]));
+  }
+  if (Array.isArray(ga4Data?.countries) && ga4Data.countries.length) {
+    pushSection('Countries', ['Country', 'Sessions', 'Users'], ga4Data.countries.map((c) => [c.country, c.sessions, c.users]));
+  }
+  if (Array.isArray(ga4Data?.cities) && ga4Data.cities.length) {
+    pushSection('Cities', ['City', 'Country', 'Sessions', 'Users'], ga4Data.cities.map((c) => [c.city, c.country, c.sessions, c.users]));
+  }
+  if (Array.isArray(ga4Data?.events) && ga4Data.events.length) {
+    pushSection('Conversion Events', ['Event', 'Count', 'Users'], ga4Data.events.map((e) => [e.name, e.count, e.users]));
+  }
+  if (cfData?.webVitals) {
+    const v = cfData.webVitals;
+    pushSection('Core Web Vitals (p75)', ['Metric', 'Value', 'Samples'], [
+      ['LCP (ms)', v.lcpMs ?? '', v.samples],
+      ['INP (ms)', v.inpMs ?? '', v.samples],
+      ['CLS', v.cls ?? '', v.samples],
+      ['FCP (ms)', v.fcpMs ?? '', v.samples],
+      ['TTFB (ms)', v.ttfbMs ?? '', v.samples],
+    ]);
+  }
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `weave365-analytics-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 let regionDisplayNames;
 function formatCountryLabel(raw) {
@@ -95,6 +215,11 @@ function formatNum(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return '0';
   return Math.round(n).toLocaleString('en-IN');
+}
+
+function formatUsers(value) {
+  const n = Math.round(Number(value) || 0);
+  return `${formatNum(n)} ${n === 1 ? 'user' : 'users'}`;
 }
 
 function normalizeRatePercent(raw) {
@@ -178,9 +303,10 @@ function computePointDelta(currentPct, previousPct) {
 }
 
 /**
- * Clean, responsive inline SVG trend chart comparing GA4 sessions vs Cloudflare visits.
+ * Clean, responsive inline SVG trend chart comparing GA4 vs Cloudflare metrics.
+ * Supports switching between 'sessions' | 'pageviews' | 'users'.
  */
-function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
+function TrafficTrendChart({ ga4Daily = [], cfDaily = [], metric = 'sessions' }) {
   const [hoverIdx, setHoverIdx] = useState(null);
 
   const series = useMemo(() => {
@@ -189,16 +315,34 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
     (Array.isArray(ga4Daily) ? ga4Daily : []).forEach((row) => {
       const key = normalizeDateKey(row?.date);
       if (!key) return;
-      const entry = byDate.get(key) || { date: key, ga4Sessions: null, ga4Users: null, cfVisits: null, cfPageViews: null };
+      const entry = byDate.get(key) || {
+        date: key,
+        ga4Sessions: null,
+        ga4Users: null,
+        ga4PageViews: null,
+        ga4Engaged: null,
+        cfVisits: null,
+        cfPageViews: null,
+      };
       entry.ga4Sessions = Number(row?.sessions) || 0;
       entry.ga4Users = Number(row?.activeUsers) || 0;
+      entry.ga4PageViews = Number(row?.pageViews) || 0;
+      entry.ga4Engaged = row?.engagedSessions != null ? Number(row.engagedSessions) : null;
       byDate.set(key, entry);
     });
 
     (Array.isArray(cfDaily) ? cfDaily : []).forEach((row) => {
       const key = normalizeDateKey(row?.date);
       if (!key) return;
-      const entry = byDate.get(key) || { date: key, ga4Sessions: null, ga4Users: null, cfVisits: null, cfPageViews: null };
+      const entry = byDate.get(key) || {
+        date: key,
+        ga4Sessions: null,
+        ga4Users: null,
+        ga4PageViews: null,
+        ga4Engaged: null,
+        cfVisits: null,
+        cfPageViews: null,
+      };
       entry.cfVisits = Number(row?.visits) || 0;
       entry.cfPageViews = Number(row?.pageLoads ?? row?.pageViews) || 0;
       byDate.set(key, entry);
@@ -207,26 +351,41 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
     return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
   }, [ga4Daily, cfDaily]);
 
-  const hasGa4 = series.some((d) => d.ga4Sessions !== null);
-  const hasCf = series.some((d) => d.cfVisits !== null);
+  const ga4Accessor = metric === 'pageviews'
+    ? (d) => d.ga4PageViews
+    : metric === 'users'
+      ? (d) => d.ga4Users
+      : (d) => d.ga4Sessions;
+
+  const cfAccessor = metric === 'pageviews'
+    ? (d) => d.cfPageViews
+    : metric === 'users'
+      ? (d) => d.ga4Engaged
+      : (d) => d.cfVisits;
+
+  const ga4Label = metric === 'pageviews' ? 'GA4 Pageviews' : metric === 'users' ? 'GA4 Active Users' : 'GA4 Sessions';
+  const cfLabel = metric === 'pageviews' ? 'CF Page Loads' : metric === 'users' ? 'GA4 Engaged' : 'CF Visits';
+
+  const hasGa4 = series.some((d) => ga4Accessor(d) !== null);
+  const hasCf = series.some((d) => cfAccessor(d) !== null);
 
   if (series.length === 0 || (!hasGa4 && !hasCf)) {
     return <div className="wa-empty">No daily traffic series available for this period yet.</div>;
   }
 
-  const width = 760;
-  const height = 220;
-  const padL = 44;
-  const padR = 16;
-  const padT = 16;
-  const padB = 30;
+  const width = 1120;
+  const height = 248;
+  const padL = 42;
+  const padR = 18;
+  const padT = 18;
+  const padB = 32;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
   const rawMax = series.reduce((acc, d) => {
-    return Math.max(acc, d.ga4Sessions || 0, d.cfVisits || 0);
+    return Math.max(acc, ga4Accessor(d) || 0, cfAccessor(d) || 0);
   }, 0);
-  const yMax = rawMax <= 0 ? 10 : Math.ceil(rawMax / 4) * 4;
+  const yMax = rawMax <= 0 ? 10 : Math.ceil((rawMax * 1.1) / 4) * 4;
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(yMax * t));
 
   const getX = (idx) => {
@@ -235,29 +394,92 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
   };
   const getY = (val) => padT + plotH - (Math.max(0, Number(val) || 0) / yMax) * plotH;
 
-  const buildPolyline = (accessor) => {
-    const segments = [];
+  // Monotone cubic interpolation (smooth curves with zero overshoot below 0 or past peaks)
+  const buildSmoothSegments = (accessor) => {
+    const groups = [];
     let current = [];
     series.forEach((d, idx) => {
       const v = accessor(d);
       if (v === null || v === undefined) {
         if (current.length > 0) {
-          segments.push(current);
+          groups.push(current);
           current = [];
         }
       } else {
-        current.push(`${getX(idx).toFixed(1)},${getY(v).toFixed(1)}`);
+        current.push({ x: getX(idx), y: getY(v) });
       }
     });
-    if (current.length > 0) segments.push(current);
-    return segments;
+    if (current.length > 0) groups.push(current);
+
+    return groups.map((pts) => {
+      if (pts.length === 1) return { line: '', area: '', pts };
+      if (pts.length === 2) {
+        const line = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)}`;
+        const area = `${line} L ${pts[1].x.toFixed(1)} ${baselineY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
+        return { line, area, pts };
+      }
+
+      const n = pts.length;
+      const dx = [];
+      const dy = [];
+      const m = [];
+      for (let i = 0; i < n - 1; i++) {
+        dx[i] = pts[i + 1].x - pts[i].x;
+        dy[i] = pts[i + 1].y - pts[i].y;
+        m[i] = dx[i] !== 0 ? dy[i] / dx[i] : 0;
+      }
+
+      const tangents = new Array(n).fill(0);
+      tangents[0] = m[0];
+      tangents[n - 1] = m[n - 2];
+      for (let i = 1; i < n - 1; i++) {
+        if (m[i - 1] * m[i] <= 0) {
+          tangents[i] = 0;
+        } else {
+          tangents[i] = (m[i - 1] + m[i]) / 2;
+        }
+      }
+
+      for (let i = 0; i < n - 1; i++) {
+        if (m[i] === 0) {
+          tangents[i] = 0;
+          tangents[i + 1] = 0;
+        } else {
+          const a = tangents[i] / m[i];
+          const b = tangents[i + 1] / m[i];
+          const s = a * a + b * b;
+          if (s > 9) {
+            const t = 3 / Math.sqrt(s);
+            tangents[i] = t * a * m[i];
+            tangents[i + 1] = t * b * m[i];
+          }
+        }
+      }
+
+      const minY = padT;
+      const maxY = baselineY;
+      const clampY = (y) => Math.max(minY, Math.min(maxY, y));
+
+      let line = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < n - 1; i++) {
+        const h = dx[i] / 3;
+        const cp1x = pts[i].x + h;
+        const cp1y = clampY(pts[i].y + tangents[i] * h);
+        const cp2x = pts[i + 1].x - h;
+        const cp2y = clampY(pts[i + 1].y - tangents[i + 1] * h);
+        line += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
+      }
+      const area = `${line} L ${pts[n - 1].x.toFixed(1)} ${baselineY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
+      return { line, area, pts };
+    });
   };
 
-  const ga4Segments = hasGa4 ? buildPolyline((d) => d.ga4Sessions) : [];
-  const cfSegments = hasCf ? buildPolyline((d) => d.cfVisits) : [];
+  const baselineY = padT + plotH;
+  const ga4Curves = hasGa4 ? buildSmoothSegments(ga4Accessor) : [];
+  const cfCurves = hasCf ? buildSmoothSegments(cfAccessor) : [];
 
   const xTickIndices = [];
-  const maxLabels = Math.min(7, series.length);
+  const maxLabels = Math.min(8, series.length);
   if (maxLabels === 1) {
     xTickIndices.push(0);
   } else {
@@ -269,7 +491,10 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
 
   const activePoint = hoverIdx !== null ? series[hoverIdx] : null;
   const activeX = hoverIdx !== null ? getX(hoverIdx) : 0;
-  const tooltipOnLeft = activeX > width * 0.6;
+  const tooltipOnLeft = activeX > width * 0.62;
+  const ga4Stroke = '#6E85FF';
+  const cfColor = metric === 'users' ? '#36B98A' : '#F2875C';
+  const gradPrefix = `wa-trend-${metric}`;
 
   return (
     <div className="wa-chart-wrap" onMouseLeave={() => setHoverIdx(null)}>
@@ -277,7 +502,7 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
         viewBox={`0 0 ${width} ${height}`}
         className="wa-chart-svg"
         role="img"
-        aria-label="Daily traffic trend comparing GA4 sessions and Cloudflare visits"
+        aria-label={`Daily traffic trend showing ${ga4Label} and ${cfLabel}`}
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           if (!rect.width) return;
@@ -291,7 +516,19 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
           setHoverIdx(nearest);
         }}
       >
-        {/* Horizontal gridlines + Y labels */}
+        <defs>
+          <linearGradient id={`${gradPrefix}-ga4`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#7E96FF" stopOpacity="0.22" />
+            <stop offset="68%" stopColor="#CBB8FF" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={`${gradPrefix}-cf`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={cfColor} stopOpacity="0.20" />
+            <stop offset="68%" stopColor={cfColor} stopOpacity="0.05" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
         {yTicks.map((tick) => {
           const y = getY(tick);
           return (
@@ -301,101 +538,64 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
                 y1={y}
                 x2={width - padR}
                 y2={y}
-                stroke="var(--admin-border-subtle)"
+                stroke={tick === 0 ? 'rgba(31, 34, 42, 0.08)' : 'rgba(31, 34, 42, 0.045)'}
                 strokeWidth="1"
               />
-              <text
-                x={padL - 8}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="11"
-                fill="var(--admin-text-muted)"
-              >
+              <text x={padL - 10} y={y + 4} textAnchor="end" fontSize="11.5" fill="#9298A8">
                 {tick >= 1000 ? `${(tick / 1000).toFixed(tick % 1000 === 0 ? 0 : 1)}k` : tick}
               </text>
             </g>
           );
         })}
 
-        {/* X-axis date labels */}
         {uniqueXTickIndices.map((idx) => (
           <text
             key={series[idx].date}
             x={getX(idx)}
             y={height - 8}
             textAnchor={idx === 0 && uniqueXTickIndices.length > 1 ? 'start' : idx === series.length - 1 && uniqueXTickIndices.length > 1 ? 'end' : 'middle'}
-            fontSize="11"
-            fill="var(--admin-text-muted)"
+            fontSize="11.5"
+            fill="#9298A8"
           >
             {formatShortDate(series[idx].date)}
           </text>
         ))}
 
-        {/* Cloudflare RUM line */}
-        {cfSegments.map((pts, i) => (
-          <polyline
-            key={`cf-${i}`}
-            fill="none"
-            stroke="var(--admin-metric-orange)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            points={pts.join(' ')}
-          />
+        {cfCurves.map((seg, i) => seg.area && (
+          <path key={`cf-a-${i}`} d={seg.area} fill={`url(#${gradPrefix}-cf)`} />
+        ))}
+        {ga4Curves.map((seg, i) => seg.area && (
+          <path key={`ga4-a-${i}`} d={seg.area} fill={`url(#${gradPrefix}-ga4)`} />
         ))}
 
-        {/* GA4 Sessions line */}
-        {ga4Segments.map((pts, i) => (
-          <polyline
-            key={`ga4-${i}`}
-            fill="none"
-            stroke="var(--admin-metric-blue)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            points={pts.join(' ')}
-          />
+        {cfCurves.map((seg, i) => seg.line && (
+          <path key={`cf-l-${i}`} d={seg.line} fill="none" stroke={cfColor} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+        {ga4Curves.map((seg, i) => seg.line && (
+          <path key={`ga4-l-${i}`} d={seg.line} fill="none" stroke={ga4Stroke} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         ))}
 
-        {/* Single-point markers when only 1 day exists */}
-        {series.length === 1 && hasCf && series[0].cfVisits !== null && (
-          <circle cx={getX(0)} cy={getY(series[0].cfVisits)} r="4" fill="var(--admin-metric-orange)" />
+        {series.length === 1 && hasCf && cfAccessor(series[0]) !== null && (
+          <circle cx={getX(0)} cy={getY(cfAccessor(series[0]))} r="4.5" fill={cfColor} />
         )}
-        {series.length === 1 && hasGa4 && series[0].ga4Sessions !== null && (
-          <circle cx={getX(0)} cy={getY(series[0].ga4Sessions)} r="4" fill="var(--admin-metric-blue)" />
+        {series.length === 1 && hasGa4 && ga4Accessor(series[0]) !== null && (
+          <circle cx={getX(0)} cy={getY(ga4Accessor(series[0]))} r="4.5" fill={ga4Stroke} />
         )}
 
-        {/* Active hover guide & markers */}
         {activePoint && (
           <g>
-            <line
-              x1={activeX}
-              y1={padT}
-              x2={activeX}
-              y2={padT + plotH}
-              stroke="var(--admin-border-strong)"
-              strokeDasharray="3 3"
-              strokeWidth="1"
-            />
-            {activePoint.cfVisits !== null && (
-              <circle
-                cx={activeX}
-                cy={getY(activePoint.cfVisits)}
-                r="4"
-                fill="var(--admin-metric-orange)"
-                stroke="var(--admin-surface)"
-                strokeWidth="1.5"
-              />
+            <line x1={activeX} y1={padT} x2={activeX} y2={padT + plotH} stroke="rgba(110, 133, 255, 0.28)" strokeDasharray="3 4" strokeWidth="1.25" />
+            {cfAccessor(activePoint) !== null && (
+              <>
+                <circle cx={activeX} cy={getY(cfAccessor(activePoint))} r="9" fill={cfColor} opacity="0.18" />
+                <circle cx={activeX} cy={getY(cfAccessor(activePoint))} r="4.5" fill={cfColor} stroke="#FFFFFF" strokeWidth="2" />
+              </>
             )}
-            {activePoint.ga4Sessions !== null && (
-              <circle
-                cx={activeX}
-                cy={getY(activePoint.ga4Sessions)}
-                r="4"
-                fill="var(--admin-metric-blue)"
-                stroke="var(--admin-surface)"
-                strokeWidth="1.5"
-              />
+            {ga4Accessor(activePoint) !== null && (
+              <>
+                <circle cx={activeX} cy={getY(ga4Accessor(activePoint))} r="9" fill={ga4Stroke} opacity="0.18" />
+                <circle cx={activeX} cy={getY(ga4Accessor(activePoint))} r="4.5" fill={ga4Stroke} stroke="#FFFFFF" strokeWidth="2" />
+              </>
             )}
           </g>
         )}
@@ -414,35 +614,71 @@ function TrafficTrendChart({ ga4Daily = [], cfDaily = [] }) {
           {activePoint.ga4Sessions !== null && (
             <>
               <div className="wa-tooltip-row">
-                <span className="wa-tooltip-row-label">
-                  <span className="wa-tooltip-dot is-ga4" />
-                  GA4 Sessions
-                </span>
+                <span className="wa-tooltip-row-label"><span className="wa-tooltip-dot is-ga4" />GA4 Sessions</span>
                 <span className="wa-tooltip-val">{formatNum(activePoint.ga4Sessions)}</span>
               </div>
               <div className="wa-tooltip-row">
-                <span className="wa-tooltip-row-label">GA4 Users</span>
-                <span className="wa-tooltip-val">{formatNum(activePoint.ga4Users)}</span>
+                <span className="wa-tooltip-row-label">GA4 Users / Engaged</span>
+                <span className="wa-tooltip-val">{formatNum(activePoint.ga4Users)}{activePoint.ga4Engaged != null ? ` / ${formatNum(activePoint.ga4Engaged)}` : ''}</span>
+              </div>
+              <div className="wa-tooltip-row">
+                <span className="wa-tooltip-row-label">GA4 Pageviews</span>
+                <span className="wa-tooltip-val">{formatNum(activePoint.ga4PageViews)}</span>
               </div>
             </>
           )}
           {activePoint.cfVisits !== null && (
             <>
               <div className="wa-tooltip-row">
-                <span className="wa-tooltip-row-label">
-                  <span className="wa-tooltip-dot is-cf" />
-                  CF Visits
-                </span>
+                <span className="wa-tooltip-row-label"><span className="wa-tooltip-dot is-cf" />CF Visits</span>
                 <span className="wa-tooltip-val">{formatNum(activePoint.cfVisits)}</span>
               </div>
               <div className="wa-tooltip-row">
-                <span className="wa-tooltip-row-label">CF Pageviews</span>
+                <span className="wa-tooltip-row-label">CF Page Loads</span>
                 <span className="wa-tooltip-val">{formatNum(activePoint.cfPageViews)}</span>
               </div>
             </>
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Compact inline SVG sparkline for daily Cloudflare Edge requests & cache ratio
+ */
+function ZoneDailySparkline({ daily = [] }) {
+  if (!Array.isArray(daily) || daily.length < 2) return null;
+  const width = 420;
+  const height = 74;
+  const padX = 4;
+  const padY = 8;
+  const maxReq = Math.max(1, ...daily.map((d) => Number(d?.requests) || 0));
+  const barW = Math.max(3, Math.floor((width - padX * 2) / daily.length) - 2);
+
+  return (
+    <div className="wa-zone-spark">
+      <div className="wa-zone-spark-head">
+        <span>Daily Edge Requests &amp; Cached Share</span>
+        <span>Peak {formatNum(maxReq)}/day</span>
+      </div>
+      <svg viewBox={`0 0 ${width} ${height}`} className="wa-zone-spark-svg" role="img" aria-label="Daily Cloudflare edge requests">
+        {daily.map((d, idx) => {
+          const req = Number(d?.requests) || 0;
+          const cached = Number(d?.cachedRequests) || 0;
+          const totalH = Math.max(3, (req / maxReq) * (height - padY * 2));
+          const cachedH = req > 0 ? (cached / req) * totalH : 0;
+          const x = padX + (idx / daily.length) * (width - padX * 2);
+          return (
+            <g key={d.date || idx}>
+              <title>{`${formatShortDate(d.date)}: ${formatNum(req)} req · ${formatNum(cached)} cached · ${formatNum(d.status4xx)} 4xx · ${formatNum(d.status5xx)} 5xx`}</title>
+              <rect x={x} y={height - padY - totalH} width={barW} height={totalH} rx="3" fill="rgba(148, 163, 194, 0.28)" />
+              <rect x={x} y={height - padY - cachedH} width={barW} height={cachedH} rx="3" fill="#FF7330" />
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }
@@ -525,7 +761,82 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [pagesSource, setPagesSource] = useState('ga4');
   const [devicesSource, setDevicesSource] = useState('ga4');
+  const [browsersSource, setBrowsersSource] = useState('ga4');
+  const [osSource, setOsSource] = useState('ga4');
   const [channelsSource, setChannelsSource] = useState('ga4');
+  const [trendMetric, setTrendMetric] = useState('sessions');
+  const [showLivePanel, setShowLivePanel] = useState(false);
+  const [pageQuery, setPageQuery] = useState('');
+  const [sourceQuery, setSourceQuery] = useState('');
+  const [hoverTip, setHoverTip] = useState(null);
+  const tipTimerRef = useRef(null);
+  const activeTipTargetRef = useRef(null);
+  const { trackRef: rangeTrackRef, sliderReady: rangeSliderReady } = useSegmentedSlider(range);
+  const { trackRef: trendTrackRef, sliderReady: trendSliderReady } = useSegmentedSlider(trendMetric);
+
+  const clearHoverTip = useCallback(() => {
+    if (tipTimerRef.current) {
+      clearTimeout(tipTimerRef.current);
+      tipTimerRef.current = null;
+    }
+    activeTipTargetRef.current = null;
+    setHoverTip(null);
+  }, []);
+
+  useEffect(() => {
+    const onScrollOrResize = () => clearHoverTip();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true, capture: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize, { capture: true });
+      window.removeEventListener('resize', onScrollOrResize);
+      if (tipTimerRef.current) clearTimeout(tipTimerRef.current);
+    };
+  }, [clearHoverTip]);
+
+  const handleTipMouseOver = useCallback((e) => {
+    const target = e.target?.closest?.('[data-wa-tip]');
+    if (!target) {
+      if (activeTipTargetRef.current) clearHoverTip();
+      return;
+    }
+    if (target === activeTipTargetRef.current) return;
+    if (tipTimerRef.current) {
+      clearTimeout(tipTimerRef.current);
+      tipTimerRef.current = null;
+    }
+    activeTipTargetRef.current = target;
+    const text = target.getAttribute('data-wa-tip');
+    const title = target.getAttribute('data-wa-tip-title') || '';
+    if (!text) return;
+
+    tipTimerRef.current = setTimeout(() => {
+      const rect = target.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const tipW = Math.min(268, vw - 24);
+      const centerX = rect.left + rect.width / 2;
+      const left = Math.max(12, Math.min(vw - tipW - 12, centerX - tipW / 2));
+      const placeBelow = rect.top < 118;
+      setHoverTip({
+        title,
+        text,
+        left,
+        width: tipW,
+        top: placeBelow ? rect.bottom + 10 : rect.top - 10,
+        placeBelow,
+      });
+    }, 120);
+  }, [clearHoverTip]);
+
+  const handleTipMouseOut = useCallback((e) => {
+    const current = activeTipTargetRef.current;
+    if (!current) return;
+    const related = e.relatedTarget;
+    if (related && current.contains(related)) return;
+    const nextTip = related?.closest?.('[data-wa-tip]');
+    if (nextTip === current) return;
+    clearHoverTip();
+  }, [clearHoverTip]);
 
   const rangeRef = useRef(range);
   rangeRef.current = range;
@@ -667,6 +978,7 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
   const cfMeta = cf?.meta || null;
   const isCfClamped = Boolean(cfMeta?.clampedToDays && cfMeta?.requestedDays && cfMeta.clampedToDays < cfMeta.requestedDays);
   const isCfSampled = Boolean(cfMeta?.isSampled);
+  const isCfHeavilySampled = Boolean(cfMeta?.isHeavilySampled || (Number(cfMeta?.maxSampleInterval) >= 100));
 
   const overview = ga4Ok ? (ga4.data?.overview || {}) : {};
   const prevOverview = overview.previous || {};
@@ -696,7 +1008,16 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
   const ga4Cities = ga4Ok && Array.isArray(ga4.data?.cities) ? ga4.data.cities : [];
 
   const ga4Devices = ga4Ok && Array.isArray(ga4.data?.devices) ? ga4.data.devices : [];
+  const ga4Browsers = ga4Ok && Array.isArray(ga4.data?.browsers) ? ga4.data.browsers : [];
+  const ga4Os = ga4Ok && Array.isArray(ga4.data?.operatingSystems) ? ga4.data.operatingSystems : [];
   const cfDevices = cfOk && Array.isArray(cf.data?.devices) ? cf.data.devices : [];
+  const ga4LandingPages = ga4Ok && Array.isArray(ga4.data?.landingPages) ? ga4.data.landingPages : [];
+  const ga4TopSources = ga4Ok && Array.isArray(ga4.data?.topSources) ? ga4.data.topSources : [];
+  const ga4NewVsReturning = ga4Ok && Array.isArray(ga4.data?.newVsReturning) ? ga4.data.newVsReturning : [];
+  const ga4Campaigns = ga4Ok && Array.isArray(ga4.data?.campaigns) ? ga4.data.campaigns : [];
+  const cfBrowsers = cfOk && Array.isArray(cf.data?.browsers) ? cf.data.browsers : [];
+  const cfOs = cfOk && Array.isArray(cf.data?.operatingSystems) ? cf.data.operatingSystems : [];
+  const cfWebVitals = cfOk ? (cf.data?.webVitals || null) : null;
 
   const ga4Events = ga4Ok && Array.isArray(ga4.data?.events) ? ga4.data.events : [];
   const eventMap = useMemo(() => {
@@ -712,24 +1033,102 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
     (eventMap.get('whatsapp_click')?.count || 0) +
     (eventMap.get('generate_lead')?.count || 0) +
     (eventMap.get('purchase')?.count || 0);
+  const sessionsTotal = Number(overview.sessions) || 0;
+  const convRatePct = sessionsTotal > 0 ? (keyConversionsCount / sessionsTotal) * 100 : 0;
 
   const currentEngagementPct = normalizeRatePercent(overview.engagementRate);
   const previousEngagementPct = prevOverview.engagementRate != null ? normalizeRatePercent(prevOverview.engagementRate) : NaN;
+  const currentBouncePct = overview.bounceRate != null
+    ? normalizeRatePercent(overview.bounceRate)
+    : Math.max(0, 100 - currentEngagementPct);
 
   const usersDelta = ga4Ok && prevOverview.activeUsers != null ? computeDelta(overview.activeUsers, prevOverview.activeUsers) : null;
   const sessionsDelta = ga4Ok && prevOverview.sessions != null ? computeDelta(overview.sessions, prevOverview.sessions) : null;
+  const pageViewsDelta = ga4Ok && prevOverview.screenPageViews != null ? computeDelta(overview.screenPageViews, prevOverview.screenPageViews) : null;
   const engagementDelta = ga4Ok && Number.isFinite(previousEngagementPct) ? computePointDelta(currentEngagementPct, previousEngagementPct) : null;
 
-  const effectivePagesSource = (pagesSource === 'cf' && cfOk) || !ga4Ok ? (cfOk ? 'cf' : 'ga4') : 'ga4';
+  const effectivePagesSource = (() => {
+    if (pagesSource === 'cf' && cfOk) return 'cf';
+    if (pagesSource === 'landing' && ga4Ok) return 'landing';
+    if (ga4Ok) return 'ga4';
+    return cfOk ? 'cf' : 'ga4';
+  })();
   const effectiveDevicesSource = (devicesSource === 'cf' && cfOk) || !ga4Ok ? (cfOk ? 'cf' : 'ga4') : 'ga4';
-  const effectiveChannelsSource = (channelsSource === 'cf' && cfOk) || !ga4Ok ? (cfOk ? 'cf' : 'ga4') : 'ga4';
+  const effectiveBrowsersSource = (browsersSource === 'cf' && cfOk) || (!ga4Browsers.length && cfBrowsers.length) ? 'cf' : 'ga4';
+  const effectiveOsSource = (osSource === 'cf' && cfOk) || (!ga4Os.length && cfOs.length) ? 'cf' : 'ga4';
+  const effectiveChannelsSource = (() => {
+    if (channelsSource === 'cf' && cfOk) return 'cf';
+    if (channelsSource === 'sources' && ga4Ok) return 'sources';
+    if (ga4Ok) return 'ga4';
+    return cfOk ? 'cf' : 'ga4';
+  })();
+  const { trackRef: channelsTrackRef, sliderReady: channelsSliderReady } = useSegmentedSlider(effectiveChannelsSource, `${ga4Ok}-${cfOk}`);
+  const { trackRef: pagesTrackRef, sliderReady: pagesSliderReady } = useSegmentedSlider(effectivePagesSource, `${ga4Ok}-${cfOk}`);
+  const { trackRef: devicesTrackRef, sliderReady: devicesSliderReady } = useSegmentedSlider(effectiveDevicesSource, `${ga4Ok}-${cfOk}`);
+  const { trackRef: browsersTrackRef, sliderReady: browsersSliderReady } = useSegmentedSlider(effectiveBrowsersSource, `${ga4Browsers.length > 0}-${cfBrowsers.length > 0}`);
+  const { trackRef: osTrackRef, sliderReady: osSliderReady } = useSegmentedSlider(effectiveOsSource, `${ga4Os.length > 0}-${cfOs.length > 0}`);
+
+  const filteredTopSources = useMemo(() => {
+    const q = sourceQuery.trim().toLowerCase();
+    if (!q) return ga4TopSources;
+    return ga4TopSources.filter((s) =>
+      `${s?.source || ''} ${s?.medium || ''} ${s?.channel || ''}`.toLowerCase().includes(q)
+    );
+  }, [ga4TopSources, sourceQuery]);
+
+  const filteredGa4Pages = useMemo(() => {
+    const q = pageQuery.trim().toLowerCase();
+    if (!q) return ga4Pages;
+    return ga4Pages.filter((p) => `${p?.path || ''} ${formatPageTitle(p?.path || '')}`.toLowerCase().includes(q));
+  }, [ga4Pages, pageQuery]);
+
+  const filteredLandingPages = useMemo(() => {
+    const q = pageQuery.trim().toLowerCase();
+    if (!q) return ga4LandingPages;
+    return ga4LandingPages.filter((p) => `${p?.path || ''} ${formatPageTitle(p?.path || '')}`.toLowerCase().includes(q));
+  }, [ga4LandingPages, pageQuery]);
+
+  const filteredCfPaths = useMemo(() => {
+    const q = pageQuery.trim().toLowerCase();
+    if (!q) return cfPaths;
+    return cfPaths.filter((p) => `${p?.path || ''} ${formatPageTitle(p?.path || '')}`.toLowerCase().includes(q));
+  }, [cfPaths, pageQuery]);
+
+  const newReturningClean = useMemo(() => {
+    const map = new Map();
+    ga4NewVsReturning.forEach((row) => {
+      const seg = String(row?.segment || '').toLowerCase();
+      if (seg !== 'new' && seg !== 'returning') return;
+      const existing = map.get(seg) || { segment: seg, users: 0, sessions: 0, pageViews: 0, weightedEng: 0, weightedDur: 0 };
+      const s = Number(row?.sessions) || 0;
+      existing.users += Number(row?.users) || 0;
+      existing.sessions += s;
+      existing.pageViews += Number(row?.pageViews) || 0;
+      existing.weightedEng += normalizeRatePercent(row?.engagementRate) * s;
+      existing.weightedDur += (Number(row?.avgDuration) || 0) * s;
+      map.set(seg, existing);
+    });
+    return ['new', 'returning']
+      .filter((seg) => map.has(seg))
+      .map((seg) => {
+        const r = map.get(seg);
+        return {
+          segment: seg === 'new' ? 'New Visitors' : 'Returning Buyers',
+          users: r.users,
+          sessions: r.sessions,
+          pageViews: r.pageViews,
+          engagementPct: r.sessions > 0 ? r.weightedEng / r.sessions : 0,
+          avgDuration: r.sessions > 0 ? r.weightedDur / r.sessions : 0,
+        };
+      });
+  }, [ga4NewVsReturning]);
 
   const countriesItems = ga4Ok
     ? ga4Countries.map((c) => ({
         key: `ga4-c-${c?.country}`,
         label: formatCountryLabel(c?.country),
         value: Number(c?.sessions) || 0,
-        secondary: c?.users != null ? `${formatNum(c.users)} users` : null,
+        secondary: c?.users != null ? formatUsers(c.users) : null,
       }))
     : cfCountries.map((c) => {
         const loads = c?.pageLoads ?? c?.pageViews;
@@ -749,7 +1148,7 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
       label: cityLabel,
       subLabel: countryLabel !== 'Unknown' ? countryLabel : '',
       value: Number(c?.sessions) || 0,
-      secondary: c?.users != null ? `${formatNum(c.users)} users` : null,
+      secondary: c?.users != null ? formatUsers(c.users) : null,
     };
   });
 
@@ -758,7 +1157,7 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
         key: String(d?.device || 'other').toLowerCase(),
         label: String(d?.device || 'Unknown').replace(/^\w/, (ch) => ch.toUpperCase()),
         value: Number(d?.sessions) || 0,
-        secondary: d?.users != null ? `${formatNum(d.users)} users` : null,
+        secondary: d?.users != null ? formatUsers(d.users) : null,
       }))
     : cfDevices.map((d) => {
         const loads = d?.pageLoads ?? d?.pageViews;
@@ -782,7 +1181,7 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
           label: CONVERSION_EVENT_LABELS[name] || name,
           subLabel: name,
           value: entry.count,
-          secondary: entry.users > 0 ? `${formatNum(entry.users)} users` : null,
+          secondary: entry.users > 0 ? formatUsers(entry.users) : null,
         });
         seen.add(name);
       }
@@ -793,7 +1192,7 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
         key: ev.name,
         label: ev.name,
         value: Number(ev.count) || 0,
-        secondary: ev.users ? `${formatNum(ev.users)} users` : null,
+        secondary: ev.users ? formatUsers(ev.users) : null,
       });
     });
     return list;
@@ -810,11 +1209,22 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
   const updatedText = formatRelativeUpdated(lastUpdatedAt, nowTick);
 
   return (
-    <div className="wa-dashboard">
+    <div
+      className="wa-dashboard"
+      onMouseOver={handleTipMouseOver}
+      onMouseOut={handleTipMouseOut}
+      onMouseLeave={clearHoverTip}
+    >
       {/* Controls Bar */}
       <div className="wa-controls-bar">
         <div className="wa-controls-left">
-          <div className="wa-range-group" role="tablist" aria-label="Date range">
+          <div
+            ref={rangeTrackRef}
+            data-slider={rangeSliderReady ? 'ready' : 'static'}
+            className="wa-range-group wa-spring-track"
+            role="tablist"
+            aria-label="Date range"
+          >
             {RANGE_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
@@ -829,13 +1239,15 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
             ))}
           </div>
 
-          <span
-            className={`wa-realtime-badge ${rtOk ? '' : 'is-idle'}`}
+          <button
+            type="button"
+            className={`wa-realtime-badge ${rtOk ? '' : 'is-idle'} ${showLivePanel ? 'is-open' : ''}`}
             title={rtTitle}
+            onClick={() => rtOk && setShowLivePanel((v) => !v)}
           >
             <span className="wa-realtime-dot" />
             {rtOk ? `${formatNum(rtActive)} live now` : 'Live unavailable'}
-          </span>
+          </button>
 
           {isCfClamped && (
             <span
@@ -849,10 +1261,12 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
 
           {isCfSampled && (
             <span
-              className="wa-info-pill is-neutral"
-              title={`Cloudflare RUM sample interval: up to ${cfMeta.maxSampleInterval || 'auto'}x`}
+              className={`wa-info-pill ${isCfHeavilySampled ? '' : 'is-neutral'}`}
+              title={`Cloudflare RUM sample interval: up to ${Math.round(Number(cfMeta?.maxSampleInterval) || 1)}×${isCfHeavilySampled ? ' (heavy sampling spike — click Refresh in a minute)' : ''}`}
             >
-              Sampled data
+              {isCfHeavilySampled
+                ? `CF heavy sampling (${Math.round(Number(cfMeta.maxSampleInterval))}×)`
+                : `Sampled (${Math.round(Number(cfMeta?.maxSampleInterval) || 1)}×)`}
             </span>
           )}
         </div>
@@ -865,6 +1279,17 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
               {payload?.cached ? ' (cached)' : ''}
             </span>
           )}
+          {(ga4Ok || cfOk) && (
+            <button
+              type="button"
+              className="wa-refresh-btn"
+              onClick={() => exportAnalyticsCsv({ range, ga4Data: ga4Ok ? ga4.data : null, cfData: cfOk ? cf.data : null })}
+              title="Download CSV snapshot of current analytics"
+            >
+              <Download size={13} />
+              <span>Export CSV</span>
+            </button>
+          )}
           <button
             type="button"
             className="wa-refresh-btn"
@@ -876,6 +1301,50 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
           </button>
         </div>
       </div>
+
+      {/* Expandable GA4 Realtime Panel */}
+      {showLivePanel && rtOk && (
+        <div className="wa-card wa-live-panel">
+          <div className="wa-card-header">
+            <div className="wa-card-title-group">
+              <h2 className="wa-card-title">
+                <span className="wa-realtime-dot" />
+                Live Right Now ({formatNum(rtActive)} active users)
+              </h2>
+              <span className="wa-card-subtitle">GA4 Realtime · last 30 minutes · auto-refreshes every 60s</span>
+            </div>
+            <button type="button" className="wa-mini-tab" onClick={() => setShowLivePanel(false)}>Close</button>
+          </div>
+          <div className="wa-grid-2">
+            <div>
+              <div className="wa-subhead">Active Countries</div>
+              <BarList
+                barClass="is-geo"
+                emptyText="No active countries right now."
+                maxItems={6}
+                items={(Array.isArray(realtime.data.countries) ? realtime.data.countries : []).map((c) => ({
+                  key: `rt-c-${c.country}`,
+                  label: formatCountryLabel(c.country),
+                  value: Number(c.activeUsers) || 0,
+                }))}
+              />
+            </div>
+            <div>
+              <div className="wa-subhead">Active Pages</div>
+              <BarList
+                barClass="is-channel"
+                emptyText="No active pages right now."
+                maxItems={6}
+                items={(Array.isArray(realtime.data.screens) ? realtime.data.screens : []).map((s, idx) => ({
+                  key: `rt-s-${idx}-${s.screen}`,
+                  label: s.screen || 'Unknown',
+                  value: Number(s.activeUsers) || 0,
+                }))}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Non-blocking error banners */}
       {(apiError || ga4Error || cfError) && (
@@ -955,124 +1424,407 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
             </div>
           )}
 
-          {/* Primary KPI Row (GA4 + Cloudflare side-by-side) */}
+          {/* Primary KPI Row (Squircle Aura Bento: white orb cards + signature Sunset & Rose aura cards) */}
           {(ga4Ok || cfOk) && (
-            <div className="wa-kpi-grid">
-              <div className="wa-kpi-card">
+            <div className="wa-kpi-grid is-6">
+              <div
+                className="wa-kpi-card wa-kpi-pearl"
+                data-wa-tip-title="Active Users"
+                data-wa-tip="Total different people who visited your site in this period. One person visiting multiple times still counts as 1 user."
+              >
                 <div className="wa-kpi-top">
                   <span className="wa-kpi-label">Active Users</span>
-                  <span className="wa-source-chip is-ga4">GA4</span>
+                  <span className="wa-chip-glass">GA4</span>
                 </div>
                 <div className="wa-kpi-value-row">
                   <span className="wa-kpi-value">{ga4Ok ? formatNum(overview.activeUsers) : '—'}</span>
+                  <span className="wa-kpi-unit">users</span>
+                </div>
+                <div className="wa-kpi-slab">
+                  <span className="wa-kpi-sub">
+                    {ga4Ok ? `${formatNum(overview.newUsers || 0)} new` : 'GA4 offline'}
+                  </span>
                   {usersDelta && <span className={`wa-delta is-${usersDelta.dir}`}>{usersDelta.text}</span>}
                 </div>
-                <span className="wa-kpi-sub">
-                  {ga4Ok ? `${formatNum(overview.screenPageViews)} pageviews` : 'GA4 not connected'}
-                </span>
               </div>
 
-              <div className="wa-kpi-card">
+              <div
+                className="wa-kpi-card wa-kpi-pearl"
+                data-wa-tip-title="Sessions"
+                data-wa-tip="Total number of visits to your site. If the same buyer comes back in the morning and evening, that counts as 2 sessions."
+              >
                 <div className="wa-kpi-top">
                   <span className="wa-kpi-label">Sessions</span>
-                  <span className="wa-source-chip is-ga4">GA4</span>
+                  <span className="wa-chip-glass">GA4</span>
                 </div>
                 <div className="wa-kpi-value-row">
                   <span className="wa-kpi-value">{ga4Ok ? formatNum(overview.sessions) : '—'}</span>
+                  <span className="wa-kpi-unit">total</span>
+                </div>
+                <div className="wa-kpi-slab">
+                  <span className="wa-kpi-sub">
+                    {ga4Ok ? `${Number(overview.sessionsPerUser || 0).toFixed(2)}/user` : 'GA4 offline'}
+                  </span>
                   {sessionsDelta && <span className={`wa-delta is-${sessionsDelta.dir}`}>{sessionsDelta.text}</span>}
                 </div>
-                <span className="wa-kpi-sub">
-                  {ga4Ok ? `Avg ${formatDurationSec(overview.averageSessionDuration)} · ${formatNum(overview.engagedSessions)} engaged` : 'GA4 not connected'}
-                </span>
               </div>
 
-              <div className="wa-kpi-card">
+              <div
+                className="wa-kpi-card wa-kpi-pearl"
+                data-wa-tip-title="Pageviews"
+                data-wa-tip="Total number of pages opened on your site, including when a visitor opens the same page more than once."
+              >
                 <div className="wa-kpi-top">
-                  <span className="wa-kpi-label">Engagement Rate</span>
-                  <span className="wa-source-chip is-ga4">GA4</span>
+                  <span className="wa-kpi-label">Pageviews</span>
+                  <span className="wa-chip-glass">GA4</span>
                 </div>
                 <div className="wa-kpi-value-row">
-                  <span className="wa-kpi-value">{ga4Ok ? `${currentEngagementPct.toFixed(1)}%` : '—'}</span>
-                  {engagementDelta && <span className={`wa-delta is-${engagementDelta.dir}`}>{engagementDelta.text}</span>}
+                  <span className="wa-kpi-value">{ga4Ok ? formatNum(overview.screenPageViews) : '—'}</span>
+                  <span className="wa-kpi-unit">views</span>
                 </div>
-                <span className="wa-kpi-sub">
-                  {ga4Ok ? `vs ${Number.isFinite(previousEngagementPct) ? `${previousEngagementPct.toFixed(1)}%` : '—'} prev period` : 'GA4 not connected'}
-                </span>
+                <div className="wa-kpi-slab">
+                  <span className="wa-kpi-sub">
+                    {ga4Ok ? `${formatDurationSec(overview.averageSessionDuration)} avg` : 'GA4 offline'}
+                  </span>
+                  {pageViewsDelta && <span className={`wa-delta is-${pageViewsDelta.dir}`}>{pageViewsDelta.text}</span>}
+                </div>
               </div>
 
-              <div className="wa-kpi-card">
+              <div
+                className="wa-kpi-card wa-kpi-pearl"
+                data-wa-tip-title="Engagement"
+                data-wa-tip="Share of visits where people actually interacted — stayed 10+ seconds, viewed 2+ pages, or clicked a key action like WhatsApp."
+              >
+                <div className="wa-kpi-top">
+                  <span className="wa-kpi-label">Engagement</span>
+                  <span className="wa-chip-glass">GA4</span>
+                </div>
+                <div className="wa-kpi-value-row">
+                  <span className="wa-kpi-value">{ga4Ok ? `${currentEngagementPct.toFixed(1)}` : '—'}</span>
+                  <span className="wa-kpi-unit">%</span>
+                </div>
+                <div className="wa-kpi-slab">
+                  <span className="wa-kpi-sub">
+                    {ga4Ok ? `Bounce ${currentBouncePct.toFixed(0)}%` : 'GA4 offline'}
+                  </span>
+                  {engagementDelta && <span className={`wa-delta is-${engagementDelta.dir}`}>{engagementDelta.text}</span>}
+                </div>
+              </div>
+
+              {/* Signature Sunset Tangerine Aura Card (inspired by reference #1 bottom-left) */}
+              <div
+                className="wa-kpi-card wa-kpi-sunset"
+                data-wa-tip-title="RUM Visits (Cloudflare)"
+                data-wa-tip="Real visits counted directly by Cloudflare — even when visitors use ad blockers that hide Google Analytics."
+              >
                 <div className="wa-kpi-top">
                   <span className="wa-kpi-label">RUM Visits</span>
-                  <span className="wa-source-chip is-cf">Cloudflare</span>
+                  <span className="wa-chip-glass">CF</span>
                 </div>
                 <div className="wa-kpi-value-row">
                   <span className="wa-kpi-value">{cfOk ? formatNum(cfTotalVisits) : '—'}</span>
+                  <span className="wa-kpi-unit">visits</span>
                 </div>
-                <span className="wa-kpi-sub">
-                  {cfOk
-                    ? `${formatNum(cfTotalPageLoads)} page loads${isCfClamped ? ` (${cfMeta.clampedToDays}d)` : ' · Ad-blocker-proof'}`
-                    : 'Cloudflare RUM not connected'}
-                </span>
+                <div className="wa-kpi-slab">
+                  <span className="wa-kpi-sub">
+                    {cfOk
+                      ? `${formatNum(cfTotalPageLoads)} loads${isCfClamped ? ` · ${cfMeta.clampedToDays}d` : ''}`
+                      : 'Not connected'}
+                  </span>
+                  <span className="wa-delta is-flat">No-block</span>
+                </div>
               </div>
 
-              <div className="wa-kpi-card">
+              {/* Softened Blush Rose Aura Card */}
+              <div
+                className="wa-kpi-card wa-kpi-rose"
+                data-wa-tip-title="Conversions"
+                data-wa-tip="Total important buyer actions combined: WhatsApp button clicks, lead enquiries, and completed purchases."
+              >
                 <div className="wa-kpi-top">
-                  <span className="wa-kpi-label">Key Conversions</span>
-                  <span className="wa-source-chip is-ga4">GA4</span>
+                  <span className="wa-kpi-label">Conversions</span>
+                  <span className="wa-chip-glass">GA4</span>
                 </div>
                 <div className="wa-kpi-value-row">
                   <span className="wa-kpi-value">{ga4Ok ? formatNum(keyConversionsCount) : '—'}</span>
+                  <span className="wa-kpi-unit">{ga4Ok && sessionsTotal > 0 ? `${convRatePct.toFixed(1)}%` : 'goal'}</span>
                 </div>
-                <span className="wa-kpi-sub">
-                  {ga4Ok
-                    ? `WA ${formatNum(eventMap.get('whatsapp_click')?.count || 0)} · Lead ${formatNum(eventMap.get('generate_lead')?.count || 0)} · Buy ${formatNum(eventMap.get('purchase')?.count || 0)}`
-                    : 'whatsapp, lead, purchase'}
-                </span>
+                <div className="wa-kpi-slab">
+                  <span className="wa-kpi-sub">
+                    {ga4Ok
+                      ? `WA ${formatNum(eventMap.get('whatsapp_click')?.count || 0)} · Buy ${formatNum(eventMap.get('purchase')?.count || 0)}`
+                      : 'WA, lead, buy'}
+                  </span>
+                </div>
               </div>
             </div>
           )}
 
-          {/* Daily Traffic Trend Chart */}
+          {/* Daily Traffic Trend Card (Periwinkle-Orchid mist top veil from reference #3) */}
           {(ga4Ok || cfOk) && (
-            <div className="wa-card">
+            <div className="wa-card wa-card-iris-veil">
               <div className="wa-card-header">
-                <div className="wa-card-title-group">
+                <div
+                  className="wa-card-title-group"
+                  data-wa-tip-title="Daily Traffic Trend"
+                  data-wa-tip="Day-by-day view of visitors so you can spot spikes from ads, WhatsApp broadcasts, or seasonal demand. Hover the chart for exact numbers."
+                >
                   <h2 className="wa-card-title">Daily Traffic Trend</h2>
                   <span className="wa-card-subtitle">
-                    {ga4Ok && cfOk
-                      ? 'GA4 sessions vs ad-blocker-proof Cloudflare RUM visits'
-                      : ga4Ok
-                        ? 'Daily GA4 sessions'
-                        : 'Daily Cloudflare RUM visits'}
+                    {trendMetric === 'pageviews'
+                      ? 'GA4 pageviews vs Cloudflare RUM page loads'
+                      : trendMetric === 'users'
+                        ? 'GA4 active users vs engaged sessions'
+                        : ga4Ok && cfOk
+                          ? 'GA4 sessions vs ad-blocker-proof Cloudflare RUM visits'
+                          : ga4Ok
+                            ? 'Daily GA4 sessions'
+                            : 'Daily Cloudflare RUM visits'}
                   </span>
                 </div>
-                <div className="wa-chart-legend">
-                  {ga4Ok && (
-                    <span className="wa-legend-item">
-                      <span className="wa-legend-swatch is-ga4" />
-                      GA4 Sessions
-                    </span>
-                  )}
-                  {cfOk && (
-                    <span className="wa-legend-item">
-                      <span className="wa-legend-swatch is-cf" />
-                      Cloudflare Visits
-                    </span>
-                  )}
+                <div className="wa-chart-header-controls">
+                  <div
+                    ref={trendTrackRef}
+                    data-slider={trendSliderReady ? 'ready' : 'static'}
+                    className="wa-mini-tabs wa-spring-track"
+                  >
+                    <button type="button" className={`wa-mini-tab ${trendMetric === 'sessions' ? 'active' : ''}`} onClick={() => setTrendMetric('sessions')}>Sessions</button>
+                    <button type="button" className={`wa-mini-tab ${trendMetric === 'pageviews' ? 'active' : ''}`} onClick={() => setTrendMetric('pageviews')}>Pageviews</button>
+                    {ga4Ok && (
+                      <button type="button" className={`wa-mini-tab ${trendMetric === 'users' ? 'active' : ''}`} onClick={() => setTrendMetric('users')}>Users</button>
+                    )}
+                  </div>
+                  <div className="wa-chart-legend">
+                    {ga4Ok && (
+                      <span className="wa-legend-item">
+                        <span className="wa-legend-swatch is-ga4" />
+                        {trendMetric === 'pageviews' ? 'GA4 Views' : trendMetric === 'users' ? 'Users' : 'GA4 Sessions'}
+                      </span>
+                    )}
+                    {trendMetric === 'users' ? (
+                      ga4Ok && (
+                        <span className="wa-legend-item">
+                          <span className="wa-legend-swatch is-green" />
+                          Engaged
+                        </span>
+                      )
+                    ) : (
+                      cfOk && (
+                        <span className="wa-legend-item">
+                          <span className="wa-legend-swatch is-cf" />
+                          {trendMetric === 'pageviews' ? 'CF Loads' : 'CF Visits'}
+                        </span>
+                      )
+                    )}
+                  </div>
                 </div>
               </div>
-              <TrafficTrendChart ga4Daily={ga4Daily} cfDaily={cfDaily} />
+              <TrafficTrendChart ga4Daily={ga4Daily} cfDaily={cfDaily} metric={trendMetric} />
+            </div>
+          )}
+
+          {/* E-Commerce Conversion Funnel & B2B Lead Actions */}
+          {ga4Ok && (
+            <div className="wa-card wa-card-funnel">
+              <div className="wa-card-header">
+                <div
+                  className="wa-card-title-group"
+                  data-wa-tip-title="Conversion Funnel & B2B Leads"
+                  data-wa-tip="Shows how shoppers move from viewing products to placing an order, plus direct wholesale enquiries like WhatsApp clicks and sign-ups."
+                >
+                  <h2 className="wa-card-title">
+                    Conversion Funnel &amp; B2B Lead Actions
+                  </h2>
+                  <span className="wa-card-subtitle">
+                    {range === '7d'
+                      ? 'Live checkout progression and wholesale buyer intent events from GA4'
+                      : 'Live GA4 intent events (funnel steps tracked from Dec 27 · use 7D for matched ratios)'}
+                  </span>
+                </div>
+                <span className="wa-source-chip is-ga4">GA4</span>
+              </div>
+              <div className="wa-funnel-grid">
+                {FUNNEL_STEPS.map((step, idx) => {
+                  const entry = eventMap.get(step.key) || { count: 0, users: 0 };
+                  const prevCount = idx > 0 ? (eventMap.get(FUNNEL_STEPS[idx - 1].key)?.count || 0) : 0;
+                  const maxFunnel = Math.max(1, ...FUNNEL_STEPS.map((s) => eventMap.get(s.key)?.count || 0));
+                  const barPct = entry.count > 0 ? Math.max(4, Math.round((entry.count / maxFunnel) * 100)) : 0;
+                  const stepPct = idx > 0 && prevCount > 0 ? `${Math.round((entry.count / prevCount) * 100)}%` : null;
+                  return (
+                    <div
+                      key={step.key}
+                      className={`wa-funnel-step step-${idx + 1}`}
+                      data-wa-tip-title={step.label}
+                      data-wa-tip={step.tip}
+                    >
+                      <div className="wa-funnel-top">
+                        <span className="wa-funnel-label">{step.label}</span>
+                        {stepPct && <span className="wa-funnel-rate">{stepPct}</span>}
+                      </div>
+                      <div className="wa-funnel-val">{formatNum(entry.count)}</div>
+                      <div className="wa-funnel-users">{formatUsers(entry.users)}</div>
+                      <div className="wa-bar-track">
+                        <div className={`wa-bar-fill is-step-${idx + 1}`} style={{ width: `${barPct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="wa-b2b-leads-row">
+                {B2B_LEAD_EVENTS.map((ev, idx) => {
+                  const entry = eventMap.get(ev.key) || { count: 0, users: 0 };
+                  const per100 = sessionsTotal > 0 ? ((entry.count / sessionsTotal) * 100).toFixed(1) : '0.0';
+                  return (
+                    <div
+                      key={ev.key}
+                      className={`wa-b2b-lead-chip is-lead-${idx + 1}`}
+                      data-wa-tip-title={ev.label}
+                      data-wa-tip={ev.tip}
+                    >
+                      <span className="wa-b2b-lead-label">{ev.label}</span>
+                      <span className="wa-b2b-lead-val">{formatNum(entry.count)}</span>
+                      <span className="wa-b2b-lead-meta">{formatUsers(entry.users)} · {per100}/100 sessions</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* New vs Returning & Active Campaigns */}
+          {ga4Ok && (newReturningClean.length > 0 || ga4Campaigns.length > 0) && (
+            <div className="wa-grid-2">
+              <div className="wa-card wa-card-segments">
+                <div className="wa-card-header">
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title="New vs Returning Buyers"
+                    data-wa-tip="Compares brand-new visitors discovering your store against repeat visitors who came back."
+                  >
+                    <h2 className="wa-card-title">New vs Returning Buyers</h2>
+                    <span className="wa-card-subtitle">Repeat wholesale engagement vs fresh discovery</span>
+                  </div>
+                  <span className="wa-source-chip is-ga4">GA4</span>
+                </div>
+                {newReturningClean.length === 0 ? (
+                  <div className="wa-empty">No visitor segment data available yet.</div>
+                ) : (
+                  <div className="wa-segment-grid">
+                    {newReturningClean.map((seg, idx) => (
+                      <div
+                        key={seg.segment}
+                        className={`wa-segment-card ${idx === 1 ? 'is-returning' : 'is-new'}`}
+                        data-wa-tip-title={seg.segment}
+                        data-wa-tip={idx === 1
+                          ? 'People who visited your website before and returned — a strong sign of repeat wholesale interest.'
+                          : 'First-time visitors discovering Weave 365 during this period.'}
+                      >
+                        <div className="wa-segment-head">
+                          <span className="wa-segment-label">{seg.segment}</span>
+                        </div>
+                        <span className="wa-segment-val">{formatNum(seg.sessions)} <small>sessions</small></span>
+                        <div className="wa-segment-slab">
+                          <div className="wa-segment-stats">
+                            <span><strong>{formatNum(seg.users)}</strong> users</span>
+                            <span><strong>{seg.engagementPct.toFixed(1)}%</strong> engaged</span>
+                            <span><strong>{formatDurationSec(seg.avgDuration)}</strong> avg</span>
+                            <span><strong>{formatNum(seg.pageViews)}</strong> views</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="wa-card wa-card-campaigns">
+                <div className="wa-card-header">
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title="Campaigns & UTMs"
+                    data-wa-tip="Traffic coming from links tagged with campaign codes (like WhatsApp promos, ads, or AI assistant tags)."
+                  >
+                    <h2 className="wa-card-title">
+                      Campaigns &amp; UTMs
+                    </h2>
+                    <span className="wa-card-subtitle">Tagged marketing, WhatsApp &amp; AI campaigns</span>
+                  </div>
+                  <span className="wa-source-chip is-ai">GA4</span>
+                </div>
+                <BarList
+                  barClass="is-ai"
+                  emptyText="No tagged UTM campaigns recorded in this period."
+                  maxItems={8}
+                  items={ga4Campaigns.map((c, idx) => ({
+                    key: `camp-${idx}-${c.campaign}-${c.sourceMedium}`,
+                    label: c.campaign,
+                    subLabel: c.sourceMedium,
+                    value: Number(c.sessions) || 0,
+                    secondary: formatUsers(c.users),
+                  }))}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Core Web Vitals (Real User Monitoring — Cloudflare RUM) */}
+          {cfOk && cfWebVitals && (
+            <div className="wa-card wa-card-cwv">
+              <div className="wa-card-header">
+                <div
+                  className="wa-card-title-group"
+                  data-wa-tip-title="Real User Core Web Vitals (p75)"
+                  data-wa-tip="Measures how fast and smooth your website feels for 75% of real visitors. Green means fast; amber or red means room to speed up."
+                >
+                  <h2 className="wa-card-title">
+                    Real User Core Web Vitals (p75)
+                  </h2>
+                  <span className="wa-card-subtitle">
+                    Actual visitor speed measured by Cloudflare RUM · {formatNum(cfWebVitals.samples)} samples
+                    {isCfClamped ? ` (last ${cfMeta.clampedToDays}d)` : ''}
+                  </span>
+                </div>
+                <span className="wa-source-chip is-cf">RUM</span>
+              </div>
+              <div className="wa-cwv-grid">
+                {['lcpMs', 'inpMs', 'cls', 'fcpMs', 'ttfbMs'].map((metricKey) => {
+                  const cfg = CWV_THRESHOLDS[metricKey];
+                  const val = cfWebVitals[metricKey];
+                  const rating = getCwvRating(metricKey, val);
+                  const display = val !== null && val !== undefined ? cfg.format(val) : '—';
+                  return (
+                    <div
+                      key={metricKey}
+                      className={`wa-cwv-card ${rating.cls}`}
+                      data-wa-tip-title={`${cfg.label} · ${cfg.full}`}
+                      data-wa-tip={cfg.tip}
+                    >
+                      <div className="wa-cwv-top">
+                        <span className="wa-cwv-abbr">{cfg.label}</span>
+                        <span className={`wa-cwv-pill ${rating.cls}`}>{rating.label}</span>
+                      </div>
+                      <div className="wa-cwv-value">{display}</div>
+                      <div className="wa-cwv-desc">{cfg.full}</div>
+                      <div className="wa-cwv-target">Good ≤ {cfg.format(cfg.good)}</div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
           {/* AI Referrals & Channels Breakdown */}
           {(ga4Ok || cfOk) && (
             <div className="wa-grid-2">
-              <div className="wa-card">
+              <div className="wa-card wa-card-ai-orb">
+                <span className="wa-ai-aura-glow" aria-hidden="true" />
                 <div className="wa-card-header">
-                  <div className="wa-card-title-group">
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title="AI Traffic & Assistants"
+                    data-wa-tip="Visitors who clicked a link to your website from AI tools like ChatGPT, Perplexity, Claude, Gemini, or Meta AI."
+                  >
                     <h2 className="wa-card-title">
-                      <Bot size={15} style={{ color: 'var(--admin-metric-purple)' }} />
                       AI Traffic &amp; Assistants
                     </h2>
                     <span className="wa-card-subtitle">ChatGPT, Perplexity, Claude, Gemini &amp; more</span>
@@ -1089,7 +1841,7 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                       key: String(r?.source || 'unknown'),
                       label: r?.source || 'Unknown',
                       value: Number(r?.sessions) || 0,
-                      secondary: r?.users != null ? `${formatNum(r.users)} users` : null,
+                      secondary: r?.users != null ? formatUsers(r.users) : null,
                     }))}
                   />
                 ) : (
@@ -1097,36 +1849,49 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                 )}
               </div>
 
-              <div className="wa-card">
+              <div className="wa-card wa-card-channels">
                 <div className="wa-card-header">
-                  <div className="wa-card-title-group">
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title="Acquisition Channels"
+                    data-wa-tip="Where your visitors came from — typed your URL directly, Google Search, AI assistants, social media, or other websites."
+                  >
                     <h2 className="wa-card-title">
-                      {effectiveChannelsSource === 'ga4' ? 'Acquisition Channels' : 'Top Referrers'}
+                      {effectiveChannelsSource === 'ga4'
+                        ? 'Acquisition Channels'
+                        : effectiveChannelsSource === 'sources'
+                          ? 'Source / Medium'
+                          : 'Top Referrers'}
                     </h2>
                     <span className="wa-card-subtitle">
                       {effectiveChannelsSource === 'ga4'
                         ? 'AI Assistants separated from Search, Social, Direct & Referral'
-                        : 'Cloudflare RUM referrer hostnames'}
+                        : effectiveChannelsSource === 'sources'
+                          ? 'Full GA4 source attribution table'
+                          : 'Cloudflare RUM referrer hostnames'}
                     </span>
                   </div>
-                  {ga4Ok && cfOk && (
-                    <div className="wa-mini-tabs">
-                      <button
-                        type="button"
-                        className={`wa-mini-tab ${effectiveChannelsSource === 'ga4' ? 'active' : ''}`}
-                        onClick={() => setChannelsSource('ga4')}
-                      >
+                  <div
+                    ref={channelsTrackRef}
+                    data-slider={channelsSliderReady ? 'ready' : 'static'}
+                    className="wa-mini-tabs wa-spring-track"
+                  >
+                    {ga4Ok && (
+                      <button type="button" className={`wa-mini-tab ${effectiveChannelsSource === 'ga4' ? 'active' : ''}`} onClick={() => setChannelsSource('ga4')}>
                         Channels
                       </button>
-                      <button
-                        type="button"
-                        className={`wa-mini-tab ${effectiveChannelsSource === 'cf' ? 'active' : ''}`}
-                        onClick={() => setChannelsSource('cf')}
-                      >
+                    )}
+                    {ga4Ok && (
+                      <button type="button" className={`wa-mini-tab ${effectiveChannelsSource === 'sources' ? 'active' : ''}`} onClick={() => setChannelsSource('sources')}>
+                        Sources
+                      </button>
+                    )}
+                    {cfOk && (
+                      <button type="button" className={`wa-mini-tab ${effectiveChannelsSource === 'cf' ? 'active' : ''}`} onClick={() => setChannelsSource('cf')}>
                         CF Hosts
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
                 {effectiveChannelsSource === 'ga4' ? (
                   <BarList
@@ -1136,9 +1901,50 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                       key: String(ch?.name || 'unknown'),
                       label: ch?.name || 'Unknown',
                       value: Number(ch?.sessions) || 0,
-                      secondary: ch?.users != null ? `${formatNum(ch.users)} users` : null,
+                      secondary: ch?.users != null ? formatUsers(ch.users) : null,
                     }))}
                   />
+                ) : effectiveChannelsSource === 'sources' ? (
+                  <>
+                    <div className="wa-inline-search">
+                      <Search size={13} />
+                      <input
+                        type="text"
+                        placeholder="Filter source, medium, channel..."
+                        value={sourceQuery}
+                        onChange={(e) => setSourceQuery(e.target.value)}
+                      />
+                      {sourceQuery && (
+                        <button type="button" onClick={() => setSourceQuery('')} aria-label="Clear source filter"><X size={12} /></button>
+                      )}
+                    </div>
+                    {filteredTopSources.length === 0 ? (
+                      <div className="wa-empty">No matching sources found.</div>
+                    ) : (
+                      <div className="wa-pages-table-wrap wa-scroll-sm">
+                        <table className="wa-pages-table">
+                          <thead>
+                            <tr>
+                              <th>Source / Medium</th>
+                              <th>Channel</th>
+                              <th className="is-num">Sessions</th>
+                              <th className="is-num">Users</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredTopSources.slice(0, 20).map((s, idx) => (
+                              <tr key={`${s.source}-${s.medium}-${idx}`}>
+                                <td><span className="wa-page-title">{s.source} / {s.medium}</span></td>
+                                <td><span className="wa-muted-cell">{s.channel}</span></td>
+                                <td className="is-num">{formatNum(s.sessions)}</td>
+                                <td className="is-num">{formatNum(s.users)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <BarList
                     barClass="is-cf"
@@ -1161,11 +1967,14 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
           {/* Global Geography: Countries + Top Cities */}
           {(ga4Ok || cfOk) && (
             <div className="wa-grid-2">
-              <div className="wa-card">
+              <div className="wa-card wa-card-countries">
                 <div className="wa-card-header">
-                  <div className="wa-card-title-group">
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title="Countries"
+                    data-wa-tip="Which countries your visitors are browsing from — includes both Indian and international export buyers."
+                  >
                     <h2 className="wa-card-title">
-                      <Globe size={15} style={{ color: 'var(--admin-metric-teal)' }} />
                       Countries
                     </h2>
                     <span className="wa-card-subtitle">Global visitor distribution</span>
@@ -1175,17 +1984,20 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                   </span>
                 </div>
                 <BarList
-                  barClass="is-geo"
+                  barClass="is-geo is-spectrum"
                   emptyText="No country data available yet."
                   items={countriesItems}
                 />
               </div>
 
-              <div className="wa-card">
+              <div className="wa-card wa-card-cities">
                 <div className="wa-card-header">
-                  <div className="wa-card-title-group">
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title="Top Cities"
+                    data-wa-tip="The specific cities sending the most traffic worldwide. 'Unknown' means the visitor's internet provider didn't share their city."
+                  >
                     <h2 className="wa-card-title">
-                      <MapPin size={15} style={{ color: 'var(--admin-metric-teal)' }} />
                       Top Cities
                     </h2>
                     <span className="wa-card-subtitle">All regions worldwide</span>
@@ -1194,7 +2006,7 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                 </div>
                 {ga4Ok ? (
                   <BarList
-                    barClass="is-geo"
+                    barClass="is-geo is-spectrum-alt"
                     emptyText="No city data available yet."
                     items={cityItems}
                   />
@@ -1205,40 +2017,68 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
             </div>
           )}
 
-          {/* Top Pages & Optional Cloudflare Zone Edge Health */}
+          {/* Top Pages / Landing Pages & Expanded Cloudflare Zone Edge Health */}
           {(ga4Ok || cfOk) && (
             <div className={cfZone || cfZoneError ? 'wa-grid-asymmetric' : ''}>
-              <div className="wa-card">
+              <div className="wa-card wa-card-pages">
                 <div className="wa-card-header">
-                  <div className="wa-card-title-group">
-                    <h2 className="wa-card-title">Top Viewed Pages</h2>
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title={effectivePagesSource === 'landing' ? 'Top Landing Pages' : 'Top Viewed Pages'}
+                    data-wa-tip={effectivePagesSource === 'landing'
+                      ? 'The very first page visitors land on when arriving at your website, plus how engaged they were.'
+                      : 'Your most popular pages, showing how many times they were viewed and how long buyers stayed on each one.'}
+                  >
+                    <h2 className="wa-card-title">
+                      {effectivePagesSource === 'landing' ? 'Top Landing Pages' : 'Top Viewed Pages'}
+                    </h2>
                     <span className="wa-card-subtitle">
-                      {effectivePagesSource === 'ga4' ? 'GA4 pageviews and active users' : 'Cloudflare RUM visits and pageviews'}
+                      {effectivePagesSource === 'ga4'
+                        ? 'GA4 pageviews, users, avg time & engagement'
+                        : effectivePagesSource === 'landing'
+                          ? 'Entry pages with bounce rate & engagement'
+                          : 'Cloudflare RUM visits and pageviews'}
                     </span>
                   </div>
-                  {ga4Ok && cfOk && (
-                    <div className="wa-mini-tabs">
-                      <button
-                        type="button"
-                        className={`wa-mini-tab ${effectivePagesSource === 'ga4' ? 'active' : ''}`}
-                        onClick={() => setPagesSource('ga4')}
-                      >
-                        GA4
+                  <div
+                    ref={pagesTrackRef}
+                    data-slider={pagesSliderReady ? 'ready' : 'static'}
+                    className="wa-mini-tabs wa-spring-track"
+                  >
+                    {ga4Ok && (
+                      <button type="button" className={`wa-mini-tab ${effectivePagesSource === 'ga4' ? 'active' : ''}`} onClick={() => setPagesSource('ga4')}>
+                        Top Pages
                       </button>
-                      <button
-                        type="button"
-                        className={`wa-mini-tab ${effectivePagesSource === 'cf' ? 'active' : ''}`}
-                        onClick={() => setPagesSource('cf')}
-                      >
-                        Cloudflare
+                    )}
+                    {ga4Ok && (
+                      <button type="button" className={`wa-mini-tab ${effectivePagesSource === 'landing' ? 'active' : ''}`} onClick={() => setPagesSource('landing')}>
+                        Landing
                       </button>
-                    </div>
+                    )}
+                    {cfOk && (
+                      <button type="button" className={`wa-mini-tab ${effectivePagesSource === 'cf' ? 'active' : ''}`} onClick={() => setPagesSource('cf')}>
+                        CF Paths
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="wa-inline-search">
+                  <Search size={13} />
+                  <input
+                    type="text"
+                    placeholder="Filter paths (e.g. /dropshipping, /suit, /catalogue)..."
+                    value={pageQuery}
+                    onChange={(e) => setPageQuery(e.target.value)}
+                  />
+                  {pageQuery && (
+                    <button type="button" onClick={() => setPageQuery('')} aria-label="Clear path filter"><X size={12} /></button>
                   )}
                 </div>
 
                 {effectivePagesSource === 'ga4' ? (
-                  ga4Pages.length === 0 ? (
-                    <div className="wa-empty">No pageview data recorded for this period.</div>
+                  filteredGa4Pages.length === 0 ? (
+                    <div className="wa-empty">No matching pageview data for this period.</div>
                   ) : (
                     <div className="wa-pages-table-wrap">
                       <table className="wa-pages-table">
@@ -1247,22 +2087,19 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                             <th>Page</th>
                             <th className="is-num">Views</th>
                             <th className="is-num">Users</th>
+                            <th className="is-num">Eng.</th>
+                            <th className="is-num">Avg Time</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {ga4Pages.slice(0, 12).map((p, idx) => {
+                          {filteredGa4Pages.slice(0, 15).map((p, idx) => {
                             const path = p?.path || '/';
                             return (
                               <tr key={`${path}-${idx}`}>
                                 <td>
                                   <div className="wa-page-cell">
                                     <span className="wa-page-title">{formatPageTitle(path)}</span>
-                                    <a
-                                      href={path.startsWith('/') ? path : `/${path}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="wa-page-path-link"
-                                    >
+                                    <a href={path.startsWith('/') ? path : `/${path}`} target="_blank" rel="noopener noreferrer" className="wa-page-path-link">
                                       <span>{path}</span>
                                       <ExternalLink size={11} />
                                     </a>
@@ -1270,6 +2107,49 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                                 </td>
                                 <td className="is-num">{formatNum(p?.pageViews)}</td>
                                 <td className="is-num">{formatNum(p?.users)}</td>
+                                <td className="is-num">{p?.engagementRate != null ? `${normalizeRatePercent(p.engagementRate).toFixed(0)}%` : '—'}</td>
+                                <td className="is-num">{p?.avgDuration != null ? formatDurationSec(p.avgDuration) : '—'}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
+                ) : effectivePagesSource === 'landing' ? (
+                  filteredLandingPages.length === 0 ? (
+                    <div className="wa-empty">No matching landing page data for this period.</div>
+                  ) : (
+                    <div className="wa-pages-table-wrap">
+                      <table className="wa-pages-table">
+                        <thead>
+                          <tr>
+                            <th>Entry Page</th>
+                            <th className="is-num">Sessions</th>
+                            <th className="is-num">Eng.</th>
+                            <th className="is-num">Bounce</th>
+                            <th className="is-num">Avg Time</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredLandingPages.slice(0, 15).map((p, idx) => {
+                            const path = p?.path || '/';
+                            const safeHref = path === 'Unknown' ? '/' : (path.startsWith('/') ? path : `/${path}`);
+                            return (
+                              <tr key={`lp-${path}-${idx}`}>
+                                <td>
+                                  <div className="wa-page-cell">
+                                    <span className="wa-page-title">{path === 'Unknown' ? 'Unknown Entry' : formatPageTitle(path)}</span>
+                                    <a href={safeHref} target="_blank" rel="noopener noreferrer" className="wa-page-path-link">
+                                      <span>{path}</span>
+                                      <ExternalLink size={11} />
+                                    </a>
+                                  </div>
+                                </td>
+                                <td className="is-num">{formatNum(p?.sessions)}</td>
+                                <td className="is-num">{p?.engagementRate != null ? `${normalizeRatePercent(p.engagementRate).toFixed(0)}%` : '—'}</td>
+                                <td className="is-num">{p?.bounceRate != null ? `${normalizeRatePercent(p.bounceRate).toFixed(0)}%` : '—'}</td>
+                                <td className="is-num">{p?.avgDuration != null ? formatDurationSec(p.avgDuration) : '—'}</td>
                               </tr>
                             );
                           })}
@@ -1278,8 +2158,8 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                     </div>
                   )
                 ) : (
-                  cfPaths.length === 0 ? (
-                    <div className="wa-empty">No path data recorded by Cloudflare RUM.</div>
+                  filteredCfPaths.length === 0 ? (
+                    <div className="wa-empty">No matching path data recorded by Cloudflare RUM.</div>
                   ) : (
                     <div className="wa-pages-table-wrap">
                       <table className="wa-pages-table">
@@ -1291,19 +2171,14 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                           </tr>
                         </thead>
                         <tbody>
-                          {cfPaths.slice(0, 12).map((p, idx) => {
+                          {filteredCfPaths.slice(0, 15).map((p, idx) => {
                             const path = p?.path || '/';
                             return (
                               <tr key={`${path}-${idx}`}>
                                 <td>
                                   <div className="wa-page-cell">
                                     <span className="wa-page-title">{formatPageTitle(path)}</span>
-                                    <a
-                                      href={path.startsWith('/') ? path : `/${path}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="wa-page-path-link"
-                                    >
+                                    <a href={path.startsWith('/') ? path : `/${path}`} target="_blank" rel="noopener noreferrer" className="wa-page-path-link">
                                       <span>{path}</span>
                                       <ExternalLink size={11} />
                                     </a>
@@ -1322,11 +2197,14 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
               </div>
 
               {(cfZone || cfZoneError) && (
-                <div className="wa-card">
+                <div className="wa-card wa-card-zone">
                   <div className="wa-card-header">
-                    <div className="wa-card-title-group">
+                    <div
+                      className="wa-card-title-group"
+                      data-wa-tip-title="Zone Edge Health"
+                      data-wa-tip="Behind-the-scenes health of your website on Cloudflare — speed, caching, security blocks, and errors."
+                    >
                       <h2 className="wa-card-title">
-                        <Server size={15} style={{ color: 'var(--admin-metric-orange)' }} />
                         Zone Edge Health
                       </h2>
                       <span className="wa-card-subtitle">
@@ -1337,36 +2215,98 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                   </div>
 
                   {cfZone ? (
-                    <div className="wa-zone-grid">
-                      <div className="wa-zone-stat">
-                        <span className="wa-zone-label">Total Requests</span>
-                        <span className="wa-zone-value">{formatNum(cfZone.requests)}</span>
+                    <>
+                      <div className="wa-zone-grid">
+                        <div
+                          className="wa-zone-stat is-iris"
+                          data-wa-tip-title="Total Requests"
+                          data-wa-tip="Every file request Cloudflare handled for your site — pages, images, styles, and scripts combined."
+                        >
+                          <span className="wa-zone-label">Total Requests</span>
+                          <span className="wa-zone-value">{formatNum(cfZone.requests)}</span>
+                        </div>
+                        <div
+                          className="wa-zone-stat is-peach"
+                          data-wa-tip-title="Cache Hit Ratio"
+                          data-wa-tip="Percent of files served straight from Cloudflare's fast memory without asking your main server. Higher is faster."
+                        >
+                          <span className="wa-zone-label">Cache Hit Ratio</span>
+                          <span className="wa-zone-value">{normalizeRatePercent(cfZone.cacheHitRatio).toFixed(1)}%</span>
+                        </div>
+                        <div
+                          className="wa-zone-stat is-sky"
+                          data-wa-tip-title="Bandwidth"
+                          data-wa-tip="Total amount of data (images, pages, code) downloaded by visitors and bots."
+                        >
+                          <span className="wa-zone-label">Bandwidth</span>
+                          <span className="wa-zone-value">{formatBytes(cfZone.bytes)}</span>
+                        </div>
+                        <div
+                          className="wa-zone-stat is-mint"
+                          data-wa-tip-title="Cached Data Saved"
+                          data-wa-tip="Data delivered straight from Cloudflare's cache so your main server didn't have to send it."
+                        >
+                          <span className="wa-zone-label">Cached Data Saved</span>
+                          <span className="wa-zone-value">{formatBytes(cfZone.cachedBytes || 0)}</span>
+                        </div>
+                        <div
+                          className="wa-zone-stat is-orchid"
+                          data-wa-tip-title="HTTPS Traffic"
+                          data-wa-tip="Percent of requests protected by secure, encrypted HTTPS connections. Close to 100% is ideal."
+                        >
+                          <span className="wa-zone-label">HTTPS Traffic</span>
+                          <span className="wa-zone-value">{normalizeRatePercent(cfZone.httpsRatio || 0).toFixed(1)}%</span>
+                        </div>
+                        <div
+                          className="wa-zone-stat is-amber"
+                          data-wa-tip-title="Threats Blocked"
+                          data-wa-tip="Suspicious bots, scrapers, or attack attempts automatically stopped by Cloudflare."
+                        >
+                          <span className="wa-zone-label">Threats Blocked</span>
+                          <span className={`wa-zone-value ${Number(cfZone.threats) > 0 ? 'is-warn' : ''}`}>
+                            {formatNum(cfZone.threats || 0)}
+                          </span>
+                        </div>
+                        <div
+                          className="wa-zone-stat is-amber"
+                          data-wa-tip-title="4xx Client Errors"
+                          data-wa-tip="Requests that failed on the visitor's side — most often missing pages (404 broken links)."
+                        >
+                          <span className="wa-zone-label">4xx Client Errors</span>
+                          <span className={`wa-zone-value ${Number(cfZone.status4xx) > 0 ? 'is-warn' : ''}`}>
+                            {formatNum(cfZone.status4xx)}
+                          </span>
+                        </div>
+                        <div
+                          className="wa-zone-stat is-rose"
+                          data-wa-tip-title="5xx Server Errors"
+                          data-wa-tip="Requests where your server ran into an error or couldn't reply. You want this as close to 0 as possible."
+                        >
+                          <span className="wa-zone-label">5xx Server Errors</span>
+                          <span className={`wa-zone-value ${Number(cfZone.status5xx) > 0 ? 'is-danger' : ''}`}>
+                            {formatNum(cfZone.status5xx)}
+                          </span>
+                        </div>
                       </div>
-                      <div className="wa-zone-stat">
-                        <span className="wa-zone-label">Cache Hit Ratio</span>
-                        <span className="wa-zone-value">{normalizeRatePercent(cfZone.cacheHitRatio).toFixed(1)}%</span>
-                      </div>
-                      <div className="wa-zone-stat">
-                        <span className="wa-zone-label">Bandwidth</span>
-                        <span className="wa-zone-value">{formatBytes(cfZone.bytes)}</span>
-                      </div>
-                      <div className="wa-zone-stat">
-                        <span className="wa-zone-label">Cached Requests</span>
-                        <span className="wa-zone-value">{formatNum(cfZone.cachedRequests)}</span>
-                      </div>
-                      <div className="wa-zone-stat">
-                        <span className="wa-zone-label">4xx Client Errors</span>
-                        <span className={`wa-zone-value ${Number(cfZone.status4xx) > 0 ? 'is-warn' : ''}`}>
-                          {formatNum(cfZone.status4xx)}
-                        </span>
-                      </div>
-                      <div className="wa-zone-stat">
-                        <span className="wa-zone-label">5xx Server Errors</span>
-                        <span className={`wa-zone-value ${Number(cfZone.status5xx) > 0 ? 'is-danger' : ''}`}>
-                          {formatNum(cfZone.status5xx)}
-                        </span>
-                      </div>
-                    </div>
+
+                      <ZoneDailySparkline daily={cfZone.daily} />
+
+                      {Array.isArray(cfZone.statusCodes) && cfZone.statusCodes.length > 0 && (
+                        <div className="wa-status-codes">
+                          <div className="wa-subhead">Top HTTP Status Codes</div>
+                          <div className="wa-status-pills">
+                            {cfZone.statusCodes.slice(0, 8).map((st) => {
+                              const cls = st.code >= 500 ? 'is-5xx' : st.code >= 400 ? 'is-4xx' : st.code >= 300 ? 'is-3xx' : 'is-2xx';
+                              return (
+                                <span key={st.code} className={`wa-status-pill ${cls}`}>
+                                  <strong>{st.code}</strong> {formatNum(st.count)}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </>
                   ) : null}
 
                   {cfZoneError && (
@@ -1379,62 +2319,41 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
             </div>
           )}
 
-          {/* Conversion Events & Device Breakdown */}
+          {/* Devices, Browsers & Operating Systems */}
           {(ga4Ok || cfOk) && (
-            <div className="wa-grid-2">
-              <div className="wa-card">
+            <div className={(ga4Browsers.length > 0 || cfBrowsers.length > 0 || ga4Os.length > 0 || cfOs.length > 0) ? 'wa-grid-3' : 'wa-grid-2'}>
+              <div className="wa-card wa-card-devices">
                 <div className="wa-card-header">
-                  <div className="wa-card-title-group">
+                  <div
+                    className="wa-card-title-group"
+                    data-wa-tip-title="Devices"
+                    data-wa-tip="Shows whether buyers are browsing on phones, desktop computers, or tablets so you know where to focus design."
+                  >
                     <h2 className="wa-card-title">
-                      <ShieldCheck size={15} style={{ color: 'var(--admin-metric-green)' }} />
-                      Conversion Events
+                      Devices
                     </h2>
-                    <span className="wa-card-subtitle">Tracked storefront actions &amp; buyer intent</span>
-                  </div>
-                  <span className="wa-source-chip is-ga4">GA4</span>
-                </div>
-                {ga4Ok ? (
-                  <BarList
-                    barClass="is-event"
-                    emptyText="No conversion events recorded yet."
-                    items={orderedEvents}
-                    maxItems={12}
-                  />
-                ) : (
-                  <div className="wa-empty">Connect GA4 to view conversion events.</div>
-                )}
-              </div>
-
-              <div className="wa-card">
-                <div className="wa-card-header">
-                  <div className="wa-card-title-group">
-                    <h2 className="wa-card-title">Devices</h2>
                     <span className="wa-card-subtitle">
-                      {effectiveDevicesSource === 'ga4' ? 'Sessions by device category' : 'Cloudflare RUM visits by device'}
+                      {effectiveDevicesSource === 'ga4' ? 'Sessions by category' : 'RUM visits by device'}
                     </span>
                   </div>
                   {ga4Ok && cfOk && (
-                    <div className="wa-mini-tabs">
-                      <button
-                        type="button"
-                        className={`wa-mini-tab ${effectiveDevicesSource === 'ga4' ? 'active' : ''}`}
-                        onClick={() => setDevicesSource('ga4')}
-                      >
+                    <div
+                      ref={devicesTrackRef}
+                      data-slider={devicesSliderReady ? 'ready' : 'static'}
+                      className="wa-mini-tabs wa-spring-track"
+                    >
+                      <button type="button" className={`wa-mini-tab ${effectiveDevicesSource === 'ga4' ? 'active' : ''}`} onClick={() => setDevicesSource('ga4')}>
                         GA4
                       </button>
-                      <button
-                        type="button"
-                        className={`wa-mini-tab ${effectiveDevicesSource === 'cf' ? 'active' : ''}`}
-                        onClick={() => setDevicesSource('cf')}
-                      >
-                        Cloudflare
+                      <button type="button" className={`wa-mini-tab ${effectiveDevicesSource === 'cf' ? 'active' : ''}`} onClick={() => setDevicesSource('cf')}>
+                        CF
                       </button>
                     </div>
                   )}
                 </div>
 
                 {deviceRows.length === 0 || totalDeviceVal === 0 ? (
-                  <div className="wa-empty">No device breakdown recorded for this period.</div>
+                  <div className="wa-empty">No device breakdown recorded.</div>
                 ) : (
                   <>
                     <div className="wa-device-seg-bar" aria-hidden="true">
@@ -1469,9 +2388,161 @@ function WebsiteTrafficDashboard({ refreshNonce = 0 }) {
                   </>
                 )}
               </div>
+
+              {(ga4Browsers.length > 0 || cfBrowsers.length > 0) && (
+                <div className="wa-card wa-card-browsers">
+                  <div className="wa-card-header">
+                    <div
+                      className="wa-card-title-group"
+                      data-wa-tip-title="Browsers"
+                      data-wa-tip="Which web browsers (Chrome, Safari, Edge, etc.) visitors use to open your website. Defaults to exact unsampled GA4 counts."
+                    >
+                      <h2 className="wa-card-title">
+                        Browsers
+                      </h2>
+                      <span className="wa-card-subtitle">
+                        {effectiveBrowsersSource === 'ga4'
+                          ? 'Exact unsampled sessions'
+                          : isCfHeavilySampled
+                            ? `CF RUM page loads (${Math.round(Number(cfMeta.maxSampleInterval))}× sampled)`
+                            : 'CF RUM page loads & visits'}
+                      </span>
+                    </div>
+                    {ga4Browsers.length > 0 && cfBrowsers.length > 0 ? (
+                      <div
+                        ref={browsersTrackRef}
+                        data-slider={browsersSliderReady ? 'ready' : 'static'}
+                        className="wa-mini-tabs wa-spring-track"
+                      >
+                        <button type="button" className={`wa-mini-tab ${effectiveBrowsersSource === 'ga4' ? 'active' : ''}`} onClick={() => setBrowsersSource('ga4')}>
+                          GA4
+                        </button>
+                        <button type="button" className={`wa-mini-tab ${effectiveBrowsersSource === 'cf' ? 'active' : ''}`} onClick={() => setBrowsersSource('cf')}>
+                          CF
+                        </button>
+                      </div>
+                    ) : (
+                      <span className={`wa-source-chip ${effectiveBrowsersSource === 'ga4' ? 'is-ga4' : 'is-cf'}`}>
+                        {effectiveBrowsersSource === 'ga4' ? 'GA4' : 'CF'}
+                      </span>
+                    )}
+                  </div>
+                  <BarList
+                    barClass="is-cf is-spectrum-warm"
+                    maxItems={8}
+                    items={
+                      effectiveBrowsersSource === 'ga4'
+                        ? ga4Browsers.map((b) => ({
+                            key: `ga4-br-${b.browser}`,
+                            label: b.browser,
+                            value: Number(b.sessions) || 0,
+                            secondary: b.users != null ? formatUsers(b.users) : null,
+                          }))
+                        : cfBrowsers.map((b) => ({
+                            key: `cf-br-${b.browser}`,
+                            label: b.browser,
+                            value: Number(b.pageLoads) || 0,
+                            secondary: `${formatNum(b.visits)} visits`,
+                          }))
+                    }
+                  />
+                </div>
+              )}
+
+              {(ga4Os.length > 0 || cfOs.length > 0) && (
+                <div className="wa-card wa-card-os">
+                  <div className="wa-card-header">
+                    <div
+                      className="wa-card-title-group"
+                      data-wa-tip-title="Operating Systems"
+                      data-wa-tip="Which phone or computer systems (Android, iOS, Windows, macOS) visitors use. Defaults to exact unsampled GA4 counts."
+                    >
+                      <h2 className="wa-card-title">
+                        Operating Systems
+                      </h2>
+                      <span className="wa-card-subtitle">
+                        {effectiveOsSource === 'ga4'
+                          ? 'Exact unsampled sessions'
+                          : isCfHeavilySampled
+                            ? `CF RUM page loads (${Math.round(Number(cfMeta.maxSampleInterval))}× sampled)`
+                            : 'CF RUM page loads & visits'}
+                      </span>
+                    </div>
+                    {ga4Os.length > 0 && cfOs.length > 0 ? (
+                      <div
+                        ref={osTrackRef}
+                        data-slider={osSliderReady ? 'ready' : 'static'}
+                        className="wa-mini-tabs wa-spring-track"
+                      >
+                        <button type="button" className={`wa-mini-tab ${effectiveOsSource === 'ga4' ? 'active' : ''}`} onClick={() => setOsSource('ga4')}>
+                          GA4
+                        </button>
+                        <button type="button" className={`wa-mini-tab ${effectiveOsSource === 'cf' ? 'active' : ''}`} onClick={() => setOsSource('cf')}>
+                          CF
+                        </button>
+                      </div>
+                    ) : (
+                      <span className={`wa-source-chip ${effectiveOsSource === 'ga4' ? 'is-ga4' : 'is-cf'}`}>
+                        {effectiveOsSource === 'ga4' ? 'GA4' : 'CF'}
+                      </span>
+                    )}
+                  </div>
+                  <BarList
+                    barClass="is-geo is-spectrum"
+                    maxItems={8}
+                    items={
+                      effectiveOsSource === 'ga4'
+                        ? ga4Os.map((o) => ({
+                            key: `ga4-os-${o.os}`,
+                            label: o.os,
+                            value: Number(o.sessions) || 0,
+                            secondary: o.users != null ? formatUsers(o.users) : null,
+                          }))
+                        : cfOs.map((o) => ({
+                            key: `cf-os-${o.os}`,
+                            label: o.os,
+                            value: Number(o.pageLoads) || 0,
+                            secondary: `${formatNum(o.visits)} visits`,
+                          }))
+                    }
+                  />
+                </div>
+              )}
+
+              {!cfOk && ga4Ok && (
+                <div className="wa-card">
+                  <div className="wa-card-header">
+                    <div
+                      className="wa-card-title-group"
+                      data-wa-tip-title="All Conversion Events"
+                      data-wa-tip="Full count of every tracked buyer action (views, cart adds, WhatsApp clicks, sign-ups, and purchases)."
+                    >
+                      <h2 className="wa-card-title">All Conversion Events</h2>
+                      <span className="wa-card-subtitle">Full event breakdown</span>
+                    </div>
+                    <span className="wa-source-chip is-ga4">GA4</span>
+                  </div>
+                  <BarList barClass="is-event" emptyText="No conversion events recorded yet." items={orderedEvents} maxItems={12} />
+                </div>
+              )}
             </div>
           )}
         </>
+      )}
+
+      {hoverTip && (
+        <div
+          className={`wa-hover-tip ${hoverTip.placeBelow ? 'is-below' : 'is-above'}`}
+          role="tooltip"
+          style={{
+            left: `${hoverTip.left}px`,
+            top: `${hoverTip.top}px`,
+            width: `${hoverTip.width}px`,
+          }}
+        >
+          {hoverTip.title && <div className="wa-hover-tip-title">{hoverTip.title}</div>}
+          <div className="wa-hover-tip-text">{hoverTip.text}</div>
+        </div>
       )}
     </div>
   );
@@ -1549,13 +2620,15 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
       try {
         const params = new URLSearchParams(window.location.search);
         const sub = params.get('subtab') || params.get('view') || params.get('mode') || params.get('section');
+        if (sub === 'interactions' || sub === 'buyers' || sub === 'activity') return 'interactions';
         if (sub === 'traffic' || sub === 'web' || sub === 'website' || sub === 'analytics') return 'traffic';
       } catch {
         // ignore
       }
     }
-    return 'interactions';
+    return 'traffic';
   });
+  const { trackRef: modeTrackRef, sliderReady: modeSliderReady } = useSegmentedSlider(viewMode);
 
   const handleSwitchView = (mode) => {
     setViewMode(mode);
@@ -1563,8 +2636,8 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
     if (typeof window !== 'undefined') {
       try {
         const url = new URL(window.location.href);
-        if (mode === 'traffic') {
-          url.searchParams.set('subtab', 'traffic');
+        if (mode === 'interactions') {
+          url.searchParams.set('subtab', 'interactions');
         } else {
           url.searchParams.delete('subtab');
         }
@@ -1580,6 +2653,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
   const [sortBy, setSortBy] = useState('recent'); // 'recent' | 'cart_qty' | 'activity_count' | 'intent'
   const [searchQuery, setSearchQuery] = useState('');
   const [displayMode, setDisplayMode] = useState('grouped'); // 'grouped' | 'feed'
+  const { trackRef: displayTrackRef, sliderReady: displaySliderReady } = useSegmentedSlider(displayMode, viewMode);
   const [expandedBuyerKey, setExpandedBuyerKey] = useState(null);
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState({});
@@ -1768,7 +2842,7 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
   return (
     <div className="buyer-activity-container">
       {/* 1. Header & Mode Switcher */}
-      <div className="buyer-activity-header" style={{ marginBottom: 'var(--admin-space-4, 16px)' }}>
+      <div className="buyer-activity-header is-wa-header" style={{ marginBottom: 'var(--admin-space-4, 16px)' }}>
         <div>
           <h1 className="admin-page-title">
             {viewMode === 'interactions' ? 'Buyer Activity & Intent' : 'Main Website Traffic & AI Referral Analytics'}
@@ -1780,64 +2854,35 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 'var(--admin-space-2, 10px)', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', background: 'var(--admin-surface-muted)', padding: 'var(--admin-space-1)', borderRadius: 'var(--radius-btn)', border: '1px solid var(--admin-border-strong)' }}>
+        <div className="wa-header-actions">
+          <div
+            ref={modeTrackRef}
+            data-slider={modeSliderReady ? 'ready' : 'static'}
+            className="wa-mode-switcher wa-spring-track"
+            role="tablist"
+            aria-label="Analytics view mode"
+          >
             <button
               type="button"
-              onClick={() => handleSwitchView('interactions')}
-              style={{
-                padding: '7px 16px',
-                borderRadius: 'var(--radius-btn)',
-                border: 'none',
-                background: viewMode === 'interactions' ? 'var(--admin-surface)' : 'transparent',
-                color: viewMode === 'interactions' ? 'var(--admin-text-heading)' : 'var(--admin-text-muted)',
-                fontWeight: viewMode === 'interactions' ? 700 : 500,
-                fontSize: 'var(--admin-text-sm)',
-                cursor: 'pointer',
-                boxShadow: viewMode === 'interactions' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}
+              role="tab"
+              aria-selected={viewMode === 'traffic'}
+              className={`wa-mode-btn ${viewMode === 'traffic' ? 'active' : ''}`}
+              onClick={() => handleSwitchView('traffic')}
             >
-              <Activity size={16} /> Buyer Interactions
+              <Globe size={15} />
+              <span>Website Traffic &amp; AI</span>
             </button>
             <button
               type="button"
-              onClick={() => handleSwitchView('traffic')}
-              style={{
-                padding: '7px 16px',
-                borderRadius: 'var(--radius-btn)',
-                border: 'none',
-                background: viewMode === 'traffic' ? 'var(--admin-surface)' : 'transparent',
-                color: viewMode === 'traffic' ? 'var(--admin-info)' : 'var(--admin-text-muted)',
-                fontWeight: viewMode === 'traffic' ? 700 : 500,
-                fontSize: 'var(--admin-text-sm)',
-                cursor: 'pointer',
-                boxShadow: viewMode === 'traffic' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}
+              role="tab"
+              aria-selected={viewMode === 'interactions'}
+              className={`wa-mode-btn ${viewMode === 'interactions' ? 'active' : ''}`}
+              onClick={() => handleSwitchView('interactions')}
             >
-              <Globe size={16} style={{ color: 'var(--admin-info)' }} /> Website Traffic & AI
+              <Activity size={15} />
+              <span>Buyer Interactions</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            className="admin-refresh-btn"
-            onClick={() => {
-              if (viewMode === 'traffic') {
-                setTrafficRefreshNonce((n) => n + 1);
-              } else if (loadAdminData) {
-                loadAdminData();
-              }
-            }}
-            title="Refresh Data"
-          >
-            <RefreshCw size={16} className={loading ? 'spin' : ''} /> Refresh
-          </button>
         </div>
       </div>
 
@@ -1940,7 +2985,11 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
             </div>
 
             <div className="toolbar-controls-right">
-              <div className="buyer-view-mode-toggle">
+              <div
+                ref={displayTrackRef}
+                data-slider={displaySliderReady ? 'ready' : 'static'}
+                className="buyer-view-mode-toggle wa-spring-track"
+              >
                 <button
                   type="button"
                   className={`view-toggle-btn ${displayMode === 'grouped' ? 'active' : ''}`}
@@ -1992,6 +3041,19 @@ export default function BuyerActivity({ adminData, products = [], loadAdminData,
                     <option value="User">Single Piece (D2C)</option>
                   </select>
                 </div>
+
+                <button
+                  type="button"
+                  className="buyer-toolbar-refresh-btn"
+                  onClick={() => {
+                    if (loadAdminData) loadAdminData();
+                  }}
+                  title="Refresh Buyer Activity"
+                  aria-label="Refresh Buyer Activity"
+                >
+                  <RefreshCw size={14} className={loading ? 'spin' : ''} />
+                  <span>Refresh</span>
+                </button>
               </div>
             </div>
           </div>

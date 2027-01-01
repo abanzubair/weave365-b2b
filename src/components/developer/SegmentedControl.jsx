@@ -29,7 +29,7 @@ export function useSegmentedSlider(value, resetKey = '') {
     let cancelled = false;
 
     const updateIndicator = (animate) => {
-      if (cancelled) return;
+      if (cancelled) return false;
       const checkedInput = track.querySelector('input[type="radio"]:checked');
       let target = null;
 
@@ -46,11 +46,11 @@ export function useSegmentedSlider(value, resetKey = '') {
       } else {
         target = track.querySelector('[role="radio"][aria-checked="true"], [role="tab"][aria-selected="true"], .active');
       }
-      if (!target) return;
+      if (!target) return false;
 
       const trackRect = track.getBoundingClientRect();
       const targetRect = target.getBoundingClientRect();
-      if (trackRect.width === 0 || targetRect.width === 0) return;
+      if (trackRect.width === 0 || targetRect.width === 0) return false;
 
       const x = targetRect.left - trackRect.left - track.clientLeft;
       const y = targetRect.top - trackRect.top - track.clientTop;
@@ -69,17 +69,20 @@ export function useSegmentedSlider(value, resetKey = '') {
         void track.offsetWidth;
         track.dataset.sliderAnimating = '1';
       }
+      return true;
     };
 
     const didResetChange = lastResetKeyRef.current !== resetKey;
     lastResetKeyRef.current = resetKey;
     const isValueChange = hasMountedRef.current && !didResetChange;
     hasMountedRef.current = true;
-    updateIndicator(isValueChange);
-    setSliderReady(true);
+    const measured = updateIndicator(isValueChange);
+    setSliderReady(measured);
 
     if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(() => updateIndicator(false));
+      document.fonts.ready.then(() => {
+        if (updateIndicator(false)) setSliderReady(true);
+      });
     }
 
     if (typeof ResizeObserver === 'undefined') {
@@ -87,7 +90,9 @@ export function useSegmentedSlider(value, resetKey = '') {
         cancelled = true;
       };
     }
-    const ro = new ResizeObserver(() => updateIndicator(false));
+    const ro = new ResizeObserver(() => {
+      if (updateIndicator(false)) setSliderReady(true);
+    });
     ro.observe(track);
     return () => {
       cancelled = true;

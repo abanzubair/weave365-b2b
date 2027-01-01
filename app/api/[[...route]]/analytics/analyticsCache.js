@@ -13,8 +13,8 @@ const R2_KEY_PREFIX = 'analytics_cache/v1/';
 const memoryCache = new Map();
 
 export const ANALYTICS_CACHE_KEYS = {
-  aggregate: (range) => `analytics:v1:agg:${range}`,
-  realtime: 'analytics:v1:rt',
+  aggregate: (range) => `analytics:v4:agg:${range}`,
+  realtime: 'analytics:v4:rt',
   ga4Token: 'analytics:token:ga4',
 };
 

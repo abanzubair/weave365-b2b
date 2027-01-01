@@ -7,6 +7,7 @@ import { SectionTitle } from '../components/SectionTitle.jsx';
 import { ProductCard } from '../components/ProductCard.jsx';
 import CatalogPageSkeleton from '../components/CatalogPageSkeleton.jsx';
 import Breadcrumb from '../components/Breadcrumb.jsx';
+import { trackAddToCart } from '../utils/analytics.js';
 
 export function Favorites({ products, user, status = 'ready', navigate, openAuth, toggleFavorite, addToCart, priceAccess }) {
   const breadcrumbItems = [
@@ -28,12 +29,36 @@ export function Favorites({ products, user, status = 'ready', navigate, openAuth
   }
 
   const addAllToCart = () => {
+    const gaItems = [];
     products.forEach((product) => {
       const variant = product.variants[0];
       if (variant) {
         addToCart(product, variant, 1);
+        const unitPrice = Number(
+          variant?.prices?.wholesale ||
+            variant?.prices?.b2b ||
+            variant?.prices?.b2r ||
+            variant?.prices?.single ||
+            variant?.prices?.reseller ||
+            variant?.prices?.mrp ||
+            variant?.prices?.offer ||
+            product?.price ||
+            0
+        );
+        gaItems.push({
+          item_id: String(variant?.code || product?.sku || product?.id || ''),
+          item_name: product?.title || '',
+          item_category: product?.category || undefined,
+          item_variant: variant?.color || undefined,
+          price: unitPrice,
+          quantity: 1,
+        });
       }
     });
+    if (gaItems.length > 0) {
+      const totalValue = gaItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      trackAddToCart({ currency: 'INR', value: totalValue, items: gaItems });
+    }
   };
 
   return (

@@ -9,6 +9,7 @@
  */
 
 import React, { useState, useEffect, useMemo, useId } from 'react';
+import { trackWhatsAppClick } from '../../utils/analytics.js';
 import {
   KeyRound,
   Copy,
@@ -1900,6 +1901,7 @@ export function DeveloperDashboard({
               target="_blank"
               rel="noopener noreferrer"
               className="dev-btn-support"
+              onClick={() => trackWhatsAppClick({ source: 'developer_key_disabled_support' })}
             >
               <MessageCircle size={16} />
               <span>Contact Support</span>
@@ -2244,6 +2246,7 @@ export function DeveloperDashboard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="dev-quiet-action-btn support"
+                onClick={() => trackWhatsAppClick({ source: 'developer_api_suspended_support' })}
               >
                 <MessageCircle size={14} aria-hidden="true" />
                 <span>Contact Support</span>
@@ -2322,6 +2325,7 @@ export function DeveloperDashboard({
             target="_blank"
             rel="noopener noreferrer"
             className="dev-action-chip"
+            onClick={() => trackWhatsAppClick({ source: 'developer_quota_upgrade' })}
             style={{
               background: 'var(--green-650)',
               color: 'var(--neutral-0)',

@@ -1211,7 +1211,7 @@ export function CheckoutPage({
   // GA4 conversion tracking refs (fire begin_checkout, add_shipping_info, add_payment_info, purchase)
   const beginCheckoutTrackedRef = useRef(false);
   const shippingInfoTrackedRef = useRef('');
-  const paymentInfoTrackedRef = useRef('');
+  const paymentInfoTrackedRef = useRef(false);
   const purchaseTrackedRef = useRef(null);
   const lastCheckoutSnapshotRef = useRef({ inrValue: 0, items: [] });
 
@@ -2369,8 +2369,8 @@ export function CheckoutPage({
     }
 
     const emitPaymentInfo = (paymentType) => {
-      if (!paymentType || paymentInfoTrackedRef.current === paymentType) return;
-      paymentInfoTrackedRef.current = paymentType;
+      if (!paymentType || paymentInfoTrackedRef.current) return;
+      paymentInfoTrackedRef.current = true;
       trackAddPaymentInfo({
         currency: 'INR',
         value: gaValue,

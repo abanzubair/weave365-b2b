@@ -378,8 +378,26 @@ export function SignupPage({
               });
             }
             profileSubmittedRef.current = true;
-        clearSignupDraft();
-        setBuyerProfile?.(newProfile);
+            clearSignupDraft();
+            setBuyerProfile?.(newProfile);
+            // Fire GA4 sign_up once for newly registered Google OAuth users
+            const isGoogleUser =
+              user?.app_metadata?.provider === 'google' ||
+              (Array.isArray(user?.app_metadata?.providers) && user.app_metadata.providers.includes('google'));
+            if (isGoogleUser && user?.id) {
+              try {
+                const trackKey = `ga4_signup_tracked_${user.id}`;
+                if (!localStorage.getItem(trackKey)) {
+                  localStorage.setItem(trackKey, '1');
+                  trackSignUp({
+                    method: 'google',
+                    user_type: newProfile.user_type || resolvedRole || 'unknown',
+                  });
+                }
+              } catch {
+                // Non-blocking
+              }
+            }
             setLoading(false);
             if (isProfileComplete(user, newProfile) && navigate) {
               if (isAffiliate) navigate('account', 'influencer');
@@ -924,6 +942,26 @@ export function SignupPage({
         profileSubmittedRef.current = true;
         clearSignupDraft();
         setBuyerProfile?.(newProfile);
+        // Fire GA4 sign_up once for Google OAuth users completing initial profile setup
+        {
+          const isGoogleUser =
+            user?.app_metadata?.provider === 'google' ||
+            (Array.isArray(user?.app_metadata?.providers) && user.app_metadata.providers.includes('google'));
+          if (isGoogleUser && user?.id) {
+            try {
+              const trackKey = `ga4_signup_tracked_${user.id}`;
+              if (!localStorage.getItem(trackKey)) {
+                localStorage.setItem(trackKey, '1');
+                trackSignUp({
+                  method: 'google',
+                  user_type: newProfile.user_type || selectedUserType || 'unknown',
+                });
+              }
+            } catch {
+              // Non-blocking
+            }
+          }
+        }
         setModalSuccessCopy({
           title: 'Welcome Aboard!',
           subtitle: 'Profile completed — redirecting you now...',

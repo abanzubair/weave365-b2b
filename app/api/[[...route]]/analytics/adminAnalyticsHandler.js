@@ -167,11 +167,13 @@ async function resolveAggregate(range, refresh) {
 
   const hasOk = ga4.status === 'ok' || cloudflare.status === 'ok';
   const hasError = ga4.status === 'error' || cloudflare.status === 'error';
+  const cfHeavilySampled = Boolean(cloudflare.meta?.isHeavilySampled);
 
+  // Never poison the 10-minute cache when Cloudflare spikes to extreme adaptive sampling (>=100x)
   let ttlSeconds = 0;
-  if (hasOk) {
+  if (hasOk && !cfHeavilySampled) {
     ttlSeconds = ANALYTICS_CACHE_TTLS.aggregateOk;
-  } else if (hasError) {
+  } else if (hasError || cfHeavilySampled) {
     ttlSeconds = ANALYTICS_CACHE_TTLS.aggregateError;
   }
 

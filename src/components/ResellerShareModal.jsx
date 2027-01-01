@@ -7,6 +7,7 @@ import { supabase } from '../supabaseClient';
 import { formatMoney, customerPrice } from '../utils/priceUtils';
 import { storeConfig } from '../config.js';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
+import { trackWhatsAppClick } from '../utils/analytics.js';
 
 /**
  * Modal for resellers to add a product to their external website catalog.
@@ -129,6 +130,7 @@ export function ResellerShareModal({ product, variant, user, priceAccess, onClos
                 target="_blank"
                 rel="noopener noreferrer"
                 className="reseller-activation-btn"
+                onClick={() => trackWhatsAppClick({ source: 'reseller_share_modal_activate' })}
               >
                 <WhatsappIcon size={18} />
                 <span>Inquire & Activate</span>

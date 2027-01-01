@@ -209,9 +209,10 @@ export function WholesaleProductCard({
           title="Enquire on WhatsApp"
           onClick={(e) => {
             e.stopPropagation();
-            trackWhatsAppClick('wholesale_card_enquiry', {
-              product_code: code || undefined,
-              product_title: title || undefined,
+            trackWhatsAppClick({
+              source: 'wholesale_card_enquiry',
+              sku: code || undefined,
+              label: title || undefined,
             });
           }}
           onKeyDown={(e) => e.stopPropagation()}

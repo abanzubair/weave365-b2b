@@ -3,6 +3,7 @@ import '../styles/emptyCategorySourcing.css';
 import { Compass, PackageCheck, Send, ArrowRight, ShieldCheck, HelpCircle, ChevronDown, Check } from './icons.jsx';
 import { storeConfig } from '../config.js';
 import { WhatsappIcon } from './WhatsappIcon.jsx';
+import { trackWhatsAppClick } from '../utils/analytics.js';
 
 // Dynamic persona configurations for empty categories to optimize SEO and search intent
 const categoryPersonas = {
@@ -184,6 +185,7 @@ export default function EmptyCategorySourcing({ categoryName = 'Banarasi', navig
     const whatsappUrl = `https://wa.me/${storeConfig.whatsapp}?text=${encodeURIComponent(whatsappLines.join('\n'))}`;
     
     setSubmitted(true);
+    trackWhatsAppClick({ source: 'empty_category_sourcing', label: categoryKey || undefined });
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 

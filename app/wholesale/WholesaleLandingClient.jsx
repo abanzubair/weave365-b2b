@@ -324,9 +324,10 @@ function WholesaleCategoryRail({ id, title, items, onSelectLot, currentCountry, 
                   title="Enquire on WhatsApp"
                   onClick={(e) => {
                     e.stopPropagation();
-                    trackWhatsAppClick('wholesale_card_enquiry', {
-                      product_code: code || undefined,
-                      product_title: product?.title || undefined,
+                    trackWhatsAppClick({
+                      source: 'wholesale_card_enquiry',
+                      sku: code || undefined,
+                      label: product?.title || undefined,
                     });
                   }}
                   onKeyDown={(e) => e.stopPropagation()}

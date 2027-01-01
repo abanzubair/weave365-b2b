@@ -11,6 +11,7 @@ import { getCachedAuth, clearCachedAuth } from '../utils/authCache.js';
 import { getBuyerAccess, isProfileComplete } from '../utils/buyerAccess.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { captureFirstTouchAttribution, getStoredAttribution } from '../utils/firstTouchAttribution.js';
+import { syncGaAdminOptOut } from '../utils/analytics.js';
 import {
   setStoredReferralCode,
   handleIncomingReferral,
@@ -871,6 +872,12 @@ export function AppShell({ children }) {
   const isAuthRoute = pathname.startsWith('/signup') || pathname.startsWith('/login') || pathname.startsWith('/register');
   const isCheckoutRoute = pathname.startsWith('/checkout');
   const hideShellSections = isAdminRoute || isSharedRoute || isAuthRoute;
+
+  // Disable GA4 hits for logged-in admins (including storefront browsing) and /admin SPA routes.
+  // Automatically resets to enabled (false) for non-admin customers and after admin sign-out.
+  useEffect(() => {
+    syncGaAdminOptOut({ isAdmin, isAdminRoute });
+  }, [isAdmin, isAdminRoute]);
 
   const routeName = pathname === '/' ? 'home' : pathname.slice(1);
 

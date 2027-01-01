@@ -6,6 +6,7 @@
  * founder's quote block, and crawlable SEO structural data.
  */
 import React, { useState } from 'react';
+import { trackWhatsAppClick } from '../utils/analytics.js';
 import {
   ChevronDown,
   Linkedin,
@@ -392,6 +393,7 @@ export function AboutPage({ navigate }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="cta-btn-whatsapp"
+                onClick={() => trackWhatsAppClick({ source: 'about_page_cta' })}
               >
                 <WhatsappIcon size={16} /> WhatsApp Concierge
               </a>
