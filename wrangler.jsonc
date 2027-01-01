@@ -27,6 +27,10 @@
       "bucket_name": "weave365-cache"
     },
     {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "weave365-cache"
+    },
+    {
       "binding": "R2_BUCKET",
       "bucket_name": "weave365image"
     }
