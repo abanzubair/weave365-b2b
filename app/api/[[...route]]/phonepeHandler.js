@@ -25,6 +25,14 @@ import {
   updateOrderWithSchemaFallback,
   verifyOrderPricing,
 } from '../../../src/services/orderPricingVerifier.js';
+import {
+  generateRawApiKeyServer,
+  hashApiKey,
+  invalidateApiKeyMemoryCache,
+  isSandboxKeyRecord,
+  maskApiKeyPrefix,
+  vaultEncryptedApiKey,
+} from './apiKeyVault.js';
 
 export const runtime = 'edge';
 
@@ -718,39 +726,56 @@ export async function handleWebhook(request) {
               return Response.json({ status: 'OK', subscription: 'already_active' }, { status: 200 });
             }
 
-            const isQuarterly = (payload.metaInfo?.udf3 === 'quarterly')
-              || (Number(keyRecord.subscription_amount) > 500)
-              || merchantOrderId.includes('_3M_')
-              || (Number(payload?.amount) > 50000);
+            const explicitCycle = payload.metaInfo?.udf3 === 'quarterly' || payload.metaInfo?.udf3 === 'monthly'
+              ? payload.metaInfo.udf3
+              : null;
+            const isQuarterly = explicitCycle
+              ? explicitCycle === 'quarterly'
+              : (merchantOrderId.includes('_3M_')
+                || (Number(payload?.amount) > 50000)
+                || (Number(keyRecord.subscription_amount) > 500));
             const durationDays = isQuarterly ? 90 : 30;
 
             const now = new Date();
             const currentExpiryMs = keyRecord.subscription_expires_at ? new Date(keyRecord.subscription_expires_at).getTime() : 0;
             const baseMs = (currentExpiryMs > now.getTime()) ? currentExpiryMs : now.getTime();
             const expiresAt = new Date(baseMs + durationDays * 24 * 60 * 60 * 1000).toISOString();
-            const plan = payload.metaInfo?.udf2 || keyRecord.subscription_plan || 'growth';
+            const rawMetaPlan = payload.metaInfo?.udf2;
+            const plan = (rawMetaPlan === 'pro' || rawMetaPlan === 'growth')
+              ? rawMetaPlan
+              : ((keyRecord.subscription_plan === 'pro' || keyRecord.subscription_plan === 'growth') ? keyRecord.subscription_plan : 'growth');
             const isPro = plan === 'pro';
             const price = (Number(payload?.amount) ? Number(payload.amount) / 100 : 0) || Number(keyRecord.subscription_amount) || (isQuarterly ? (isPro ? 1422 : 852) : (isPro ? 499 : 299));
 
+            const updatePayload = {
+              approval_status: 'approved',
+              subscription_status: 'active',
+              subscription_plan: plan,
+              subscription_amount: price,
+              subscription_started_at: keyRecord.subscription_started_at || now.toISOString(),
+              subscription_expires_at: expiresAt,
+              is_active: true,
+              tier: plan,
+              monthly_quota: isPro ? 25000 : 10000,
+              rate_limit_rps: isPro ? 5 : 3,
+              orders_enabled: isPro,
+              allowed_endpoints: isPro ? ['catalog', 'stock', 'product', 'orders'] : ['catalog', 'stock', 'product'],
+              payment_gateway: 'phonepe',
+              last_payment_id: merchantOrderId,
+              updated_at: now.toISOString(),
+            };
+
+            // If upgrading from Sandbox (w365_test_... / tier === 'free'), rotate to a live production key
+            let upgradedRawKey = null;
+            if (isSandboxKeyRecord(keyRecord)) {
+              upgradedRawKey = generateRawApiKeyServer(false);
+              updatePayload.key_hash = await hashApiKey(upgradedRawKey);
+              updatePayload.key_prefix = maskApiKeyPrefix(upgradedRawKey);
+            }
+
             const { data: claimedKeys, error: keyUpdateErr } = await supabase
               .from('api_keys')
-              .update({
-                approval_status: 'approved',
-                subscription_status: 'active',
-                subscription_plan: plan,
-                subscription_amount: price,
-                subscription_started_at: keyRecord.subscription_started_at || now.toISOString(),
-                subscription_expires_at: expiresAt,
-                is_active: true,
-                tier: plan,
-                monthly_quota: isPro ? 25000 : 10000,
-                rate_limit_rps: isPro ? 5 : 3,
-                orders_enabled: isPro,
-                allowed_endpoints: isPro ? ['catalog', 'stock', 'product', 'orders'] : ['catalog', 'stock', 'product'],
-                payment_gateway: 'phonepe',
-                last_payment_id: merchantOrderId,
-                updated_at: now.toISOString(),
-              })
+              .update(updatePayload)
               .eq('id', keyRecord.id)
               .or(`last_payment_id.is.null,last_payment_id.neq.${merchantOrderId}`)
               .select('id');
@@ -764,6 +789,15 @@ export async function handleWebhook(request) {
               console.log(`[PhonePe Webhook] Key ${keyRecord.id} already claimed for order ${merchantOrderId}. Skipping duplicate ledger insert.`);
               return Response.json({ status: 'OK', subscription: 'already_active' }, { status: 200 });
             }
+
+            if (upgradedRawKey) {
+              try {
+                await vaultEncryptedApiKey(supabase, keyRecord.user_id, keyRecord.id, upgradedRawKey);
+              } catch (vaultErr) {
+                console.warn('[PhonePe Webhook] Live key vault notice:', vaultErr?.message);
+              }
+            }
+            invalidateApiKeyMemoryCache();
 
             try {
               const transactionId = payload.paymentDetails?.[0]?.transactionId || null;

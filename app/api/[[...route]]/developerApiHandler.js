@@ -29,6 +29,19 @@ import {
   getUnifiedCatalog,
 } from '../../../src/services/catalogRepository.js';
 import { isWholesaleProduct } from '../../../src/utils/categoryHelpers.js';
+import {
+  decryptSecret,
+  generateRawApiKeyServer,
+  getVaultSecret,
+  hashApiKey,
+  invalidateApiKeyMemoryCache,
+  isSandboxKeyRecord,
+  maskApiKeyPrefix,
+  registerApiKeyCacheInvalidator,
+  vaultEncryptedApiKey,
+} from './apiKeyVault.js';
+
+export { hashApiKey };
 
 let _mockPartnersForTesting = null;
 export function _setShippingPartnersForTesting(partners) {
@@ -542,6 +555,7 @@ const securePrivateHeaders = {
 // Edge In-Memory Cache for API Keys (TTL: 60 seconds) to prevent repeated DB hits
 const keyMemoryCache = new Map();
 const KEY_CACHE_TTL_MS = 60 * 1000;
+registerApiKeyCacheInvalidator(() => keyMemoryCache.clear());
 
 export function _clearKeyMemoryCacheForTesting() {
   keyMemoryCache.clear();
@@ -621,17 +635,6 @@ registerCatalogMemoryInvalidator(() => {
   syncFeedCache.clear();
   syncFeedResponseCache.clear();
 });
-
-/**
- * Compute SHA-256 hash using native Web Crypto API (Edge-safe)
- */
-export async function hashApiKey(rawKey) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(rawKey.trim());
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 /**
  * Authenticate API Key and check monthly quota.
@@ -854,7 +857,7 @@ export async function authenticateApiKey(request, supabase) {
  * The client can NEVER access products outside its authorized catalog.
  */
 export function isSandboxKey(keyRecord) {
-  return keyRecord?.tier === 'free' || String(keyRecord?.key_prefix || '').startsWith('w365_test_');
+  return isSandboxKeyRecord(keyRecord);
 }
 
 function getEnvironmentHeaders(keyRecord) {
@@ -3113,47 +3116,6 @@ export async function handleDeveloperApiGet(request, pathSegments) {
   }, { status: 404, headers: defaultCorsHeaders });
 }
 
-/**
- * Cryptographic helper functions for on-demand key encryption / decryption (Edge-safe Web Crypto)
- */
-function bufToHex(buf) {
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-function hexToBuf(hex) {
-  const bytes = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < bytes.length; i++) {
-    bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
-  }
-  return bytes;
-}
-
-function getVaultSecret() {
-  return process.env.API_KEY_VAULT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'weave365-vault-edge-secret';
-}
-
-async function encryptSecret(plaintext, secretKey) {
-  const encoder = new TextEncoder();
-  const keyMaterial = await crypto.subtle.digest('SHA-256', encoder.encode(secretKey));
-  const aesKey = await crypto.subtle.importKey('raw', keyMaterial, { name: 'AES-GCM' }, false, ['encrypt']);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ciphertextBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, encoder.encode(plaintext));
-  return bufToHex(iv) + ':' + bufToHex(ciphertextBuf);
-}
-
-async function decryptSecret(payload, secretKey) {
-  const [ivHex, cipherHex] = (payload || '').split(':');
-  if (!ivHex || !cipherHex) throw new Error('Invalid encrypted payload');
-  const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
-  const keyMaterial = await crypto.subtle.digest('SHA-256', encoder.encode(secretKey));
-  const aesKey = await crypto.subtle.importKey('raw', keyMaterial, { name: 'AES-GCM' }, false, ['decrypt']);
-  const iv = hexToBuf(ivHex);
-  const cipherBuf = hexToBuf(cipherHex);
-  const decryptedBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipherBuf);
-  return decoder.decode(decryptedBuf);
-}
-
 const ALLOWED_INTEGRATION_PLATFORMS = INTEGRATION_PLATFORMS;
 const ALLOWED_API_USE_CASES = API_USE_CASES;
 
@@ -3169,12 +3131,6 @@ function sanitizeServerKeyRecord(record) {
     safe.profiles = { ...safe.profiles, qualification: safeQual };
   }
   return safe;
-}
-
-function generateRawApiKeyServer(isSandbox = false) {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  return `${isSandbox ? 'w365_test_' : 'w365_live_'}${bufToHex(bytes)}`;
 }
 
 function normalizeAndValidateWebsiteUrl(rawUrl) {
@@ -3233,37 +3189,6 @@ async function isAdminUser(authUser, supabase) {
     .eq('id', authUser.id)
     .maybeSingle();
   return profile?.role === 'admin';
-}
-
-async function vaultEncryptedApiKey(supabase, userId, keyId, rawKey) {
-  const vaultSecret = getVaultSecret();
-  const ciphertext = await encryptSecret(rawKey, vaultSecret);
-
-  const { data: prof } = await supabase.from('profiles').select('qualification').eq('id', userId).maybeSingle();
-  const currentQual = (prof?.qualification && typeof prof.qualification === 'object') ? prof.qualification : {};
-  const existingVault = (currentQual.encrypted_api_keys && typeof currentQual.encrypted_api_keys === 'object')
-    ? currentQual.encrypted_api_keys
-    : {};
-
-  await supabase.from('profiles').update({
-    qualification: {
-      ...currentQual,
-      encrypted_api_keys: { ...existingVault, [keyId]: ciphertext },
-    },
-  }).eq('id', userId);
-
-  try {
-    await supabase.from('api_keys').update({ encrypted_key: ciphertext }).eq('id', keyId);
-  } catch (_) { }
-
-  try {
-    await supabase.from('admin_notes').insert([{
-      buyer_id: userId,
-      note: JSON.stringify({ type: 'encrypted_api_key', keyId, ciphertext, createdAt: new Date().toISOString() }),
-    }]);
-  } catch (_) { }
-
-  return ciphertext;
 }
 
 /**
@@ -3685,9 +3610,10 @@ export async function handleRegenerateApiKey(request, supabase) {
     }, { status: 403, headers: cors });
   }
 
-  const rawKey = generateRawApiKeyServer(isSandboxKey(keyRecord));
+  // Determine environment from tier so regenerating a paid key always issues a w365_live_ key
+  const rawKey = generateRawApiKeyServer(!keyRecord?.tier || keyRecord.tier === 'free');
   const keyHash = await hashApiKey(rawKey);
-  const maskedPrefix = `${rawKey.slice(0, 14)}...${rawKey.slice(-4)}`;
+  const maskedPrefix = maskApiKeyPrefix(rawKey);
 
   const { data: updated, error: updateErr } = await supabase
     .from('api_keys')
@@ -3815,6 +3741,7 @@ export async function handleCreateSubscriptionOrder(request, supabase) {
     }, { status: 403, headers: cors });
   }
 
+  const preserveActivePaidState = hasActivePaidSubscription(keyRecord) && !isSandboxKey(keyRecord);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com';
   const cleanKeyId = keyId.replace(/-/g, '').slice(0, 12);
 
@@ -3863,16 +3790,19 @@ export async function handleCreateSubscriptionOrder(request, supabase) {
       }, { status: ppRes.status || 500, headers: cors });
     }
 
-    // Save gateway info on api_keys record (mark as pending so fulfillment is idempotent)
-    try {
-      await supabase.from('api_keys').update({
-        payment_gateway: 'phonepe',
-        last_payment_id: `pending:${merchantOrderId}`,
-        subscription_plan: planKey,
-        subscription_amount: planAmount,
-      }).eq('id', keyId);
-    } catch (saveErr) {
-      console.warn('[handleCreateSubscriptionOrder] Error recording pending payment info:', saveErr);
+    // Save gateway info on api_keys record only when there isn't an active paid subscription
+    // so abandoning a renewal/upgrade checkout never clobbers the live payment reference
+    if (!preserveActivePaidState) {
+      try {
+        await supabase.from('api_keys').update({
+          payment_gateway: 'phonepe',
+          last_payment_id: `pending:${merchantOrderId}`,
+          subscription_plan: planKey,
+          subscription_amount: planAmount,
+        }).eq('id', keyId);
+      } catch (saveErr) {
+        console.warn('[handleCreateSubscriptionOrder] Error recording pending payment info:', saveErr);
+      }
     }
 
     return Response.json({
@@ -3946,15 +3876,17 @@ export async function handleCreateSubscriptionOrder(request, supabase) {
       }, { status: cfRes.status || 500, headers: cors });
     }
 
-    try {
-      await supabase.from('api_keys').update({
-        payment_gateway: 'cashfree',
-        last_payment_id: `pending:${cfOrderId}`,
-        subscription_plan: planKey,
-        subscription_amount: planAmount,
-      }).eq('id', keyId);
-    } catch (saveErr) {
-      console.warn('[handleCreateSubscriptionOrder] Error recording pending payment info:', saveErr);
+    if (!preserveActivePaidState) {
+      try {
+        await supabase.from('api_keys').update({
+          payment_gateway: 'cashfree',
+          last_payment_id: `pending:${cfOrderId}`,
+          subscription_plan: planKey,
+          subscription_amount: planAmount,
+        }).eq('id', keyId);
+      } catch (saveErr) {
+        console.warn('[handleCreateSubscriptionOrder] Error recording pending payment info:', saveErr);
+      }
     }
 
     return Response.json({
@@ -4084,19 +4016,31 @@ export async function handleVerifySubscription(request, supabase) {
     }, { status: 200, headers: cors });
   }
 
-  const isQuarterlyHint = (Number(keyRecord.subscription_amount) > 500) || cleanOrderId.includes('_3M_');
-  const planHint = keyRecord.subscription_plan === 'pro' ? 'pro' : 'growth';
-  const expectedAmount = Number(keyRecord.subscription_amount)
-    || (isQuarterlyHint ? (planHint === 'pro' ? 1422 : 852) : (planHint === 'pro' ? 499 : 299));
-
   let isPaid = false;
   let verifiedPaymentId = null;
+  let gatewayPlan = null;
+  let gatewayCycle = null;
+  let gatewayAmountInr = null;
   const isPhonePe = (gateway === 'phonepe') || String(order_id).startsWith('PP_');
 
   if (isPhonePe) {
     const pp = getPhonePeConfig();
     const status = await fetchOrderStatus(pp, order_id);
+    const metaPlan = status.data?.metaInfo?.udf2;
+    const metaCycle = status.data?.metaInfo?.udf3;
+    if (metaPlan === 'pro' || metaPlan === 'growth') gatewayPlan = metaPlan;
+    if (metaCycle === 'quarterly' || metaCycle === 'monthly') gatewayCycle = metaCycle;
     const paidPaise = status.data?.amount;
+    if (paidPaise !== undefined && Number.isFinite(Number(paidPaise))) {
+      gatewayAmountInr = Number(paidPaise) / 100;
+    }
+    const resolvedPlanForCheck = gatewayPlan || (keyRecord.subscription_plan === 'pro' ? 'pro' : 'growth');
+    const resolvedQuarterlyForCheck = gatewayCycle
+      ? gatewayCycle === 'quarterly'
+      : (cleanOrderId.includes('_3M_') || Number(keyRecord.subscription_amount) > 500);
+    const expectedAmount = (gatewayPlan || gatewayCycle)
+      ? (resolvedQuarterlyForCheck ? (resolvedPlanForCheck === 'pro' ? 1422 : 852) : (resolvedPlanForCheck === 'pro' ? 499 : 299))
+      : (Number(keyRecord.subscription_amount) || (resolvedQuarterlyForCheck ? (resolvedPlanForCheck === 'pro' ? 1422 : 852) : (resolvedPlanForCheck === 'pro' ? 499 : 299)));
     const amountOk = paidPaise === undefined || Number(paidPaise) >= expectedAmount * 100;
     if (status.ok && (status.data.state === 'COMPLETED' || status.data.code === 'PAYMENT_SUCCESS') && amountOk) {
       isPaid = true;
@@ -4114,6 +4058,20 @@ export async function handleVerifySubscription(request, supabase) {
       },
     });
     const cfOrder = await cfRes.json();
+    const tagPlan = cfOrder?.order_tags?.plan;
+    const tagCycle = cfOrder?.order_tags?.billing_cycle;
+    if (tagPlan === 'pro' || tagPlan === 'growth') gatewayPlan = tagPlan;
+    if (tagCycle === 'quarterly' || tagCycle === 'monthly') gatewayCycle = tagCycle;
+    if (cfOrder?.order_amount !== undefined && Number.isFinite(Number(cfOrder.order_amount))) {
+      gatewayAmountInr = Number(cfOrder.order_amount);
+    }
+    const resolvedPlanForCheck = gatewayPlan || (keyRecord.subscription_plan === 'pro' ? 'pro' : 'growth');
+    const resolvedQuarterlyForCheck = gatewayCycle
+      ? gatewayCycle === 'quarterly'
+      : (cleanOrderId.includes('_3M_') || Number(keyRecord.subscription_amount) > 500);
+    const expectedAmount = (gatewayPlan || gatewayCycle)
+      ? (resolvedQuarterlyForCheck ? (resolvedPlanForCheck === 'pro' ? 1422 : 852) : (resolvedPlanForCheck === 'pro' ? 499 : 299))
+      : (Number(keyRecord.subscription_amount) || (resolvedQuarterlyForCheck ? (resolvedPlanForCheck === 'pro' ? 1422 : 852) : (resolvedPlanForCheck === 'pro' ? 499 : 299)));
     const amountOk = cfOrder?.order_amount === undefined || Number(cfOrder.order_amount) >= expectedAmount;
     const tagKeyMatches = !cfOrder?.order_tags?.key_id || cfOrder.order_tags.key_id === keyId;
     if (cfRes.ok && cfOrder.order_status === 'PAID' && amountOk && tagKeyMatches) {
@@ -4131,7 +4089,9 @@ export async function handleVerifySubscription(request, supabase) {
   }
 
   // Payment verified! Apply billing cycle duration (30 days vs 90 days for quarterly / 3 months)
-  const isQuarterly = (Number(keyRecord.subscription_amount) > 500) || cleanOrderId.includes('_3M_');
+  const isQuarterly = gatewayCycle
+    ? gatewayCycle === 'quarterly'
+    : (cleanOrderId.includes('_3M_') || (gatewayAmountInr !== null && gatewayAmountInr > 500) || (Number(keyRecord.subscription_amount) > 500));
   const durationDays = isQuarterly ? 90 : 30;
 
   const now = new Date();
@@ -4140,11 +4100,13 @@ export async function handleVerifySubscription(request, supabase) {
   const baseMs = (currentExpiryMs > now.getTime()) ? currentExpiryMs : now.getTime();
   const expiresAt = new Date(baseMs + durationDays * 24 * 60 * 60 * 1000).toISOString();
 
-  const plan = keyRecord.subscription_plan || 'growth';
+  const plan = gatewayPlan || ((keyRecord.subscription_plan === 'pro' || keyRecord.subscription_plan === 'growth') ? keyRecord.subscription_plan : 'growth');
   const isPro = plan === 'pro';
   const monthlyQuota = isPro ? 25000 : 10000;
   const rateLimitRps = isPro ? 5 : 3;
-  const price = Number(keyRecord.subscription_amount) || (isQuarterly ? (isPro ? 1422 : 852) : (isPro ? 499 : 299));
+  const price = (gatewayAmountInr && gatewayAmountInr > 0 ? gatewayAmountInr : 0)
+    || Number(keyRecord.subscription_amount)
+    || (isQuarterly ? (isPro ? 1422 : 852) : (isPro ? 499 : 299));
 
   const updatePayload = {
     approval_status: 'approved',
@@ -4160,7 +4122,7 @@ export async function handleVerifySubscription(request, supabase) {
     orders_enabled: isPro,
     allowed_endpoints: isPro ? ['catalog', 'stock', 'product', 'orders'] : ['catalog', 'stock', 'product'],
     payment_gateway: isPhonePe ? 'phonepe' : 'cashfree',
-    last_payment_id: order_id,
+    last_payment_id: cleanOrderId,
     updated_at: now.toISOString(),
   };
 
@@ -4169,7 +4131,7 @@ export async function handleVerifySubscription(request, supabase) {
   if (isSandboxKey(keyRecord)) {
     upgradedRawKey = generateRawApiKeyServer(false);
     updatePayload.key_hash = await hashApiKey(upgradedRawKey);
-    updatePayload.key_prefix = `${upgradedRawKey.slice(0, 14)}...${upgradedRawKey.slice(-4)}`;
+    updatePayload.key_prefix = maskApiKeyPrefix(upgradedRawKey);
   }
 
   let updatedKey = null;
