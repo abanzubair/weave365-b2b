@@ -422,7 +422,10 @@ function parseZoneResult(data, effectiveDays) {
  * @returns {Promise<{ status: 'ok'|'unconfigured'|'error', data: any|null, meta: any|null, error: string|null }>}
  */
 export async function fetchCloudflareAnalytics(range = '30d', env = null) {
-  const token = getEdgeEnvVar('CLOUDFLARE_API_TOKEN', env)?.trim();
+  const token = (
+    getEdgeEnvVar('CF_ANALYTICS_API_TOKEN', env) ||
+    getEdgeEnvVar('CLOUDFLARE_API_TOKEN', env)
+  )?.trim();
   const accountId = getEdgeEnvVar('CLOUDFLARE_ACCOUNT_ID', env)?.trim();
   const siteTag = getEdgeEnvVar('CLOUDFLARE_RUM_SITE_TAG', env)?.trim();
   const zoneId = getEdgeEnvVar('CLOUDFLARE_ZONE_ID', env)?.trim();
