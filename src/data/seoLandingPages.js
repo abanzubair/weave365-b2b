@@ -354,10 +354,6 @@ export const seoLandingPages = {
         a: "We ship international orders using premier express cargo lines (DHL, FedEx, UPS). We supply all required export documents, commercial invoices, and packing lists to ensure smooth entry into import countries."
       },
       {
-        q: "Can I schedule a live video call to inspect current warehouse inventory?",
-        a: "Yes, our registered boutique partners and bulk buyers can schedule live video inventory walk-throughs with our Varanasi showroom managers to inspect fabrics, drape quality, and new arrivals."
-      },
-      {
         q: "Do you support private labeling for global brands?",
         a: "Yes. For wholesale boutique buyers, we can attach custom private labels, brand tags, and bespoke boutique wash-care instructions onto sarees prior to global dispatch."
       }

@@ -122,6 +122,12 @@
 }
 
 .partner-atelier-view.is-sourcing-partners .atelier-hero-section {
+  /* Full visible viewport below sticky header (75px desktop); svh avoids mobile URL-bar jumps */
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 75px);
+  min-height: calc(100svh - 75px);
+  padding-block: clamp(2.5rem, 4.5vw, 4rem);
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--sp-cream) 82%, var(--sp-lilac)) 0%,
@@ -919,6 +925,14 @@
   }
 }
 
+@media (max-width: 1023px) {
+  /* Sticky header is 64px below 1024px; lock to svh so hiding browser toolbars on scroll never jumps */
+  .partner-atelier-view.is-sourcing-partners .atelier-hero-section {
+    min-height: calc(100vh - 64px);
+    min-height: calc(100svh - 64px);
+  }
+}
+
 @media (max-width: 640px) {
   .atelier-nav-bar {
     top: 60px;
@@ -927,6 +941,10 @@
 
   .atelier-hero-section {
     padding: 1.5rem var(--site-padding) 3.5rem;
+  }
+
+  .partner-atelier-view.is-sourcing-partners .atelier-hero-section {
+    padding-block: 1.5rem 2.5rem;
   }
 
   .maison-title {

@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ChevronDown, ArrowRight, ShieldCheck, CheckCircle } from '../components/icons.jsx';
-import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
 import { seoLandingPages } from '../data/seoLandingPages.js';
 import { BUSINESS_FACTS } from '../data/businessFacts.js';
-import { trackWhatsAppClick } from '../utils/analytics.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
 import '../styles/weaveComparisonGuide.css';
 
@@ -14,10 +12,6 @@ const COMPARISON_META_DESC =
 export function WeaveComparisonGuidePage({ navigate }) {
   const pageData = seoLandingPages['handloom-vs-powerloom-guide'] || seoLandingPages['handloom-vs-semi-handloom-vs-powerloom-guide'] || {};
   const [openFaq, setOpenFaq] = useState(null);
-
-  const inspectionWaLink = `https://wa.me/${BUSINESS_FACTS.contact.whatsapp}?text=${encodeURIComponent(
-    'Hi Weave 365, I would like a close-up reverse-weave / loom inspection video for a Banarasi saree.'
-  )}`;
 
   // Synchronize dynamic head titles on client route switches
   useEffect(() => {
@@ -81,15 +75,15 @@ export function WeaveComparisonGuidePage({ navigate }) {
       caption: 'Hand-guided shuttle tension creates subtle organic texture along the weave that high-speed powerlooms cannot replicate.',
     },
     {
-      src: 'https://assets.weave365.com/saree/111001/red-banarasi-katan-silk-saree-for-wedding-weave-365-111001-0.jpg',
-      alt: 'Red Banarasi Katan Silk Saree semi-handloom reference SKU 111001',
+      src: 'https://assets.weave365.com/saree/111001/red-banarasi-katan-silk-saree-for-wedding-weave-365-111001-2.jpeg',
+      alt: 'Close-up of Red Banarasi Katan Silk Saree zari motifs and border SKU 111001',
       badge: 'Semi-Handloom · SKU 111001',
       title: 'Pure Katan Silk Reference',
       caption: 'Rich sheen, crisp drape & denser hand-guided zari work (live catalog base ₹12,600, 900g).',
     },
     {
-      src: 'https://assets.weave365.com/saree/102001/copper-soft-silk-banarasi-saree-wholesale-102001-0.jpg',
-      alt: 'Copper Soft Silk Banarasi Saree powerloom reference SKU 102001',
+      src: 'https://assets.weave365.com/saree/102001/copper-soft-silk-banarasi-saree-wholesale-102001-1.jpg',
+      alt: 'Copper Soft Silk Banarasi Saree drape and motif reference SKU 102001',
       badge: 'Powerloom · SKU 102001',
       title: 'Powerloom Soft Silk Reference',
       caption: 'Uniform automated weave with consistent motif spacing for budget-friendly retail (live catalog base ₹1,344–₹2,184 avg, 741g).',
@@ -116,7 +110,6 @@ export function WeaveComparisonGuidePage({ navigate }) {
 
       {/* Magazine Hero */}
       <header className="weave-guide-hero">
-        <span className="kicker">{pageData.introTitle || "Weave Comparison"}</span>
         <h1>{pageData.h1 || "Handloom vs Semi Handloom vs Powerloom, What is the Real Difference"}</h1>
         <div className="divider"></div>
         <p className="tagline">Flip the saree over: check reverse zari floats, Silk Mark QR seal, loom tension, burn ash &amp; live INR price band before you pay.</p>
@@ -159,7 +152,6 @@ export function WeaveComparisonGuidePage({ navigate }) {
                     loading="lazy"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
-                  <span className="weave-comparison-badge">{item.badge}</span>
                 </div>
                 <figcaption style={{ padding: '1rem 1.25rem' }}>
                   <h3 style={{ margin: '0 0 0.4rem', fontSize: 'var(--text-base)', fontWeight: 600, color: 'var(--editorial-gold-dark)' }}>
@@ -295,44 +287,49 @@ export function WeaveComparisonGuidePage({ navigate }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '1.5rem',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 'clamp(2rem, 4vw, 3.5rem)',
+              alignItems: 'start',
             }}
           >
-            <div
-              style={{
-                border: '1px solid var(--editorial-border)',
-                borderRadius: '12px',
-                background: 'var(--neutral-0)',
-                padding: '1.75rem',
-                boxShadow: 'var(--editorial-shadow)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem', color: 'var(--editorial-gold-dark)' }}>
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  marginBottom: '1.1rem',
+                  paddingBottom: '0.65rem',
+                  borderBottom: '1px solid var(--editorial-border)',
+                  color: 'var(--editorial-gold-dark)',
+                }}
+              >
                 <ShieldCheck size={20} />
                 <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 600 }}>Silk Mark QR Verification Steps</h3>
               </div>
-              <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', color: 'var(--neutral-600)', fontSize: 'var(--text-sm)', fontWeight: 500, lineHeight: 1.6 }}>
+              <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', color: 'var(--neutral-600)', fontSize: 'var(--text-sm)', fontWeight: 500, lineHeight: 1.65 }}>
                 {silkMarkSteps.map((step, i) => (
                   <li key={i}>{step}</li>
                 ))}
               </ol>
             </div>
 
-            <div
-              style={{
-                border: '1px solid var(--editorial-border)',
-                borderRadius: '12px',
-                background: 'var(--neutral-0)',
-                padding: '1.75rem',
-                boxShadow: 'var(--editorial-shadow)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem', color: 'var(--editorial-gold-dark)' }}>
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  marginBottom: '1.1rem',
+                  paddingBottom: '0.65rem',
+                  borderBottom: '1px solid var(--editorial-border)',
+                  color: 'var(--editorial-gold-dark)',
+                }}
+              >
                 <CheckCircle size={20} />
                 <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 600 }}>Burn-Test &amp; Float-Thread Check</h3>
               </div>
-              <ul style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', color: 'var(--neutral-600)', fontSize: 'var(--text-sm)', fontWeight: 500, lineHeight: 1.6 }}>
+              <ul style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', color: 'var(--neutral-600)', fontSize: 'var(--text-sm)', fontWeight: 500, lineHeight: 1.65 }}>
                 {burnTestPoints.map((pt, i) => (
                   <li key={i}>{pt}</li>
                 ))}
@@ -340,65 +337,18 @@ export function WeaveComparisonGuidePage({ navigate }) {
               <p
                 style={{
                   margin: '1.25rem 0 0',
-                  padding: '0.75rem 1rem',
-                  borderRadius: '8px',
-                  background: 'var(--slate-100)',
-                  border: '1px solid var(--editorial-border)',
+                  paddingLeft: '0.9rem',
+                  borderLeft: '2px solid var(--editorial-gold-dark)',
                   fontSize: 'var(--text-xs)',
                   fontWeight: 600,
                   color: 'var(--neutral-750)',
-                  lineHeight: 1.5,
+                  lineHeight: 1.55,
                 }}
               >
                 Safety Note: Keep a cup of water nearby and only test a single detached thread from an inner seam—never apply a flame directly to a finished saree, zari border, or tassel.
               </p>
             </div>
           </div>
-        </section>
-
-        {/* Live Reverse-Weave Video Inspection Callout (no fake VideoObject schema) */}
-        <section
-          aria-label="Request Reverse-Weave Inspection Video"
-          style={{
-            maxWidth: '1100px',
-            margin: '0 auto 5rem',
-            border: '1px solid var(--editorial-border)',
-            borderRadius: '12px',
-            background: 'var(--slate-100)',
-            padding: '2rem',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1.5rem',
-          }}
-        >
-          <div style={{ flex: '1 1 320px' }}>
-            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--editorial-gold-dark)' }}>
-              Direct Loom Transparency
-            </span>
-            <h2 style={{ margin: '0.35rem 0 0.6rem', fontFamily: 'var(--font-hero-heading, serif)', fontSize: 'var(--text-2xl)', fontWeight: 400, color: 'var(--editorial-gold-dark)' }}>
-              Want a Reverse-Weave &amp; Drape Video Before Ordering?
-            </h2>
-            <p style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 500, lineHeight: 1.65, color: 'var(--neutral-600)' }}>
-              Before dispatching any wholesale lot or B2B trial pack, our Varanasi team shares close-up natural-light inspection clips showing the front pallu, reverse zari floats, and selvedge finish.
-            </p>
-          </div>
-          <a
-            href={inspectionWaLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="editorial-btn editorial-btn-primary"
-            onClick={() =>
-              trackWhatsAppClick({
-                source: 'weave_guide_video_request',
-                label: 'Request Reverse-Weave Video',
-              })
-            }
-          >
-            <WhatsappIcon size={18} />
-            <span>Request Loom Video on WhatsApp</span>
-          </a>
         </section>
 
         {/* Sourcing Sorter / Checklist Steps */}
@@ -409,7 +359,6 @@ export function WeaveComparisonGuidePage({ navigate }) {
             <div className="weave-steps-grid">
               {pageData.buyerGuideSections.map((step, idx) => (
                 <div className="weave-step-card" key={idx}>
-                  <div className="step-num">0{idx + 1}</div>
                   <h3>{step.title.replace(/^\d+\.\s*/, '')}</h3>
                   <p>{step.content}</p>
                 </div>
@@ -498,7 +447,7 @@ export function WeaveComparisonGuidePage({ navigate }) {
         <section className="weave-cta-panel">
           <h2>Source Varanasi Weaves with Absolute Transparency</h2>
           <p>
-            Join over 2,000+ verified boutiques, exporters, and resellers sourcing directly from Varanasi weavers with transparent pricing grades.
+            Join over 200+ verified boutiques, exporters, and resellers sourcing directly from Varanasi weavers with transparent pricing grades.
           </p>
           <div className="weave-cta-buttons">
             <a

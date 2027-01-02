@@ -134,7 +134,7 @@ Immediately display the WhatsApp handoff button (pre-filled with a 1-line summar
 | :--- | :--- | :--- |
 | **Bulk / Custom Pricing** | *"What is your rate for 100 sarees?"* | Share general wholesale overview, then hand off to WhatsApp for tiered quotation. |
 | **Custom Weaving / Private Label** | *"Can you weave my own border design?"* | Share MOQ basics (from 4 pcs handloom / 50 pcs powerloom), then hand off for technical review. |
-| **Media / Fabric Verification** | *"Can you send a drape video of this saree?"* | Confirm the team can share close-ups/videos on WhatsApp and hand off. |
+| **Media / Fabric Verification** | *"Can you send a drape video of this saree?"* | Explain clearly that custom drape/inspection videos aren't offered; point visitors to the catalog photos and fabric specifications on the product page, then hand off for other questions. |
 | **Order / Tracking / Claim Issue** | *"My order hasn't arrived / saree has a defect."* | Remind about order ID + unboxing video (if defect/damage), then hand off to support on WhatsApp. |
 | **Unknown / Unlisted Fact** | Any question outside this KB or live catalog | State clearly you don't have that exact detail and hand off to WhatsApp. |
 

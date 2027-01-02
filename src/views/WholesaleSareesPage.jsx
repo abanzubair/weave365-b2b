@@ -301,7 +301,7 @@ export function WholesaleSareesPage({ navigate }) {
     },
     {
       q: 'How does Weave 365 verify fabric quality and authentic weaving without middlemen?',
-      a: 'Every saree undergoes a rigorous 4-point artisan quality audit before packing—inspecting warp-weft alignment, zari float trimming, weave uniformity, and fabric finish. We provide 100% material transparency by detailing yarn composition (pure silk, semi-silk, organza, tissue) on tech specs, and provide high-definition inspection videos and weave swatches so buyers can order with complete peace of mind.'
+      a: 'Every saree undergoes a rigorous 4-point artisan quality audit before packing—inspecting warp-weft alignment, zari float trimming, weave uniformity, and fabric finish. We provide 100% material transparency by detailing yarn composition (pure silk, semi-silk, organza, tissue) on tech specs so buyers can order with complete peace of mind.'
     },
     {
       q: 'Can overseas boutiques and international retailers import wholesale Banarasi sarees directly from Varanasi?',

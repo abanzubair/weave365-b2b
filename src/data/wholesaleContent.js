@@ -211,7 +211,7 @@ export const WHOLESALE_CONTENT = {
       {
         question: 'Do you guarantee color accuracy and consistent dye batches?',
         answer:
-          'We photograph every wholesale design under neutral studio lighting so colors stay true to the loom finish. Minor 5–8% shade variation can occur across screens or hand-dyed batches, and matching dye batches are grouped together when packed. Before dispatch on bulk orders, you can request a quick video check on WhatsApp.',
+          'We photograph every wholesale design under neutral studio lighting so colors stay true to the loom finish. Minor 5–8% shade variation can occur across screens or hand-dyed batches, and matching dye batches are grouped together when packed.',
       },
       {
         question: 'How do you verify fabric purity and weaving quality?',
@@ -264,7 +264,7 @@ export const WHOLESALE_CONTENT = {
   },
 
   finalCta: {
-    title: 'Need a Custom Assortment or Live Video Check?',
+    title: 'Need a Custom Assortment or Wholesale Quote?',
     description: `Connect directly with our ${BUSINESS_FACTS.address.addressLocality} wholesale desk (${BUSINESS_FACTS.openingHoursLabel}) for curated sets, export quotes, or ${BUSINESS_FACTS.moq.customWeaving}-piece custom weaving.`,
     primaryLabel: 'Browse All Wholesale',
     primaryHref: '/wholesale/products',

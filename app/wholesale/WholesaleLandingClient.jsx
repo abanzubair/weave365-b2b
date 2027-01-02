@@ -1163,7 +1163,7 @@ export default function WholesaleLandingClient({
                 Varanasi Wholesale Desk
               </h2>
               <p className="ws-edge-body">
-                Visit our Chowk hub for in-person sample reviews or message our wholesale team directly on WhatsApp for today&apos;s ready stock, video checks, and export quotes.
+                Visit our Chowk hub for in-person sample reviews or message our wholesale team directly on WhatsApp for today&apos;s ready stock and export quotes.
               </p>
               <div className="ws-desk-card__actions">
                 <a
