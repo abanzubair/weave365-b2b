@@ -530,12 +530,6 @@ export const ProductCard = memo(function ProductCard({
       addToCart(product, selectedVariant, 1, { colorName: defaultColor });
       emitCardAddToCart(defaultColor);
     }
-    useStorefront.getState().setCartOpen(false);
-    if (typeof navigate === 'function') {
-      navigate('checkout');
-    } else if (typeof window !== 'undefined') {
-      window.location.href = '/checkout';
-    }
   };
 
   const handleBuyNowClick = (e) => {

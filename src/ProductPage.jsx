@@ -2421,12 +2421,23 @@ export function ProductDetail({
                       <span>Sell This Product</span>
                     </button>
 
-                    {showSellPanel && (
+                    {showSellPanel && (() => {
+                      const resellerRestrictionLabel = !priceAccess?.isLoggedIn
+                        ? 'Login required'
+                        : isLocked
+                          ? 'Account locked'
+                          : isProfileIncomplete
+                            ? 'Complete profile required'
+                            : isCustomer
+                              ? 'Business account required'
+                              : '';
+
+                      return (
                       <div className={`product-page-popover sell-popover ${isClosing ? 'closing' : ''}`} ref={sheetRef}>
                         <div className="sheet-header">
                           <span className="sheet-title">Reseller Tools</span>
                           <button type="button" className="sheet-close" onClick={handleClosePanel} aria-label="Close panel">
-                            <X size={16} strokeWidth={2.5} />
+                            <X size={15} strokeWidth={2} />
                           </button>
                         </div>
 
@@ -2458,22 +2469,13 @@ export function ProductDetail({
                               setWhatsappShareOpen(true);
                             }}
                           >
-                            <div className="item-icon share"><Share2 size={20} /></div>
+                            <div className="item-icon share"><Share2 size={17} /></div>
                             <div className="item-copy">
                               <strong>Share on Social Media</strong>
-                              {!priceAccess?.isLoggedIn ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                              ) : isLocked ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
-                              ) : isProfileIncomplete ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
-                              ) : isCustomer ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
-                              ) : (
-                                <span>Custom margin & unbranded specs</span>
+                              {!resellerRestrictionLabel && (
+                                <span>Custom margin &amp; unbranded specs</span>
                               )}
                             </div>
-                            <ChevronRight size={18} className="item-chevron" />
                           </button>
 
                           <button
@@ -2505,22 +2507,13 @@ export function ProductDetail({
                             }}
                             disabled={isDownloading}
                           >
-                            <div className="item-icon download"><Download size={20} /></div>
+                            <div className="item-icon download"><Download size={17} /></div>
                             <div className="item-copy">
                               <strong>{isDownloading ? 'Downloading...' : 'Download Photos'}</strong>
-                              {!priceAccess?.isLoggedIn ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Login required</span></span>
-                              ) : isLocked ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
-                              ) : isProfileIncomplete ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
-                              ) : isCustomer ? (
-                                <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Business account required</span></span>
-                              ) : (
-                                <span>HD images & spec details</span>
+                              {!resellerRestrictionLabel && (
+                                <span>HD images &amp; spec details</span>
                               )}
                             </div>
-                            <ChevronRight size={18} className="item-chevron" />
                           </button>
 
                           {priceAccess?.resellerDashboardEnabled && (
@@ -2542,21 +2535,23 @@ export function ProductDetail({
                                 setShowShareModal(true);
                               }}
                             >
-                              <div className="item-icon link"><Store size={20} /></div>
+                              <div className="item-icon link"><Store size={17} /></div>
                               <div className="item-copy">
                                 <strong>Add to My Website</strong>
-                                {isLocked ? (
-                                  <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Account locked</span></span>
-                                ) : isProfileIncomplete && (
-                                  <span className="item-restricted-hint"><LockKeyhole size={13} style={{ flexShrink: 0 }} /><span className="hint-text">Complete profile required</span></span>
-                                )}
                               </div>
-                              <ChevronRight size={18} className="item-chevron" />
                             </button>
                           )}
                         </div>
+
+                        {resellerRestrictionLabel && (
+                          <div className="popover-restriction-note">
+                            <LockKeyhole size={12} style={{ flexShrink: 0 }} />
+                            <span>{resellerRestrictionLabel}</span>
+                          </div>
+                        )}
                       </div>
-                    )}
+                      );
+                    })()}
                   </div>
 
                   <button

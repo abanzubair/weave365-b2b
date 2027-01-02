@@ -362,7 +362,6 @@ export function SiteHeader(props) {
 
         {/* 1. Log In / User Name Dropdown Button */}
         <div className="nav-item-dropdown account-dropdown-container" ref={profileRef}>
-          {/* Desktop Auth / User Button */}
           {(() => {
             const pct = profileCompletion ? profileCompletion.percentage : 100;
             const isDone = pct >= 100;
@@ -396,115 +395,118 @@ export function SiteHeader(props) {
                 }
               : undefined;
             return (
-              <button
-                type="button"
-                className={`${activeUser ? `nav-account-pill-btn${!isDone ? ' is-incomplete' : ''}` : 'nav-auth-pill-btn'} ${pageAccent.cls} desktop-only-action`}
-                style={pillStyle}
-                title={activeUser ? `Profile ${pct}% complete` : undefined}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (activeUser) {
-                    setDropdownOpen(dropdownOpen === 'account' ? null : 'account');
-                  } else {
-                    if (navigate) navigate('signup');
-                    else window.location.href = '/signup';
-                  }
-                }}
-              >
-                <span>{userDisplayName}</span>
-              </button>
+              <>
+                {/* Desktop Auth / User Button */}
+                <button
+                  type="button"
+                  className={`${activeUser ? `nav-account-pill-btn${!isDone ? ' is-incomplete' : ''}` : 'nav-auth-pill-btn'} ${pageAccent.cls} desktop-only-action`}
+                  style={pillStyle}
+                  title={activeUser ? `Profile ${pct}% complete` : undefined}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (activeUser) {
+                      setDropdownOpen(dropdownOpen === 'account' ? null : 'account');
+                    } else {
+                      if (navigate) navigate('signup');
+                      else window.location.href = '/signup';
+                    }
+                  }}
+                >
+                  <span>{userDisplayName}</span>
+                </button>
+
+                {/* Mobile User Icon */}
+                <button
+                  type="button"
+                  className={`premium-icon-btn mobile-user-trigger mobile-only-action ${dropdownOpen === 'account' ? 'active' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (activeUser) {
+                      setDropdownOpen(dropdownOpen === 'account' ? null : 'account');
+                    } else {
+                      if (navigate) navigate('signup');
+                      else window.location.href = '/signup';
+                    }
+                  }}
+                  aria-label="Account Menu"
+                >
+                  <User size={20} strokeWidth={1.5} style={{ clipPath: 'inset(0 0 18.5% 0)' }} />
+                </button>
+
+                {activeUser && (
+                  <DropdownPortal anchorRef={profileRef} align="right" isOpen={dropdownOpen === 'account'}>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (navigate) navigate('admin');
+                          else window.location.href = '/admin';
+                          setDropdownOpen(null);
+                        }}
+                      >
+                        Admin Panel
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (navigate) navigate('account');
+                        else window.location.href = '/account';
+                        setDropdownOpen(null);
+                      }}
+                    >
+                      My Account
+                    </button>
+                    {isProfileIncomplete && (
+                      <button
+                        type="button"
+                        className={`dropdown-complete-profile-btn ${pageAccent.cls}`}
+                        onClick={() => {
+                          if (navigate) navigate('account', null, null, { tab: 'profile' });
+                          else window.location.href = '/account?tab=profile';
+                          setDropdownOpen(null);
+                        }}
+                      >
+                        Complete Profile ({profileCompletion?.percentage ?? 0}%)
+                      </button>
+                    )}
+                    {showCart && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCartOpen(true);
+                          setDropdownOpen(null);
+                        }}
+                      >
+                        My Cart{displayCartCount > 0 ? ` (${displayCartCount})` : ''}
+                      </button>
+                    )}
+                    {showCartAndFavorites && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (navigate) navigate('favorites');
+                          else window.location.href = '/favorites';
+                          setDropdownOpen(null);
+                        }}
+                      >
+                        Favorites
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleSignOut();
+                        setDropdownOpen(null);
+                      }}
+                    >
+                      Log Out
+                    </button>
+                  </DropdownPortal>
+                )}
+              </>
             );
           })()}
-
-          {/* Mobile User Icon */}
-          <button
-            type="button"
-            className={`premium-icon-btn mobile-user-trigger mobile-only-action ${dropdownOpen === 'account' ? 'active' : ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (activeUser) {
-                setDropdownOpen(dropdownOpen === 'account' ? null : 'account');
-              } else {
-                if (navigate) navigate('signup');
-                else window.location.href = '/signup';
-              }
-            }}
-            aria-label="Account Menu"
-          >
-            <User size={20} strokeWidth={1.5} style={{ clipPath: 'inset(0 0 18.5% 0)' }} />
-          </button>
-
-          {activeUser && (
-            <DropdownPortal anchorRef={profileRef} align="right" isOpen={dropdownOpen === 'account'}>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (navigate) navigate('admin');
-                    else window.location.href = '/admin';
-                    setDropdownOpen(null);
-                  }}
-                >
-                  Admin Panel
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  if (navigate) navigate('account');
-                  else window.location.href = '/account';
-                  setDropdownOpen(null);
-                }}
-              >
-                My Account
-              </button>
-              {isProfileIncomplete && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (navigate) navigate('account', null, null, { tab: 'profile' });
-                    else window.location.href = '/account?tab=profile';
-                    setDropdownOpen(null);
-                  }}
-                  style={{ color: 'var(--amber-700)', fontWeight: 600 }}
-                >
-                  Complete Profile ({profileCompletion?.percentage ?? 0}%)
-                </button>
-              )}
-              {showCart && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCartOpen(true);
-                    setDropdownOpen(null);
-                  }}
-                >
-                  My Cart{displayCartCount > 0 ? ` (${displayCartCount})` : ''}
-                </button>
-              )}
-              {showCartAndFavorites && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (navigate) navigate('favorites');
-                    else window.location.href = '/favorites';
-                    setDropdownOpen(null);
-                  }}
-                >
-                  Favorites
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  handleSignOut();
-                  setDropdownOpen(null);
-                }}
-              >
-                {isProfileIncomplete ? 'Log Out & Browse as Guest' : 'Log Out'}
-              </button>
-            </DropdownPortal>
-          )}
         </div>
 
         <button 

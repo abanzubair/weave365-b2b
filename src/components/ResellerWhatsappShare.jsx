@@ -3,7 +3,7 @@
  * Purpose: Interactive modal enabling wholesale resellers to customize price markups (percentage or flat)
  * and generate copy-paste product specs with pristine images to share with clients via WhatsApp.
  */
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useId } from 'react';
 import { createPortal } from 'react-dom';
 import '../styles/resellerWhatsappShare.css';
 import { X, Share2 } from './icons.jsx';
@@ -43,18 +43,21 @@ export function ResellerWhatsappShare({
   };
   const [mode, setMode] = useState('percentage');
   const [markupValue, setMarkupValue] = useState('20');
+  const [customMessage, setCustomMessage] = useState(null);
   const [copyState, setCopyState] = useState('idle');
   const [imageShareState, setImageShareState] = useState('idle');
   const [preparedFiles, setPreparedFiles] = useState([]);
   const [isPreparingImages, setIsPreparingImages] = useState(false);
+  const previewTextareaId = useId();
 
-  // Reset image state inline during render when modal reopens (no stale flash)
+  // Reset image and draft state inline during render when modal reopens (no stale flash)
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
     if (open) {
       setPreparedFiles([]);
       setIsPreparingImages(true);
+      setCustomMessage(null);
     }
   }
 
@@ -83,7 +86,7 @@ export function ResellerWhatsappShare({
     () => calculateCustomerPrice(basePrice || 0, mode, markupValue),
     [basePrice, mode, markupValue],
   );
-  const message = useMemo(
+  const generatedMessage = useMemo(
     () => buildCustomerProductMessage({
       product,
       variant: activeVariant,
@@ -93,6 +96,7 @@ export function ResellerWhatsappShare({
     }),
     [customerPriceValue, product, safeQuantity, selectedColorName, activeVariant],
   );
+  const message = customMessage !== null ? customMessage : generatedMessage;
   const whatsappUrl = useMemo(() => buildWhatsappShareUrl(message), [message]);
 
   useEffect(() => {
@@ -234,10 +238,10 @@ export function ResellerWhatsappShare({
         <div className="reseller-share-controls">
           <div className="reseller-control-group">
             <span className="reseller-control-label">Markup type</span>
-            <div className="reseller-markup-tabs">
-              <button type="button" className={mode === 'percentage' ? 'active' : ''} onClick={() => setMode('percentage')}>%</button>
-              <button type="button" className={mode === 'amount' ? 'active' : ''} onClick={() => setMode('amount')}>+ Amount</button>
-              <button type="button" className={mode === 'final' ? 'active' : ''} onClick={() => setMode('final')}>Final</button>
+            <div className="reseller-markup-tabs" data-active={mode}>
+              <button type="button" className={mode === 'percentage' ? 'active' : ''} onClick={() => { setMode('percentage'); setCustomMessage(null); }}>%</button>
+              <button type="button" className={mode === 'amount' ? 'active' : ''} onClick={() => { setMode('amount'); setCustomMessage(null); }}>+ Amount</button>
+              <button type="button" className={mode === 'final' ? 'active' : ''} onClick={() => { setMode('final'); setCustomMessage(null); }}>Final</button>
             </div>
           </div>
 
@@ -250,15 +254,38 @@ export function ResellerWhatsappShare({
               min="0"
               step={mode === 'percentage' ? '1' : '10'}
               value={markupValue}
-              onChange={(event) => setMarkupValue(event.target.value)}
+              onChange={(event) => {
+                setMarkupValue(event.target.value);
+                setCustomMessage(null);
+              }}
             />
           </div>
         </div>
 
-        <label className="reseller-message-preview">
-          <span className="reseller-control-label">WhatsApp message preview</span>
-          <textarea readOnly rows={10} value={message} />
-        </label>
+        <div className="reseller-message-preview">
+          <div className="reseller-preview-head">
+            <label htmlFor={previewTextareaId} className="reseller-control-label">
+              WhatsApp message preview
+            </label>
+            {customMessage !== null && (
+              <button
+                type="button"
+                className="reseller-reset-btn"
+                onClick={() => setCustomMessage(null)}
+              >
+                Reset
+              </button>
+            )}
+          </div>
+          <div className="reseller-preview-box">
+            <textarea
+              id={previewTextareaId}
+              rows={10}
+              value={message}
+              onChange={(event) => setCustomMessage(event.target.value)}
+            />
+          </div>
+        </div>
 
         <div className="reseller-share-actions">
           <button type="button" className="secondary-button" onClick={copyMessage}>
@@ -267,9 +294,6 @@ export function ResellerWhatsappShare({
           <button 
             type="button" 
             className="primary-button" 
-            style={{ 
-              background: isPreparingImages ? 'var(--slate-500)' : undefined
-            }}
             onClick={shareImageAndMessage} 
             disabled={imageShareState === 'preparing' || (isPreparingImages && preparedFiles.length === 0)}
           >

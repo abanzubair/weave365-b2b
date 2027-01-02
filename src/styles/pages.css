@@ -110,6 +110,80 @@ button {
   box-shadow: 0 2px 8px rgba(31, 20, 13, 0.04);
 }
 
+/* Match .nav-account-pill-btn colors (including page-scoped accents) */
+.dropdown-menu button.dropdown-complete-profile-btn {
+  background: var(--blue-50) !important;
+  color: var(--slate-900) !important;
+  font-weight: var(--fw-semibold) !important;
+  border: 1.5px solid var(--blue-200) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn:hover {
+  background: var(--blue-100) !important;
+  color: var(--slate-900) !important;
+  border-color: var(--blue-600) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-teal {
+  background: var(--teal-50) !important;
+  border-color: var(--teal-100) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-teal:hover {
+  background: var(--teal-100) !important;
+  border-color: var(--wholesale-teal) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-blue {
+  background: var(--blue-50) !important;
+  border-color: var(--blue-200) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-blue:hover {
+  background: var(--blue-100) !important;
+  border-color: var(--blue-600) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-orchid {
+  background: color-mix(in srgb, var(--pink-50) 75%, var(--indigo-50)) !important;
+  border-color: color-mix(in srgb, var(--pink-100) 75%, var(--indigo-100)) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-orchid:hover {
+  background: color-mix(in srgb, var(--pink-100) 75%, var(--indigo-100)) !important;
+  border-color: color-mix(in srgb, var(--pink-600) 68%, var(--indigo-600)) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-sky {
+  background: color-mix(in srgb, var(--wl-sky) 14%, var(--neutral-0)) !important;
+  border-color: color-mix(in srgb, var(--wl-sky) 28%, var(--neutral-0)) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-sky:hover {
+  background: color-mix(in srgb, var(--wl-sky) 26%, var(--neutral-0)) !important;
+  border-color: var(--wl-azure) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-terracotta {
+  background: color-mix(in srgb, var(--sp-periwinkle) 28%, var(--sp-cream)) !important;
+  border-color: color-mix(in srgb, var(--sp-periwinkle) 42%, var(--sp-cream)) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-terracotta:hover {
+  background: color-mix(in srgb, var(--sp-periwinkle) 36%, var(--sp-lilac)) !important;
+  border-color: var(--sp-terracotta) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-coral {
+  background: color-mix(in srgb, var(--ds-cream) 72%, var(--neutral-0)) !important;
+  border-color: color-mix(in srgb, var(--ds-blush) 55%, var(--ds-peach)) !important;
+}
+
+.dropdown-menu button.dropdown-complete-profile-btn.accent-coral:hover {
+  background: color-mix(in srgb, var(--ds-peach) 65%, var(--ds-blush)) !important;
+  border-color: var(--ds-coral) !important;
+}
+
 /* ── Business Mega Menu (desktop) ── */
 .business-mega-menu {
   min-width: 900px !important;
