@@ -322,6 +322,12 @@
     font-size: var(--small-size);
     font-weight: var(--small-weight);
   }
+
+  .reseller-faqs-page .w365-faq-answer,
+  .reseller-faqs-page .w365-faq-answer p {
+    font-size: var(--body-size);
+    font-weight: var(--body-weight);
+  }
 }
 
 /* Dark Mode Support */
