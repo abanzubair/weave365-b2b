@@ -451,7 +451,7 @@ export function DropshippingPage({ navigate, openAuth }) {
                   <span className="ds-wl-url">yourbrand.com/store</span>
                 </div>
                 <img
-                  src="/images/white-label-catalogue.webp"
+                  src="https://assets.weave365.com/assets/banner/white-label/white-label-catalogue.webp"
                   alt=""
                   className="ds-wl-img"
                   loading="lazy"
@@ -462,7 +462,7 @@ export function DropshippingPage({ navigate, openAuth }) {
 
               <div className="ds-wl-mobile" aria-hidden="true">
                 <img
-                  src="/images/white-label-mobile.webp"
+                  src="https://assets.weave365.com/assets/banner/white-label/white-label-mobile.webp"
                   alt=""
                   className="ds-wl-img"
                   loading="lazy"

@@ -36,8 +36,8 @@ export const partnerPages = {
       ariaLabel:
         'Live screenshots of the Weave 365 Banarasi catalogue and product detail page for white-label partners.',
       backdropAccentImage: 'https://assets.weave365.com/assets/banner/white-label/white-label-hero-sky.avif',
-      desktopScreenshot: '/images/white-label-catalogue.webp',
-      mobileScreenshot: '/images/white-label-mobile.webp',
+      desktopScreenshot: 'https://assets.weave365.com/assets/banner/white-label/white-label-catalogue.webp',
+      mobileScreenshot: 'https://assets.weave365.com/assets/banner/white-label/white-label-mobile.webp',
     },
     pillars: [
       {
