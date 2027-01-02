@@ -9,6 +9,20 @@
   --wholesale-teal: #1d7874;
   --hero-navy: #15284f;
 
+  /* Wholesale Sage-Cream Palette (extracted from R2 sage-cream gradient) */
+  --ws-forest: #455422;
+  --ws-leaf: #37441b;
+  --ws-moss: #6b7c3e;
+  --ws-sage: #afc37c;
+  --ws-sage-soft: #c3d095;
+  --ws-sage-pale: #dce3b5;
+  --ws-cream-sage: #e6e7c3;
+  --ws-linen: #f0ead1;
+  --ws-charcoal: #222914;
+  --ws-olive-ink: #3d452e;
+  --ws-olive-muted: #5c654a;
+  --ws-olive-line: #d6dbc5;
+
   /* White-Label & Developer API Sky Palette */
   --wl-sky: #77b2f6;
   --wl-blue-mid: #8abbf5;

@@ -83,6 +83,13 @@ export default function WholesaleSareesRoute() {
 
   return (
     <>
+      <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        href="https://assets.weave365.com/assets/banner/wholesale/wholesale-sage-cream.avif"
+        fetchPriority="high"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

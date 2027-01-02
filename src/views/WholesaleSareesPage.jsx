@@ -10,19 +10,13 @@
 
 import { useState, useEffect } from 'react';
 import { 
-  CheckCircle, 
-  Building2, 
-  Globe, 
-  ShieldCheck, 
-  ShoppingBag, 
-  Truck, 
+  CheckCircle,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
   ChevronDown,
   Layers,
   Award,
-  Factory,
-  Tag,
-  Palette,
-  MapPin,
   ArrowRight
 } from '../components/icons.jsx';
 import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
@@ -221,38 +215,26 @@ export function WholesaleSareesPage({ navigate }) {
 
   const processSteps = [
     {
-      num: '01',
-      icon: ShoppingBag,
       title: 'Explore Live Catalogue or Send Tech-Packs',
       desc: 'Browse our real-time catalogue of handloom, semi-handloom & powerloom Banarasi sarees, or submit custom designs and CAD graph cards for bespoke captive weaving.'
     },
     {
-      num: '02',
-      icon: Factory,
       title: 'Order-Based Loom Allocation',
       desc: 'Dedicated looms in Varanasi weaving clusters are booked exclusively for your order, eliminating middle man and warehouse costs.'
     },
     {
-      num: '03',
-      icon: Layers,
       title: 'Direct-from-Loom Wholesale Rates',
       desc: 'No middlemen and zero trader commissions. You get authentic loom-level pricing with healthy retail margins of 40% to 60%.'
     },
     {
-      num: '04',
-      icon: ShieldCheck,
       title: '4-Point Artisan Quality Check',
       desc: 'Every saree is carefully checked for weaving defects, zari float trimming, fabric quality and overall finishing before final packing.'
     },
     {
-      num: '05',
-      icon: Tag,
       title: 'Private Label & Custom Branding',
       desc: 'We attach your boutique labels, custom hangtags, branded packaging, and wash-care inserts prior to dispatch, protecting your customer loyalty.'
     },
     {
-      num: '06',
-      icon: Truck,
       title: 'Global Doorstep Dispatch',
       desc: 'Orders are packed in weather-sealed export cartons and shipped via express couriers (DHL, Blue Dart, Aramex and India Post), with tracking provided after dispatch.'
     }
@@ -260,40 +242,28 @@ export function WholesaleSareesPage({ navigate }) {
 
   const targetBuyers = [
     {
-      icon: Building2,
       title: 'Wholesalers & Distributors',
-      desc: 'Procure high-volume commercial consignments directly from Varanasi clusters at true loom-gate rates, avoiding intermediate Chowk trader markups.',
-      perk: 'Tiered Bulk Slabs & Dedicated Looms'
+      desc: 'Procure high-volume commercial consignments directly from Varanasi clusters at true loom-gate rates, avoiding intermediate Chowk trader markups.'
     },
     {
-      icon: ShoppingBag,
       title: 'Retail Showrooms & Stores',
-      desc: 'Refresh your festive and bridal collections with katan silk, mashru silk, chiffon, georgette, kora organza, and tissue sarees with guaranteed batch consistency.',
-      perk: 'Direct Quality & Provenance'
+      desc: 'Refresh your festive and bridal collections with katan silk, mashru silk, chiffon, georgette, kora organza, and tissue sarees with guaranteed batch consistency.'
     },
     {
-      icon: Globe,
       title: 'Overseas Importers & NRI Boutiques',
-      desc: 'Import authentic Banarasi sarees to the USA, UK, UAE, Canada, Australia, Singapore and Malaysia with standard HS 5007 classification and express air cargo.',
-      perk: 'Doorstep Global Delivery'
+      desc: 'Import authentic Banarasi sarees to the USA, UK, UAE, Canada, Australia, Singapore and Malaysia with standard HS 5007 classification and express air cargo.'
     },
     {
-      icon: Award,
       title: 'Bridal & Designer Boutiques',
-      desc: 'Curate exclusive handloom and semi-handloom masterpieces for luxury brides. Order micro-batches without locking capital in rigid multi-piece sets.',
-      perk: 'Flexible Mix & Match MOQ'
+      desc: 'Curate exclusive handloom and semi-handloom masterpieces for luxury brides. Order micro-batches without locking capital in rigid multi-piece sets.'
     },
     {
-      icon: Palette,
       title: 'Fashion Designers & Couturiers',
-      desc: 'We weave bespoke Banarasi saree collections on captive looms across Varanasi, and produce custom weaves and exclusive designs on demand.',
-      perk: 'Bespoke Captive Weaving'
+      desc: 'We weave bespoke Banarasi saree collections on captive looms across Varanasi, and produce custom weaves and exclusive designs on demand.'
     },
     {
-      icon: Globe,
       title: 'Online Brands & Social Resellers',
-      desc: 'Scale your ethnic wear e-commerce brand with white-label catalogues, high-resolution product images, and zero-inventory dropshipping with on-demand fulfilment.',
-      perk: 'Digital Asset Support & Fast Dispatch'
+      desc: 'Scale your ethnic wear e-commerce brand with white-label catalogues, high-resolution product images, and zero-inventory dropshipping with on-demand fulfilment.'
     }
   ];
 
@@ -529,35 +499,32 @@ export function WholesaleSareesPage({ navigate }) {
         </div>
       </section>
 
-      {/* 3. CAPTIVE MANUFACTURING & PROCESS STEPS */}
-      <section className="ws-process-section">
-        <div className="ws-section-header">
-          <h2 className="ws-section-title">Order-Based Captive Manufacturing Architecture</h2>
-          <p className="ws-section-desc">
+      {/* 3. CAPTIVE MANUFACTURING & PROCESS STEPS — Static Broadsheet Checkerboard */}
+      <section className="ws-process-section" aria-labelledby="ws-process-heading">
+        <div className="ws-process-head">
+          <h2 id="ws-process-heading" className="ws-process-head-title">
+            Order-Based Captive Manufacturing Architecture
+          </h2>
+          <p className="ws-process-head-desc">
             How Weave 365 Delivers Banarasi Weaves Directly from Weaving Clusters and Master Weavers Without Holding Excess Inventory.
           </p>
         </div>
 
-        <div className="ws-process-grid">
+        <ul className="ws-process-sheet">
           {processSteps.map((step, idx) => {
-            const Icon = step.icon;
+            const isTinted = idx === 1 || idx === 2 || idx === 5;
             return (
-              <div className="ws-process-card" key={idx}>
-                <div className="ws-process-top">
-                  <div className="ws-process-icon-box">
-                    <Icon size={22} />
-                  </div>
-                  <span className="ws-process-num">{step.num}</span>
-                </div>
+              <li
+                key={step.title}
+                className={`ws-process-cell ${isTinted ? 'is-tinted' : ''}`}
+              >
                 <h3 className="ws-process-card-title">{step.title}</h3>
                 <p className="ws-process-card-desc">{step.desc}</p>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
-
-      <div className="ws-section-divider" />
 
       {/* 4. TARGET BUYER PROFILES (WHO WE SERVE) */}
       <section className="ws-buyers-section">
@@ -568,24 +535,22 @@ export function WholesaleSareesPage({ navigate }) {
           </p>
         </div>
 
-        <div className="ws-buyers-grid">
-          {targetBuyers.map((buyer, idx) => {
-            const Icon = buyer.icon;
-            return (
-              <div className="ws-buyer-card" key={idx}>
-                <div className="ws-buyer-icon-wrap">
-                  <Icon size={22} />
-                </div>
-                <h3 className="ws-buyer-title">{buyer.title}</h3>
-                <p className="ws-buyer-desc">{buyer.desc}</p>
-                <span className="ws-buyer-perk">{buyer.perk}</span>
-              </div>
-            );
-          })}
+        <div className="ws-buyers-bento">
+          {targetBuyers.map((buyer, index) => (
+            <article className={`ws-bento-cell ws-bento-cell--${index + 1}`} key={buyer.title}>
+              <h3 className="ws-bento-title">{buyer.title}</h3>
+              <p className="ws-bento-desc">{buyer.desc}</p>
+            </article>
+          ))}
+
+          <AppLink to="catalogue" href="/catalogue" navigate={navigate} className="ws-bento-cell ws-bento-cell--center">
+            <h3 className="ws-bento-center-title">Direct from Varanasi</h3>
+            <span className="ws-bento-center-link">
+              Browse Catalogue <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+            </span>
+          </AppLink>
         </div>
       </section>
-
-      <div className="ws-section-divider" />
 
       {/* 5. VARANASI WEAVING CLUSTERS (GEO SPOTLIGHT) */}
       <section className="ws-clusters-section">
@@ -597,22 +562,17 @@ export function WholesaleSareesPage({ navigate }) {
         </div>
 
         <div className="ws-clusters-grid">
-          {weavingClusters.map((cluster, idx) => (
-            <div className="ws-cluster-card" key={idx}>
-              <div className="ws-cluster-icon-box">
-                <MapPin size={22} />
-              </div>
+          {weavingClusters.map((cluster) => (
+            <article className="ws-cluster-item" key={cluster.name}>
               <h3 className="ws-cluster-name">{cluster.name}</h3>
-              <p className="ws-cluster-craft">{cluster.craft}</p>
               {cluster.specialty && (
-                <span className="ws-cluster-specialty">{cluster.specialty}</span>
+                <p className="ws-cluster-specialty">{cluster.specialty}</p>
               )}
-            </div>
+              <p className="ws-cluster-craft">{cluster.craft}</p>
+            </article>
           ))}
         </div>
       </section>
-
-      <div className="ws-section-divider" />
 
       {/* 6. WHOLESALE RATE MATRIX (Live Catalog Benchmarks) */}
       <section className="ws-buyers-section" aria-label="Wholesale Rate and Margin Matrix">
@@ -671,7 +631,7 @@ export function WholesaleSareesPage({ navigate }) {
             </tbody>
           </table>
         </div>
-        <p style={{ marginTop: '1rem', fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--ws-ink)', lineHeight: 1.6 }}>
+        <p style={{ marginTop: '1rem', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--ws-ink)', lineHeight: 1.6, textWrap: 'pretty' }}>
           Tax &amp; Customs Note: 5% GST applies on domestic INR textiles (0% zero-rated on exports) under HSN 5007 / 5208 — please confirm the exact rate and HSN code on your formal invoice. Need help distinguishing weave grades? Read our{' '}
           <a href="/handloom-vs-powerloom-guide" style={{ color: 'var(--ws-accent)', fontWeight: 600, textDecoration: 'underline' }}>
             Handloom vs Powerloom 5-Second Check
@@ -725,29 +685,33 @@ export function WholesaleSareesPage({ navigate }) {
       {/* 6c. VERIFIED PARTNER REVIEWS (Live Supabase service_reviews only — hidden if empty) */}
       {verifiedReviews.length > 0 && (
         <>
-          <section className="ws-buyers-section" aria-label="Verified Wholesale Partner Reviews">
+          <section className="ws-buyers-section ws-reviews-section" aria-label="Verified Wholesale Partner Reviews">
             <div className="ws-section-header">
               <h2 className="ws-section-title">Verified Wholesale Partner Reviews</h2>
               <p className="ws-section-desc">
                 Recent approved feedback submitted directly by verified Weave 365 buyers.
               </p>
             </div>
-            <div className="ws-buyers-grid">
-              {verifiedReviews.map((review) => (
-                <article className="ws-buyer-card" key={review.id}>
-                  <span className="ws-buyer-perk">{review.rating ? `${review.rating} / 5 Verified` : 'Verified'}</span>
-                  {review.title && <h3 className="ws-buyer-title">{review.title}</h3>}
-                  <p className="ws-buyer-desc">&ldquo;{review.comment}&rdquo;</p>
-                  <p style={{ margin: '0.75rem 0 0', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--ws-heading)' }}>
-                    {review.reviewer_name || 'Verified Buyer'}
-                    {review.business_name ? ` · ${review.business_name}` : ''}
-                    {review.city && (!review.business_name || !review.business_name.includes(review.city)) ? `, ${review.city}` : ''}
-                  </p>
-                </article>
-              ))}
+            <div className={`ws-reviews-grid ${verifiedReviews.length === 1 ? 'is-single' : ''} ${verifiedReviews.length === 2 ? 'is-pair' : ''}`.trim()}>
+              {verifiedReviews.map((review) => {
+                const businessMeta = [
+                  review.business_name || '',
+                  review.city && (!review.business_name || !review.business_name.includes(review.city)) ? review.city : '',
+                ].filter(Boolean).join(', ');
+
+                return (
+                  <article className="ws-review-item" key={review.id}>
+                    {review.title && <h3 className="ws-review-title">{review.title}</h3>}
+                    <blockquote className="ws-review-quote">&ldquo;{review.comment}&rdquo;</blockquote>
+                    <footer className="ws-review-footer">
+                      <strong className="ws-review-name">{review.reviewer_name || 'Verified Buyer'}</strong>
+                      {businessMeta && <span className="ws-review-meta">{businessMeta}</span>}
+                    </footer>
+                  </article>
+                );
+              })}
             </div>
           </section>
-          <div className="ws-section-divider" />
         </>
       )}
 

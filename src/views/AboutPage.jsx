@@ -9,17 +9,7 @@ import React, { useState } from 'react';
 import { trackWhatsAppClick } from '../utils/analytics.js';
 import {
   ChevronDown,
-  Linkedin,
-  ShieldCheck,
-  Scale,
-  Truck,
-  Compass,
-  Layers,
-  Globe,
-  Percent,
-  ArrowRight,
-  TrendingUp,
-  AlertCircle
+  Linkedin
 } from '../components/icons.jsx';
 import { storeConfig, siteUrl } from '../config.js';
 import { WhatsappIcon } from '../components/WhatsappIcon.jsx';
@@ -28,7 +18,6 @@ import '../styles/about.css';
 
 export function AboutPage({ navigate }) {
   const [activeFaqIndex, setActiveFaqIndex] = useState(null);
-  const [sourcingMode, setSourcingMode] = useState('direct'); // 'direct' | 'traditional'
 
   const faqs = [
     {
@@ -163,169 +152,40 @@ export function AboutPage({ navigate }) {
         </div>
       </section>
 
-      {/* 2. TRUSTED METRICS GRID */}
-      <section className="about-metrics-section">
-        <div className="about-metrics-grid">
-          <div className="metric-card">
-            <span className="metric-value">Direct</span>
-            <span className="metric-title">Sourcing Network</span>
-            <span className="metric-desc">Sourcing directly from Varanasi weaving hubs to offer competitive margins.</span>
-          </div>
-          <div className="metric-card">
-            <span className="metric-value">Diverse</span>
-            <span className="metric-title">Catalog Variety</span>
-            <span className="metric-desc">A wide selection of fabrics, weaves, and price ranges matching different retail markets.</span>
-          </div>
-          <div className="metric-card">
-            <span className="metric-value">15+</span>
-            <span className="metric-title">Weaving Hubs</span>
-            <span className="metric-desc">Links with weavers and manufacturers across major Varanasi production hubs.</span>
-          </div>
-          <div className="metric-card">
-            <span className="metric-value">Checked</span>
-            <span className="metric-title">Quality Checks</span>
-            <span className="metric-desc">Standard inspections for weaving consistency, dimensions, and materials.</span>
-          </div>
-        </div>
-      </section>
+      {/* 2. Section Removed (Metrics Grid) */}
 
-      {/* 3. INTERACTIVE SUPPLY CHAIN FLOW COMPARISON */}
-      <section className="about-section about-interactive-flow">
-        <div className="section-header-centered">
-          <h2>Sourcing Channel Comparison</h2>
-          <p>Compare traditional supply channels against Weave 365's sourcing model.</p>
-        </div>
-
-        <div className="flow-tab-container">
-          <div className="flow-tabs" role="tablist">
-            <button type="button"
-              className={`flow-tab-btn ${sourcingMode === 'direct' ? 'active' : ''}`}
-              onClick={() => setSourcingMode('direct')}
-              role="tab"
-              aria-selected={sourcingMode === 'direct'}
-            >
-              <Compass size={16} /> Direct Sourcing Model
-            </button>
-            <button type="button"
-              className={`flow-tab-btn traditional-tab ${sourcingMode === 'traditional' ? 'active' : ''}`}
-              onClick={() => setSourcingMode('traditional')}
-              role="tab"
-              aria-selected={sourcingMode === 'traditional'}
-            >
-              <AlertCircle size={16} /> Traditional Supply Chain
-            </button>
-          </div>
-        </div>
-
-        <div className="flow-visual-panel">
-          {sourcingMode === 'direct' ? (
-            <div className="flow-nodes-container direct-flow-layout">
-              <div className="flow-node">
-                <div className="node-icon-wrapper"><Layers size={20} /></div>
-                <h3>Varanasi Weavers</h3>
-                <p>Artisans produce sarees based on direct order commitments, ensuring standard wages.</p>
-                <span className="node-stat">Standard Rates</span>
-              </div>
-
-              <div className="flow-connector"><ArrowRight size={20} /></div>
-
-              <div className="flow-node highlight-node">
-                <div className="node-icon-wrapper"><ShieldCheck size={20} /></div>
-                <h3>Weave 365 Platform</h3>
-                <p>Sourcing hub handles order collection, sorting, standard quality checks, and logistics packaging.</p>
-                <span className="node-stat">Flat Sourcing Cost</span>
-              </div>
-
-              <div className="flow-connector"><ArrowRight size={20} /></div>
-
-              <div className="flow-node">
-                <div className="node-icon-wrapper"><Globe size={20} /></div>
-                <h3>Boutique / Reseller</h3>
-                <p>Receives products matching order specifications and chosen fabric grades.</p>
-                <span className="node-stat">Direct Sourcing Cost</span>
-              </div>
-            </div>
-          ) : (
-            <div className="flow-nodes-container traditional-flow-layout">
-              <div className="flow-node border-error">
-                <div className="node-icon-wrapper"><Layers size={20} /></div>
-                <h3>Varanasi Weavers</h3>
-                <p>Weavers sell to local brokers based on immediate cash requirements.</p>
-                <span className="node-stat text-error">Market Pricing</span>
-              </div>
-
-              <div className="flow-connector"><ArrowRight size={20} /></div>
-
-              <div className="flow-node border-error">
-                <div className="node-icon-wrapper"><TrendingUp size={20} /></div>
-                <h3>Local Broker (Arhatia)</h3>
-                <p>Collects finished sarees and coordinates deals with agents.</p>
-                <span className="node-stat text-error">Broker Commission</span>
-              </div>
-
-              <div className="flow-connector"><ArrowRight size={20} /></div>
-
-              <div className="flow-node border-error">
-                <div className="node-icon-wrapper"><TrendingUp size={20} /></div>
-                <h3>Commission Agent</h3>
-                <p>Markets products to regional wholesalers and merchant warehouses.</p>
-                <span className="node-stat text-error">Agent Fee</span>
-              </div>
-
-              <div className="flow-connector"><ArrowRight size={20} /></div>
-
-              <div className="flow-node border-error">
-                <div className="node-icon-wrapper"><TrendingUp size={20} /></div>
-                <h3>Regional Wholesaler</h3>
-                <p>Stocks and sells bulk inventories to retail outlets.</p>
-                <span className="node-stat text-error">Wholesale Markup</span>
-              </div>
-
-              <div className="flow-connector"><ArrowRight size={20} /></div>
-
-              <div className="flow-node border-error">
-                <div className="node-icon-wrapper"><AlertCircle size={20} /></div>
-                <h3>Boutique Owner</h3>
-                <p>Purchases from regional wholesalers with multi-tier costs.</p>
-                <span className="node-stat text-error">Retailer Sourcing Cost</span>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
+      {/* 3. Section Removed (Sourcing Channel Comparison) */}
 
       {/* 4. Section Removed (Content merged into Brand Story) */}
 
-      {/* 5. STANDARDS GRID */}
+      {/* 5. SOURCING PARAMETERS (FLAT SIDE-BY-SIDE) */}
       <section className="about-section about-standards">
-        <div className="section-header-centered">
-          <h2>Sourcing Parameters</h2>
-          <p>We follow standard procedures to support boutique orders and retail business clients.</p>
-        </div>
-
-        <div className="standards-cards-grid">
-          <div className="standard-card">
-            <div className="standard-card-icon"><ShieldCheck size={24} /></div>
-            <h3>Quality Inspection</h3>
-            <p>Every order is inspected at the hub for weaving consistency, color accuracy, and defects before final packing.</p>
+        <div className="standards-flat-inner">
+          <div className="story-text-block standards-intro">
+            <h2>Sourcing Parameters</h2>
+            <p>We follow standard procedures to support boutique orders and retail business clients.</p>
           </div>
 
-          <div className="standard-card">
-            <div className="standard-card-icon"><Scale size={24} /></div>
-            <h3>Material Options</h3>
-            <p>We offer a range of material options, clearly detailing pure silk, semi-silk, art silk, and mixed yarn contents to suit your target price point.</p>
-          </div>
+          <div className="standards-flat-row">
+            <div className="standard-flat-item">
+              <h3>Quality Inspection</h3>
+              <p>Every order goes through a 5-point quality inspection for weaving defects, zari finishing, fabric quality, and overall condition before packing. Natural handloom variations may still occur.</p>
+            </div>
 
-          <div className="standard-card">
-            <div className="standard-card-icon"><Truck size={24} /></div>
-            <h3>Logistics Support</h3>
-            <p>All orders are packed securely for transit and shipped globally via DHL/FedEx, with fully tracked logistics.</p>
-          </div>
+            <div className="standard-flat-item">
+              <h3>Material Options</h3>
+              <p>We offer pure silk, semi-silk, organza, georgette, art silk, and blended fabrics—with each listing specifying fabric type, zari type, and weaving method to suit your target price point.</p>
+            </div>
 
-          <div className="standard-card">
-            <div className="standard-card-icon"><Percent size={24} /></div>
-            <h3>Flexible Order Minimums</h3>
-            <p>Orders start with a minimum of 5 sarees (mix-and-match allowed), making it easy to sample different fabric grades and styles.</p>
+            <div className="standard-flat-item">
+              <h3>Logistics Support</h3>
+              <p>Orders are packed securely and shipped across India (Delhivery, Blue Dart, Xpressbees) and to eligible global destinations (DHL Express, FedEx, UPS, Aramex, India Post), with tracking provided after dispatch where available.</p>
+            </div>
+
+            <div className="standard-flat-item">
+              <h3>Flexible Order Minimums</h3>
+              <p>Single-piece ordering (1 pc) is available for eligible retail and dropship orders, while wholesale buyers can start with a 4–5 saree mix-and-match Starter Trial Pack. Higher minimums apply to custom weaving.</p>
+            </div>
           </div>
         </div>
       </section>
