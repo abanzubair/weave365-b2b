@@ -394,11 +394,20 @@ export function VendorStockPanel({ user, buyerProfile }) {
               const pKey = product.id || product.legacy_id || product.sku;
               const activeStatus = product.stock_status || 'ready-stock';
               const lastUpdatedText = formatISTDateTime(product.updated_at);
-              const firstImg = Array.isArray(product.images) ? product.images[0] : null;
+              const imageUrls = Array.isArray(product.images)
+                ? product.images
+                    .map((img) =>
+                      typeof img === 'string'
+                        ? img.trim()
+                        : String(img?.url || img?.src || '').trim()
+                    )
+                    .filter(Boolean)
+                : [];
               const rawImageUrl =
-                typeof firstImg === 'string'
-                  ? firstImg.trim()
-                  : String(firstImg?.url || firstImg?.src || '').trim();
+                String(product.card_image || '').trim() ||
+                imageUrls[1] ||
+                imageUrls[0] ||
+                '';
               const image = rawImageUrl
                 ? (getOptimizedImageUrl(rawImageUrl, 'card') || rawImageUrl)
                 : fallbackProductImage;

@@ -113,6 +113,51 @@ function mapIncomingStockStatus(rawStatus) {
   };
 }
 
+function getUrlPath(raw) {
+  return String(raw || '').trim().split(/[?#]/)[0];
+}
+
+function escapeRegExp(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function isZeroSuffixImageUrl(url) {
+  return /-0\.[a-z0-9]+$/i.test(getUrlPath(url));
+}
+
+function normalizeImageEntries(rawImages) {
+  if (!Array.isArray(rawImages)) return [];
+  const entries = rawImages
+    .map((entry, idx) => {
+      if (typeof entry === 'string') {
+        const url = entry.trim();
+        return url ? { url, isCover: idx === 0, sortOrder: idx, idx } : null;
+      }
+      if (entry && typeof entry === 'object') {
+        const url = String(entry.url || entry.src || '').trim();
+        if (!url) return null;
+        const explicitOrder =
+          entry.sort_order !== undefined &&
+          entry.sort_order !== null &&
+          !Number.isNaN(Number(entry.sort_order))
+            ? Number(entry.sort_order)
+            : idx;
+        const isCover =
+          entry.is_cover !== undefined
+            ? Boolean(entry.is_cover)
+            : entry.is_primary !== undefined
+              ? Boolean(entry.is_primary)
+              : idx === 0;
+        return { url, isCover, sortOrder: explicitOrder, idx };
+      }
+      return null;
+    })
+    .filter(Boolean);
+
+  entries.sort((a, b) => a.sortOrder - b.sortOrder || a.idx - b.idx);
+  return entries;
+}
+
 function extractNormalizedImageUrls(rawImages, variants = []) {
   const urls = [];
   const seen = new Set();
@@ -123,16 +168,82 @@ function extractNormalizedImageUrls(rawImages, variants = []) {
     urls.push(u);
   };
 
-  if (Array.isArray(rawImages)) {
-    for (const entry of rawImages) {
-      if (typeof entry === 'string') pushUrl(entry);
-      else if (entry && typeof entry === 'object') pushUrl(entry.url || entry.src);
-    }
+  for (const entry of normalizeImageEntries(rawImages)) {
+    pushUrl(entry.url);
   }
-  for (const v of Array.isArray(variants) ? variants : []) {
+  const sortedVariants = (Array.isArray(variants) ? variants : [])
+    .slice()
+    .sort((a, b) => (Number(a?.sort_order) || 0) - (Number(b?.sort_order) || 0));
+  for (const v of sortedVariants) {
     if (v?.image_url) pushUrl(v.image_url);
   }
   return urls;
+}
+
+export function resolveVendorCardImage(row, activeVariants = [], normalizedUrls = null) {
+  const imageEntries = normalizeImageEntries(row?.images);
+  const sortedVariants = (Array.isArray(activeVariants) ? activeVariants : [])
+    .slice()
+    .sort((a, b) => (Number(a?.sort_order) || 0) - (Number(b?.sort_order) || 0));
+  const allUrls = Array.isArray(normalizedUrls)
+    ? normalizedUrls
+    : extractNormalizedImageUrls(row?.images, sortedVariants);
+
+  if (allUrls.length === 0) return '';
+
+  const baseSkus = Array.from(
+    new Set(
+      [row?.sku, row?.legacy_id]
+        .map((s) => String(s || '').trim())
+        .filter(Boolean)
+    )
+  );
+
+  const coverEntry = imageEntries.find((e) => e.isCover) || imageEntries[0] || null;
+  const coverUrl = coverEntry?.url || '';
+  const isDistinctFromCover = (url) =>
+    Boolean(url) && !isZeroSuffixImageUrl(url) && (!coverUrl || url !== coverUrl);
+
+  // 1. Prefer active variant image for `<sku>-1` (or any `*-1` variant SKU) when distinct from cover
+  const exactOneVariant = sortedVariants.find((v) => {
+    const vSku = String(v?.variant_sku || '').trim().toLowerCase();
+    if (!vSku || !v?.image_url) return false;
+    return baseSkus.some((base) => vSku === `${base.toLowerCase()}-1`);
+  });
+  const anyOneVariant =
+    exactOneVariant ||
+    sortedVariants.find((v) => {
+      const vSku = String(v?.variant_sku || '').trim();
+      return Boolean(v?.image_url) && /-1$/i.test(vSku);
+    });
+  if (anyOneVariant && isDistinctFromCover(anyOneVariant.image_url)) {
+    return String(anyOneVariant.image_url).trim();
+  }
+
+  // 2. Prefer URL whose filename explicitly ends with `<sku>-1.<ext>`
+  for (const baseSku of baseSkus) {
+    const skuOneRe = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(baseSku)}-1\\.[a-z0-9]+$`, 'i');
+    const matched = allUrls.find((u) => skuOneRe.test(getUrlPath(u)));
+    if (matched) return matched;
+  }
+
+  // 3. Prefer any URL whose filename ends with `-1.<ext>`
+  const genericOneUrl = allUrls.find((u) => /-1\.[a-z0-9]+$/i.test(getUrlPath(u)));
+  if (genericOneUrl) return genericOneUrl;
+
+  // 4. First non-cover product image (ignoring `-0` filenames and duplicate cover URL)
+  const firstNonCoverEntry = imageEntries.find((e) => !e.isCover && isDistinctFromCover(e.url));
+  if (firstNonCoverEntry) return firstNonCoverEntry.url;
+
+  // 5. First URL in combined gallery/variant list that isn't the cover / `-0`
+  const firstNonCoverUrl = allUrls.find((u) => isDistinctFromCover(u));
+  if (firstNonCoverUrl) return firstNonCoverUrl;
+
+  // 6. If the `-1` variant exists with an image_url, use it
+  if (anyOneVariant?.image_url) return String(anyOneVariant.image_url).trim();
+
+  // 7. Final fallback: first available image
+  return allUrls[0] || '';
 }
 
 function isUuid(val) {
@@ -171,7 +282,7 @@ export async function handleVendorStockGet(request) {
     let query = supabase
       .from('products')
       .select(
-        'id, legacy_id, sku, title, category, category_slug, partner_name, vendor_code, status, stock_status, stock_status_label, images, updated_at, product_variants(id, stock_qty, is_active, image_url)',
+        'id, legacy_id, sku, title, category, category_slug, partner_name, vendor_code, status, stock_status, stock_status_label, images, updated_at, product_variants(id, variant_sku, sort_order, stock_qty, is_active, image_url)',
         { count: 'exact' }
       );
 
@@ -224,6 +335,8 @@ export async function handleVendorStockGet(request) {
         .filter((v) => v && v.is_active !== false);
       const totalStockQty = activeVariants.reduce((sum, v) => sum + (Number(v.stock_qty) || 0), 0);
 
+      const images = extractNormalizedImageUrls(row.images, activeVariants);
+
       return {
         id: row.id,
         legacy_id: row.legacy_id,
@@ -236,7 +349,8 @@ export async function handleVendorStockGet(request) {
         stock_status: row.status === 'archived' ? 'archived' : row.stock_status,
         stock_status_label: row.status === 'archived' ? 'Archived' : row.stock_status_label,
         total_stock_qty: totalStockQty,
-        images: extractNormalizedImageUrls(row.images, activeVariants),
+        card_image: resolveVendorCardImage(row, activeVariants, images),
+        images,
         updated_at: row.updated_at,
       };
     });
