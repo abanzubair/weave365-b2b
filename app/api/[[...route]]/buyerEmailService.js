@@ -274,13 +274,27 @@ export function renderBuyerConfirmationEmailHtml({
     `;
 
   const safeOrderNumber = escapeHtml(orderNumber);
-  const paymentGatewayText = order.payment_method === 'paypal'
-    ? (hasDifferentSettlement ? `PayPal (${settlement.currency} settled)` : `PayPal (${orderCurrency})`)
-    : order.payment_method === 'bank_transfer'
-      ? `SBI International Wire (${orderCurrency})`
-      : order.payment_method === 'phonepe'
-        ? `PhonePe (${orderCurrency})`
-        : `Cashfree PG (${orderCurrency})`;
+  const isPartialCod =
+    String(order.payment_method || '').toLowerCase() === 'partial_cod' ||
+    Number(order.cod_advance_amount || 0) > 0;
+  const codAdvanceAmount = isPartialCod ? Number(order.cod_advance_amount || 0) : 0;
+  const codBalanceDue = isPartialCod
+    ? (order.cod_balance_due != null ? Number(order.cod_balance_due) : Math.max(0, displayTotalAmount - codAdvanceAmount))
+    : 0;
+  const codAdvanceFormatted = isPartialCod ? formatCurrency(codAdvanceAmount, orderCurrency) : null;
+  const codBalanceFormatted = isPartialCod ? formatCurrency(codBalanceDue, orderCurrency) : null;
+  const gatewayLabel = String(order.payment_gateway || '').toLowerCase() === 'phonepe'
+    ? 'PhonePe'
+    : 'Cashfree PG';
+  const paymentGatewayText = isPartialCod
+    ? `Partial COD (${gatewayLabel} Advance)`
+    : order.payment_method === 'paypal'
+      ? (hasDifferentSettlement ? `PayPal (${settlement.currency} settled)` : `PayPal (${orderCurrency})`)
+      : order.payment_method === 'bank_transfer'
+        ? `SBI International Wire (${orderCurrency})`
+        : order.payment_method === 'phonepe'
+          ? `PhonePe (${orderCurrency})`
+          : `Cashfree PG (${orderCurrency})`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -323,7 +337,9 @@ export function renderBuyerConfirmationEmailHtml({
                 Order Confirmed
               </h1>
               <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #52525b;">
-                Thank you for your order, ${recipientName}. Your payment has been received and verified. Our fulfillment team is now preparing your pieces for dispatch.
+                ${isPartialCod
+                  ? `Thank you for your order, ${recipientName}. Your ${codAdvanceFormatted} online advance has been received and verified. Please keep ${codBalanceFormatted} ready to pay upon delivery.`
+                  : `Thank you for your order, ${recipientName}. Your payment has been received and verified. Our fulfillment team is now preparing your pieces for dispatch.`}
               </p>
             </td>
           </tr>
@@ -346,17 +362,19 @@ export function renderBuyerConfirmationEmailHtml({
                       PAYMENT STATUS
                     </div>
                     <div style="font-size: 13px; font-weight: 500; color: #18181b;">
-                      Verified &middot; ${paymentGatewayText}
+                      ${isPartialCod ? 'Advance Paid' : 'Verified'} &middot; ${paymentGatewayText}
                     </div>
                   </td>
                 </tr>
                 <tr>
                   <td width="50%" style="padding: 14px 18px; border-right: 1px solid #f0f0f0;">
                     <div style="font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a1aa; margin-bottom: 3px;">
-                      TOTAL AMOUNT
+                      ${isPartialCod ? 'DUE ON DELIVERY (COD)' : 'TOTAL AMOUNT'}
                     </div>
                     <div style="font-size: 13px; font-weight: 600; color: #18181b; font-variant-numeric: tabular-nums;">
-                      ${totalAmountFormatted}${hasDifferentSettlement ? `<div style="font-size: 11px; font-weight: 400; color: #71717a; margin-top: 2px;">Charged: ${settledAmountFormatted} (${escapeHtml(settlement.currency)})</div>` : ''}
+                      ${isPartialCod
+                        ? `${codBalanceFormatted}<div style="font-size: 11px; font-weight: 400; color: #71717a; margin-top: 2px;">Advance paid: ${codAdvanceFormatted} of ${totalAmountFormatted}</div>`
+                        : `${totalAmountFormatted}${hasDifferentSettlement ? `<div style="font-size: 11px; font-weight: 400; color: #71717a; margin-top: 2px;">Charged: ${settledAmountFormatted} (${escapeHtml(settlement.currency)})</div>` : ''}`}
                     </div>
                   </td>
                   <td width="50%" style="padding: 14px 18px;">
@@ -423,12 +441,35 @@ export function renderBuyerConfirmationEmailHtml({
                 </tr>
                 <tr>
                   <td align="right" style="font-size: 14px; font-weight: 600; color: #18181b; padding: 10px 0 0 0; border-top: 1px solid #e4e4e7;">
-                    Total Paid:
+                    ${isPartialCod ? 'Order Total:' : 'Total Paid:'}
                   </td>
                   <td align="right" style="font-size: 14px; font-weight: 600; color: #18181b; width: 120px; padding: 10px 0 0 0; border-top: 1px solid #e4e4e7; font-variant-numeric: tabular-nums;">
                     ${totalAmountFormatted}
                   </td>
                 </tr>
+                ${isPartialCod ? `
+                <tr>
+                  <td align="right" style="font-size: 12px; color: #15803d; padding: 4px 0 0 0;">
+                    Advance Paid Online (${escapeHtml(gatewayLabel)}):
+                  </td>
+                  <td align="right" style="font-size: 12px; font-weight: 500; color: #15803d; width: 120px; padding: 4px 0 0 0; font-variant-numeric: tabular-nums;">
+                    -${codAdvanceFormatted}
+                  </td>
+                </tr>
+                <tr>
+                  <td align="right" style="font-size: 14px; font-weight: 600; color: #b45309; padding: 6px 0 0 0;">
+                    Balance Due on Delivery:
+                  </td>
+                  <td align="right" style="font-size: 14px; font-weight: 600; color: #b45309; width: 120px; padding: 6px 0 0 0; font-variant-numeric: tabular-nums;">
+                    ${codBalanceFormatted}
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" align="right" style="font-size: 11px; color: #71717a; padding: 6px 0 0 0;">
+                    The advance is adjusted against your bill and is non-refundable on refusal or RTO.
+                  </td>
+                </tr>
+                ` : ''}
                 ${hasDifferentSettlement ? `
                 <tr>
                   <td align="right" style="font-size: 12px; color: #71717a; padding: 4px 0 0 0;">

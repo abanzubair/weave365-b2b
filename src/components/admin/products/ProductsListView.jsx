@@ -439,6 +439,22 @@ export default function ProductsListView({
                               {product.legacy_id && product.legacy_id !== product.sku && (
                                 <span>· ID: {product.legacy_id}</span>
                               )}
+                              {(product.cod_enabled === false || product.codEnabled === false) && (
+                                <span
+                                  style={{
+                                    marginLeft: '6px',
+                                    padding: '1px 6px',
+                                    borderRadius: 'var(--admin-radius-xs)',
+                                    background: 'var(--slate-100)',
+                                    color: 'var(--slate-700)',
+                                    border: '1px solid var(--slate-200)',
+                                    fontSize: 'var(--text-xs)',
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  No COD
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>

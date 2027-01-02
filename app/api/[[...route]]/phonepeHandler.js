@@ -21,6 +21,10 @@ import { sendBuyerOrderConfirmationEmail } from './buyerEmailService.js';
 import { recordCouponUsage } from './couponsHandler.js';
 import { adjustOrderVariantStock } from '../../../src/services/catalogRepository.js';
 import {
+  getExpectedGatewayChargeInr,
+  isPartialCodOrder,
+} from '../../../src/utils/codUtils.js';
+import {
   insertOrderWithSchemaFallback,
   updateOrderWithSchemaFallback,
   verifyOrderPricing,
@@ -256,10 +260,12 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
     return { ok: false, reason: 'order_not_found' };
   }
 
-  // Never accept a payment whose amount differs from what we asked for
-  const expectedPaise = Math.round(Number(order.total_amount) * 100);
+  // Never accept a payment whose amount differs from what we asked for (advance for Partial COD, total for prepaid)
+  const isPartialCod = isPartialCodOrder(order);
+  const expectedInr = getExpectedGatewayChargeInr(order);
+  const expectedPaise = Math.round(expectedInr * 100);
   if (Number.isFinite(paidAmountPaise) && paidAmountPaise !== expectedPaise) {
-    console.error(`[PhonePe ${source}] Amount mismatch for ${merchantOrderId}: expected ${expectedPaise}, got ${paidAmountPaise}`);
+    console.error(`[PhonePe ${source}] Amount mismatch for ${merchantOrderId}: expected ${expectedPaise} (${isPartialCod ? 'COD advance' : 'full'}), got ${paidAmountPaise}`);
     return { ok: false, reason: 'amount_mismatch', orderId: order.id };
   }
 
@@ -270,16 +276,16 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
       .from('orders')
       .update({
         status: 'paid',
-        payment_method: 'phonepe',
+        payment_method: isPartialCod ? 'partial_cod' : 'phonepe',
         payment_gateway: 'phonepe',
-        payment_status: 'COMPLETED',
+        payment_status: isPartialCod ? 'PARTIALLY_PAID' : 'COMPLETED',
         payment_status_reason: null,
-        captured_amount: Number.isFinite(paidAmountPaise) && paidAmountPaise > 0 ? paidAmountPaise / 100 : (Number(order.total_amount) || null),
+        captured_amount: Number.isFinite(paidAmountPaise) && paidAmountPaise > 0 ? paidAmountPaise / 100 : (expectedInr || null),
         captured_currency: 'INR',
         paid_at: order.paid_at || nowIso,
         updated_at: nowIso,
         cf_payment_id: transactionId || null,
-        message: `${order.message || ''}\n\n[PhonePe ${source} Confirmed] Txn: ${transactionId || 'N/A'} at ${nowIso}`,
+        message: `${order.message || ''}\n\n[PhonePe ${source} Confirmed${isPartialCod ? ' COD Advance' : ''}] Txn: ${transactionId || 'N/A'} at ${nowIso}`,
       })
       .eq('id', order.id)
       .eq('status', 'pending_payment')
@@ -309,7 +315,15 @@ async function markOrderPaid({ supabase, merchantOrderId, paidAmountPaise, trans
     console.error(`[PhonePe ${source}] Error sending buyer confirmation email:`, emailErr);
   }
 
-  return { ok: true, orderId: order.id, orderNumber: order.order_number || (order.id ? `ORD-${order.id.slice(0, 8).toUpperCase()}` : null) };
+  return {
+    ok: true,
+    orderId: order.id,
+    orderNumber: order.order_number || (order.id ? `ORD-${order.id.slice(0, 8).toUpperCase()}` : null),
+    isPartialCod,
+    totalAmount: Number(order.total_amount || 0),
+    codAdvanceAmount: isPartialCod ? Number(order.cod_advance_amount || expectedInr) : 0,
+    codBalanceDue: isPartialCod ? Number(order.cod_balance_due || 0) : 0,
+  };
 }
 
 /**
@@ -349,10 +363,15 @@ export async function handleCreateOrder(request) {
     const d = verified.deliveryDetails;
     const ds = verified.dropshipDetails || {};
     const isDropship = verified.isDropship;
-    const chargeInr = Number(verified.baseInrTotal);
+    const fullTotalInr = Number(verified.baseInrTotal);
+    const isPartialCod = Boolean(verified.isPartialCod);
+    const codAdvanceInr = isPartialCod ? Number(verified.codAdvanceInr) : 0;
+    const codBalanceDueInr = isPartialCod ? Number(verified.codBalanceDueInr) : 0;
+    const gatewayChargeInr = isPartialCod ? codAdvanceInr : fullTotalInr;
+    const storedPaymentMethod = isPartialCod ? 'partial_cod' : 'phonepe';
     const resolvedShippingInr = Number(verified.shippingInr) || 0;
     const resolvedCouponInr = Number(verified.discountInr) || 0;
-    const amountPaise = Math.round(chargeInr * 100);
+    const amountPaise = Math.round(gatewayChargeInr * 100);
 
     if (!Number.isFinite(amountPaise) || amountPaise < 100) {
       return Response.json(
@@ -373,7 +392,7 @@ export async function handleCreateOrder(request) {
           updated_at: new Date().toISOString(),
         })
         .eq('status', 'pending_payment')
-        .eq('payment_method', 'phonepe')
+        .eq('payment_gateway', 'phonepe')
         .lt('created_at', fourHoursAgo);
     } catch (cleanupErr) {
       console.warn('[PhonePe createOrder] Stale draft expiry note:', cleanupErr);
@@ -389,6 +408,10 @@ export async function handleCreateOrder(request) {
           ? `Expedited (2-3 Days)${resolvedShippingInr > 0 ? ` (+₹${resolvedShippingInr})` : ''}`
           : (resolvedShippingInr > 0 ? `Standard (+₹${resolvedShippingInr})` : 'Standard Free (4-5 Days)'));
 
+    const codSummaryBlock = isPartialCod
+      ? `\nPayment Mode: Partial COD (₹${codAdvanceInr.toLocaleString('en-IN')} Advance Online, ₹${codBalanceDueInr.toLocaleString('en-IN')} Due on Delivery)`
+      : '';
+
     const orderPayload = {
       order_number: generatedOrderNumber,
       user_id: validUserId,
@@ -398,17 +421,19 @@ export async function handleCreateOrder(request) {
       phone: isDropship ? (ds.sender_phone || d.phone) : d.phone,
       pincode: d.pincode,
       status: 'pending_payment',
-      payment_method: 'phonepe',
+      payment_method: storedPaymentMethod,
       payment_gateway: 'phonepe',
       pg_environment: pp.env,
       payment_status: 'CREATED',
-      total_amount: chargeInr,
+      total_amount: fullTotalInr,
+      cod_advance_amount: codAdvanceInr,
+      cod_balance_due: codBalanceDueInr,
       currency: 'INR',
       display_currency: 'INR',
-      display_amount: chargeInr,
+      display_amount: fullTotalInr,
       settlement_currency: 'INR',
-      settlement_amount: chargeInr,
-      base_inr_total: chargeInr,
+      settlement_amount: fullTotalInr,
+      base_inr_total: fullTotalInr,
       fx_rate_inr_to_settlement: 1,
       country_code: d.countryCode,
       country_name: d.countryName,
@@ -419,7 +444,7 @@ export async function handleCreateOrder(request) {
       billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
       coupon_code: verified.couponCode,
       coupon_discount: resolvedCouponInr,
-      message: `PHONEPE CHECKOUT ORDER\nTotal: ₹${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (INR)\nCurrency: INR\nCountry: ${d.countryName} (${d.countryCode})${verified.shippingPartner ? `\nShipping Partner: ${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}` : ''}\nShipping: ${shippingLabel}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-₹${resolvedCouponInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending PhonePe Payment\nNotes: ${verified.notes || 'None'}`,
+      message: `${isPartialCod ? 'PARTIAL COD (PHONEPE ADVANCE)' : 'PHONEPE CHECKOUT ORDER'}\nTotal: ₹${fullTotalInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (INR)${codSummaryBlock}\nCurrency: INR\nCountry: ${d.countryName} (${d.countryCode})${verified.shippingPartner ? `\nShipping Partner: ${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}` : ''}\nShipping: ${shippingLabel}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-₹${resolvedCouponInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: ${isPartialCod ? `Pending PhonePe Advance (₹${codAdvanceInr})` : 'Pending PhonePe Payment'}\nNotes: ${verified.notes || 'None'}`,
       is_dropship: isDropship,
       dropship_sender_name: isDropship ? (ds.sender_name || null) : null,
       dropship_sender_phone: isDropship ? (ds.sender_phone || null) : null,
@@ -444,7 +469,8 @@ export async function handleCreateOrder(request) {
       .from('orders')
       .select('id, order_number')
       .eq('status', 'pending_payment')
-      .eq('payment_method', 'phonepe')
+      .eq('payment_method', storedPaymentMethod)
+      .eq('payment_gateway', 'phonepe')
       .gt('created_at', twoHoursAgo)
       .order('created_at', { ascending: false })
       .limit(1);
@@ -507,7 +533,9 @@ export async function handleCreateOrder(request) {
         expireAfter: 1200, // 20 min - shorter than the 30 min stale-draft cleanup
         paymentFlow: {
           type: 'PG_CHECKOUT',
-          message: `Weave365 Order #${dbOrderId.slice(0, 8)}`,
+          message: isPartialCod
+            ? `Weave365 COD Advance #${dbOrderId.slice(0, 8)} (Due: ₹${codBalanceDueInr})`
+            : `Weave365 Order #${dbOrderId.slice(0, 8)}`,
           merchantUrls: {
             redirectUrl: `${siteUrl}/checkout?pp_order_id=${merchantOrderId}`,
           },
@@ -547,7 +575,11 @@ export async function handleCreateOrder(request) {
         db_order_id: dbOrderId,
         order_number: resolvedOrderNumber,
         order_currency: 'INR',
-        order_amount: chargeInr,
+        order_amount: gatewayChargeInr,
+        total_amount: fullTotalInr,
+        is_partial_cod: isPartialCod,
+        cod_advance_amount: codAdvanceInr,
+        cod_balance_due: codBalanceDueInr,
         shipping_partner: verified.shippingPartner || null,
         shipping_zone: verified.shippingZone || null,
         billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
@@ -595,6 +627,7 @@ export async function handleVerifyOrder(request) {
     let dbOrderId = null;
 
     let orderNumber = null;
+    let codMeta = { isPartialCod: false, totalAmount: Number(status.data.amount) / 100, codAdvanceAmount: 0, codBalanceDue: 0 };
     if (isPaid) {
       const txn = status.data.paymentDetails?.[0]?.transactionId;
       const result = await markOrderPaid({
@@ -612,6 +645,12 @@ export async function handleVerifyOrder(request) {
       }
       dbOrderId = result.orderId;
       orderNumber = result.orderNumber;
+      codMeta = {
+        isPartialCod: Boolean(result.isPartialCod),
+        totalAmount: result.totalAmount || Number(status.data.amount) / 100,
+        codAdvanceAmount: result.codAdvanceAmount || 0,
+        codBalanceDue: result.codBalanceDue || 0,
+      };
     }
 
     return Response.json(
@@ -622,6 +661,10 @@ export async function handleVerifyOrder(request) {
         db_order_id: dbOrderId,
         order_number: orderNumber || (dbOrderId ? `ORD-${dbOrderId.slice(0, 8).toUpperCase()}` : null),
         order_amount: Number(status.data.amount) / 100,
+        total_amount: codMeta.totalAmount,
+        is_partial_cod: codMeta.isPartialCod,
+        cod_advance_amount: codMeta.codAdvanceAmount,
+        cod_balance_due: codMeta.codBalanceDue,
         order_currency: 'INR',
       },
       { status: 200, headers: corsHeaders }

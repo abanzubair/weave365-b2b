@@ -4,6 +4,8 @@
  * identically to official logistics slips (matching user specification).
  */
 
+import { getOrderCodAmounts } from './codUtils.js';
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -364,6 +366,14 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
     ? `Rupees ${numberToWordsINR(slipGrandTotal)} Only`
     : `Total Declared Value: ${slipCurrency} ${formatSlipAmount(slipGrandTotal)}`;
 
+  const slipCod = getOrderCodAmounts(inquiry);
+  const codBannerHtml = slipCod.isPartialCod
+    ? `<div style="margin: 10px 0; padding: 8px 12px; border: 2px solid ${slipCod.isBalanceCollected ? '#166534' : '#000'}; background: ${slipCod.isBalanceCollected ? '#f0fdf4' : '#fef3c7'}; font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center;">
+         <span>PAYMENT: PARTIAL COD (Advance Paid: ₹${escapeHtml(formatSlipAmount(slipCod.advanceInr))})</span>
+         <span>${slipCod.isBalanceCollected ? 'COD COLLECTED — DO NOT COLLECT' : slipCod.isRto ? 'RTO / RETURNED' : `COLLECT ON DELIVERY: ₹${escapeHtml(formatSlipAmount(slipCod.balanceDueInr))}`}</span>
+       </div>`
+    : '';
+
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -614,6 +624,8 @@ export function generateCourierSlipHtml(inquiry = {}, products = []) {
         </div>
       </div>
     </div>
+
+    ${codBannerHtml}
 
     <!-- Bottom Section: Tax Invoice -->
     <div class="section-bottom">

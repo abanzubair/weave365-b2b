@@ -93,6 +93,7 @@ function buildInitialForm(product) {
     reseller_price_inr: raw?.reseller_price_inr ?? product?.reseller_price ?? product?.resellerPrice ?? '',
     single_price_inr: raw?.single_price_inr ?? product?.single_price ?? '',
     cod_price_inr: raw?.cod_price_inr ?? product?.cod_price ?? '',
+    cod_enabled: raw?.cod_enabled !== false && product?.codEnabled !== false && product?.cod_enabled !== false,
     offer_price_inr: raw?.offer_price_inr ?? product?.offer_price ?? '',
     cost_price_inr: raw?.cost_price_inr ?? '',
     combo_discount_inr: raw?.combo_discount_inr ?? raw?.combo_discount ?? '',
@@ -282,6 +283,7 @@ export default function ProductEditorView({
         reseller_price_inr: toNullableNumber(form.reseller_price_inr),
         single_price_inr: toNullableNumber(form.single_price_inr),
         cod_price_inr: toNullableNumber(form.cod_price_inr),
+        cod_enabled: Boolean(form.cod_enabled),
         offer_price_inr: toNullableNumber(form.offer_price_inr),
         cost_price_inr: toNullableNumber(form.cost_price_inr),
         combo_discount_inr: toNullableNumber(form.combo_discount_inr),
@@ -581,6 +583,19 @@ export default function ProductEditorView({
                   value={form.cod_price_inr}
                   onChange={(e) => updateField('cod_price_inr', e.target.value)}
                 />
+              </div>
+              <div className="ap-field" style={{ gridColumn: '1 / -1' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--admin-text-heading)' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.cod_enabled)}
+                    onChange={(e) => updateField('cod_enabled', e.target.checked)}
+                  />
+                  <span>Allow Cash on Delivery (Partial COD)</span>
+                </label>
+                <span className="ap-helper">
+                  Uncheck to opt this product out of Partial COD and require full online prepayment at checkout.
+                </span>
               </div>
               <div className="ap-field">
                 <label className="ap-label">Offer Price (₹)</label>

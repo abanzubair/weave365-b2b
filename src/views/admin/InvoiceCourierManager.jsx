@@ -10,6 +10,7 @@ import {
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 import { printCourierSlip } from '../../utils/courierSlipGenerator.js';
 import { formatMoney } from '../../storefrontShared.jsx';
+import { getOrderCodAmounts } from '../../utils/codUtils.js';
 import { supabase } from '../../supabaseClient.js';
 import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../../constants/paypal.js';
 
@@ -208,6 +209,17 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
 
     const settlementCurr = String(inquiry.settlement_currency || '').trim().toUpperCase();
     const settlementAmt = Number(inquiry.settlement_amount || 0);
+    const invCod = getOrderCodAmounts(inquiry);
+    const codInvoiceHtml = invCod.isPartialCod
+      ? `<div style="margin-top: 10px; padding: 10px 14px; background: #fffbeb; border: 1px solid #f59e0b; border-radius: 6px; text-align: right;">
+           <div style="font-size: 13px; color: #166534; font-weight: 600;">Advance Paid Online: -${escapeHtml(formatMoney(invCod.advanceInr, invFmtOpts))}</div>
+           ${invCod.isBalanceCollected
+             ? `<div style="font-size: 15px; color: #166534; font-weight: 700; margin-top: 3px;">COD Balance Collected: ${escapeHtml(formatMoney(invCod.collectedAmount ?? (invCod.totalInr - invCod.advanceInr), invFmtOpts))}${invCod.remittanceRef ? ` (Ref: ${escapeHtml(invCod.remittanceRef)})` : ''}</div>`
+             : invCod.isRto
+               ? `<div style="font-size: 15px; color: #b91c1c; font-weight: 700; margin-top: 3px;">RTO / RETURNED (${invCod.isForfeited ? 'Advance Forfeited' : 'Advance Refunded'})</div>`
+               : `<div style="font-size: 16px; color: #92400e; font-weight: 800; margin-top: 3px;">COLLECT ON DELIVERY (COD): ${escapeHtml(formatMoney(invCod.balanceDueInr, invFmtOpts))}</div>`}
+         </div>`
+      : '';
     const paypalMetaHtml = (String(inquiry.payment_method || '').toLowerCase() === 'paypal' || inquiry.paypal_order_id)
       ? `<div style="font-size: 12px; color: #475569; margin-top: 6px;">
            Payment: PayPal${inquiry.paypal_order_id ? ` · Order ID: ${escapeHtml(inquiry.paypal_order_id)}` : ''}${settlementCurr && settlementAmt > 0 ? ` · Settled: ${escapeHtml(formatMoney(settlementAmt, { currency: settlementCurr, fractionDigits: 2 }))}` : ''}
@@ -289,6 +301,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
           <div class="total-box">
             ${summaryRowsHtml}
             Grand Total (${escapeHtml(invCurrency)}): ${escapeHtml(formatMoney(totalAmt, invFmtOpts))}
+            ${codInvoiceHtml}
             ${paypalMetaHtml}
           </div>
 
@@ -450,6 +463,7 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                   ? Number(inq.shipping_fee_inr || inq.shipping_amount || 0)
                   : Number(inq.shipping_amount || 0);
                 const rowCarrierLabel = inq.tracking_carrier || inq.shipping_partner || 'Standard Courier';
+                const rowCod = getOrderCodAmounts(inq);
 
                 return (
                   <tr key={inq.id} style={{ borderBottom: '1px solid var(--admin-border-subtle)' }}>
@@ -482,6 +496,25 @@ export function InvoiceCourierManager({ inquiries = [], products = [], loadAdmin
                           {wholesaleDue > 0 && (
                             <span style={{ fontSize: 'var(--text-xs)', background: 'var(--admin-surface-subtle)', color: 'var(--admin-text-secondary)', border: '1px solid var(--admin-border)', padding: '2px 7px', borderRadius: 'var(--admin-radius-xs)', fontWeight: 'var(--fw-medium)' }} title={rowIsApiWholesale ? 'Your wholesale procurement price from reseller' : 'Order total'}>
                               {rowIsApiWholesale ? 'Wholesale' : 'Total'}: {formatMoney(wholesaleDue, rowBillingFmtOpts)}
+                            </span>
+                          )}
+                          {rowCod.isPartialCod && (
+                            <span
+                              style={{
+                                fontSize: 'var(--text-xs)',
+                                padding: '2px 7px',
+                                borderRadius: 'var(--admin-radius-xs)',
+                                fontWeight: 'var(--fw-bold)',
+                                background: rowCod.isBalanceCollected ? 'var(--green-50)' : (rowCod.isRto ? 'var(--red-50)' : 'var(--slate-100)'),
+                                color: rowCod.isBalanceCollected ? 'var(--green-700)' : (rowCod.isRto ? 'var(--red-800)' : 'var(--slate-800)'),
+                                border: `1px solid ${rowCod.isBalanceCollected ? 'var(--green-200)' : (rowCod.isRto ? 'var(--red-200)' : 'var(--slate-200)')}`,
+                              }}
+                            >
+                              {rowCod.isBalanceCollected
+                                ? 'COD Collected'
+                                : rowCod.isRto
+                                  ? `RTO (${rowCod.isForfeited ? 'Forfeited' : 'Refunded'})`
+                                  : `Collect COD: ${formatMoney(rowCod.balanceDueInr, { currency: 'INR' })} (Adv: ${formatMoney(rowCod.advanceInr, { currency: 'INR' })})`}
                             </span>
                           )}
                         </div>

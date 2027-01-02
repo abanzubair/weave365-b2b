@@ -393,6 +393,7 @@ async function handleCreateProduct(request, supabase, authUser, corsHeaders) {
     reseller_price_inr: resellerPrice,
     single_price_inr: singlePrice,
     cod_price_inr: codPrice,
+    cod_enabled: body.cod_enabled !== false && body.codEnabled !== false,
     offer_price_inr: offerPrice,
     compare_at_price_inr: body.compare_at_price_inr != null ? Number(body.compare_at_price_inr) : null,
     cost_price_inr: costPrice,
@@ -508,6 +509,9 @@ async function handleUpdateProduct(request, supabase, idOrKey, authUser, corsHea
   }
   if (body.cod_price_inr !== undefined) {
     updatePayload.cod_price_inr = body.cod_price_inr != null ? Number(body.cod_price_inr) : null;
+  }
+  if (body.cod_enabled !== undefined || body.codEnabled !== undefined) {
+    updatePayload.cod_enabled = body.cod_enabled !== false && body.codEnabled !== false;
   }
   if (body.offer_price_inr !== undefined) {
     updatePayload.offer_price_inr = body.offer_price_inr != null ? Number(body.offer_price_inr) : null;
@@ -900,6 +904,12 @@ async function handleBulkAction(request, supabase, authUser, corsHeaders) {
         .update({ stock_qty: Math.max(0, parseInt(payload.stock_qty, 10)) })
         .in('product_id', targetIds);
     }
+  } else if (action === 'set_cod') {
+    const enabled = payload.cod_enabled !== false;
+    await supabase
+      .from('products')
+      .update({ cod_enabled: enabled })
+      .in('id', targetIds);
   } else if (action === 'delete') {
     const { error: delErr } = await supabase.from('products').delete().in('id', targetIds);
     if (delErr) {

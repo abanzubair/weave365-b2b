@@ -64,6 +64,7 @@ import { POST as chatPost } from './chatHandler.js';
 import { GET as userBootstrapGet } from './userBootstrapHandler.js';
 import { handleAdminProductsRequest } from './adminProductsHandler.js';
 import { handleVendorStockGet, handleVendorStockPatch } from './vendorStockHandler.js';
+import { handleAdminCodAction } from './adminCodHandler.js';
 
 export async function GET(request, { params }) {
   const resolvedParams = await params;
@@ -113,6 +114,7 @@ export async function POST(request, { params }) {
   }
 
   if (routeKey === 'admin/coupons') return handleAdminCouponsPost(request);
+  if (routeKey === 'admin/orders/cod-action') return handleAdminCodAction(request);
   if (routeKey === 'coupons/validate' || routeKey === 'coupon/validate') return handleValidateCoupon(request);
   if (routeKey === 'seller/products' || routeKey === 'seller-products') return handleSellerProductPost(request);
   if (routeKey === 'admin/seller-products') return handleAdminSellerProductPatch(request);

@@ -30,6 +30,7 @@ import {
 import { getCachedSheetDataRow, getOrFetchEdgeCached, isRealSupabaseClient } from '../utils/edgeDataCache.js';
 import { fetchProductsByIdentifiers, getUnifiedCatalog } from './catalogRepository.js';
 import { isWholesaleProduct } from '../utils/categoryHelpers.js';
+import { calculatePartialCodBreakdown } from '../utils/codUtils.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
@@ -54,6 +55,7 @@ const NON_QUALIFYING_ORDER_STATUSES = new Set([
 
 const QUALIFYING_PAYMENT_STATUSES = new Set([
   'PAID',
+  'PARTIALLY_PAID',
   'COMPLETED',
   'SUCCESS',
   'CAPTURED',
@@ -1345,6 +1347,61 @@ export async function verifyOrderPricing({
     };
   }
 
+  // Authoritative Partial COD (tiered advance) calculation — never trust client advance amounts.
+  const wantsPartialCod = Boolean(
+    body?.is_partial_cod === true ||
+    String(body?.payment_mode || '').trim().toLowerCase() === 'partial_cod' ||
+    String(body?.payment_method || '').trim().toLowerCase() === 'partial_cod'
+  );
+  let isPartialCod = false;
+  let codAdvanceInr = 0;
+  let codBalanceDueInr = 0;
+  let gatewayChargeInr = verifiedMarkedUpInrTotal;
+
+  if (wantsPartialCod) {
+    if (gateway !== 'cashfree' && gateway !== 'phonepe') {
+      return {
+        ok: false,
+        status: 400,
+        code: 'COD_GATEWAY_UNSUPPORTED',
+        error: 'Partial COD advance must be paid via PhonePe or Cashfree.',
+      };
+    }
+    if (countryCode !== 'IN' || displayCurrency !== 'INR') {
+      return {
+        ok: false,
+        status: 400,
+        code: 'COD_INDIA_ONLY',
+        error: 'Cash on Delivery (Partial Advance) is only available for Indian (INR) orders.',
+      };
+    }
+    const excludedCodItem = matchedItems.find(
+      (item) => item.product?.codEnabled === false || item.product?.cod_enabled === false
+    );
+    if (excludedCodItem) {
+      const excludedTitle = excludedCodItem.product?.title || excludedCodItem.productGroupKey || 'Selected item';
+      return {
+        ok: false,
+        status: 400,
+        code: 'COD_PRODUCT_EXCLUDED',
+        error: `"${excludedTitle}" is not eligible for Cash on Delivery. Please pay online in full.`,
+      };
+    }
+    const codBreakdown = calculatePartialCodBreakdown(verifiedMarkedUpInrTotal);
+    if (!codBreakdown.eligible) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'COD_NOT_ELIGIBLE',
+        error: `Orders of ₹${codBreakdown.advanceInr} or less are not eligible for Partial COD. Please pay online in full.`,
+      };
+    }
+    isPartialCod = true;
+    codAdvanceInr = codBreakdown.advanceInr;
+    codBalanceDueInr = codBreakdown.balanceDueInr;
+    gatewayChargeInr = codBreakdown.advanceInr;
+  }
+
   // Settlement currency logic (for PayPal: Local supported OR USD fallback / explicit USD preference)
   const usdRate = Number(rates?.USD || DEFAULT_BASELINE_RATES.USD || 0.0118);
   const localPayPalSupported = isPayPalCurrencySupported(displayCurrency);
@@ -1455,6 +1512,10 @@ export async function verifyOrderPricing({
     displayDiscount: verifiedDiscount,
     displayAmount: verifiedDisplayTotal,
     baseInrTotal: verifiedMarkedUpInrTotal,
+    isPartialCod,
+    codAdvanceInr,
+    codBalanceDueInr,
+    gatewayChargeInr,
     shippingInr: totalShippingInr,
     discountInr: verifiedDiscountInr,
     settlementCurrency,

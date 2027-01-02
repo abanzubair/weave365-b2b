@@ -158,6 +158,7 @@ export function sanitizeCatalogProducts(products) {
       if (p.isFastMoving) o.isFastMoving = true;
       if (p.isLowMoq) o.isLowMoq = true;
       if (p.isReadyStock) o.isReadyStock = true;
+      if (p.codEnabled === false || p.cod_enabled === false) o.codEnabled = false;
       if (p.stockStatusOverride) o.stockStatusOverride = p.stockStatusOverride;
       if (p.stockStatusLabel) o.stockStatusLabel = p.stockStatusLabel;
       if (p.stockInDate) o.stockInDate = p.stockInDate;

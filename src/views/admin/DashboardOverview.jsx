@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { formatMoney } from '../../storefrontShared.jsx';
+import { getOrderCodAmounts } from '../../utils/codUtils.js';
 import {
   ShoppingBag,
   Box,
@@ -341,9 +342,37 @@ export default function DashboardOverview({
     return rows.reduce((sum, r) => sum + getOrderAmountInINR(r), 0);
   }, [enquiryRows, lastMonthPrefix]);
 
-  // All-Time Sales
+  // All-Time Sales (booked revenue) vs Collected Cash vs Pending COD Receivables
   const allTimeSalesTotal = useMemo(() => {
     return enquiryRows.filter(isEligibleOrder).reduce((sum, r) => sum + getOrderAmountInINR(r), 0);
+  }, [enquiryRows]);
+
+  const { pendingCodReceivables, pendingCodOrderCount, collectedCashTotal } = useMemo(() => {
+    let pendingCod = 0;
+    let pendingCount = 0;
+    let collected = 0;
+    for (const r of enquiryRows) {
+      if (!isEligibleOrder(r)) continue;
+      const cod = getOrderCodAmounts(r);
+      if (cod.isPartialCod) {
+        if (cod.isBalanceCollected) {
+          collected += cod.advanceInr + (cod.collectedAmount ?? Math.max(0, cod.totalInr - cod.advanceInr));
+        } else {
+          collected += cod.advanceInr;
+          if (cod.balanceDueInr > 0) {
+            pendingCod += cod.balanceDueInr;
+            pendingCount += 1;
+          }
+        }
+      } else {
+        collected += getOrderAmountInINR(r);
+      }
+    }
+    return {
+      pendingCodReceivables: pendingCod,
+      pendingCodOrderCount: pendingCount,
+      collectedCashTotal: collected,
+    };
   }, [enquiryRows]);
 
   // 4 circular icon metrics matching target tags
@@ -732,7 +761,11 @@ export default function DashboardOverview({
           </div>
           <div className="gradient-card-val-block">
             <div className="gradient-card-large-val">{formatINR(allTimeSalesTotal)}</div>
-            <span className="gradient-card-label-span">All-Time Sales</span>
+            <span className="gradient-card-label-span">
+              {pendingCodReceivables > 0
+                ? `All-Time Sales · Cash: ${formatINR(collectedCashTotal)} · COD Due: ${formatINR(pendingCodReceivables)} (${pendingCodOrderCount})`
+                : 'All-Time Sales'}
+            </span>
           </div>
         </div>
       </div>

@@ -286,6 +286,8 @@ export function transformSupabaseRowToCatalog(row, variantRows = [], options = {
     isReadyStock,
     stockStatusOverride,
     stockStatusLabel,
+    codEnabled: row.cod_enabled !== false,
+    cod_enabled: row.cod_enabled !== false,
     updatedAt: row.updated_at || null,
   };
 
@@ -421,7 +423,7 @@ export async function queryCatalogProducts(supabase, options = {}) {
 
   const productCols = includeCost
     ? '*'
-    : 'id, legacy_id, sku, slug, category_slug, title, subtitle, summary, description, category, subcategory, category_code, vendor_code, design_code, partner_name, supplier_id, seller_product_id, status, base_price_inr, reseller_price_inr, single_price_inr, cod_price_inr, offer_price_inr, compare_at_price_inr, combo_discount, price_range, weight_grams, images, video_url, tags, seo_title, seo_description, specs, stock_status, stock_status_label, stock_in_date, sort_order, created_at, updated_at';
+    : 'id, legacy_id, sku, slug, category_slug, title, subtitle, summary, description, category, subcategory, category_code, vendor_code, design_code, partner_name, supplier_id, seller_product_id, status, base_price_inr, reseller_price_inr, single_price_inr, cod_price_inr, cod_enabled, offer_price_inr, compare_at_price_inr, combo_discount, price_range, weight_grams, images, video_url, tags, seo_title, seo_description, specs, stock_status, stock_status_label, stock_in_date, sort_order, created_at, updated_at';
 
   let query = supabase
     .from('products')
@@ -568,7 +570,7 @@ export async function fetchProductsByIdentifiers(supabase, ids = [], options = {
   const { includeArchived = false, includeCost = false, includeWholesale = false } = options;
   const productCols = includeCost
     ? '*'
-    : 'id, legacy_id, sku, slug, category_slug, title, subtitle, summary, description, category, subcategory, category_code, vendor_code, design_code, partner_name, supplier_id, seller_product_id, status, base_price_inr, reseller_price_inr, single_price_inr, cod_price_inr, offer_price_inr, compare_at_price_inr, combo_discount, price_range, weight_grams, images, video_url, tags, seo_title, seo_description, specs, stock_status, stock_status_label, stock_in_date, sort_order, created_at, updated_at';
+    : 'id, legacy_id, sku, slug, category_slug, title, subtitle, summary, description, category, subcategory, category_code, vendor_code, design_code, partner_name, supplier_id, seller_product_id, status, base_price_inr, reseller_price_inr, single_price_inr, cod_price_inr, cod_enabled, offer_price_inr, compare_at_price_inr, combo_discount, price_range, weight_grams, images, video_url, tags, seo_title, seo_description, specs, stock_status, stock_status_label, stock_in_date, sort_order, created_at, updated_at';
 
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const uuidIds = cleanIds.filter((id) => uuidRegex.test(id));
@@ -699,7 +701,7 @@ export async function fetchCatalogFromSupabase(supabase, options = {}) {
   const loadRaw = async () => {
     const productCols = includeCost
       ? '*'
-      : 'id, legacy_id, sku, slug, category_slug, title, subtitle, summary, description, category, subcategory, category_code, vendor_code, design_code, partner_name, supplier_id, seller_product_id, status, base_price_inr, reseller_price_inr, single_price_inr, cod_price_inr, offer_price_inr, compare_at_price_inr, combo_discount, price_range, weight_grams, images, video_url, tags, seo_title, seo_description, specs, stock_status, stock_status_label, stock_in_date, sort_order, created_at, updated_at';
+      : 'id, legacy_id, sku, slug, category_slug, title, subtitle, summary, description, category, subcategory, category_code, vendor_code, design_code, partner_name, supplier_id, seller_product_id, status, base_price_inr, reseller_price_inr, single_price_inr, cod_price_inr, cod_enabled, offer_price_inr, compare_at_price_inr, combo_discount, price_range, weight_grams, images, video_url, tags, seo_title, seo_description, specs, stock_status, stock_status_label, stock_in_date, sort_order, created_at, updated_at';
 
     const allProducts = [];
     const PAGE_SIZE = 1000;

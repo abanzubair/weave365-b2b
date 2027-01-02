@@ -133,6 +133,22 @@ export default function ProductBulkActionBar({
       >
         Category
       </button>
+      <button
+        type="button"
+        className="ap-bulk-btn"
+        disabled={busy}
+        onClick={() => runBulk('set_cod', { cod_enabled: false })}
+      >
+        Disable COD
+      </button>
+      <button
+        type="button"
+        className="ap-bulk-btn"
+        disabled={busy}
+        onClick={() => runBulk('set_cod', { cod_enabled: true })}
+      >
+        Enable COD
+      </button>
 
       {activeTool === 'price' && (
         <div className="ap-bulk-inline-form">

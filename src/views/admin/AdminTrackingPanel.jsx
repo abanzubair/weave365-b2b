@@ -44,6 +44,7 @@ import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../../constants/paypal.js';
 import { getProductCategorySlug } from '../../config.js';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
 import { printCourierSlip, getDropshipCustomPricing } from '../../utils/courierSlipGenerator.js';
+import { getOrderCodAmounts } from '../../utils/codUtils.js';
 import { useCountryCurrency } from '../../store/useCountryCurrency.js';
 import { DEFAULT_BASELINE_RATES } from '../../constants/currencyRates.js';
 import { useSegmentedSlider } from '../../components/developer/SegmentedControl.jsx';
@@ -348,10 +349,18 @@ export function getOrderStatusDisplay(status) {
   }
   if (isCancelledStatus(s)) {
     return {
-      label: s === 'expired' ? 'Expired' : 'Cancelled',
+      label: s === 'expired' ? 'Expired' : s === 'rto' ? 'RTO / Returned' : 'Cancelled',
       pillClass: 'pill-cancelled',
       dotColor: 'var(--red-600)',
       category: 'cancelled'
+    };
+  }
+  if (s === 'rto') {
+    return {
+      label: 'RTO / Returned',
+      pillClass: 'pill-cancelled',
+      dotColor: 'var(--red-600)',
+      category: 'rto'
     };
   }
   return {
@@ -365,6 +374,13 @@ export function getOrderStatusDisplay(status) {
 export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [], loadAdminData, loading = false }) {
   const { exchangeRates } = useCountryCurrency();
   const [selectedInquiry, setSelectedInquiry] = useState(null);
+  const [codActionLoading, setCodActionLoading] = useState(false);
+  const [codActionError, setCodActionError] = useState('');
+  const [codRemittanceRef, setCodRemittanceRef] = useState('');
+  const [showRtoForm, setShowRtoForm] = useState(false);
+  const [rtoDisposition, setRtoDisposition] = useState('forfeit');
+  const [rtoRestock, setRtoRestock] = useState(true);
+  const [rtoReason, setRtoReason] = useState('');
   const modalDialogRef = useRef(null);
   const [activeModalTab, setActiveModalTab] = useState('tracking'); // 'tracking' | 'details'
   const [showAllCarriers, setShowAllCarriers] = useState(false);
@@ -375,6 +391,12 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
 
   useEffect(() => {
     setShowAllCarriers(false);
+    setCodActionError('');
+    setCodRemittanceRef(selectedInquiry?.cod_remittance_ref || '');
+    setShowRtoForm(false);
+    setRtoDisposition('forfeit');
+    setRtoRestock(true);
+    setRtoReason('');
     const dialog = modalDialogRef.current;
     if (!dialog) return;
     if (selectedInquiry) {
@@ -807,11 +829,13 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
     );
     const dropshipOrders = allOrders.filter(i => i.isDropship);
     const apiOrders = allOrders.filter(i => i.isApi);
+    const partialCodDueOrders = allOrders.filter(i => getOrderCodAmounts(i).isBalancePending);
 
     const chCounts = {
       orders: directOrders.length,
       dropship: dropshipOrders.length,
       api: apiOrders.length,
+      partialCodDue: partialCodDueOrders.length,
       all: allOrders.length
     };
 
@@ -820,7 +844,9 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
       ? directOrders 
       : (typeFilter === 'dropship' 
           ? dropshipOrders 
-          : (typeFilter === 'api' ? apiOrders : allOrders));
+          : (typeFilter === 'api'
+              ? apiOrders
+              : (typeFilter === 'partial_cod_due' ? partialCodDueOrders : allOrders)));
 
     const stats = {
       total: baseSet.length,
@@ -1004,6 +1030,13 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
             onClick={() => setTypeFilter('api')}
           >
             API Orders ({channelCounts.api || 0})
+          </button>
+          <button
+            type="button"
+            className={`admin-channel-pill ${typeFilter === 'partial_cod_due' ? 'active' : ''}`}
+            onClick={() => setTypeFilter('partial_cod_due')}
+          >
+            Partial COD Due ({channelCounts.partialCodDue || 0})
           </button>
         </div>
 
@@ -2287,6 +2320,183 @@ export function AdminTrackingPanel({ inquiries = [], profiles = [], products = [
                         </div>
                         <strong>{modalIsAwaitingQuote ? 'Pending Quote' : formatMoney(finalTotal, { currency: modalBillingCurrency, fractionDigits: modalBillingFractionDigits })}</strong>
                       </div>
+                      {(() => {
+                        const modalCod = getOrderCodAmounts(selectedInquiry);
+                        if (!modalCod.isPartialCod) return null;
+
+                        const runCodAction = async (action, extraPayload = {}) => {
+                          setCodActionLoading(true);
+                          setCodActionError('');
+                          try {
+                            const { data: { session } } = await supabase.auth.getSession();
+                            const token = session?.access_token || '';
+                            const res = await fetch('/api/admin/orders/cod-action', {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                              },
+                              body: JSON.stringify({
+                                order_id: selectedInquiry.id,
+                                action,
+                                ...extraPayload,
+                              }),
+                            });
+                            const resData = await res.json().catch(() => ({}));
+                            if (!res.ok || !resData.success) {
+                              throw new Error(resData?.error || 'Failed to update Partial COD order.');
+                            }
+                            if (resData.order) {
+                              setSelectedInquiry((prev) => prev ? { ...prev, ...resData.order } : prev);
+                            }
+                            setShowRtoForm(false);
+                            if (loadAdminData) {
+                              await loadAdminData({ silent: true });
+                            }
+                          } catch (err) {
+                            setCodActionError(err.message || 'Action failed.');
+                          } finally {
+                            setCodActionLoading(false);
+                          }
+                        };
+
+                        return (
+                          <div
+                            style={{
+                              marginTop: '10px',
+                              padding: '12px',
+                              borderRadius: 'var(--admin-radius-md)',
+                              background: modalCod.isBalanceCollected ? 'var(--green-50)' : modalCod.isRto ? 'var(--red-50)' : 'var(--slate-50)',
+                              border: `1px solid ${modalCod.isBalanceCollected ? 'var(--green-200)' : modalCod.isRto ? 'var(--red-200)' : 'var(--slate-200)'}`,
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '6px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--admin-text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: modalCod.isBalanceCollected ? 'var(--green-700)' : modalCod.isRto ? 'var(--red-800)' : 'var(--slate-700)' }}>
+                              <span>Partial COD Reconciliation</span>
+                              <span>
+                                {modalCod.isBalanceCollected
+                                  ? 'Balance Collected'
+                                  : modalCod.isRto
+                                    ? `RTO · ${modalCod.isForfeited ? 'Advance Forfeited' : 'Advance Refunded'}`
+                                    : modalCod.isAdvancePaid
+                                      ? 'Advance Paid · Balance Due'
+                                      : 'Awaiting Advance'}
+                              </span>
+                            </div>
+                            <div className="admin-inspect-total-row" style={{ fontSize: 'var(--admin-text-sm)', color: 'var(--green-700)', fontWeight: 600 }}>
+                              <span>Advance Paid Online ({String(selectedInquiry.payment_gateway || 'pg').toUpperCase()})</span>
+                              <span>{formatMoney(modalCod.advanceInr, { currency: 'INR', fractionDigits: 2 })}</span>
+                            </div>
+                            {modalCod.isBalanceCollected ? (
+                              <div className="admin-inspect-total-row" style={{ fontSize: 'var(--admin-text-sm)', color: 'var(--green-700)', fontWeight: 600 }}>
+                                <span>COD Collected{modalCod.remittanceRef ? ` (Ref: ${modalCod.remittanceRef})` : ''}</span>
+                                <span>{formatMoney(modalCod.collectedAmount ?? (modalCod.totalInr - modalCod.advanceInr), { currency: 'INR', fractionDigits: 2 })}</span>
+                              </div>
+                            ) : !modalCod.isRto && (
+                              <div className="admin-inspect-total-row" style={{ fontSize: 'var(--admin-text-sm)', color: 'var(--slate-900)', fontWeight: 700 }}>
+                                <span>COD Balance Due on Delivery</span>
+                                <span>{formatMoney(modalCod.balanceDueInr, { currency: 'INR', fractionDigits: 2 })}</span>
+                              </div>
+                            )}
+
+                            {codActionError && (
+                              <div style={{ fontSize: 'var(--admin-text-xs)', color: 'var(--red-700)', fontWeight: 600 }}>
+                                {codActionError}
+                              </div>
+                            )}
+
+                            {modalCod.isBalancePending && !showRtoForm && (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+                                <input
+                                  type="text"
+                                  value={codRemittanceRef}
+                                  onChange={(e) => setCodRemittanceRef(e.target.value)}
+                                  placeholder="Optional courier remittance UTR / ref"
+                                  style={{ padding: '7px 10px', borderRadius: 'var(--admin-radius-sm)', border: '1px solid var(--slate-300)', fontSize: 'var(--admin-text-xs)', background: 'var(--color-bg-surface)' }}
+                                />
+                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                  <button
+                                    type="button"
+                                    disabled={codActionLoading}
+                                    onClick={() => runCodAction('mark_collected', { remittance_ref: codRemittanceRef })}
+                                    style={{ flex: 1, padding: '7px 12px', borderRadius: 'var(--admin-radius-sm)', border: 'none', background: 'var(--green-700)', color: 'var(--color-text-inverse)', fontSize: 'var(--admin-text-xs)', fontWeight: 600, cursor: 'pointer' }}
+                                  >
+                                    {codActionLoading ? 'Updating...' : `Mark COD Collected (${formatMoney(modalCod.balanceDueInr, { currency: 'INR' })})`}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={codActionLoading}
+                                    onClick={() => setShowRtoForm(true)}
+                                    style={{ padding: '7px 12px', borderRadius: 'var(--admin-radius-sm)', border: '1px solid var(--red-200)', background: 'var(--color-bg-surface)', color: 'var(--red-700)', fontSize: 'var(--admin-text-xs)', fontWeight: 600, cursor: 'pointer' }}
+                                  >
+                                    Mark RTO
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            {modalCod.isBalancePending && showRtoForm && (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px', padding: '10px', background: 'var(--color-bg-surface)', borderRadius: 'var(--admin-radius-sm)', border: '1px solid var(--red-200)' }}>
+                                <div style={{ display: 'flex', gap: '12px', fontSize: 'var(--admin-text-xs)', fontWeight: 600 }}>
+                                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                                    <input
+                                      type="radio"
+                                      name="rto_disposition"
+                                      checked={rtoDisposition === 'forfeit'}
+                                      onChange={() => setRtoDisposition('forfeit')}
+                                    />
+                                    Forfeit ₹{modalCod.advanceInr} advance
+                                  </label>
+                                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                                    <input
+                                      type="radio"
+                                      name="rto_disposition"
+                                      checked={rtoDisposition === 'refund'}
+                                      onChange={() => setRtoDisposition('refund')}
+                                    />
+                                    Refund ₹{modalCod.advanceInr} advance
+                                  </label>
+                                </div>
+                                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: 'var(--admin-text-xs)', cursor: 'pointer' }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={rtoRestock}
+                                    onChange={(e) => setRtoRestock(e.target.checked)}
+                                  />
+                                  Restock returned items back into inventory
+                                </label>
+                                <input
+                                  type="text"
+                                  value={rtoReason}
+                                  onChange={(e) => setRtoReason(e.target.value)}
+                                  placeholder="Optional reason (e.g. customer refused parcel)"
+                                  style={{ padding: '7px 10px', borderRadius: 'var(--admin-radius-sm)', border: '1px solid var(--slate-300)', fontSize: 'var(--admin-text-xs)' }}
+                                />
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                  <button
+                                    type="button"
+                                    disabled={codActionLoading}
+                                    onClick={() => runCodAction('mark_rto', { disposition: rtoDisposition, restock: rtoRestock, reason: rtoReason })}
+                                    style={{ flex: 1, padding: '7px 12px', borderRadius: 'var(--admin-radius-sm)', border: 'none', background: 'var(--red-700)', color: 'var(--color-text-inverse)', fontSize: 'var(--admin-text-xs)', fontWeight: 600, cursor: 'pointer' }}
+                                  >
+                                    {codActionLoading ? 'Saving...' : 'Confirm RTO'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={codActionLoading}
+                                    onClick={() => setShowRtoForm(false)}
+                                    style={{ padding: '7px 12px', borderRadius: 'var(--admin-radius-sm)', border: '1px solid var(--slate-300)', background: 'var(--color-bg-surface)', color: 'var(--slate-700)', fontSize: 'var(--admin-text-xs)', fontWeight: 600, cursor: 'pointer' }}
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                       {isModalPayPal && (
                         <>
                           {modalSettlementCurrency && modalSettlementAmount > 0 && (

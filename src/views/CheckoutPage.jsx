@@ -45,6 +45,7 @@ import {
   convertShippingInrToCurrency,
 } from '../services/internationalShippingService.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
+import { calculatePartialCodBreakdown } from '../utils/codUtils.js';
 import GoogleCustomerReviewsOptIn from '../components/GoogleCustomerReviewsOptIn.jsx';
 
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
@@ -304,6 +305,8 @@ export function CheckoutPage({
   const [paymentGateway, setPaymentGateway] = useState(
     isIndiaPayer ? (PHONEPE_ENABLED ? 'phonepe' : 'cashfree') : defaultIntlGateway
   );
+  // Payment mode for Indian orders: 'prepaid' | 'partial_cod'
+  const [paymentMode, setPaymentMode] = useState('prepaid');
 
   // Bank transfer wire proof state on confirmation screen
   const [wireReferenceInput, setWireReferenceInput] = useState('');
@@ -705,14 +708,21 @@ export function CheckoutPage({
           cleanReturnQueryUrl();
           if (data.success && data.is_paid) {
             const resolvedId = data.db_order_id || phonePeReturnId;
+            const isPartial = Boolean(data.is_partial_cod || storedCtx?.isPartialCod);
+            const fullTotal = Number(data.total_amount || storedCtx?.fallbackSummary?.total || total);
+            const advAmt = isPartial ? Number(data.cod_advance_amount || storedCtx?.codAdvanceAmount || data.order_amount || 0) : 0;
+            const balDue = isPartial ? Number(data.cod_balance_due ?? storedCtx?.codBalanceDue ?? Math.max(0, fullTotal - advAmt)) : 0;
             setCreatedOrder({
               id: resolvedId,
               orderNumber: data.order_number || resolvedId.slice(0, 8).toUpperCase(),
-              total: data.order_amount || storedCtx?.fallbackSummary?.total || total,
+              total: fullTotal,
               currency: 'INR',
               currencySymbol: '₹',
-              paymentMethod: 'phonepe',
-              paymentStatus: 'COMPLETED',
+              paymentMethod: isPartial ? 'partial_cod' : 'phonepe',
+              paymentGateway: 'phonepe',
+              paymentStatus: isPartial ? 'PARTIALLY_PAID' : 'COMPLETED',
+              codAdvanceAmount: advAmt,
+              codBalanceDue: balDue,
               deliveryDetails: storedCtx?.deliveryDetails || {},
               cfOrderId: phonePeReturnId,
               couponCode: storedCtx?.fallbackSummary?.couponCode,
@@ -722,7 +732,7 @@ export function CheckoutPage({
               resolvedId,
               storedCtx?.itemsSnapshot || [],
               storedCtx?.deliveryDetails || {},
-              data.order_amount || storedCtx?.fallbackSummary?.total || total
+              fullTotal
             );
             try {
               window.sessionStorage.removeItem(PAYPAL_RETURN_CTX_STORAGE_KEY);
@@ -763,14 +773,21 @@ export function CheckoutPage({
           if (data.success && (data.is_paid || data.order_status === 'PAID')) {
             const resolvedId = data.db_order_id || returnOrderId;
             const cfCurr = String(data.order_currency || 'INR').trim().toUpperCase();
+            const isPartial = Boolean(data.is_partial_cod || storedCtx?.isPartialCod);
+            const fullTotal = Number(data.total_amount || storedCtx?.fallbackSummary?.total || total);
+            const advAmt = isPartial ? Number(data.cod_advance_amount || storedCtx?.codAdvanceAmount || data.order_amount || 0) : 0;
+            const balDue = isPartial ? Number(data.cod_balance_due ?? storedCtx?.codBalanceDue ?? Math.max(0, fullTotal - advAmt)) : 0;
             setCreatedOrder({
               id: resolvedId,
               orderNumber: data.order_number || resolvedId.slice(0, 8).toUpperCase(),
-              total: data.order_amount || storedCtx?.fallbackSummary?.total || total,
+              total: fullTotal,
               currency: cfCurr,
               currencySymbol: cfCurr === 'INR' ? '₹' : (currentCountry?.currencySymbol || cfCurr),
-              paymentMethod: 'cashfree',
-              paymentStatus: 'COMPLETED',
+              paymentMethod: isPartial ? 'partial_cod' : 'cashfree',
+              paymentGateway: 'cashfree',
+              paymentStatus: isPartial ? 'PARTIALLY_PAID' : 'COMPLETED',
+              codAdvanceAmount: advAmt,
+              codBalanceDue: balDue,
               deliveryDetails: storedCtx?.deliveryDetails || {},
               cfOrderId: returnOrderId,
               couponCode: storedCtx?.fallbackSummary?.couponCode,
@@ -780,7 +797,7 @@ export function CheckoutPage({
               resolvedId,
               storedCtx?.itemsSnapshot || [],
               storedCtx?.deliveryDetails || {},
-              data.order_amount || storedCtx?.fallbackSummary?.total || total
+              fullTotal
             );
             try {
               window.sessionStorage.removeItem(PAYPAL_RETURN_CTX_STORAGE_KEY);
@@ -1195,6 +1212,24 @@ export function CheckoutPage({
       shippingAmountInr: inrShipping,
     };
   }, [items, priceAccess, currentCountry, exchangeRates, isInternationalDestination, activeIntlQuote, shippingSpeed, billedWeightKg, baseShippingInr, couponDiscount]);
+
+  // Partial COD eligibility & tiered advance calculation (India/INR only: < ₹1,000 => ₹300, >= ₹1,000 => ₹500)
+  const codExcludedItems = useMemo(
+    () => (items || []).filter((it) => it.product?.codEnabled === false || it.product?.cod_enabled === false),
+    [items]
+  );
+  const codBreakdown = useMemo(
+    () => calculatePartialCodBreakdown(markedUpInrTotal),
+    [markedUpInrTotal]
+  );
+  const isCodEligible = isIndiaPayer && activeCountryCode === 'IN' && codBreakdown.eligible && codExcludedItems.length === 0;
+  const isPartialCodActive = isCodEligible && paymentMode === 'partial_cod';
+
+  useEffect(() => {
+    if (!isCodEligible && paymentMode === 'partial_cod') {
+      setPaymentMode('prepaid');
+    }
+  }, [isCodEligible, paymentMode]);
 
   const { baseAmount, gstAmount } = useMemo(() => {
     const activeCurrency = (currentCountry?.currency || 'INR').toUpperCase();
@@ -1667,6 +1702,11 @@ export function CheckoutPage({
 
     if (!isIndiaPayer && paymentGateway === 'paypal') {
       body.preferred_settlement_currency = resolveEffectivePayPalSettlement();
+    }
+
+    if (isPartialCodActive) {
+      body.is_partial_cod = true;
+      body.payment_mode = 'partial_cod';
     }
 
     return body;
@@ -2153,6 +2193,9 @@ export function CheckoutPage({
         JSON.stringify({
           deliveryDetails,
           itemsSnapshot,
+          isPartialCod: isPartialCodActive,
+          codAdvanceAmount: isPartialCodActive ? codBreakdown.advanceInr : 0,
+          codBalanceDue: isPartialCodActive ? codBreakdown.balanceDueInr : 0,
           fallbackSummary: {
             total: markedUpInrTotal,
             currency: 'INR',
@@ -2253,15 +2296,21 @@ export function CheckoutPage({
 
       const verifyData = await verifyRes.json();
       if (verifyData.success && (verifyData.is_paid || verifyData.order_status === 'PAID')) {
-        const orderAmt = verifyData.order_amount || data.order_amount || markedUpInrTotal;
+        const isPartial = Boolean(verifyData.is_partial_cod || data.is_partial_cod || isPartialCodActive);
+        const fullTotal = Number(verifyData.total_amount || data.total_amount || markedUpInrTotal);
+        const advAmt = isPartial ? Number(verifyData.cod_advance_amount || data.cod_advance_amount || verifyData.order_amount || 0) : 0;
+        const balDue = isPartial ? Number(verifyData.cod_balance_due ?? data.cod_balance_due ?? Math.max(0, fullTotal - advAmt)) : 0;
         setCreatedOrder({
           id: data.db_order_id,
           orderNumber: verifyData.order_number || data.order_number || (data.db_order_id || '').slice(0, 8).toUpperCase(),
-          total: orderAmt,
+          total: fullTotal,
           currency: verifyData.order_currency || data.order_currency || 'INR',
           currencySymbol: '₹',
-          paymentMethod: 'cashfree',
-          paymentStatus: 'COMPLETED',
+          paymentMethod: isPartial ? 'partial_cod' : 'cashfree',
+          paymentGateway: 'cashfree',
+          paymentStatus: isPartial ? 'PARTIALLY_PAID' : 'COMPLETED',
+          codAdvanceAmount: advAmt,
+          codBalanceDue: balDue,
           deliveryDetails,
           cfOrderId: data.order_id,
           couponCode: appliedCoupon?.code,
@@ -2273,7 +2322,7 @@ export function CheckoutPage({
           ? Math.max(0, rawSaleAmount - (Number(couponDiscountInr) || 0))
           : Math.max(0, (Number(total) || 0) - (Number(shippingFee) || 0));
 
-        triggerReferralRecording(data.db_order_id, itemsSnapshot, deliveryDetails, netSaleAmount || orderAmt);
+        triggerReferralRecording(data.db_order_id, itemsSnapshot, deliveryDetails, netSaleAmount || fullTotal);
         if (clearCart) clearCart();
         setOrderSuccess(true);
       } else {
@@ -2513,20 +2562,31 @@ export function CheckoutPage({
     const isQuoteRequestOrder = createdOrder?.paymentMethod === 'quote_request' || createdOrder?.status === 'awaiting_shipping_quote';
     const isBankTransferOrder = createdOrder?.paymentMethod === 'bank_transfer';
     const isPayPalOrder = createdOrder?.paymentMethod === 'paypal';
+    const isPartialCodOrderSuccess = createdOrder?.paymentMethod === 'partial_cod' || Number(createdOrder?.codAdvanceAmount || 0) > 0;
+    const codAdvancePaid = isPartialCodOrderSuccess ? Number(createdOrder?.codAdvanceAmount || 0) : 0;
+    const codBalanceRemaining = isPartialCodOrderSuccess
+      ? (createdOrder?.codBalanceDue != null ? Number(createdOrder.codBalanceDue) : Math.max(0, Number(orderTotal || 0) - codAdvancePaid))
+      : 0;
     const isPendingClearance = createdOrder?.paymentStatus === 'PENDING' && !isBankTransferOrder && !isQuoteRequestOrder;
     const settlementCurr = String(createdOrder?.settlementCurrency || '').toUpperCase();
     const settlementAmt = Number(createdOrder?.settlementAmount || 0);
     const hasSeparateSettlement = isPayPalOrder && settlementCurr && settlementAmt > 0 && settlementCurr !== orderCurr;
 
-    const gatewayLabel = isPayPalOrder
-      ? 'PayPal'
-      : createdOrder?.paymentMethod === 'phonepe'
-        ? 'PhonePe'
-        : isBankTransferOrder
-          ? 'SBI International Bank Wire (SWIFT)'
-          : isQuoteRequestOrder
-            ? 'Manual Export Shipping Quote'
-            : 'Cashfree Payment Gateway';
+    const underlyingGatewayLabel = String(createdOrder?.paymentGateway || '').toLowerCase() === 'phonepe'
+      ? 'PhonePe'
+      : 'Cashfree Payment Gateway';
+
+    const gatewayLabel = isPartialCodOrderSuccess
+      ? `Partial COD (${underlyingGatewayLabel} Advance)`
+      : isPayPalOrder
+        ? 'PayPal'
+        : createdOrder?.paymentMethod === 'phonepe'
+          ? 'PhonePe'
+          : isBankTransferOrder
+            ? 'SBI International Bank Wire (SWIFT)'
+            : isQuoteRequestOrder
+              ? 'Manual Export Shipping Quote'
+              : 'Cashfree Payment Gateway';
 
     const trackingPath = `/order-tracking/${encodeURIComponent(orderRef || createdOrder?.id || '')}`;
     const confirmedDate = createdOrder?.createdAt ? new Date(createdOrder.createdAt) : new Date();
@@ -2609,7 +2669,9 @@ export function CheckoutPage({
                 ? 'Order Placed — Awaiting Bank Transfer'
                 : isPendingClearance
                   ? 'Order Received — Payment Pending Clearance'
-                  : 'Payment Confirmed & Order Placed!'}
+                  : isPartialCodOrderSuccess
+                    ? 'COD Order Confirmed — Advance Paid!'
+                    : 'Payment Confirmed & Order Placed!'}
           </h1>
 
           {/* Clean Divided Summary Rows */}
@@ -2683,17 +2745,45 @@ export function CheckoutPage({
               </div>
             )}
 
-            <div className="checkout-success-total-row">
-              <span className="checkout-success-total-label">
-                {isQuoteRequestOrder ? 'Items Subtotal' : isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
-              </span>
-              <span className={`checkout-success-total-value${isPendingClearance ? ' is-pending' : ''}`}>
-                {formatMoney(orderTotal, { currency: orderCurr, fractionDigits: orderCurrFrac })}
-                {isQuoteRequestOrder && (
-                  <span className="checkout-success-total-note">(+ Shipping Quote TBD)</span>
-                )}
-              </span>
-            </div>
+            {isPartialCodOrderSuccess ? (
+              <>
+                <div className="checkout-success-row">
+                  <span className="checkout-success-row-label">Order Total</span>
+                  <span className="checkout-success-row-value is-strong">
+                    {formatMoney(orderTotal, { currency: 'INR', fractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="checkout-success-row">
+                  <span className="checkout-success-row-label" style={{ color: 'var(--green-600)', fontWeight: 500 }}>
+                    Advance Paid Online
+                  </span>
+                  <span className="checkout-success-row-value" style={{ color: 'var(--green-600)', fontWeight: 600 }}>
+                    -{formatMoney(codAdvancePaid, { currency: 'INR', fractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="checkout-success-total-row">
+                  <span className="checkout-success-total-label">Due on Delivery (COD)</span>
+                  <span className="checkout-success-total-value" style={{ color: 'var(--slate-900)' }}>
+                    {formatMoney(codBalanceRemaining, { currency: 'INR', fractionDigits: 2 })}
+                  </span>
+                </div>
+                <div style={{ fontSize: 'var(--text-sm)', color: 'var(--slate-600)', textAlign: 'left', paddingTop: '8px', lineHeight: 1.5 }}>
+                  Please keep <strong>{formatMoney(codBalanceRemaining, { currency: 'INR', fractionDigits: 2 })}</strong> ready at delivery. Your advance is adjusted against the bill and is non-refundable on refusal or RTO.
+                </div>
+              </>
+            ) : (
+              <div className="checkout-success-total-row">
+                <span className="checkout-success-total-label">
+                  {isQuoteRequestOrder ? 'Items Subtotal' : isBankTransferOrder ? 'Amount Due' : isPendingClearance ? 'Amount Authorized' : 'Amount Paid'}
+                </span>
+                <span className={`checkout-success-total-value${isPendingClearance ? ' is-pending' : ''}`}>
+                  {formatMoney(orderTotal, { currency: orderCurr, fractionDigits: orderCurrFrac })}
+                  {isQuoteRequestOrder && (
+                    <span className="checkout-success-total-note">(+ Shipping Quote TBD)</span>
+                  )}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Minimal Flat Bank Wire Details (no nested cards) */}
@@ -3216,6 +3306,19 @@ export function CheckoutPage({
                     {intlShippingResult.awaitingQuote ? ' + Shipping TBD' : ''}
                   </span>
                 </div>
+              )}
+
+              {isPartialCodActive && (
+                <>
+                  <div className="checkout-summary-row" style={{ color: 'var(--green-600)', fontWeight: '600', fontSize: 'var(--text-sm)' }}>
+                    <span>Pay Now Online (COD Advance)</span>
+                    <span>{formatMoney(codBreakdown.advanceInr, { currency: 'INR', fractionDigits: 2 })}</span>
+                  </div>
+                  <div className="checkout-summary-row" style={{ color: 'var(--slate-900)', fontWeight: '700', fontSize: 'var(--text-sm)' }}>
+                    <span>Due on Delivery (COD Balance)</span>
+                    <span>{formatMoney(codBreakdown.balanceDueInr, { currency: 'INR', fractionDigits: 2 })}</span>
+                  </div>
+                </>
               )}
 
               {!isIndiaPayer && paymentGateway === 'paypal' && (
@@ -4098,9 +4201,93 @@ export function CheckoutPage({
                     <>
                       {!(isInternationalDestination && intlShippingResult.awaitingQuote) && (
                         <>
+                          {isIndiaPayer && activeCountryCode === 'IN' && (
+                            <fieldset className="checkout-payment-fieldset" style={{ marginTop: '20px' }}>
+                              <legend className="checkout-section-title checkout-fieldset-legend">
+                                <Package size={17} /> Payment Option
+                              </legend>
+                              <div className="payment-method-group">
+                                <label
+                                  id="payment-mode-prepaid"
+                                  className={`payment-method-card ${paymentMode !== 'partial_cod' ? 'selected' : ''}`}
+                                >
+                                  <div className="payment-method-left">
+                                    <input
+                                      type="radio"
+                                      name="payment_mode"
+                                      value="prepaid"
+                                      checked={paymentMode !== 'partial_cod'}
+                                      onChange={() => setPaymentMode('prepaid')}
+                                    />
+                                    <div className="payment-method-info">
+                                      <div className="payment-method-title-row">
+                                        <span className="payment-method-title">Pay Full Online (Prepaid)</span>
+                                      </div>
+                                      <div className="payment-method-subtitle is-wrap">
+                                        Pay {formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })} now &middot; Nothing due on delivery
+                                      </div>
+                                    </div>
+                                  </div>
+                                </label>
+
+                                <label
+                                  id="payment-mode-partial-cod"
+                                  className={`payment-method-card ${isPartialCodActive ? 'selected' : ''} ${!isCodEligible ? 'disabled' : ''}`}
+                                >
+                                  <div className="payment-method-left">
+                                    <input
+                                      type="radio"
+                                      name="payment_mode"
+                                      value="partial_cod"
+                                      checked={isPartialCodActive}
+                                      disabled={!isCodEligible}
+                                      onChange={() => isCodEligible && setPaymentMode('partial_cod')}
+                                    />
+                                    <div className="payment-method-info">
+                                      <div className="payment-method-title-row">
+                                        <span className="payment-method-title">Cash on Delivery (Partial Advance)</span>
+                                      </div>
+                                      <div className="payment-method-subtitle is-wrap">
+                                        {isCodEligible
+                                          ? `Pay ${formatMoney(codBreakdown.advanceInr, { currency: 'INR', fractionDigits: 0 })} now, ${formatMoney(codBreakdown.balanceDueInr, { currency: 'INR', fractionDigits: 0 })} on delivery`
+                                          : codExcludedItems.length > 0
+                                            ? (codExcludedItems.length === 1
+                                                ? `Not available for ${codExcludedItems[0].product?.title || 'this item'}`
+                                                : `Not available for ${codExcludedItems.length} items in your cart`)
+                                            : 'Available on orders above ₹300'}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </label>
+                              </div>
+
+                              {isPartialCodActive && (
+                                <div className="cod-breakdown-card" role="note" aria-label="Partial COD payment breakdown">
+                                  <div className="cod-breakdown-split">
+                                    <div className="cod-breakdown-cell">
+                                      <span className="cod-breakdown-label">Pay Now Online</span>
+                                      <span className="cod-breakdown-value">
+                                        {formatMoney(codBreakdown.advanceInr, { currency: 'INR', fractionDigits: 2 })}
+                                      </span>
+                                    </div>
+                                    <div className="cod-breakdown-cell">
+                                      <span className="cod-breakdown-label">Due on Delivery (COD)</span>
+                                      <span className="cod-breakdown-value">
+                                        {formatMoney(codBreakdown.balanceDueInr, { currency: 'INR', fractionDigits: 2 })}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div className="cod-breakdown-note">
+                                    Advance is adjusted against your bill (₹300 under ₹1,000 &middot; ₹500 at ₹1,000+) and is non-refundable on refusal or RTO.
+                                  </div>
+                                </div>
+                              )}
+                            </fieldset>
+                          )}
+
                           <fieldset className="checkout-payment-fieldset" style={{ marginTop: '20px' }}>
                         <legend className="checkout-section-title checkout-fieldset-legend">
-                          <CreditCard size={17} /> Payment Method
+                          <CreditCard size={17} /> {isPartialCodActive ? `Pay ${formatMoney(codBreakdown.advanceInr, { currency: 'INR', fractionDigits: 0 })} Advance Via` : 'Payment Method'}
                         </legend>
 
                         {isIndiaPayer && activeCurrency !== 'INR' && (
@@ -4331,9 +4518,10 @@ export function CheckoutPage({
                         </div>
                       )}
 
-                      {/* Prepaid-Only Buyer Protection & Dispatch Proof */}
+                      {/* International Export Buyer Protection & Dispatch Proof */}
                       {(() => {
                         const isExportTrustView = isInternationalDestination || !isIndiaPayer;
+                        if (!isExportTrustView) return null;
                         return (
                           <section
                             className="checkout-prepaid-trust-card"
@@ -4342,61 +4530,41 @@ export function CheckoutPage({
                             <div className="checkout-prepaid-trust-header">
                               <ShieldCheck size={16} className="checkout-prepaid-trust-icon" aria-hidden="true" />
                               <h3 id="checkout-prepaid-trust-heading" className="checkout-prepaid-trust-title">
-                                {isExportTrustView ? 'Prepaid international dispatch' : 'Prepaid orders only'}
+                                Prepaid international dispatch
                               </h3>
                             </div>
 
                             <p className="checkout-prepaid-trust-subtitle">
-                              {isExportTrustView
-                                ? 'Every international order includes:'
-                                : 'COD is currently unavailable. Every prepaid order includes:'}
+                              Every international order includes:
                             </p>
 
                             <ul className="checkout-prepaid-trust-list">
-                              {isExportTrustView ? (
-                                <>
-                                  <li>
-                                    {!isIndiaPayer
-                                      ? 'Secure payment via PayPal (cards & wallet) or SBI International Wire (SWIFT).'
-                                      : 'Secure INR payment via PhonePe or Cashfree.'}
-                                  </li>
-                                  <li>
-                                    Export invoice by {BUSINESS_FACTS.legalName} (IEC {BUSINESS_FACTS.iec} &middot; GSTIN {BUSINESS_FACTS.gstin} &middot; HSN {BUSINESS_FACTS.fulfillment.hsCodes.join(' / ')}).
-                                  </li>
-                                  <li>
-                                    {BUSINESS_FACTS.qualityControl.checkpoints}-point {BUSINESS_FACTS.address.addressLocality} QC &amp; tracked dispatch in ~{BUSINESS_FACTS.fulfillment.handlingDays.min} business days via DHL Express, FedEx, UPS, Aramex, or India Post.
-                                  </li>
-                                </>
-                              ) : (
-                                <>
-                                  <li>
-                                    Encrypted checkout via PhonePe or Cashfree.
-                                  </li>
-                                  <li>
-                                    GST invoice by {BUSINESS_FACTS.legalName} (GSTIN {BUSINESS_FACTS.gstin}).
-                                  </li>
-                                  <li>
-                                    {BUSINESS_FACTS.qualityControl.checkpoints}-point QC &amp; dispatch in ~{BUSINESS_FACTS.fulfillment.handlingDays.min} business days via Delhivery, Blue Dart, or Xpressbees.
-                                  </li>
-                                </>
-                              )}
+                              <li>
+                                {!isIndiaPayer
+                                  ? 'Secure payment via PayPal (cards & wallet) or SBI International Wire (SWIFT).'
+                                  : 'Secure INR payment via PhonePe or Cashfree.'}
+                              </li>
+                              <li>
+                                Export invoice by {BUSINESS_FACTS.legalName} (IEC {BUSINESS_FACTS.iec} &middot; GSTIN {BUSINESS_FACTS.gstin} &middot; HSN {BUSINESS_FACTS.fulfillment.hsCodes.join(' / ')}).
+                              </li>
+                              <li>
+                                {BUSINESS_FACTS.qualityControl.checkpoints}-point {BUSINESS_FACTS.address.addressLocality} QC &amp; tracked dispatch in ~{BUSINESS_FACTS.fulfillment.handlingDays.min} business days via DHL Express, FedEx, UPS, Aramex, or India Post.
+                              </li>
                             </ul>
 
                             <div className="checkout-prepaid-trust-footer">
                               <a
                                 href={`https://wa.me/${BUSINESS_FACTS.contact.whatsapp}?text=${encodeURIComponent(
-                                  isExportTrustView
-                                    ? `Hello ${BUSINESS_FACTS.brandName}, I have a question about international prepaid checkout and export dispatch.`
-                                    : `Hello ${BUSINESS_FACTS.brandName}, I have a question about prepaid checkout and order protection.`
+                                  `Hello ${BUSINESS_FACTS.brandName}, I have a question about international prepaid checkout and export dispatch.`
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="checkout-prepaid-trust-link"
                                 onClick={() =>
                                   trackWhatsAppClick({
-                                    source: isExportTrustView ? 'checkout_export_trust' : 'checkout_prepaid_trust',
+                                    source: 'checkout_export_trust',
                                     page_path: '/checkout',
-                                    label: isExportTrustView ? 'WhatsApp Export Support' : 'WhatsApp Prepaid Support',
+                                    label: 'WhatsApp Export Support',
                                   })
                                 }
                               >
@@ -4431,6 +4599,8 @@ export function CheckoutPage({
                           <>Place Order (Bank Wire · {formatMoney(total, { currency: activeCurrency, fractionDigits: activeFractionDigits })}) <ArrowRight size={17} /></>
                         ) : !isIndiaPayer ? (
                           <>Pay {formatMoney(paypalChargeAmount, { currency: paypalChargeCurrency, fractionDigits: paypalChargeDigits })} via PayPal <ArrowRight size={17} /></>
+                        ) : isPartialCodActive ? (
+                          <>Pay {formatMoney(codBreakdown.advanceInr, { currency: 'INR', fractionDigits: 0 })} Advance &amp; Place COD Order <ArrowRight size={17} /></>
                         ) : (
                           <>Pay {formatMoney(markedUpInrTotal, { currency: 'INR', fractionDigits: 2 })} <ArrowRight size={17} /></>
                         )}

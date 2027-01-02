@@ -18,6 +18,10 @@ import {
 } from '../../../src/services/orderPricingVerifier.js';
 import { adjustOrderVariantStock } from '../../../src/services/catalogRepository.js';
 import {
+  getExpectedGatewayChargeInr,
+  isPartialCodOrder,
+} from '../../../src/utils/codUtils.js';
+import {
   generateRawApiKeyServer,
   hashApiKey,
   invalidateApiKeyMemoryCache,
@@ -170,7 +174,12 @@ export async function handleCreateOrder(request) {
     const isDropship = verified.isDropship;
     const orderCurrency = 'INR';
     const currencySymbol = '₹';
-    const chargeInr = Number(verified.baseInrTotal);
+    const fullTotalInr = Number(verified.baseInrTotal);
+    const isPartialCod = Boolean(verified.isPartialCod);
+    const codAdvanceInr = isPartialCod ? Number(verified.codAdvanceInr) : 0;
+    const codBalanceDueInr = isPartialCod ? Number(verified.codBalanceDueInr) : 0;
+    const gatewayChargeInr = isPartialCod ? codAdvanceInr : fullTotalInr;
+    const storedPaymentMethod = isPartialCod ? 'partial_cod' : 'cashfree';
 
     const payerPhoneSource = isDropship ? (ds.sender_phone || d.phone) : d.phone;
     let payerPhoneDigits = String(payerPhoneSource || '').replace(/[^0-9]/g, '');
@@ -188,13 +197,13 @@ export async function handleCreateOrder(request) {
           updated_at: new Date().toISOString(),
         })
         .eq('status', 'pending_payment')
-        .eq('payment_method', 'cashfree')
+        .eq('payment_gateway', 'cashfree')
         .lt('created_at', fourHoursAgo);
     } catch (cleanupErr) {
       console.warn('[Cashfree createOrder] Stale draft expiry note:', cleanupErr);
     }
 
-    // 2. Pre-insert or reuse recent Cashfree 'pending_payment' draft
+    // 2. Pre-insert or reuse recent Cashfree 'pending_payment' draft (matching payment_method so Prepaid/Partial COD never collide)
     const validUserId = verified.verifiedUserId;
     const generatedOrderNumber = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
@@ -203,6 +212,10 @@ export async function handleCreateOrder(request) {
       : (verified.shippingSpeed === 'expedited'
           ? `Expedited (2-3 Days)${verified.shippingInr > 0 ? ` (+${currencySymbol}${verified.shippingInr})` : ''}`
           : (verified.shippingInr > 0 ? `Standard (+${currencySymbol}${verified.shippingInr})` : 'Standard Free (4-5 Days)'));
+
+    const codSummaryBlock = isPartialCod
+      ? `\nPayment Mode: Partial COD (₹${codAdvanceInr.toLocaleString('en-IN')} Advance Online, ₹${codBalanceDueInr.toLocaleString('en-IN')} Due on Delivery)`
+      : '';
 
     const orderPayload = {
       order_number: generatedOrderNumber,
@@ -213,17 +226,19 @@ export async function handleCreateOrder(request) {
       phone: isDropship ? (ds.sender_phone || d.phone) : d.phone,
       pincode: d.pincode,
       status: 'pending_payment',
-      payment_method: 'cashfree',
+      payment_method: storedPaymentMethod,
       payment_gateway: 'cashfree',
       pg_environment: cf.env,
       payment_status: 'CREATED',
-      total_amount: chargeInr,
+      total_amount: fullTotalInr,
+      cod_advance_amount: codAdvanceInr,
+      cod_balance_due: codBalanceDueInr,
       currency: orderCurrency,
       display_currency: orderCurrency,
-      display_amount: chargeInr,
+      display_amount: fullTotalInr,
       settlement_currency: orderCurrency,
-      settlement_amount: chargeInr,
-      base_inr_total: chargeInr,
+      settlement_amount: fullTotalInr,
+      base_inr_total: fullTotalInr,
       fx_rate_inr_to_settlement: 1,
       country_code: d.countryCode,
       country_name: d.countryName,
@@ -234,7 +249,7 @@ export async function handleCreateOrder(request) {
       billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
       coupon_code: verified.couponCode,
       coupon_discount: verified.discountInr,
-      message: `CASHFREE CHECKOUT ORDER\nTotal: ${currencySymbol}${chargeInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (${orderCurrency})\nCurrency: ${orderCurrency}\nCountry: ${d.countryName} (${d.countryCode})${verified.shippingPartner ? `\nShipping Partner: ${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}` : ''}\nShipping: ${shippingLabel}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${currencySymbol}${verified.discountInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: Pending Cashfree Payment\nNotes: ${verified.notes || 'None'}`,
+      message: `${isPartialCod ? 'PARTIAL COD (CASHFREE ADVANCE)' : 'CASHFREE CHECKOUT ORDER'}\nTotal: ${currencySymbol}${fullTotalInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (${orderCurrency})${codSummaryBlock}\nCurrency: ${orderCurrency}\nCountry: ${d.countryName} (${d.countryCode})${verified.shippingPartner ? `\nShipping Partner: ${verified.shippingPartner}${verified.shippingZone ? ` (${verified.shippingZone})` : ''}` : ''}\nShipping: ${shippingLabel}${verified.couponCode ? `\nCoupon: ${verified.couponCode} (-${currencySymbol}${verified.discountInr})` : ''}${isDropship && ds.custom_billed_price ? `\nBilled Price on Parcel Slip: ₹${Number(ds.custom_billed_price).toLocaleString('en-IN')}` : ''}${isDropship && ds.custom_discount ? `\nDiscount on Slip: ₹${Number(ds.custom_discount).toLocaleString('en-IN')}` : ''}\nStatus: ${isPartialCod ? `Pending Cashfree Advance (₹${codAdvanceInr})` : 'Pending Cashfree Payment'}\nNotes: ${verified.notes || 'None'}`,
       is_dropship: isDropship,
       dropship_sender_name: isDropship ? (ds.sender_name || null) : null,
       dropship_sender_phone: isDropship ? (ds.sender_phone || null) : null,
@@ -255,13 +270,14 @@ export async function handleCreateOrder(request) {
     let dbOrderId = null;
     let resolvedOrderNumber = generatedOrderNumber;
 
-    // Check if there is an existing pending_payment Cashfree order for this user/phone created in the last 2 hours
+    // Check if there is an existing pending_payment Cashfree order with the same payment_method created in the last 2 hours
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     let existingPendingQuery = supabase
       .from('orders')
       .select('id, order_number')
       .eq('status', 'pending_payment')
-      .eq('payment_method', 'cashfree')
+      .eq('payment_method', storedPaymentMethod)
+      .eq('payment_gateway', 'cashfree')
       .gt('created_at', twoHoursAgo)
       .order('created_at', { ascending: false })
       .limit(1);
@@ -311,7 +327,7 @@ export async function handleCreateOrder(request) {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.weave365.com';
     const cfReqBody = {
       order_id: cfOrderId,
-      order_amount: chargeInr,
+      order_amount: gatewayChargeInr,
       order_currency: orderCurrency,
       customer_details: {
         customer_id: validUserId || `cust_${payerPhoneDigits || 'guest'}_${cleanDbId.slice(0, 6)}`,
@@ -323,7 +339,9 @@ export async function handleCreateOrder(request) {
         return_url: `${siteUrl}/checkout?order_id={order_id}`,
         notify_url: `${siteUrl}/api/cashfree/webhook`,
       },
-      order_note: `Weave365 Order #${dbOrderId.slice(0, 8)} (${orderCurrency} ${chargeInr})`,
+      order_note: isPartialCod
+        ? `Weave365 Partial COD Advance #${dbOrderId.slice(0, 8)} (Advance ₹${codAdvanceInr}, COD Due ₹${codBalanceDueInr})`
+        : `Weave365 Order #${dbOrderId.slice(0, 8)} (${orderCurrency} ${fullTotalInr})`,
     };
 
     const cfResponse = await fetch(`${cf.baseUrl}/orders`, {
@@ -339,7 +357,7 @@ export async function handleCreateOrder(request) {
 
     const cfData = await cfResponse.json();
     const finalCurrency = orderCurrency;
-    const finalAmount = chargeInr;
+    const finalAmount = fullTotalInr;
 
     if (!cfResponse.ok || !cfData.payment_session_id) {
       console.error('[Cashfree createOrder] PG API error:', cfData);
@@ -353,7 +371,7 @@ export async function handleCreateOrder(request) {
       );
     }
 
-    // 3. Update Supabase with cf_order_id & session
+    // 3. Update Supabase with cf_order_id & session (keep total_amount as FULL order total)
     await supabase
       .from('orders')
       .update({
@@ -371,7 +389,11 @@ export async function handleCreateOrder(request) {
         db_order_id: dbOrderId,
         order_number: resolvedOrderNumber,
         order_currency: cfData.order_currency || finalCurrency,
-        order_amount: cfData.order_amount || finalAmount,
+        order_amount: cfData.order_amount || gatewayChargeInr,
+        total_amount: finalAmount,
+        is_partial_cod: isPartialCod,
+        cod_advance_amount: codAdvanceInr,
+        cod_balance_due: codBalanceDueInr,
         shipping_partner: verified.shippingPartner || null,
         shipping_zone: verified.shippingZone || null,
         billed_weight_kg: d.countryCode === 'IN' ? verified.billedWeightKg : (verified.billedSlabKg || verified.billedWeightKg || 0),
@@ -441,21 +463,25 @@ export async function handleVerifyOrder(request) {
 
       // Look up target order first to validate amount & db_order_id consistency
       let matchedOrder = null;
+      const selectCols = 'id, cf_order_id, total_amount, currency, status, paid_at, payment_method, payment_gateway, cod_advance_amount, cod_balance_due';
       if (db_order_id) {
         const { data: byId } = await supabase
           .from('orders')
-          .select('id, cf_order_id, total_amount, currency, status, paid_at')
+          .select(selectCols)
           .eq('id', db_order_id)
           .maybeSingle();
         matchedOrder = byId || null;
       } else if (order_id) {
         const { data: byCf } = await supabase
           .from('orders')
-          .select('id, cf_order_id, total_amount, currency, status, paid_at')
+          .select(selectCols)
           .eq('cf_order_id', order_id)
           .maybeSingle();
         matchedOrder = byCf || null;
       }
+
+      const isPartialCod = isPartialCodOrder(matchedOrder);
+      const expectedAmt = matchedOrder ? getExpectedGatewayChargeInr(matchedOrder) : 0;
 
       if (matchedOrder) {
         if (db_order_id && matchedOrder.cf_order_id && matchedOrder.cf_order_id !== order_id) {
@@ -464,10 +490,9 @@ export async function handleVerifyOrder(request) {
             { status: 409, headers: corsHeaders }
           );
         }
-        const expectedAmt = Number(matchedOrder.total_amount || 0);
         if (expectedAmt > 0 && Number.isFinite(paidAmount) && Math.abs(expectedAmt - paidAmount) > 0.01) {
           return Response.json(
-            { success: false, code: 'AMOUNT_MISMATCH', error: `Paid amount (${paidAmount}) does not match expected total (${expectedAmt}).` },
+            { success: false, code: 'AMOUNT_MISMATCH', error: `Paid amount (${paidAmount}) does not match expected ${isPartialCod ? 'COD advance' : 'total'} (${expectedAmt}).` },
             { status: 409, headers: corsHeaders }
           );
         }
@@ -476,11 +501,11 @@ export async function handleVerifyOrder(request) {
       const nowIso = new Date().toISOString();
       const updatePayload = {
         status: 'paid',
-        payment_method: 'cashfree',
+        payment_method: isPartialCod ? 'partial_cod' : 'cashfree',
         payment_gateway: 'cashfree',
-        payment_status: 'COMPLETED',
+        payment_status: isPartialCod ? 'PARTIALLY_PAID' : 'COMPLETED',
         payment_status_reason: null,
-        captured_amount: Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : (Number(matchedOrder?.total_amount) || null),
+        captured_amount: Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : (expectedAmt || null),
         captured_currency: 'INR',
         paid_at: matchedOrder?.paid_at || nowIso,
         updated_at: nowIso,
@@ -558,12 +583,17 @@ export async function handleVerifyOrder(request) {
       }
     }
 
+    const responseIsPartialCod = isPartialCodOrder(order3NF);
     return Response.json(
       {
         success: true,
         order_status: orderStatus,
         is_paid: isPaid,
         order_amount: cfOrder.order_amount,
+        total_amount: order3NF?.total_amount != null ? Number(order3NF.total_amount) : cfOrder.order_amount,
+        is_partial_cod: responseIsPartialCod,
+        cod_advance_amount: responseIsPartialCod ? Number(order3NF?.cod_advance_amount || cfOrder.order_amount) : 0,
+        cod_balance_due: responseIsPartialCod ? Number(order3NF?.cod_balance_due || 0) : 0,
         order_currency: cfOrder.order_currency || 'INR',
         cf_order: cfOrder,
         db_order_id: targetOrderId,
@@ -766,9 +796,10 @@ export async function handleWebhook(request) {
 
         // 1. Instant indexed lookup via cf_order_id
         let target = null;
+        const webhookCols = 'id, status, message, cf_order_id, cf_payment_id, total_amount, paid_at, payment_method, payment_gateway, cod_advance_amount, cod_balance_due';
         const { data: indexedOrders } = await supabase
           .from('orders')
-          .select('id, status, message, cf_order_id, cf_payment_id, total_amount, paid_at')
+          .select(webhookCols)
           .eq('cf_order_id', cfOrderId)
           .limit(1);
 
@@ -778,7 +809,7 @@ export async function handleWebhook(request) {
           // Fallback to message search for legacy orders created before migration
           const { data: legacyOrders } = await supabase
             .from('orders')
-            .select('id, status, message, cf_order_id, cf_payment_id, total_amount, paid_at')
+            .select(webhookCols)
             .ilike('message', `%${cfOrderId}%`)
             .limit(1);
           if (legacyOrders && legacyOrders.length > 0) {
@@ -787,11 +818,12 @@ export async function handleWebhook(request) {
         }
 
         if (target) {
+          const isPartialCod = isPartialCodOrder(target);
           const paidAmount = Number(orderData?.order_amount);
-          const expectedAmt = Number(target.total_amount || 0);
+          const expectedAmt = getExpectedGatewayChargeInr(target);
           const paidCurrency = String(orderData?.order_currency || 'INR').toUpperCase();
           if (paidCurrency !== 'INR' || (expectedAmt > 0 && Number.isFinite(paidAmount) && Math.abs(expectedAmt - paidAmount) > 0.01)) {
-            console.error(`[Cashfree Webhook] Amount/currency mismatch for ${cfOrderId}: expected ${expectedAmt} INR, got ${paidAmount} ${paidCurrency}`);
+            console.error(`[Cashfree Webhook] Amount/currency mismatch for ${cfOrderId}: expected ${expectedAmt} INR (${isPartialCod ? 'COD advance' : 'full'}), got ${paidAmount} ${paidCurrency}`);
             return Response.json({ status: 'Mismatch' }, { status: 409 });
           }
 
@@ -803,17 +835,17 @@ export async function handleWebhook(request) {
               .from('orders')
               .update({
                 status: 'paid',
-                payment_method: 'cashfree',
+                payment_method: isPartialCod ? 'partial_cod' : 'cashfree',
                 payment_gateway: 'cashfree',
-                payment_status: 'COMPLETED',
+                payment_status: isPartialCod ? 'PARTIALLY_PAID' : 'COMPLETED',
                 payment_status_reason: null,
-                captured_amount: Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : (Number(target.total_amount) || null),
+                captured_amount: Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : (expectedAmt || null),
                 captured_currency: 'INR',
                 paid_at: target.paid_at || nowIso,
                 updated_at: nowIso,
                 cf_order_id: cfOrderId,
                 cf_payment_id: paymentId ? String(paymentId) : (target.cf_payment_id || null),
-                message: `${target.message || ''}\n\n[Webhook Confirmed] Payment ID: ${paymentId || 'N/A'} at ${nowIso}`,
+                message: `${target.message || ''}\n\n[Webhook Confirmed${isPartialCod ? ' COD Advance' : ''}] Payment ID: ${paymentId || 'N/A'} at ${nowIso}`,
               })
               .eq('id', target.id)
               .in('status', ['pending_payment', 'payment_pending'])

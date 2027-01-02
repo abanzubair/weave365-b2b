@@ -27,6 +27,7 @@ import { isSupabaseConfigured, supabase } from '../supabaseClient.js';
 import { formatMoney, fallbackProductImage } from '../storefrontShared.jsx';
 import { PAYPAL_ZERO_DECIMAL_CURRENCIES } from '../constants/paypal.js';
 import { getOptimizedImageUrl, getOriginalImageUrl } from '../utils/imageOptimizer.js';
+import { getOrderCodAmounts } from '../utils/codUtils.js';
 import { storeConfig } from '../config.js';
 import { trackWhatsAppClick } from '../utils/analytics.js';
 import Breadcrumb from '../components/Breadcrumb.jsx';
@@ -552,7 +553,17 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
             _sourceTable: 'orders',
             status: ordData?.status || rpcRow?.status,
             paypal_order_id: ordData?.paypal_order_id || rpcRow?.paypal_order_id,
+            payment_method: ordData?.payment_method || rpcRow?.payment_method,
+            payment_gateway: ordData?.payment_gateway || rpcRow?.payment_gateway,
             payment_status: ordData?.payment_status || rpcRow?.payment_status,
+            cod_advance_amount: Number(ordData?.cod_advance_amount ?? rpcRow?.cod_advance_amount ?? 0),
+            cod_balance_due: ordData?.cod_balance_due != null ? Number(ordData.cod_balance_due) : (rpcRow?.cod_balance_due != null ? Number(rpcRow.cod_balance_due) : 0),
+            cod_collected_at: ordData?.cod_collected_at || rpcRow?.cod_collected_at || null,
+            cod_collected_amount: ordData?.cod_collected_amount != null ? Number(ordData.cod_collected_amount) : null,
+            cod_remittance_ref: ordData?.cod_remittance_ref || rpcRow?.cod_remittance_ref || null,
+            cod_forfeited: Boolean(ordData?.cod_forfeited ?? rpcRow?.cod_forfeited),
+            cod_rto_at: ordData?.cod_rto_at || rpcRow?.cod_rto_at || null,
+            cod_rto_reason: ordData?.cod_rto_reason || rpcRow?.cod_rto_reason || null,
             refunded_amount: ordData?.refunded_amount ?? rpcRow?.refunded_amount,
             shipping_speed: ordData?.shipping_speed || rpcRow?.shipping_speed,
             shipping_amount: ordData?.shipping_amount ?? rpcRow?.shipping_amount,
@@ -1226,9 +1237,13 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
       case 'order_confirmed':
       case 'confirmed':
         return 'Your order has been confirmed! Our Varanasi weaving and fulfillment team is reviewing all item specifications and dispatch schedules.';
+      case 'rto':
+        return 'This Cash on Delivery shipment was returned to origin (RTO). Please reach out to our team on WhatsApp if you would like to reorder.';
       case 'payment_received':
       case 'paid':
-        return 'Payment received successfully! Your order is confirmed and queued for processing at our Varanasi center.';
+        return getOrderCodAmounts(order).isPartialCod
+          ? `Your COD advance of ₹${getOrderCodAmounts(order).advanceInr.toLocaleString('en-IN')} is confirmed! Please keep ₹${getOrderCodAmounts(order).balanceDueInr.toLocaleString('en-IN')} ready at delivery.`
+          : 'Payment received successfully! Your order is confirmed and queued for processing at our Varanasi center.';
       case 'awaiting_shipping_quote':
         return `Weave365's export team is confirming the international courier shipping quote${destinationCountry ? ` for ${destinationCountry}` : ''}. Your ${billingCurrency} payment link will be sent shortly once shipping is finalized.`;
       case 'payment_pending':
@@ -1958,22 +1973,67 @@ export function OrderTracking({ inquiryId, products = [], navigate, user }) {
 
                   <div className="tracking-breakup-divider" />
 
-                  <div className="tracking-breakup-row tracking-total-row">
-                    <span className="tracking-total-label">
-                      {currentStatus === 'awaiting_shipping_quote'
-                        ? `Total Payable (${billingCurrency})`
-                        : (['payment_pending', 'pending_payment', 'awaiting_bank_transfer', 'new'].includes(currentStatus)
-                            ? `Amount Due (${billingCurrency})`
-                            : currentStatus === 'refunded'
-                              ? `Order Total — Refunded (${billingCurrency})`
-                              : `Total Paid (${billingCurrency})`)}
-                    </span>
-                    <strong className="tracking-total-amount">
-                      {currentStatus === 'awaiting_shipping_quote'
-                        ? 'Pending Shipping Quote'
-                        : formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
-                    </strong>
-                  </div>
+                  {(() => {
+                    const cod = getOrderCodAmounts(order);
+                    if (cod.isPartialCod) {
+                      return (
+                        <>
+                          <div className="tracking-breakup-row tracking-total-row">
+                            <span className="tracking-total-label">Order Total (INR)</span>
+                            <strong className="tracking-total-amount">
+                              {formatMoney(amountBreakdown.finalTotal || cod.totalInr, { currency: 'INR', fractionDigits: 2 })}
+                            </strong>
+                          </div>
+                          <div className="tracking-breakup-row" style={{ color: 'var(--green-700)', fontWeight: 600 }}>
+                            <span className="tracking-breakup-label">Advance Paid Online</span>
+                            <span className="tracking-breakup-val">
+                              -{formatMoney(cod.advanceInr, { currency: 'INR', fractionDigits: 2 })}
+                            </span>
+                          </div>
+                          {cod.isBalanceCollected ? (
+                            <div className="tracking-breakup-row" style={{ color: 'var(--green-700)', fontWeight: 600 }}>
+                              <span className="tracking-breakup-label">COD Balance Paid</span>
+                              <span className="tracking-breakup-val">
+                                {formatMoney(cod.collectedAmount ?? (cod.totalInr - cod.advanceInr), { currency: 'INR', fractionDigits: 2 })} (Collected)
+                              </span>
+                            </div>
+                          ) : cod.isRto ? (
+                            <div className="tracking-breakup-row" style={{ color: 'var(--red-700)', fontWeight: 600 }}>
+                              <span className="tracking-breakup-label">COD Status</span>
+                              <span className="tracking-breakup-val">
+                                RTO / Returned ({cod.isForfeited ? 'Advance Forfeited' : 'Advance Refunded'})
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="tracking-breakup-row" style={{ color: 'var(--slate-900)', fontWeight: 700 }}>
+                              <span className="tracking-breakup-label">Balance Due on Delivery (COD)</span>
+                              <span className="tracking-breakup-val">
+                                {formatMoney(cod.balanceDueInr, { currency: 'INR', fractionDigits: 2 })}
+                              </span>
+                            </div>
+                          )}
+                        </>
+                      );
+                    }
+                    return (
+                      <div className="tracking-breakup-row tracking-total-row">
+                        <span className="tracking-total-label">
+                          {currentStatus === 'awaiting_shipping_quote'
+                            ? `Total Payable (${billingCurrency})`
+                            : (['payment_pending', 'pending_payment', 'awaiting_bank_transfer', 'new'].includes(currentStatus)
+                                ? `Amount Due (${billingCurrency})`
+                                : currentStatus === 'refunded'
+                                  ? `Order Total — Refunded (${billingCurrency})`
+                                  : `Total Paid (${billingCurrency})`)}
+                        </span>
+                        <strong className="tracking-total-amount">
+                          {currentStatus === 'awaiting_shipping_quote'
+                            ? 'Pending Shipping Quote'
+                            : formatMoney(amountBreakdown.finalTotal, { currency: billingCurrency, fractionDigits: billingFractionDigits })}
+                        </strong>
+                      </div>
+                    );
+                  })()}
 
                   {settlementInfo && (settlementInfo.currency !== billingCurrency || paymentMethodKey === 'paypal') && (
                     <div className="tracking-breakup-row">
