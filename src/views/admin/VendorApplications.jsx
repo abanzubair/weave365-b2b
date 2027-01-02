@@ -8,7 +8,7 @@
  * @module views/admin/VendorApplications
  */
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   Store,
   Users,
@@ -37,8 +37,53 @@ import {
   VENDOR_STOCK_UPDATED_EVENT,
 } from '../../utils/vendorStockService.js';
 import { fallbackProductImage, formatMoney } from '../../storefrontShared.jsx';
+import { isSupabaseConfigured, supabase } from '../../supabaseClient.js';
 import { SellerUploadsModeration } from './SellerUploadsModeration.jsx';
 import AdminLoadingScreen from './AdminLoadingScreen.jsx';
+
+const EMPTY_VENDOR_PRODUCTS_INFO = {
+  products: [],
+  total: 0,
+  hiddenCount: 0,
+  archivedCount: 0,
+  draftCount: 0,
+  visibleCount: 0,
+  allHidden: false,
+  allDraft: false,
+  allVisible: false,
+};
+
+function mapDbStockStatusToOverride(stockStatus) {
+  if (stockStatus === 'out_of_stock') return 'out-of-stock';
+  if (stockStatus === 'made_to_order') return 'pre-order';
+  return 'ready-stock';
+}
+
+function getProductKey(product) {
+  return product?.legacy_id || product?.sku || product?.id || product?.groupKey || '';
+}
+
+function extractCoverImage(images) {
+  if (!Array.isArray(images) || images.length === 0) return '';
+  const cover = images.find((img) => img && typeof img === 'object' && img.is_cover) || images[0];
+  if (typeof cover === 'string') return cover.trim();
+  if (cover && typeof cover === 'object') return String(cover.url || cover.src || '').trim();
+  return '';
+}
+
+function isProductHidden(product, stockOverrides) {
+  const key = getProductKey(product);
+  const ov =
+    (key && stockOverrides[key]) ||
+    (product?.id && stockOverrides[product.id]) ||
+    (product?.groupKey && stockOverrides[product.groupKey]) ||
+    null;
+  if (ov) return ov.stockStatus === 'archived';
+  if (product?.status !== undefined) {
+    return product.status === 'archived' || product.status === 'draft';
+  }
+  return Boolean(product?.isArchived);
+}
 
 function toTitleCase(str) {
   if (!str) return '';
@@ -145,44 +190,156 @@ export default function VendorApplications({
     return profiles.filter(isVendorProfile);
   }, [adminData?.profiles]);
 
-  // Helper to compute vendor product visibility status & counts
+  // Lightweight admin-scoped product summary from public.products (includes active, draft & archived)
+  const [vendorCatalogRows, setVendorCatalogRows] = useState(null);
+  const [catalogLoading, setCatalogLoading] = useState(() => Boolean(isSupabaseConfigured && supabase));
+  const [inspectorThumbsByCode, setInspectorThumbsByCode] = useState({});
+  const fetchSeqRef = useRef(0);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const loadVendorCatalogSummary = useCallback(async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      setCatalogLoading(false);
+      return;
+    }
+    const seq = ++fetchSeqRef.current;
+    setCatalogLoading(true);
+    try {
+      const PAGE_SIZE = 1000;
+      const rows = [];
+      let from = 0;
+
+      while (true) {
+        const { data, error } = await supabase
+          .from('products')
+          .select('id, legacy_id, sku, vendor_code, status, stock_status, title')
+          .not('vendor_code', 'is', null)
+          .neq('vendor_code', '')
+          .order('sku', { ascending: true })
+          .range(from, from + PAGE_SIZE - 1);
+
+        if (error) throw error;
+        const batch = Array.isArray(data) ? data : [];
+        rows.push(...batch);
+        if (batch.length < PAGE_SIZE) break;
+        from += PAGE_SIZE;
+      }
+
+      if (mountedRef.current && seq === fetchSeqRef.current) {
+        setVendorCatalogRows(rows);
+      }
+    } catch (err) {
+      console.warn('[VendorApplications] Failed to load product summary:', err?.message || err);
+    } finally {
+      if (mountedRef.current && seq === fetchSeqRef.current) {
+        setCatalogLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadVendorCatalogSummary();
+  }, [loadVendorCatalogSummary]);
+
+  // Single O(N) pass to index products by normalized vendor code for O(1) lookups
+  const vendorProductsMap = useMemo(() => {
+    const source = vendorCatalogRows !== null ? vendorCatalogRows : (products || []);
+    const grouped = new Map();
+
+    for (const p of source) {
+      const pVid = normalizeVendorCode(
+        p?.vendor_code || p?.vendorCode || p?.raw?.VID || p?.raw?.vid || p?.vendor || ''
+      );
+      if (!pVid) continue;
+
+      let entry = grouped.get(pVid);
+      if (!entry) {
+        entry = {
+          products: [],
+          total: 0,
+          hiddenCount: 0,
+          archivedCount: 0,
+          draftCount: 0,
+          visibleCount: 0,
+          allHidden: false,
+          allDraft: false,
+          allVisible: false,
+        };
+        grouped.set(pVid, entry);
+      }
+
+      entry.products.push(p);
+      entry.total += 1;
+      const hidden = isProductHidden(p, stockOverrides);
+      if (hidden) {
+        entry.hiddenCount += 1;
+        if (p?.status === 'draft') entry.draftCount += 1;
+        else entry.archivedCount += 1;
+      }
+    }
+
+    for (const entry of grouped.values()) {
+      entry.visibleCount = entry.total - entry.hiddenCount;
+      entry.allHidden = entry.total > 0 && entry.hiddenCount === entry.total;
+      entry.allDraft = entry.total > 0 && entry.draftCount === entry.total;
+      entry.allVisible = entry.total > 0 && entry.hiddenCount === 0;
+    }
+
+    return grouped;
+  }, [vendorCatalogRows, products, stockOverrides]);
+
+  // O(1) helper to fetch vendor product visibility status & counts
   const getVendorProductsInfo = useCallback(
     (vendorCode) => {
-      if (!vendorCode) return { products: [], total: 0, hiddenCount: 0, visibleCount: 0, allHidden: false, allVisible: false };
+      if (!vendorCode) return EMPTY_VENDOR_PRODUCTS_INFO;
       const code = normalizeVendorCode(vendorCode);
-      if (!code) return { products: [], total: 0, hiddenCount: 0, visibleCount: 0, allHidden: false, allVisible: false };
-
-      const vendorProds = (products || []).filter((p) => {
-        const pVid = normalizeVendorCode(p.vendorCode || p.raw?.VID || p.raw?.vid || p.vendor || '');
-        return pVid === code;
-      });
-
-      let hiddenCount = 0;
-      vendorProds.forEach((p) => {
-        const key = p.id || p.groupKey;
-        const ov = stockOverrides[key];
-        const isHidden = ov
-          ? ov.stockStatus === 'archived'
-          : Boolean(p.isArchived);
-        if (isHidden) hiddenCount += 1;
-      });
-
-      const total = vendorProds.length;
-      const visibleCount = total - hiddenCount;
-      const allHidden = total > 0 && hiddenCount === total;
-      const allVisible = total > 0 && hiddenCount === 0;
-
-      return {
-        products: vendorProds,
-        total,
-        hiddenCount,
-        visibleCount,
-        allHidden,
-        allVisible,
-      };
+      if (!code) return EMPTY_VENDOR_PRODUCTS_INFO;
+      return vendorProductsMap.get(code) || EMPTY_VENDOR_PRODUCTS_INFO;
     },
-    [products, stockOverrides]
+    [vendorProductsMap]
   );
+
+  // Lazy-load up to 8 cover thumbnails only when inspecting a vendor that has products
+  useEffect(() => {
+    const code = normalizeVendorCode(inspectVendor?.vendor_code);
+    const hasProducts = Boolean(code && vendorProductsMap.get(code)?.total > 0);
+    if (!hasProducts || !isSupabaseConfigured || !supabase || inspectorThumbsByCode[code]) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    supabase
+      .from('products')
+      .select('id, legacy_id, sku, title, images')
+      .ilike('vendor_code', code)
+      .order('sku', { ascending: true })
+      .limit(8)
+      .then(({ data, error }) => {
+        if (cancelled || error || !Array.isArray(data)) return;
+        const thumbMap = {};
+        for (const row of data) {
+          const url = extractCoverImage(row.images);
+          if (url) {
+            if (row.id) thumbMap[row.id] = url;
+            if (row.legacy_id) thumbMap[row.legacy_id] = url;
+            if (row.sku) thumbMap[row.sku] = url;
+          }
+        }
+        setInspectorThumbsByCode((prev) => (prev[code] ? prev : { ...prev, [code]: thumbMap }));
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [inspectVendor?.vendor_code, vendorProductsMap, inspectorThumbsByCode]);
 
   // Toggle all products for a vendor between Visible and Hidden (preserving individual stock status)
   const handleToggleAllVendorProducts = async (vendor) => {
@@ -208,11 +365,11 @@ export default function VendorApplications({
       if (shouldHide) {
         // Hiding: archive all products, remembering each product's current stock status
         items = info.products.map((p) => {
-          const key = p.id || p.groupKey;
+          const key = getProductKey(p);
           const currentOverride = stockOverrides[key];
           const currentStatus = currentOverride
             ? currentOverride.stockStatus
-            : p.stockStatus || (p.isOutOfStock ? 'out-of-stock' : p.isPreOrder ? 'pre-order' : 'ready-stock');
+            : p.stockStatus || (p.stock_status ? mapDbStockStatusToOverride(p.stock_status) : (p.isOutOfStock ? 'out-of-stock' : p.isPreOrder ? 'pre-order' : 'ready-stock'));
 
           return {
             productId: key,
@@ -225,11 +382,13 @@ export default function VendorApplications({
       } else {
         // Publishing: restore each product's individual previous status (out-of-stock, pre-order, ready-stock)
         items = info.products.map((p) => {
-          const key = p.id || p.groupKey;
+          const key = getProductKey(p);
           const currentOverride = stockOverrides[key];
           let restoredStatus = currentOverride?.prevStockStatus;
           if (!restoredStatus || restoredStatus === 'archived') {
-            restoredStatus = p.isOutOfStock ? 'out-of-stock' : p.isPreOrder ? 'pre-order' : 'ready-stock';
+            restoredStatus = p.stock_status
+              ? mapDbStockStatusToOverride(p.stock_status)
+              : (p.isOutOfStock ? 'out-of-stock' : p.isPreOrder ? 'pre-order' : 'ready-stock');
           }
 
           return {
@@ -392,9 +551,11 @@ export default function VendorApplications({
   // Handle Refresh
   const handleRefresh = async () => {
     setRefreshing(true);
-    if (loadAdminData) {
-      await loadAdminData();
-    }
+    setInspectorThumbsByCode({});
+    await Promise.all([
+      loadAdminData ? loadAdminData() : Promise.resolve(),
+      loadVendorCatalogSummary(),
+    ]);
     setRefreshing(false);
   };
 
@@ -531,7 +692,7 @@ export default function VendorApplications({
 
   // Linked products info for currently inspected vendor
   const inspectedVendorProductsInfo = useMemo(() => {
-    if (!inspectVendor?.vendor_code) return { products: [], total: 0, disabledCount: 0, activeCount: 0, allDisabled: false };
+    if (!inspectVendor?.vendor_code) return EMPTY_VENDOR_PRODUCTS_INFO;
     return getVendorProductsInfo(inspectVendor.vendor_code);
   }, [inspectVendor?.vendor_code, getVendorProductsInfo]);
 
@@ -549,10 +710,7 @@ export default function VendorApplications({
       {/* 1. Minimal Header */}
       <div className="admin-partners-banner">
         <div className="admin-sync-content">
-          <h2 className="admin-partners-banner-title">Vendor & Artisan Management</h2>
-          <p className="admin-partners-banner-desc">
-            Manage registered artisan vendors, assign Vendor Codes (V01, V02...), and toggle website product availability.
-          </p>
+          <h2 className="admin-partners-banner-title">Vendors</h2>
         </div>
 
         <div className="admin-partners-banner-actions">
@@ -561,41 +719,46 @@ export default function VendorApplications({
             className={`admin-btn-copy-signup ${copyFeedback.signup_link ? 'copied' : ''}`}
             onClick={handleCopySignupLink}
             title="Copy link to vendor registration form"
+            aria-label="Copy vendor signup link"
           >
             {copyFeedback.signup_link ? <Check size={14} style={{ color: 'var(--admin-success)' }} /> : <Copy size={14} />}
-            <span>{copyFeedback.signup_link ? 'Link Copied!' : 'Copy Signup Link'}</span>
+            <span>{copyFeedback.signup_link ? 'Copied' : 'Copy Link'}</span>
           </button>
 
           <button
             type="button"
-            className="admin-btn-refresh-vendors"
+            className="admin-btn-refresh-vendors admin-btn-icon-only"
             onClick={handleRefresh}
             disabled={refreshing}
             title="Refresh vendor partners list"
+            aria-label="Refresh vendor partners list"
           >
             <RefreshCw size={14} className={refreshing ? 'spin' : ''} />
-            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
         </div>
       </div>
 
-      {/* 1.5 Sub-view navigation switcher */}
-      <div className="admin-partners-subtab-container">
+      {/* 1.5 Minimal Sub-view Switcher */}
+      <div className="admin-partners-subtab-container" role="tablist" aria-label="Vendor views">
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === 'vendors'}
           onClick={() => setSubTab('vendors')}
           className={`admin-partners-subtab-item ${subTab === 'vendors' ? 'active' : ''}`}
         >
-          <Users size={16} />
-          <span>Registered Vendors & Loom Codes</span>
+          <Users size={14} />
+          <span>Vendors</span>
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={subTab === 'uploads'}
           onClick={() => setSubTab('uploads')}
           className={`admin-partners-subtab-item ${subTab === 'uploads' ? 'active' : ''}`}
         >
-          <Boxes size={16} />
-          <span>Seller Product Uploads & Approvals</span>
+          <Boxes size={14} />
+          <span>Uploads</span>
         </button>
       </div>
 
@@ -603,47 +766,24 @@ export default function VendorApplications({
         <SellerUploadsModeration />
       ) : (
         <>
-      {/* 2. Mini-Metrics KPI Grid */}
-      <div className="dashtar-outline-grid">
-        <article className="dashtar-outline-card">
-          <div className="outline-icon-container bg-blue-soft text-blue">
-            <Users size={20} />
-          </div>
-          <div className="outline-card-info">
-            <span>Total Registered</span>
-            <strong>{metrics.total}</strong>
-          </div>
-        </article>
-
-        <article className="dashtar-outline-card">
-          <div className="outline-icon-container bg-indigo-soft text-indigo">
-            <PackageCheck size={20} />
-          </div>
-          <div className="outline-card-info">
-            <span>Codes Assigned</span>
-            <strong>{metrics.withCode}</strong>
-          </div>
-        </article>
-
-        <article className="dashtar-outline-card">
-          <div className="outline-icon-container bg-orange-soft text-orange">
-            <Boxes size={20} />
-          </div>
-          <div className="outline-card-info">
-            <span>Pending Codes</span>
-            <strong>{metrics.withoutCode}</strong>
-          </div>
-        </article>
-
-        <article className="dashtar-outline-card">
-          <div className="outline-icon-container bg-green-soft text-green">
-            <Layers size={20} />
-          </div>
-          <div className="outline-card-info">
-            <span>Specialties</span>
-            <strong>{allCategoryOptions.length}</strong>
-          </div>
-        </article>
+      {/* 2. Minimal 4-up Stats Strip */}
+      <div className="admin-partners-stats-strip" role="group" aria-label="Vendor summary">
+        <div className="admin-partners-stat">
+          <strong>{metrics.total}</strong>
+          <span>Total</span>
+        </div>
+        <div className="admin-partners-stat">
+          <strong>{metrics.withCode}</strong>
+          <span>Assigned</span>
+        </div>
+        <div className="admin-partners-stat">
+          <strong>{metrics.withoutCode}</strong>
+          <span>Pending</span>
+        </div>
+        <div className="admin-partners-stat">
+          <strong>{allCategoryOptions.length}</strong>
+          <span>Specialties</span>
+        </div>
       </div>
 
       {/* 3. Filtering & Search Toolbar */}
@@ -741,24 +881,29 @@ export default function VendorApplications({
       </div>
 
       {/* 4. Vendors Directory Table */}
-      <div className="pipeline-table-container">
-        <div className="admin-table-wrap">
-          <table className="admin-table pipeline-table">
+      <div className="pipeline-table-container admin-partners-table-container">
+        <div
+          className="admin-table-wrap admin-partners-table-wrap"
+          tabIndex={0}
+          role="region"
+          aria-label="Registered vendors directory"
+        >
+          <table className="admin-table pipeline-table admin-partners-table">
             <thead>
               <tr>
-                <th style={{ width: '110px' }}>Date</th>
-                <th style={{ minWidth: '180px' }}>Vendor</th>
-                <th style={{ minWidth: '160px' }}>Contact</th>
-                <th style={{ minWidth: '140px' }}>Location</th>
-                <th style={{ minWidth: '150px' }}>Specialty & Model</th>
-                <th style={{ width: '120px' }}>Vendor Code</th>
-                <th style={{ minWidth: '140px', textAlign: 'center' }}>Products</th>
-                <th style={{ width: '100px', textAlign: 'right' }}>Actions</th>
+                <th>Date</th>
+                <th>Vendor</th>
+                <th>Contact</th>
+                <th>Location</th>
+                <th>Specialty & Model</th>
+                <th>Vendor Code</th>
+                <th style={{ textAlign: 'center' }}>Products</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredVendors.length === 0 ? (
-                <tr>
+                <tr className="ap-empty-row">
                   <td colSpan={8} style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--admin-text-muted)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
                       <Store size={36} style={{ color: 'var(--admin-border-strong)' }} />
@@ -803,32 +948,34 @@ export default function VendorApplications({
                   const prodInfo = getVendorProductsInfo(vendor.vendor_code);
 
                   return (
-                    <tr key={vendor.id}>
+                    <tr key={vendor.id} className="admin-partner-row">
                       {/* Date & Time */}
-                      <td>
-                        <strong style={{ fontSize: 'var(--text-xs)', color: 'var(--admin-text-heading)', display: 'block' }}>
-                          {formatDate(vendor.created_at || vendor.updated_at)}
-                        </strong>
-                        <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--admin-text-muted)', marginTop: '2px', fontWeight: 'var(--fw-medium)' }}>
-                          {formatTime(vendor.created_at || vendor.updated_at)}
-                        </span>
+                      <td className="admin-partner-cell admin-partner-cell--date">
+                        <div className="admin-partner-date-stack">
+                          <strong className="admin-partner-date">
+                            {formatDate(vendor.created_at || vendor.updated_at)}
+                          </strong>
+                          <span className="admin-partner-time">
+                            {formatTime(vendor.created_at || vendor.updated_at)}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Vendor & Workshop */}
-                      <td>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                          <strong style={{ fontSize: 'var(--text-sm)', color: 'var(--admin-text-heading)' }}>
+                      <td className="admin-partner-cell admin-partner-cell--vendor">
+                        <div className="admin-partner-vendor-stack">
+                          <strong className="admin-partner-name">
                             {toTitleCase(vendor.full_name) || 'Unnamed Partner'}
                           </strong>
                           {vendor.business_name && (
-                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-metric-purple)' }}>
+                            <span className="admin-partner-business">
                               {vendor.business_name}
                             </span>
                           )}
                           {vendor.email && (
                             <a
                               href={`mailto:${vendor.email}`}
-                              style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', textDecoration: 'none' }}
+                              className="admin-partner-email"
                               title="Send Email"
                             >
                               {vendor.email}
@@ -838,8 +985,8 @@ export default function VendorApplications({
                       </td>
 
                       {/* WhatsApp Contact */}
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <td className="admin-partner-cell admin-partner-cell--contact">
+                        <div className="admin-partner-contact-row">
                           {cleanPhone ? (
                             <>
                               <a
@@ -851,14 +998,15 @@ export default function VendorApplications({
                               >
                                 <Phone size={13} />
                               </a>
-                              <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--admin-text-primary)' }}>
+                              <span className="admin-partner-phone">
                                 +91 {cleanPhone}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleCopy(cleanPhone, `phone_${vendor.id}`)}
-                                style={{ background: 'none', border: 'none', color: 'var(--admin-text-dim)', cursor: 'pointer', padding: '2px' }}
+                                className="admin-partner-icon-btn"
                                 title="Copy Phone Number"
+                                aria-label="Copy phone number"
                               >
                                 {copyFeedback[`phone_${vendor.id}`] ? (
                                   <Check size={13} style={{ color: 'var(--admin-success)' }} />
@@ -874,14 +1022,14 @@ export default function VendorApplications({
                       </td>
 
                       {/* Location */}
-                      <td>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                          <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <MapPin size={12} style={{ color: 'var(--admin-text-muted)' }} />
-                            {vendor.city || 'N/A'}{vendor.state ? `, ${vendor.state}` : ''}
+                      <td className="admin-partner-cell admin-partner-cell--location">
+                        <div className="admin-partner-location-stack">
+                          <span className="admin-partner-city">
+                            <MapPin size={12} style={{ color: 'var(--admin-text-muted)', flexShrink: 0 }} />
+                            <span>{vendor.city || 'N/A'}{vendor.state ? `, ${vendor.state}` : ''}</span>
                           </span>
                           {vendor.pincode && (
-                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)', paddingLeft: '16px' }}>
+                            <span className="admin-partner-pin">
                               PIN: {vendor.pincode}
                             </span>
                           )}
@@ -889,65 +1037,40 @@ export default function VendorApplications({
                       </td>
 
                       {/* Specialty & Model */}
-                      <td>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                          {cats.length > 0 ? (
-                            cats.slice(0, 3).map((cat) => (
-                              <span
-                                key={cat}
-                                style={{
-                                  padding: '2px 6px',
-                                  background: 'var(--admin-surface-muted)',
-                                  color: 'var(--admin-text-secondary)',
-                                  borderRadius: 'var(--admin-radius-xs)',
-                                  fontSize: 'var(--text-xs)',
-                                  fontWeight: 'var(--fw-medium)',
-                                }}
-                              >
-                                {cat}
+                      <td className="admin-partner-cell admin-partner-cell--spec">
+                        <div className="admin-partner-spec-stack">
+                          <div className="admin-partner-chips">
+                            {cats.length > 0 ? (
+                              cats.slice(0, 3).map((cat) => (
+                                <span
+                                  key={cat}
+                                  className="admin-partner-chip"
+                                >
+                                  {cat}
+                                </span>
+                              ))
+                            ) : (
+                              <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)' }}>General Handloom</span>
+                            )}
+                            {cats.length > 3 && (
+                              <span className="admin-partner-chip-more">
+                                +{cats.length - 3} more
                               </span>
-                            ))
-                          ) : (
-                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-dim)' }}>General Handloom</span>
-                          )}
-                          {cats.length > 3 && (
-                            <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', alignSelf: 'center' }}>
-                              +{cats.length - 3} more
+                            )}
+                          </div>
+                          {vendor.buying_behavior && (
+                            <span className="admin-partner-model">
+                              Model: {vendor.buying_behavior === 'instant' ? 'Immediate' : toTitleCase(vendor.buying_behavior)}
                             </span>
                           )}
                         </div>
-                        {vendor.buying_behavior && (
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              marginTop: '4px',
-                              fontSize: 'var(--text-xs)',
-                              color: 'var(--admin-metric-purple)',
-                              fontWeight: 'var(--fw-semibold)',
-                            }}
-                          >
-                            Model: {vendor.buying_behavior === 'instant' ? 'Immediate' : toTitleCase(vendor.buying_behavior)}
-                          </span>
-                        )}
                       </td>
 
                       {/* Vendor Code */}
-                      <td>
+                      <td className="admin-partner-cell admin-partner-cell--code">
                         {vendor.vendor_code ? (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span
-                              style={{
-                                display: 'inline-block',
-                                padding: '4px 8px',
-                                background: 'var(--admin-info-bg)',
-                                color: 'var(--admin-info-text)',
-                                border: '1px solid var(--admin-info-border)',
-                                borderRadius: 'var(--admin-radius-sm)',
-                                fontSize: 'var(--text-xs)',
-                                fontWeight: 'var(--fw-bold)',
-                                letterSpacing: '0.04em',
-                              }}
-                            >
+                          <div className="admin-partner-code-row">
+                            <span className="admin-partner-code-badge">
                               {vendor.vendor_code}
                             </span>
                             <button
@@ -956,8 +1079,9 @@ export default function VendorApplications({
                                 setQuickCodeVendor(vendor);
                                 setQuickCodeInput(vendor.vendor_code || '');
                               }}
-                              style={{ background: 'none', border: 'none', color: 'var(--admin-text-muted)', cursor: 'pointer', padding: '2px' }}
+                              className="admin-partner-icon-btn"
                               title="Edit Vendor Code"
+                              aria-label="Edit vendor code"
                             >
                               <Edit3 size={13} />
                             </button>
@@ -969,19 +1093,7 @@ export default function VendorApplications({
                               setQuickCodeVendor(vendor);
                               setQuickCodeInput('');
                             }}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              padding: '3px 8px',
-                              background: 'var(--admin-warning-bg)',
-                              color: 'var(--admin-warning-text)',
-                              border: '1px dashed var(--admin-warning-border)',
-                              borderRadius: 'var(--admin-radius-sm)',
-                              fontSize: 'var(--text-xs)',
-                              fontWeight: 'var(--fw-semibold)',
-                              cursor: 'pointer',
-                            }}
+                            className="admin-partner-assign-btn"
                             title="Assign Vendor Code (e.g. V01)"
                           >
                             <Plus size={11} />
@@ -991,9 +1103,9 @@ export default function VendorApplications({
                       </td>
 
                       {/* Products Visibility Toggle */}
-                      <td style={{ textAlign: 'center' }}>
+                      <td className="admin-partner-cell admin-partner-cell--products">
                         {vendor.vendor_code && prodInfo.total > 0 ? (
-                          <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
+                          <div className="admin-partner-products-stack">
                             <button
                               type="button"
                               onClick={() => handleToggleAllVendorProducts(vendor)}
@@ -1008,6 +1120,7 @@ export default function VendorApplications({
                                 fontWeight: 'var(--fw-bold)',
                                 cursor: 'pointer',
                                 transition: 'all 0.15s ease',
+                                whiteSpace: 'nowrap',
                                 background: prodInfo.allHidden ? 'var(--admin-danger-bg)' : prodInfo.hiddenCount > 0 ? 'var(--admin-warning-bg)' : 'var(--admin-success-bg)',
                                 color: prodInfo.allHidden ? 'var(--admin-danger)' : prodInfo.hiddenCount > 0 ? 'var(--admin-warning-text)' : 'var(--admin-success-hover)',
                                 border: `1px solid ${prodInfo.allHidden ? 'var(--admin-danger-border)' : prodInfo.hiddenCount > 0 ? 'var(--admin-warning-border)' : 'var(--admin-success-border)'}`,
@@ -1022,6 +1135,8 @@ export default function VendorApplications({
                               <span>
                                 {togglingVendorId === vendor.id
                                   ? 'Updating...'
+                                  : prodInfo.allDraft
+                                  ? `Draft (${prodInfo.total})`
                                   : prodInfo.allHidden
                                   ? `Hidden (${prodInfo.total})`
                                   : prodInfo.hiddenCount > 0
@@ -1037,13 +1152,13 @@ export default function VendorApplications({
                           </div>
                         ) : (
                           <span style={{ color: 'var(--admin-text-dim)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)' }}>
-                            {vendor.vendor_code ? '0 Items' : 'No Code'}
+                            {!vendor.vendor_code ? 'No Code' : catalogLoading && vendorCatalogRows === null ? 'Loading…' : '0 Items'}
                           </span>
                         )}
                       </td>
 
                       {/* Actions */}
-                      <td style={{ textAlign: 'right' }}>
+                      <td className="admin-partner-cell admin-partner-cell--actions">
                         <button
                           type="button"
                           onClick={() => handleInspectVendor(vendor)}
@@ -1128,7 +1243,7 @@ export default function VendorApplications({
                 value={quickCodeInput}
                 onChange={(e) => setQuickCodeInput(e.target.value.toUpperCase())}
                 className="admin-search-input"
-                style={{ width: '100%', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', letterSpacing: '0.05em' }}
+                style={{ width: '100%', paddingLeft: '12px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', letterSpacing: '0.05em' }}
                 autoFocus
               />
               <span style={{ display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--admin-text-muted)', marginTop: '6px' }}>
@@ -1159,16 +1274,16 @@ export default function VendorApplications({
 
       {/* 6. Full Vendor Details Inspector Modal */}
       {inspectVendor && (
-        <div className="admin-modal-overlay" onClick={() => setInspectVendor(null)}>
+        <div className="admin-modal-overlay admin-partners-modal-overlay" onClick={() => setInspectVendor(null)}>
           <div
-            className="admin-onboarding-modal"
+            className="admin-onboarding-modal admin-partners-inspector-modal"
             style={{ maxWidth: '840px', borderRadius: 'var(--admin-radius-xl)', overflow: 'hidden' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="admin-modal-header" style={{ padding: '20px 24px', background: 'var(--admin-surface-subtle)', borderBottom: '1px solid var(--admin-border)' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="admin-modal-header admin-partners-inspector-header" style={{ background: 'var(--admin-surface-subtle)', borderBottom: '1px solid var(--admin-border)' }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="admin-partners-inspector-title-row">
                   <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--fw-bold)', color: 'var(--admin-text-heading)' }}>
                     {toTitleCase(inspectVendor.full_name) || 'Vendor Details'}
                   </h3>
@@ -1198,10 +1313,10 @@ export default function VendorApplications({
             </div>
 
             {/* Modal Body */}
-            <div className="admin-modal-body" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="admin-modal-body admin-partners-inspector-body">
               
               {/* Quick Actions Bar */}
-              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div className="admin-partners-inspector-actions">
                 {cleanPhoneDigits(inspectVendor.whatsapp || inspectVendor.whatsapp_number) && (
                   <a
                     href={`https://wa.me/${cleanPhoneDigits(inspectVendor.whatsapp || inspectVendor.whatsapp_number)}?text=${encodeURIComponent(`Hello ${inspectVendor.full_name || 'Partner'}, greetings from Weave365!`)}`}
@@ -1212,6 +1327,7 @@ export default function VendorApplications({
                       background: 'var(--admin-success)',
                       display: 'inline-flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '8px',
                       textDecoration: 'none',
                       padding: '10px 18px',
@@ -1232,54 +1348,54 @@ export default function VendorApplications({
                     handleCopy(summary, 'vendor_summary');
                   }}
                   className="admin-btn-inspect"
-                  style={{ padding: '10px 16px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}
+                  style={{ padding: '10px 16px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', justifyContent: 'center' }}
                 >
                   {copyFeedback.vendor_summary ? <Check size={14} style={{ color: 'var(--admin-success)' }} /> : <Copy size={14} />}
                   <span>{copyFeedback.vendor_summary ? 'Summary Copied!' : 'Copy Summary'}</span>
                 </button>
               </div>
 
-              {/* Main Content: 2 Columns */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+              {/* Main Content: 2 Columns on desktop, stacked on mobile */}
+              <div className="admin-partners-inspector-grid">
                 
                 {/* Left Card: Vendor Information */}
-                <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-lg)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ background: 'var(--admin-surface-subtle)', border: '1px solid var(--admin-border)', borderRadius: 'var(--admin-radius-lg)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
                   <h4 style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', color: 'var(--admin-text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Users size={16} style={{ color: 'var(--admin-metric-purple)' }} />
                     Contact & Vendor Info
                   </h4>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--admin-text-muted)' }}>Proprietor:</span>
-                      <strong style={{ color: 'var(--admin-text-heading)' }}>{toTitleCase(inspectVendor.full_name) || 'N/A'}</strong>
+                  <div className="admin-partners-kv-list">
+                    <div className="admin-partners-kv-row">
+                      <span>Proprietor:</span>
+                      <strong>{toTitleCase(inspectVendor.full_name) || 'N/A'}</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--admin-text-muted)' }}>Business / Firm:</span>
-                      <strong style={{ color: 'var(--admin-text-heading)' }}>{inspectVendor.business_name || '—'}</strong>
+                    <div className="admin-partners-kv-row">
+                      <span>Business / Firm:</span>
+                      <strong>{inspectVendor.business_name || '—'}</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--admin-text-muted)' }}>Email:</span>
-                      <strong style={{ color: 'var(--admin-text-heading)' }}>{inspectVendor.email || 'N/A'}</strong>
+                    <div className="admin-partners-kv-row">
+                      <span>Email:</span>
+                      <strong>{inspectVendor.email || 'N/A'}</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--admin-text-muted)' }}>WhatsApp:</span>
-                      <strong style={{ color: 'var(--admin-text-heading)' }}>{inspectVendor.whatsapp || inspectVendor.whatsapp_number || 'N/A'}</strong>
+                    <div className="admin-partners-kv-row">
+                      <span>WhatsApp:</span>
+                      <strong>{inspectVendor.whatsapp || inspectVendor.whatsapp_number || 'N/A'}</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--admin-text-muted)' }}>Location:</span>
-                      <strong style={{ color: 'var(--admin-text-heading)', textAlign: 'right' }}>
+                    <div className="admin-partners-kv-row">
+                      <span>Location:</span>
+                      <strong>
                         {inspectVendor.city || ''}{inspectVendor.state ? `, ${inspectVendor.state}` : ''}
                         {inspectVendor.pincode ? ` (${inspectVendor.pincode})` : ''}
                       </strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: 'var(--admin-text-muted)' }}>Sourcing Model:</span>
+                    <div className="admin-partners-kv-row">
+                      <span>Sourcing Model:</span>
                       <strong style={{ color: 'var(--admin-metric-purple)' }}>
                         {inspectVendor.buying_behavior === 'instant' ? 'Immediate Stock' : 'Order Basis / Custom Woven'}
                       </strong>
@@ -1328,14 +1444,14 @@ export default function VendorApplications({
                       Set a short code (e.g. <strong>V01</strong>, <strong>V02</strong>) to link this vendor to their catalog products.
                     </p>
 
-                    <div style={{ display: 'flex', gap: '10px' }}>
+                    <div className="admin-partners-code-edit-row">
                       <input
                         type="text"
                         placeholder="e.g. V01"
                         value={editingCode}
                         onChange={(e) => setEditingCode(e.target.value.toUpperCase())}
                         className="admin-search-input"
-                        style={{ width: '110px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', letterSpacing: '0.05em', textAlign: 'center' }}
+                        style={{ flex: '1 1 110px', maxWidth: '140px', paddingLeft: '12px', fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-bold)', letterSpacing: '0.05em', textAlign: 'center' }}
                       />
                       <button
                         type="button"
@@ -1444,11 +1560,18 @@ export default function VendorApplications({
                           }}
                         >
                           {inspectedVendorProductsInfo.products.slice(0, 8).map((p, idx) => {
-                            const pKey = p.id || p.groupKey;
-                            const ov = stockOverrides[pKey];
-                            const isHidden = ov
-                              ? ov.stockStatus === 'archived'
-                              : Boolean(p.isArchived);
+                            const pKey = getProductKey(p);
+                            const isHidden = isProductHidden(p, stockOverrides);
+                            const isDraft = p?.status === 'draft';
+                            const vCode = normalizeVendorCode(inspectVendor?.vendor_code);
+                            const thumbMap = inspectorThumbsByCode[vCode] || {};
+                            const thumbSrc =
+                              thumbMap[pKey] ||
+                              thumbMap[p?.id] ||
+                              thumbMap[p?.sku] ||
+                              p.image ||
+                              extractCoverImage(p.images) ||
+                              fallbackProductImage;
 
                             return (
                               <div
@@ -1465,8 +1588,9 @@ export default function VendorApplications({
                                 }}
                               >
                                 <img
-                                  src={p.image || (Array.isArray(p.images) && p.images[0]) || fallbackProductImage}
-                                  alt={p.name || 'Product'}
+                                  src={thumbSrc}
+                                  alt={p.name || p.title || 'Product'}
+                                  loading="lazy"
                                   style={{ width: '100%', height: '55px', objectFit: 'cover', borderRadius: 'var(--admin-radius-xs)' }}
                                 />
                                 <span
@@ -1479,7 +1603,7 @@ export default function VendorApplications({
                                     fontWeight: 'var(--fw-semibold)',
                                   }}
                                 >
-                                  {p.name || p.title || 'Saree'}
+                                  {p.name || p.title || 'Product'}
                                 </span>
                                 <span
                                   style={{
@@ -1488,7 +1612,7 @@ export default function VendorApplications({
                                     color: isHidden ? 'var(--admin-danger)' : 'var(--admin-success)',
                                   }}
                                 >
-                                  {isHidden ? 'Hidden' : 'Visible'}
+                                  {isDraft ? 'Draft' : isHidden ? 'Hidden' : 'Visible'}
                                 </span>
                               </div>
                             );

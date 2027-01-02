@@ -40,7 +40,7 @@ export function ResellerFaqsPage({ navigate }) {
         <article className="legal-content-card animate-fade-in">
           <div className="legal-brand-kicker">Weave 365 Partner Knowledge</div>
           <h1 className="legal-h1">Reseller FAQs</h1>
-          <span className="legal-updated-date">Last Updated: 25 August 2026</span>
+          <span className="legal-updated-date">Last Updated: 3 January 2027</span>
 
           <div className="legal-text-content">
             <p className="lead">
@@ -54,7 +54,7 @@ export function ResellerFaqsPage({ navigate }) {
                 <input
                   type="text"
                   className="w365-faq-search-input"
-                  placeholder="Search reseller questions (e.g., dropshipping, branding, GST, RTO)..."
+                  placeholder="Search reseller questions..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -99,12 +99,12 @@ export function ResellerFaqsPage({ navigate }) {
             </div>
 
             <div className="legal-highlight-box" style={{ marginTop: '40px' }}>
-              <h3 style={{ margin: '0 0 8px 0', fontSize: 'var(--text-base)', fontWeight: '700', color: 'var(--ink)' }}>Need Dedicated Reseller Assistance?</h3>
-              <p style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-small)', lineHeight: '1.6' }}>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: 'var(--h5-size)', fontWeight: 'var(--fw-bold)', color: 'var(--ink)' }}>Need Dedicated Reseller Assistance?</h3>
+              <p style={{ margin: 0, fontSize: 'var(--small-size)', fontWeight: 'var(--small-weight)', lineHeight: 'var(--leading-relaxed)' }}>
                 For custom business inquiries, white-label catalogs, bulk sourcing agreements, or WhatsApp broadcast access, reach out through the official contact desk on weave365.com.
               </p>
-              <p style={{ margin: '8px 0 0 0', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-small)', color: 'var(--muted)' }}>
-                Last Updated: 25 August 2026
+              <p style={{ margin: '8px 0 0 0', fontSize: 'var(--caption-size)', fontWeight: 'var(--caption-weight)', color: 'var(--muted)' }}>
+                Last Updated: 3 January 2027
               </p>
             </div>
           </div>

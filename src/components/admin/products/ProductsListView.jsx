@@ -322,6 +322,8 @@ export default function ProductsListView({
           >
             <option value="updated_desc">Updated (Newest)</option>
             <option value="updated_asc">Updated (Oldest)</option>
+            <option value="sku_asc">SKU (Low–High)</option>
+            <option value="sku_desc">SKU (High–Low)</option>
             <option value="title_asc">Title (A–Z)</option>
             <option value="price_asc">Price (Low–High)</option>
             <option value="price_desc">Price (High–Low)</option>

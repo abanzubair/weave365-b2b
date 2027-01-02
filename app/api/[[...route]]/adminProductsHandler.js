@@ -247,6 +247,10 @@ async function handleListProducts(request, supabase, corsHeaders) {
     query = query.order('base_price_inr', { ascending: false });
   } else if (sort === 'title_asc') {
     query = query.order('title', { ascending: true });
+  } else if (sort === 'sku_asc') {
+    query = query.order('sku', { ascending: true });
+  } else if (sort === 'sku_desc') {
+    query = query.order('sku', { ascending: false });
   } else {
     query = query.order('updated_at', { ascending: false });
   }

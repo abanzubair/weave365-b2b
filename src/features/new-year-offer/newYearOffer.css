@@ -118,8 +118,19 @@
   color: var(--gold-900);
 }
 
-.nyo-label {
+.nyo-main {
   position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.nyo-label {
   display: flex;
   flex-direction: column;
   text-transform: uppercase;
@@ -138,10 +149,10 @@
 }
 
 .nyo-hero-block {
-  position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 0.28em;
+  gap: 0.24em;
+  min-inline-size: 0;
 }
 
 .nyo-headline {
@@ -156,17 +167,34 @@
   font-family: var(--font-body);
   font-weight: var(--fw-regular);
   color: var(--slate-700);
-  line-height: 1.3;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.nyo-footer-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28em;
+  min-inline-size: 0;
+}
+
+.nyo-cod-line {
+  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-weight: var(--fw-bold);
+  color: var(--gold-900);
+  line-height: 1.15;
   white-space: nowrap;
 }
 
 .nyo-footer {
-  position: absolute;
-  white-space: nowrap;
   text-transform: uppercase;
   font-family: var(--font-body);
   font-weight: var(--fw-medium);
   color: var(--slate-600);
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 /* Right Perforated Voucher Stub — Interactive Copy Target */
@@ -230,10 +258,6 @@
 @media (max-width: 520px) {
   .nyo-backdrop {
     padding: var(--space-3);
-  }
-
-  .nyo-subline {
-    display: none;
   }
 }
 

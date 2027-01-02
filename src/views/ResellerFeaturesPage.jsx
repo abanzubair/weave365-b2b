@@ -99,7 +99,7 @@ export function ResellerFeaturesPage({ user, navigate, openAuth }) {
     },
     {
       q: "Is COD available?",
-      a: "No. COD is not available for standard reseller and dropshipping orders unless Weave 365 specifically agrees otherwise. The reseller must make the applicable payment to Weave 365 before the order is processed and dispatched."
+      a: "Yes — Partial COD is available on selected products for India (INR) orders. Orders above ₹300 and under ₹1,000 require a ₹300 online advance, and orders of ₹1,000 or more require a ₹500 online advance (via PhonePe or Cashfree), with the remaining balance payable on delivery. Orders of ₹300 or below, international orders, carts containing any non-COD product, and bulk/custom/private-label orders require full online payment unless approved otherwise."
     },
     {
       q: "What happens if my customer cancels an order?",

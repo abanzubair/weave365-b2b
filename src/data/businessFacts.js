@@ -123,8 +123,19 @@ export const BUSINESS_FACTS = {
 
   payments: {
     currenciesAccepted: 'INR, USD, EUR, GBP, AED, CAD, AUD',
-    paymentAccepted: 'UPI, Bank Transfer (NEFT/RTGS/IMPS), Credit Card, Debit Card, Net Banking, SWIFT Wire Transfer',
+    paymentAccepted: 'UPI, Bank Transfer (NEFT/RTGS/IMPS), Credit Card, Debit Card, Net Banking, SWIFT Wire Transfer, Partial Cash on Delivery (selected products, India/INR only)',
     priceRange: '₹₹',
+    cod: {
+      available: true,
+      mode: 'partial_cod',
+      scope: 'selected_products',
+      indiaOnly: true,
+      label: 'Partial COD available on selected products (India/INR only): ₹300 advance under ₹1,000, ₹500 advance at ₹1,000+, balance due on delivery',
+      tierThresholdInr: 1000,
+      advanceBelowThresholdInr: 300,
+      advanceDefaultInr: 500,
+      supportedGateways: ['PhonePe', 'Cashfree'],
+    },
   },
 };
 

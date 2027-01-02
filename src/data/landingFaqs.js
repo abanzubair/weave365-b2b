@@ -4,6 +4,8 @@
  * and FAQPage JSON-LD structured data stay in strict parity.
  */
 
+import { BUSINESS_FACTS } from './businessFacts.js';
+
 export const DROPSHIPPING_FAQS = [
   {
     q: 'How does the Weave 365 Saree & Suit Dropshipping program work?',
@@ -60,32 +62,60 @@ export const CUSTOM_WEAVING_FAQS = [
 
 export const RESELLER_FAQS = [
   {
-    q: "Is registration free?",
-    a: "Yes. Registration is free for the standard reseller and dropshipping programme. There is no registration fee, setup fee or monthly subscription fee."
+    q: "Do you provide all types of saree catalogues?",
+    a: "Yes. Weave 365 provides direct-from-Varanasi Banarasi catalogues across Katan Silk, Kora Organza, Georgette, Tissue, Mashru Silk, Soft Silk, Satin Silk, and Cotton/Viscose blends — covering Sarees, Suits, Dupattas, Lehengas, and Under 999 collections. Registered resellers can browse the live catalogue on weave365.com, download ready-to-share catalogues, and share directly via WhatsApp Catalogue Sharing."
+  },
+  {
+    q: "Do you provide free product photos and videos for reselling?",
+    a: "Yes, for available media on eligible listings. Approved product photos, descriptions, catalogues, and any product videos included on a listing are free for registered resellers to download and share for selling Weave 365 products. Separate custom drape or inspection videos are not offered. Materials must only be used for genuine sales of Weave 365 products — never for unrelated products or misleading claims."
+  },
+  {
+    q: "Is registration free with zero investment?",
+    a: "Yes. Registration is 100% free for the standard reseller and dropshipping programme — there is no registration fee, setup fee, monthly subscription fee, or minimum sales target. You do not need to buy or hold inventory upfront for eligible dropshipping products."
+  },
+  {
+    q: "What is the minimum order quantity — can I start with a single piece?",
+    a: "Yes. Eligible reseller and dropshipping orders can be placed starting from a single piece (1 pc). For wholesale buyers, a flexible 4–5 piece Mix & Match Starter Trial Pack is available at wholesale rates. Custom weaving and private-label orders have separate MOQs (from 15 pcs/design handloom or 50 pcs/design powerloom, confirmed after review)."
+  },
+  {
+    q: "Is Cash on Delivery (COD) available?",
+    a: "Yes — Partial COD is available on selected products for India (INR) orders. Orders above ₹300 and under ₹1,000 require a ₹300 online advance, and orders of ₹1,000 or more require a ₹500 online advance (via PhonePe or Cashfree), with the remaining balance payable on delivery. Orders of ₹300 or below, international orders, carts containing any non-COD product, and bulk/custom/private-label orders require full online payment unless approved otherwise."
+  },
+  {
+    q: "Will packaging be done with my own brand name?",
+    a: "Yes, for eligible white-label dropshipping orders. Shipments are dispatched blind without Weave 365 branding or wholesale price tags, with your business/sender name on the shipping label, and you issue the customer-facing invoice under your own brand. Custom printed packaging, woven labels, or private-label inserts require a separate arrangement and MOQ."
+  },
+  {
+    q: "Do you deliver directly to my customers?",
+    a: "Yes. For dropshipping orders, we dispatch directly from Varanasi to your customer's delivery address across India and worldwide (including USA, UK, UAE, Canada, Australia, Singapore, and Malaysia). Tracking details are shared after dispatch; as the reseller, you share tracking updates and coordinate directly with your customer."
+  },
+  {
+    q: "What is your return and exchange policy?",
+    a: "For reseller and dropshipping orders, returns and exchanges are not accepted for change of mind, customer preference, slow-moving stock, incorrect customer addresses, customer refusals, or normal handloom/handmade variations. A replacement, exchange, or return remedy is considered only for an incorrect product supplied by Weave 365 or a verified qualifying manufacturing defect or transit damage — report promptly (within 48 hours of delivery) with a continuous unboxing video showing the sealed parcel and shipping label."
+  },
+  {
+    q: "How long does shipping and delivery take?",
+    a: `Orders enter processing after payment verification, with handling taking ${BUSINESS_FACTS.fulfillment.handlingLabel.toLowerCase()}. Estimated courier transit is ${BUSINESS_FACTS.fulfillment.domesticTransitLabel} via ${BUSINESS_FACTS.fulfillment.domesticCouriers.join(', ')}, and ${BUSINESS_FACTS.fulfillment.internationalTransitLabel} via ${BUSINESS_FACTS.fulfillment.internationalCouriers.join(', ')}. Timelines are estimates unless guaranteed in writing, and international customs duties or import taxes are payable separately by the customer/importer.`
+  },
+  {
+    q: "What are the prices — are they GST inclusive and what margin can I keep?",
+    a: "For domestic INR textile orders, listed website prices include 5% GST (under HSN 5007 / 5208; international exports are zero-rated — confirm exact GST details on your invoice). Weave 365 only charges the applicable listed reseller price. You set your own customer selling price and keep the difference as your gross margin (before your own business, payment, or marketing costs). Weave 365 does not guarantee any specific sales volume or profit."
+  },
+  {
+    q: "How do I start and what is the reseller signup process?",
+    a: "Start free in 4 steps: (1) Register for a free Business & Reseller account on weave365.com (₹0 fee, no monthly charges). (2) Browse live collections and use 'Sell This Product', WhatsApp Catalogue Sharing, or free image/catalogue downloads. (3) Add your own margin and collect payment from your buyer on WhatsApp, Instagram, Facebook, or your own store. (4) Place the single-piece order on weave365.com with your customer's delivery address and your sender/brand name for direct dispatch. Optional paid API plans (Growth Partner / Pro Scale) are also available if you later want automated Shopify or WooCommerce sync."
+  },
+  {
+    q: "What are Weave 365's official business details?",
+    a: `Brand: ${BUSINESS_FACTS.brandName} · Legal Entity: ${BUSINESS_FACTS.legalName} · Registered Office: ${BUSINESS_FACTS.address.streetAddress}, ${BUSINESS_FACTS.address.addressLocality}, ${BUSINESS_FACTS.address.addressRegion} ${BUSINESS_FACTS.address.postalCode}, India · GSTIN: ${BUSINESS_FACTS.gstin} · IEC (Export Code): ${BUSINESS_FACTS.iec} · Phone / WhatsApp: +91 8948489484 · Email: ${BUSINESS_FACTS.contact.salesEmail} · Hours: ${BUSINESS_FACTS.openingHoursLabel} · Website: weave365.com.`
   },
   {
     q: "Do I need to maintain stock or buy inventory upfront?",
     a: "No. You do not need to maintain inventory for eligible dropshipping products. You first receive the order from your customer and then place the corresponding order with Weave 365."
   },
   {
-    q: "Can I place a single-piece order?",
-    a: "Yes. Eligible reseller and dropshipping orders can be placed for a single piece. Regular wholesale and bulk orders may have separate minimum order quantities or commercial terms."
-  },
-  {
     q: "Do I pay Weave 365 before dispatch?",
     a: "Yes. The applicable Weave 365 payment must be received before the reseller or dropshipping order is processed and dispatched, unless different payment terms have been approved in writing."
-  },
-  {
-    q: "How do I make a profit?",
-    a: "You purchase the product from Weave 365 at the applicable reseller price and decide your own customer selling price, subject to applicable law and any specific commercial arrangement. Your gross margin is the difference between the price charged to your customer and the amount payable to Weave 365, before your other business costs. Weave 365 does not guarantee any particular sales, income or profit."
-  },
-  {
-    q: "Can I sell products under my own brand?",
-    a: "Yes. Eligible products can be sold under your own brand name through the white-label reseller programme. Weave 365 may provide approved white-label catalogues, product images and product information for this purpose. Your use of Weave 365 products under your own brand does not transfer ownership of Weave 365's intellectual property to you."
-  },
-  {
-    q: "Can products be shipped without Weave 365 branding?",
-    a: "Yes, for eligible white-label dropshipping orders. The external customer-facing shipment may be arranged without Weave 365 branding and may be processed under the reseller's brand, subject to the applicable fulfilment arrangement. White-label fulfilment is available only where the product and shipping arrangement support it."
   },
   {
     q: "Can I issue the customer-facing invoice under my own brand?",
@@ -108,20 +138,8 @@ export const RESELLER_FAQS = [
     a: "Eligible reseller and dropshipping orders may qualify for free shipping within India, as stated at the time of order. International shipping charges depend on factors such as destination, parcel weight, dimensions, courier service and applicable rates. International customs duties, import taxes and destination-specific charges are generally separate from the product price and shipping charge and may be payable by the customer or reseller, as applicable."
   },
   {
-    q: "Is COD available?",
-    a: "No. COD is not available for standard reseller and dropshipping orders unless Weave 365 specifically agrees otherwise. The reseller must make the applicable payment to Weave 365 before the order is processed and dispatched."
-  },
-  {
     q: "What happens if my customer cancels an order?",
     a: "You may request cancellation before Weave 365 has processed or dispatched the order, subject to the applicable order status. Once the order has entered processing, packing or dispatch, cancellation may no longer be possible. The applicable cancellation and refund rules are set out in the Returns, Cancellation & Refunds Policy."
-  },
-  {
-    q: "What is the return policy for reseller orders?",
-    a: "For reseller and dropshipping orders, returns are generally not accepted for change of mind, customer preference, slow-moving stock or normal product variations. A return or other remedy may be considered where the customer receives an incorrect product or where there is a verified qualifying product defect, subject to the applicable claim process."
-  },
-  {
-    q: "When is an exchange allowed?",
-    a: "An exchange or replacement may be considered for an incorrect product supplied by Weave 365 or a verified qualifying product defect. Normal product characteristics, change of mind and customer preference do not normally qualify for exchange on reseller orders."
   },
   {
     q: "Do I need to record an unboxing video?",
@@ -154,10 +172,6 @@ export const RESELLER_FAQS = [
   {
     q: "Are there any registration or monthly charges?",
     a: "No. There is no registration fee or monthly subscription fee for the standard reseller and dropshipping programme. Any separately purchased service, custom arrangement or optional service will be governed by its applicable commercial terms."
-  },
-  {
-    q: "Can I use Weave 365 product images and catalogues?",
-    a: "Yes, where the materials are provided or authorised for reseller use. You may use approved product images, descriptions and catalogues to market eligible Weave 365 products. You must not use the materials for unrelated products, misleading claims or unauthorised purposes."
   },
   {
     q: "Does Weave 365 guarantee my sales or profit?",

@@ -523,21 +523,32 @@
   z-index: var(--z-sticky);
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--admin-space-2);
-  padding: var(--admin-space-3) var(--admin-space-4);
+  flex-wrap: nowrap;
+  gap: var(--admin-space-1);
+  padding: var(--admin-space-2) var(--admin-space-3);
   background: var(--admin-primary);
   color: var(--admin-text-inverse);
   border-radius: var(--admin-radius-xl);
   box-shadow: var(--admin-shadow-xl);
-  max-width: calc(100vw - 2rem);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.ap-bulk-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .ap-bulk-count {
-  font-size: var(--admin-text-sm);
+  font-size: var(--admin-text-xs);
   font-weight: var(--admin-font-bold);
   padding-right: var(--admin-space-2);
   border-right: 1px solid var(--admin-border-strong);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ap-bulk-btn {
@@ -549,6 +560,8 @@
   font-size: var(--admin-text-xs);
   font-weight: var(--admin-font-semibold);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ap-bulk-btn:hover:not(:disabled) {
@@ -563,6 +576,8 @@
   color: var(--admin-text-primary);
   padding: var(--admin-space-1) var(--admin-space-2);
   border-radius: var(--admin-radius-md);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Editor View (Shopify 2-Column Layout) */

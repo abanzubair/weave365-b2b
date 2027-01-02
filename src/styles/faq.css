@@ -61,8 +61,8 @@
 }
 
 .w365-faq-subtitle {
-  font-size: var(--text-base);
-  font-weight: var(--fw-regular);
+  font-size: var(--body-large-size);
+  font-weight: var(--body-large-weight);
   line-height: var(--leading-relaxed);
   color: var(--color-text-muted);
   margin: 0 auto;
@@ -170,7 +170,7 @@
   cursor: pointer;
   text-align: left;
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--body-size);
   font-weight: var(--fw-semibold);
   line-height: var(--leading-snug);
   color: var(--color-text-heading);
@@ -191,7 +191,7 @@
 
 .w365-faq-num {
   flex-shrink: 0;
-  font-size: var(--text-sm);
+  font-size: var(--small-size);
   font-weight: var(--fw-semibold);
   color: var(--gold-dark);
   font-variant-numeric: tabular-nums;
@@ -199,7 +199,7 @@
 
 .w365-faq-question {
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--body-size);
   font-weight: var(--fw-semibold);
   line-height: var(--leading-snug);
   color: inherit;
@@ -250,8 +250,8 @@
   min-height: 0;
   overflow: hidden;
   padding: 0 var(--space-1);
-  font-size: var(--text-base);
-  font-weight: var(--fw-regular);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
   line-height: var(--leading-relaxed);
   color: var(--color-text-secondary);
   transition: padding-bottom 0.28s cubic-bezier(0.4, 0, 0.2, 1);
@@ -267,8 +267,8 @@
 
 .w365-faq-answer p {
   margin: 0;
-  font-size: var(--text-base);
-  font-weight: var(--fw-regular);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
   line-height: var(--leading-relaxed);
   color: var(--color-text-secondary);
 }
@@ -280,7 +280,7 @@
 .w365-faq-empty {
   padding: var(--space-8) var(--space-4);
   text-align: center;
-  font-size: var(--text-base);
+  font-size: var(--body-size);
   font-weight: var(--fw-medium);
   color: var(--color-text-muted);
 }
@@ -301,13 +301,13 @@
 
   .w365-faq-trigger {
     padding: var(--space-4) 0;
-    font-size: var(--text-base);
+    font-size: var(--body-size);
   }
 
   .w365-faq-answer {
     padding: 0;
-    font-size: var(--text-sm);
-    font-weight: var(--fw-small);
+    font-size: var(--small-size);
+    font-weight: var(--small-weight);
   }
 
   .w365-faq-item.is-open .w365-faq-answer,
@@ -319,8 +319,8 @@
   }
 
   .w365-faq-answer p {
-    font-size: var(--text-sm);
-    font-weight: var(--fw-small);
+    font-size: var(--small-size);
+    font-weight: var(--small-weight);
   }
 }
 

@@ -88,7 +88,7 @@ Only mention paid API plans when a visitor asks about automating inventory sync 
 
 * **Supported Payment Methods:** UPI, debit/credit cards, net banking, direct bank transfers, and verified payment gateways. International buyers can pay via supported international payment gateways, international cards, or commercial bank wire transfers in approved currencies.
 * **Advance Payment:** Reseller, dropshipping, wholesale, export, and private-label orders require advance payment before processing and dispatch unless credit or written terms are separately approved.
-* **Cash on Delivery (COD):** Limited to eligible D2C retail orders and selected serviceable PIN codes/products only. COD is **not available** for wholesale, bulk, reseller dropshipping, export, or private-label orders unless specifically approved in writing.
+* **Cash on Delivery (COD):** Available as **Partial COD (Tiered Online Advance)** on **selected products** for **India-only (INR) orders** at serviceable PIN codes. Order totals under `₹1,000` (above `₹300`) require a **`₹300` online advance**, and order totals `₹1,000` or above require a **`₹500` online advance** (paid via PhonePe or Cashfree), with the remaining balance payable on delivery. Full online prepayment is required for orders `₹300` or below, international/non-INR orders, carts containing any product excluded from COD, and bulk/custom/private-label orders unless specifically approved in writing.
 * **Pricing Changes:** The applicable price is the price shown or quoted at order confirmation. Future order prices may change based on sourcing and weaving costs.
 
 ---

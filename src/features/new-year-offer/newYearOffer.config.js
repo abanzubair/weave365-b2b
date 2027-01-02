@@ -17,6 +17,7 @@ export const NEW_YEAR_OFFER = {
   couponCode: 'NEWYEAR27',
   headline: '10% OFF',
   subline: 'Happy New Year · Direct from Varanasi looms',
+  codLine: 'COD available',
   presenter: 'Weave 365',
   event: 'New Year 2027',
   stubText: 'Admit One',

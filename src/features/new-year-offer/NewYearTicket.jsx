@@ -263,6 +263,7 @@ export function NewYearTicket({
   event,
   headline,
   subline,
+  codLine,
   couponCode,
   termsLine,
   stubText,
@@ -271,9 +272,15 @@ export function NewYearTicket({
   copied = false,
   onCopyCode,
 }) {
-  const height = width / TICKET_GEOMETRY.aspect;
+  const effectiveAspect =
+    width < 460
+      ? 1.5 + ((width - 296) / (460 - 296)) * (TICKET_GEOMETRY.aspect - 1.5)
+      : TICKET_GEOMETRY.aspect;
+  const height = width / Math.max(1.5, Math.min(TICKET_GEOMETRY.aspect, effectiveAspect));
   const perfX = TICKET_GEOMETRY.perforation * width;
-  const padX = (57 / REF_WIDTH) * width;
+  const padX = Math.max(19, (57 / REF_WIDTH) * width);
+  const padRight = Math.max(12, (28 / REF_WIDTH) * width);
+  const padY = Math.max(15, (42 / REF_WIDTH) * width);
   const clipPath = `path('${buildTicketClipPath(width, height)}')`;
 
   const reducedMotion = usePrefersReducedMotion();
@@ -357,10 +364,11 @@ export function NewYearTicket({
 
   // Proportional font sizing with readable mobile floors
   const s = width / REF_WIDTH;
-  const labelFontSize = Math.max(10.5, 20 * s);
+  const labelFontSize = Math.max(9.5, 20 * s);
   const headlineFontSize = Math.max(38, 102 * s);
-  const sublineFontSize = Math.max(12, 23 * s);
-  const footerFontSize = Math.max(9, 17 * s);
+  const sublineFontSize = Math.max(10.5, 23 * s);
+  const codFontSize = Math.max(12.5, 27 * s);
+  const footerFontSize = Math.max(8, 16 * s);
   const stubCodeFontSize = Math.max(20, 58 * s);
   const stubHintFontSize = Math.max(8.5, 13.5 * s);
   const watermarkFontSize = Math.max(54, 134 * s);
@@ -425,46 +433,57 @@ export function NewYearTicket({
         {/* Crisp typography & interactive coupon pill */}
         <div className="nyo-content">
           <div
-            className="nyo-label"
+            className="nyo-main"
             style={{
-              left: padX,
-              top: (46 / REF_WIDTH) * width,
-              fontSize: labelFontSize,
-              lineHeight: 1.38,
-              letterSpacing: '0.12em',
+              width: perfX,
+              padding: `${padY}px ${padRight}px ${padY}px ${padX}px`,
             }}
           >
-            <span className="nyo-label-presenter">{presenter}</span>
-            <span className="nyo-label-event">{event}</span>
-          </div>
-
-          <div
-            className="nyo-hero-block"
-            style={{
-              left: padX,
-              top: (158 / REF_WIDTH) * width,
-              maxWidth: perfX - padX - 24 * s,
-            }}
-          >
-            <div className="nyo-headline" style={{ fontSize: headlineFontSize }}>
-              {headline}
+            <div
+              className="nyo-label"
+              style={{
+                fontSize: labelFontSize,
+                lineHeight: 1.32,
+                letterSpacing: '0.12em',
+              }}
+            >
+              <span className="nyo-label-presenter">{presenter}</span>
+              <span className="nyo-label-event">{event}</span>
             </div>
-            <div className="nyo-subline" style={{ fontSize: sublineFontSize }}>
-              {subline}
-            </div>
-          </div>
 
-          <div
-            className="nyo-footer"
-            style={{
-              left: padX,
-              top: (356 / REF_WIDTH) * width,
-              maxWidth: perfX - padX - 12 * s,
-              fontSize: footerFontSize,
-              letterSpacing: width < 440 ? '0.05em' : '0.11em',
-            }}
-          >
-            {width < 460 ? 'Once per account · Till 31 Jan 2027' : termsLine}
+            <div className="nyo-hero-block">
+              <div className="nyo-headline" style={{ fontSize: headlineFontSize }}>
+                {headline}
+              </div>
+              {subline && (
+                <div className="nyo-subline" style={{ fontSize: sublineFontSize }}>
+                  {subline}
+                </div>
+              )}
+            </div>
+
+            <div className="nyo-footer-group">
+              {codLine && (
+                <div
+                  className="nyo-cod-line"
+                  style={{
+                    fontSize: codFontSize,
+                    letterSpacing: width < 440 ? '0.06em' : '0.08em',
+                  }}
+                >
+                  {codLine}
+                </div>
+              )}
+              <div
+                className="nyo-footer"
+                style={{
+                  fontSize: footerFontSize,
+                  letterSpacing: width < 440 ? '0.03em' : '0.09em',
+                }}
+              >
+                {termsLine}
+              </div>
+            </div>
           </div>
 
           <button

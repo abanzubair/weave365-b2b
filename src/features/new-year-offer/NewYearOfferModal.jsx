@@ -144,13 +144,14 @@ export function NewYearOfferModal({
         className="nyo-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label={`${NEW_YEAR_OFFER.event}: ${NEW_YEAR_OFFER.headline} with code ${NEW_YEAR_OFFER.couponCode}`}
+        aria-label={`${NEW_YEAR_OFFER.event}: ${NEW_YEAR_OFFER.headline} with code ${NEW_YEAR_OFFER.couponCode}. ${NEW_YEAR_OFFER.codLine}.`}
       >
         <NewYearTicket
           presenter={NEW_YEAR_OFFER.presenter}
           event={NEW_YEAR_OFFER.event}
           headline={NEW_YEAR_OFFER.headline}
           subline={NEW_YEAR_OFFER.subline}
+          codLine={NEW_YEAR_OFFER.codLine}
           couponCode={NEW_YEAR_OFFER.couponCode}
           termsLine={NEW_YEAR_OFFER.termsLine}
           stubText={NEW_YEAR_OFFER.stubText}

@@ -61,11 +61,11 @@
 
 .legal-sidebar-kicker {
   font-family: var(--font-body);
-  font-size: var(--text-xs);
+  font-size: var(--caption-size);
   font-weight: var(--fw-bold);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--gold-dark);
+  color: var(--slate-900);
 }
 
 .legal-sidebar-menu {
@@ -86,12 +86,12 @@
   padding: 9px 12px 9px 14px;
   background: transparent;
   border: none;
-  border-left: 2px solid transparent;
-  margin-left: -1px;
   border-radius: var(--radius-btn);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: var(--fw-small);
+  font-size: var(--nav-size);
+  font-weight: var(--nav-weight);
   color: var(--color-text-muted);
   text-align: left;
   cursor: pointer;
@@ -116,19 +116,18 @@
 }
 
 .legal-menu-btn:hover .legal-menu-icon {
-  color: var(--gold-dark);
+  color: var(--slate-900);
   transform: scale(1.05);
 }
 
 .legal-menu-btn.active {
   background: color-mix(in srgb, var(--slate-700) 8%, transparent);
-  border-left-color: var(--gold-dark);
-  color: var(--gold-dark);
+  color: var(--slate-900);
   font-weight: var(--fw-semibold);
 }
 
 .legal-menu-btn.active .legal-menu-icon {
-  color: var(--gold-dark);
+  color: var(--slate-900);
 }
 
 /* MAIN CONTENT (Editorial Document, No Floating Card Box) */
@@ -145,7 +144,7 @@
 
 .legal-brand-kicker {
   font-family: var(--font-body);
-  font-size: var(--text-xs);
+  font-size: var(--caption-size);
   font-weight: var(--fw-semibold);
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -155,18 +154,18 @@
 
 .legal-h1 {
   font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: var(--fw-regular);
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
   color: var(--ink);
   margin: 0 0 8px 0;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
 }
 
 .legal-updated-date {
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: var(--fw-small);
+  font-size: var(--small-size);
+  font-weight: var(--small-weight);
   color: var(--color-text-muted);
   margin-bottom: 24px;
   display: block;
@@ -178,8 +177,9 @@
 /* POLICY CONTENT TYPOGRAPHY (Quiet, Calm & Highly Legible) */
 .legal-text-content {
   font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: 1.7;
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  line-height: var(--leading-relaxed);
   color: var(--neutral-750);
 }
 
@@ -188,30 +188,31 @@
 }
 
 .legal-text-content p.lead {
-  font-size: var(--text-base);
+  font-size: var(--body-large-size);
   font-weight: var(--fw-medium);
   color: var(--neutral-850);
-  line-height: 1.65;
+  line-height: var(--leading-relaxed);
   margin-bottom: 16px;
 }
 
 .legal-text-content h2 {
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--h4-size);
   font-weight: var(--fw-bold);
   color: var(--ink);
   margin-top: 32px;
   margin-bottom: 10px;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-snug);
   display: block;
 }
 
 .legal-text-content h3 {
   font-family: var(--font-body);
-  font-size: var(--text-base);
+  font-size: var(--h5-size);
   font-weight: var(--fw-semibold);
   color: var(--ink);
+  line-height: var(--leading-snug);
   margin-top: 20px;
   margin-bottom: 8px;
 }
@@ -233,81 +234,99 @@
   font-weight: var(--fw-semibold);
 }
 
-/* HIGHLIGHT BOX (Refined Ivory Accent) */
+/* HIGHLIGHT BOX (Flat editorial section) */
 .legal-highlight-box {
-  background: var(--neutral-50);
-  border: 1px solid color-mix(in srgb, var(--slate-700) 18%, transparent);
-  border-left: 3px solid var(--gold-dark);
-  border-radius: var(--radius-sm);
-  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   margin: 28px 0;
+  max-width: 42rem;
   box-sizing: border-box;
 }
 
 .legal-highlight-box p {
   margin-bottom: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--fw-small);
-  line-height: 1.6;
+  font-size: var(--small-size);
+  font-weight: var(--small-weight);
+  line-height: var(--leading-relaxed);
   color: var(--neutral-750);
 }
 
 /* RESPONSIVE DESIGN */
 @media (max-width: 991px) {
   .legal-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
   
   .legal-sidebar {
     position: static;
     display: block;
-    padding-bottom: 16px !important;
+    min-width: 0;
+    width: 100%;
+    padding-bottom: 12px !important;
     border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
-    margin-bottom: 12px;
+    margin-top: 0;
+    margin-bottom: 0;
   }
   
   .legal-sidebar-header {
     padding-left: 0;
+    margin-bottom: 8px;
   }
   
   .legal-sidebar-menu {
     border-left: none;
     flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 4px 0;
+  }
+
+  .legal-sidebar-menu::-webkit-scrollbar {
+    display: none;
   }
   
   .legal-menu-btn {
     width: auto;
-    font-size: var(--text-sm);
-    font-weight: var(--fw-small);
-    padding: 6px 10px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 36px;
+    font-size: var(--caption-size);
+    font-weight: var(--caption-weight);
+    padding: 7px 12px;
     border-radius: var(--radius-btn);
-    border-left: none;
+    border: 1px solid rgba(0, 0, 0, 0.08);
     margin-left: 0;
-    background: rgba(0, 0, 0, 0.025);
+    background: var(--neutral-50);
+  }
+
+  .legal-menu-btn.active {
+    border-color: var(--slate-300);
+    background: var(--slate-100);
+    color: var(--slate-900);
+    font-weight: var(--fw-semibold);
   }
 }
 
 @media (max-width: 768px) {
   .legal-page-container .premium-breadcrumb {
-    padding: 16px var(--site-padding, 20px) 12px var(--site-padding, 20px);
+    padding: 14px var(--site-padding, 16px) 10px var(--site-padding, 16px);
   }
 
   .legal-layout {
-    padding: 0 var(--site-padding, 20px);
+    padding: 0 var(--site-padding, 16px);
+    gap: 16px;
   }
-}
 
-@media (max-width: 480px) {
-  .legal-sidebar-menu {
-    flex-direction: column;
-    width: 100%;
-  }
-  
-  .legal-menu-btn {
-    width: 100%;
+  .legal-updated-date {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
   }
 }
 
@@ -336,7 +355,7 @@
 }
 
 .dark-mode .legal-sidebar-kicker {
-  color: var(--gold);
+  color: var(--slate-200);
 }
 
 .dark-mode .legal-sidebar-menu {
@@ -354,14 +373,24 @@
 
 .dark-mode .legal-menu-btn.active {
   background: color-mix(in srgb, var(--slate-700) 18%, transparent);
-  border-left-color: var(--gold);
-  color: var(--gold);
+  color: var(--color-text-inverse);
+}
+
+@media (max-width: 991px) {
+  .dark-mode .legal-menu-btn {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .dark-mode .legal-menu-btn.active {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+  }
 }
 
 .dark-mode .legal-highlight-box {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: color-mix(in srgb, var(--slate-700) 30%, transparent);
-  border-left-color: var(--gold);
+  background: transparent;
+  border: none;
 }
 
 .dark-mode .legal-highlight-box p {
